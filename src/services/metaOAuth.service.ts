@@ -92,7 +92,8 @@ export function metaScopes(role?: string): string[] {
   // asks for it, even when META_OAUTH_SCOPES is set. (It is part of the App Review request anyway: comments need it.)
   // Replying to comments needs the other two comment permissions as well, so they are always asked for too.
   const base = override && override.length > 0 ? override : DEFAULT_SCOPES;
-  return [...new Set([...base, ...COMMENT_SCOPES, BUSINESS_SCOPE, ...INSTAGRAM_SCOPES])];
+  // Facebook goes through review first (owner, 2026-11-28): until the Instagram review, only an admin is asked for these.
+  return [...new Set([...base, ...COMMENT_SCOPES, BUSINESS_SCOPE, ...(role === "ADMIN" ? INSTAGRAM_SCOPES : [])])];
 }
 
 /** Where the browser sends the merchant back to at the end. The Android app registers this scheme. */

@@ -4,11 +4,11 @@ Prepared 2026-11-28 from the code. `META_APP_REVIEW.md` stays the background doc
 
 ## Scope of this submission
 
-Owner's decision (2026-11-28): request everything in the dashboard draft in one submission, which is messages, post
-comments, business management and Instagram: blocks 1 to 10 below. `public_profile` is granted automatically. The login
-dialog asks for the ten permissions (`metaScopes()` in `src/services/metaOAuth.service.ts`). This replaces the "messaging only"
-plan in `META_APP_REVIEW.md`. Publishing posts is not in the draft. The three Instagram permissions were added to the app
-and the draft on 2026-11-28.
+Owner's decisions (2026-11-28): Facebook first, Instagram afterwards. This submission is messages, post comments and
+business management: blocks 1 to 7 below. `public_profile` is granted automatically. A business owner's login dialog asks
+for these seven permissions (`metaScopes()` in `src/services/metaOAuth.service.ts`); only an admin is also asked for the
+Instagram ones. Publishing posts is not requested. The three Instagram permissions were added to the app on 2026-11-28 and
+are still listed in the dashboard draft: take them out of the submission (not out of the app) before pressing Submit.
 
 `business_management` is used only to list the Pages owned by the business portfolios the person manages
 (`businessPages()`), because Facebook can leave those Pages out of the normal Page list.
@@ -66,23 +66,6 @@ Pages a person manages. We use business_management to list the business portfoli
 those portfolios own, so that the owner can connect their business Page. We only read these lists. We do not create, change
 or delete anything in the portfolio, and we do not access ad accounts.
 
-### 8. instagram_basic
-
-After the owner connects a Facebook Page that has a linked Instagram professional account, we use instagram_basic to read
-that account's ID, username, profile information and recent posts, so the owner can choose the account, limit a rule to
-selected posts, and get replies that match the business.
-
-### 9. instagram_manage_messages
-
-We use instagram_manage_messages to receive the direct messages customers send to the connected Instagram professional
-account and to send the reply in the same conversation, from the owner's rule, the AI fallback the owner turned on, or the
-owner typing in our inbox. We reply only to people who wrote first. We do not send promotional or bulk messages.
-
-### 10. instagram_manage_comments
-
-We use instagram_manage_comments to read comments on the connected account's posts and to publish the reply under a
-comment, using the owner's rule or the AI fallback the owner turned on. We do not delete or hide comments.
-
 ## Notes for the reviewer
 
 Paste after replacing the three values in angle brackets. Type the password only in the dashboard field.
@@ -100,13 +83,11 @@ Paste after replacing the three values in angle brackets. Type the password only
 > 7. Open "Inbox" to see the message and the reply.
 > 8. In the rule form, press "Load my posts" to see the Page's posts. From the second test user, comment
 >    `price` under a post. The reply appears under the comment.
-> 9. On "Channels", connect the Instagram account linked to the test Page, then repeat steps 5 to 8 with a direct message
->    and a comment on Instagram.
-> 10. To disconnect, open "Channels" and press "Stop" or "Delete" under the connection.
+> 9. To disconnect, open "Channels" and press "Stop" or "Delete" under the connection.
 
 ## Screen recording
 
-One video of about five minutes, with English captions.
+One video of about three minutes, with English captions.
 
 | Step | Show | Permission |
 |---|---|---|
@@ -117,8 +98,7 @@ One video of about five minutes, with English captions.
 | 5 | A second account sends a message; the reply arrives in Messenger; the Inbox shows both | pages_messaging |
 | 6 | "Load my posts" in the rule form | pages_read_engagement |
 | 7 | A comment, then the reply under it, then the Inbox | pages_read_user_content, pages_manage_engagement |
-| 8 | Instagram: connecting the account, then a direct message and a comment with their replies | instagram_basic, instagram_manage_messages, instagram_manage_comments |
-| 9 | Deleting the connection, then the privacy policy and data deletion pages | pages_manage_metadata |
+| 8 | Deleting the connection, then the privacy policy and data deletion pages | pages_manage_metadata |
 
 ## Data handling answers (draft: the owner confirms each one before pasting)
 
@@ -144,9 +124,7 @@ The exact list of providers, their countries and any retention period are not co
 
 ## Still needed before pressing Submit
 
-- [ ] Instagram webhook: add the callback URL `https://dalilacom.com/hooks/meta` with the verify token (the owner types it),
-      then subscribe `messages` and `comments`. On 2026-11-28 the Instagram settings showed no callback URL.
-- [ ] An Instagram professional account linked to the test Page.
+- [ ] The three Instagram permissions removed from the submission draft.
 - [ ] A test Page that is owned by a business portfolio, to show business_management.
 - [ ] Comment replies and a portfolio-owned Page tested on the live site (so far only automated tests with a fake Facebook).
 - [ ] The live site works with its database again (`/categories` answered 500 on 2026-11-28).
@@ -155,3 +133,28 @@ The exact list of providers, their countries and any retention period are not co
 - [ ] `META_PUBLIC_ACCESS=true` on the live server for the whole review, so the reviewer's normal account can connect.
 - [ ] Reviewer account, Facebook test users and a test Page ready.
 - [ ] The whole flow tested on the live site, then recorded.
+
+## Later: Instagram review
+
+Not part of this submission. Also needed then: reviewer and video steps for an Instagram direct message and a comment.
+
+- [ ] Instagram webhook: add the callback URL `https://dalilacom.com/hooks/meta` with the verify token (the owner types it),
+      then subscribe `messages` and `comments`. On 2026-11-28 the Instagram settings showed no callback URL.
+- [ ] An Instagram professional account linked to the test Page.
+
+### 8. instagram_basic
+
+After the owner connects a Facebook Page that has a linked Instagram professional account, we use instagram_basic to read
+that account's ID, username, profile information and recent posts, so the owner can choose the account, limit a rule to
+selected posts, and get replies that match the business.
+
+### 9. instagram_manage_messages
+
+We use instagram_manage_messages to receive the direct messages customers send to the connected Instagram professional
+account and to send the reply in the same conversation, from the owner's rule, the AI fallback the owner turned on, or the
+owner typing in our inbox. We reply only to people who wrote first. We do not send promotional or bulk messages.
+
+### 10. instagram_manage_comments
+
+We use instagram_manage_comments to read comments on the connected account's posts and to publish the reply under a
+comment, using the owner's rule or the AI fallback the owner turned on. We do not delete or hide comments.

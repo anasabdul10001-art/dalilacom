@@ -69,6 +69,7 @@ describe("Facebook/Instagram linking before Meta approves the app", () => {
     expect(adminScopes).toContain("pages_messaging");
     expect(adminScopes).toContain("pages_read_user_content");
     expect(adminScopes).toContain("pages_manage_engagement");
+    expect(adminScopes).toContain("instagram_manage_messages");
 
     process.env.META_PUBLIC_ACCESS = "true";
     try {
