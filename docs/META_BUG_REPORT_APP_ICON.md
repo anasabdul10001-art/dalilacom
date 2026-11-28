@@ -2,6 +2,11 @@
 
 Draft. Nothing has been sent. The owner reads it first.
 
+On 2026-11-28 the "Report a bug" form said support through it is unavailable for the product "Developer Tools > App
+Dashboard > Basic/Advanced Settings" and pointed to the Developer Community Forum. A forum post is **public**, so the
+business portfolio ID was taken out of the text. In the screenshot, hide the contact email, the other IDs and the account
+picture.
+
 ## Title
 
 App icon upload fails with error 1357032 in App settings > Basic
@@ -13,7 +18,7 @@ ineligible while the app icon (1024 x 1024) is missing.
 
 App name: Dalilacom
 App ID: 2541640469676064
-Business portfolio ID: 2931042627259797 (business verification: Verified)
+Business verification: Verified
 
 ## Steps to reproduce
 
