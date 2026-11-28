@@ -9,6 +9,12 @@ Dashboard > Basic/Advanced Settings" and pointed to the Developer Community Foru
 business portfolio ID was taken out of the text. In the screenshot, hide the contact email, the other IDs and the account
 picture.
 
+## Follow-up (not posted)
+
+On 2026-11-28 the same file on another app of the same account (Dalilacom Responder, in development) gave the same result:
+the settings save request showed no error, and the image upload answered with error 1357032. This could be added to the
+forum thread as a comment, after the owner approves it.
+
 ## Title
 
 App icon upload fails with error 1357032 in App settings > Basic
