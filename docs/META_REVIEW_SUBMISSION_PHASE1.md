@@ -8,7 +8,7 @@ Owner's decisions (2026-11-28): Facebook first, Instagram afterwards. This submi
 business management: blocks 1 to 7 below. `public_profile` is granted automatically. A business owner's login dialog asks
 for these seven permissions (`metaScopes()` in `src/services/metaOAuth.service.ts`); only an admin is also asked for the
 Instagram ones. Publishing posts is not requested. The three Instagram permissions were added to the app on 2026-11-28 and
-are still listed in the dashboard draft: take them out of the submission (not out of the app) before pressing Submit.
+then taken out of the submission draft the same day; they stay in the app, ready for testing.
 
 `business_management` is used only to list the Pages owned by the business portfolios the person manages
 (`businessPages()`), because Facebook can leave those Pages out of the normal Page list.
@@ -124,7 +124,7 @@ The exact list of providers, their countries and any retention period are not co
 
 ## Still needed before pressing Submit
 
-- [ ] The three Instagram permissions removed from the submission draft.
+- [x] The three Instagram permissions removed from the submission draft (2026-11-28).
 - [ ] A test Page that is owned by a business portfolio, to show business_management.
 - [ ] Comment replies and a portfolio-owned Page tested on the live site (so far only automated tests with a fake Facebook).
 - [ ] The live site works with its database again (`/categories` answered 500 on 2026-11-28).
