@@ -99,6 +99,7 @@ describe("Facebook Login: starting the flow", () => {
     expect(res.body.scopes).toContain("pages_manage_metadata");
     expect(res.body.scopes).toContain("pages_messaging");
     expect(res.body.scopes).toContain("business_management");
+    expect(res.body.scopes).toEqual(expect.arrayContaining(["instagram_basic", "instagram_manage_messages", "instagram_manage_comments"]));
     expect(res.body.deepLink.startsWith("dalilacom://responder/meta")).toBe(true);
   });
 

@@ -80,13 +80,19 @@ const COMMENT_SCOPES = ["pages_read_engagement", "pages_manage_engagement", "pag
  */
 const BUSINESS_SCOPE = "business_management";
 
+/**
+ * Instagram through the same Facebook login: read the account linked to the Page, and answer its direct messages and
+ * comments. Added to the Meta app on 2026-11-28 and part of the same App Review.
+ */
+const INSTAGRAM_SCOPES = ["instagram_basic", "instagram_manage_messages", "instagram_manage_comments"];
+
 export function metaScopes(role?: string): string[] {
   const override = process.env.META_OAUTH_SCOPES?.split(/[,\s]+/).filter(Boolean);
   // Facebook Login for Business only lets us read a granted Page (and its token) with pages_read_engagement, so every link
   // asks for it, even when META_OAUTH_SCOPES is set. (It is part of the App Review request anyway: comments need it.)
   // Replying to comments needs the other two comment permissions as well, so they are always asked for too.
   const base = override && override.length > 0 ? override : DEFAULT_SCOPES;
-  return [...new Set([...base, ...COMMENT_SCOPES, BUSINESS_SCOPE])];
+  return [...new Set([...base, ...COMMENT_SCOPES, BUSINESS_SCOPE, ...INSTAGRAM_SCOPES])];
 }
 
 /** Where the browser sends the merchant back to at the end. The Android app registers this scheme. */
