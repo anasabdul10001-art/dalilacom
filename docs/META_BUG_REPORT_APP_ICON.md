@@ -1,6 +1,8 @@
 # Meta bug report: the app icon cannot be saved
 
-Draft. Nothing has been sent. The owner reads it first.
+Published on the Developer Community Forum on 2026-11-28, with the owner's approval and without attachments:
+https://developers.facebook.com/community/threads/1468479281309299/
+The forum replaced the error number in the title with "[...]"; the body keeps it. The text below is the one prepared.
 
 On 2026-11-28 the "Report a bug" form said support through it is unavailable for the product "Developer Tools > App
 Dashboard > Basic/Advanced Settings" and pointed to the Developer Community Forum. A forum post is **public**, so the
