@@ -19,6 +19,8 @@ const PAGE_TOKEN = "EAAB" + "y".repeat(40);
 
 /** Pages the fake Graph API reports for /me/accounts; each test picks what it needs. */
 let pagesForAccounts: any[] = [];
+/** Pages owned by the person's one business portfolio; null means they manage no portfolio. */
+let pagesForBusiness: any[] | null = null;
 const calls: { url: string; method: string; headers: Record<string, string>; body: any }[] = [];
 
 const fetchStub = vi.fn(async (url: string, init?: any) => {
@@ -33,6 +35,12 @@ const fetchStub = vi.fn(async (url: string, init?: any) => {
   }
   if (u.pathname.endsWith("/me/accounts")) {
     return new Response(JSON.stringify({ data: pagesForAccounts }));
+  }
+  if (u.pathname.endsWith("/me/businesses")) {
+    return new Response(JSON.stringify({ data: pagesForBusiness ? [{ id: "555000111" }] : [] }));
+  }
+  if (u.pathname.endsWith("/555000111/owned_pages")) {
+    return new Response(JSON.stringify({ data: pagesForBusiness }));
   }
   if (init?.method === "POST") return new Response(JSON.stringify({ success: true }));
   const id = u.pathname.split("/").filter(Boolean).pop();
@@ -90,6 +98,7 @@ describe("Facebook Login: starting the flow", () => {
     expect(res.body.redirectUri).toBe("http://localhost:4000/responder/meta/oauth/callback");
     expect(res.body.scopes).toContain("pages_manage_metadata");
     expect(res.body.scopes).toContain("pages_messaging");
+    expect(res.body.scopes).toContain("business_management");
     expect(res.body.deepLink.startsWith("dalilacom://responder/meta")).toBe(true);
   });
 
@@ -246,6 +255,22 @@ describe("Facebook Login: the callback", () => {
     // The single-use session is spent, so the callback URL cannot be replayed.
     const sessions = await prisma.metaOAuthSession.findMany({ where: { userId } });
     expect(sessions.every((s) => s.consumedAt !== null)).toBe(true);
+  });
+
+  it("connects a Page that only the business portfolio lists", async () => {
+    const portfolioPage = String(Date.now() + 11).slice(-10);
+    pagesForAccounts = [];
+    pagesForBusiness = [{ id: portfolioPage, name: "صفحة الحافظة", access_token: PAGE_TOKEN }];
+    try {
+      const shop = await activatedMerchant("portfoliomerchant");
+      const { state } = await startState(shop.bearer);
+      const res = await request(app).get("/responder/meta/oauth/callback").query({ state, code: "portfolio" });
+      expect(res.status).toBe(200);
+      expect(res.text).toContain("صفحة الحافظة");
+      expect(await prisma.channelConnection.count({ where: { userId: shop.userId, externalAccountId: portfolioPage } })).toBe(1);
+    } finally {
+      pagesForBusiness = null;
+    }
   });
 
   it("refuses to connect the same Page twice", async () => {

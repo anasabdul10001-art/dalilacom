@@ -74,13 +74,19 @@ export function metaRedirectUri(): string {
  */
 const COMMENT_SCOPES = ["pages_read_engagement", "pages_manage_engagement", "pages_read_user_content"];
 
+/**
+ * Pages that belong to a business portfolio: Facebook can leave them out of /me/accounts, so they are listed through the
+ * portfolio itself (businessPages below). Part of the first App Review together with the others (owner, 2026-11-28).
+ */
+const BUSINESS_SCOPE = "business_management";
+
 export function metaScopes(role?: string): string[] {
   const override = process.env.META_OAUTH_SCOPES?.split(/[,\s]+/).filter(Boolean);
   // Facebook Login for Business only lets us read a granted Page (and its token) with pages_read_engagement, so every link
   // asks for it, even when META_OAUTH_SCOPES is set. (It is part of the App Review request anyway: comments need it.)
   // Replying to comments needs the other two comment permissions as well, so they are always asked for too.
   const base = override && override.length > 0 ? override : DEFAULT_SCOPES;
-  return [...new Set([...base, ...COMMENT_SCOPES])];
+  return [...new Set([...base, ...COMMENT_SCOPES, BUSINESS_SCOPE])];
 }
 
 /** Where the browser sends the merchant back to at the end. The Android app registers this scheme. */
@@ -167,6 +173,28 @@ async function graphGet<T>(path: string, params: Record<string, string>): Promis
   return data as T;
 }
 
+const PAGE_FIELDS = "id,name,access_token,instagram_business_account{id,username}";
+
+/** The Pages owned by the business portfolios this person manages. Best effort: a refusal leaves the other lists as they are. */
+async function businessPages(userToken: string): Promise<any[]> {
+  const found: any[] = [];
+  try {
+    const businesses = await graphGet<{ data?: { id?: string }[] }>("me/businesses", { fields: "id", limit: "25", access_token: userToken });
+    for (const business of businesses.data ?? []) {
+      if (!business?.id) continue;
+      try {
+        const owned = await graphGet<{ data?: any[] }>(`${business.id}/owned_pages`, { fields: PAGE_FIELDS, limit: "100", access_token: userToken });
+        found.push(...(owned.data ?? []));
+      } catch (err) {
+        console.warn("[meta-oauth] portfolio Pages could not be listed:", business.id, err instanceof Error ? err.message : err);
+      }
+    }
+  } catch (err) {
+    console.warn("[meta-oauth] business portfolios could not be listed:", err instanceof Error ? err.message : err);
+  }
+  return found;
+}
+
 /**
  * code -> short-lived user token -> long-lived user token -> the Pages that token administers.
  * Page tokens obtained from a long-lived user token do not expire on their own, which is what makes
@@ -231,6 +259,13 @@ export async function exchangeCodeForPages(code: string): Promise<{ pages: MetaP
       diag = `scope lookup: ${err instanceof Error ? err.message : String(err)}`;
       console.warn("[meta-oauth] granular scope lookup failed:", err instanceof Error ? err.message : err);
     }
+  }
+  // Add the portfolio's Pages that are still missing, or that so far came without a token.
+  for (const page of await businessPages(userToken)) {
+    if (!page?.id) continue;
+    const at = all.findIndex((p) => String(p?.id) === String(page.id));
+    if (at === -1) all = [...all, page];
+    else if (!all[at].access_token && page.access_token) all[at] = page;
   }
   // A Page that Facebook lists without a token (typically one the person reaches only through a business portfolio, not
   // as a direct Page admin) cannot be connected; say so instead of silently dropping it.
