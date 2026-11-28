@@ -128,8 +128,9 @@ The exact list of providers, their countries and any retention period are not co
 - [ ] A test Page that is owned by a business portfolio, to show business_management.
 - [ ] Comment replies and a portfolio-owned Page tested on the live site (so far only automated tests with a fake Facebook).
 - [ ] The live site works with its database again (`/categories` answered 500 on 2026-11-28).
-- [ ] App icon (1024x1024) and category added in App settings, Basic. On 2026-11-28 they were the only fields the dashboard
-      reported missing; the URLs above, the OAuth redirect and the Messenger webhook were in place.
+- [ ] App icon (`brand-kit/logo/meta-app-icon-1024.png`) saved in App settings, Basic. The category was saved on
+      2026-11-28; saving the icon failed twice that day with "Something Went Wrong". The other required fields, the OAuth
+      redirect and the Messenger webhook were in place.
 - [ ] `META_APP_ID`, `META_APP_SECRET`, `META_VERIFY_TOKEN` set on the live server (the owner enters them).
 - [ ] `META_PUBLIC_ACCESS=true` on the live server for the whole review, so the reviewer's normal account can connect.
 - [ ] Reviewer account, Facebook test users and a test Page ready.
