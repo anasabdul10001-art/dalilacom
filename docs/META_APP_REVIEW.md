@@ -3,6 +3,8 @@
 Everything needed to submit the Responder app for review once Business Verification is approved.
 Written so it can be pasted into the Meta developer dashboard (App Review → Permissions and features).
 
+**Newer texts (2026-11-28):** `META_REVIEW_SUBMISSION_PHASE1.md`. The code now asks for six permissions, not three; read it first.
+
 ## Where things stand (updated 2026-11-02)
 
 Everything below was rebuilt under the owner's own business portfolio **Anas Abdulaziz** after the old portfolio was restricted.
