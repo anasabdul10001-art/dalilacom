@@ -1,5 +1,5 @@
 /** Version of the terms + privacy texts people accept (section 65). Bump it when the texts change materially. */
-export const TERMS_VERSION = "2026-10";
+export const TERMS_VERSION = "2026-11";
 
 /**
  * GDPR enforcement switch. Off: consent is recorded when a client sends it but nothing is refused, so apps that predate the
