@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="responder_templates_title">Fertige Regeln</string>
+    <string name="responder_templates_help">Wählen Sie Ihre Branche, prüfen Sie dann die Regel und passen Sie sie vor dem Speichern an.</string>
+    <string name="responder_template_use">Verwenden</string>
+    <string name="responder_applies_title">Die Regel gilt für</string>
+    <string name="responder_applies_all">Kommentare und Nachrichten</string>
+    <string name="responder_applies_comments">Nur Kommentare</string>
+    <string name="responder_applies_messages">Nur Nachrichten</string>
+    <string name="responder_private_reply">Private Nachricht an die kommentierende Person (Facebook und Instagram, optional)</string>
+    <string name="responder_buttons">Schnellantwort-Buttons unter einer Nachricht (optional, durch Kommas getrennt)</string>
+    <string name="responder_buttons_help">Höchstens drei Buttons mit je bis zu 20 Zeichen.</string>
+    <string name="responder_buttons_invalid">Verwenden Sie höchstens drei Buttons mit je bis zu 20 Zeichen</string>
+    <string name="responder_private_value">Private Nachricht: %1$s</string>
+    <string name="responder_buttons_value">Buttons: %1$s</string>
+    <string name="responder_hide_words">Wörter, die einen Kommentar ausblenden (durch Kommas getrennt)</string>
+    <string name="responder_hide_words_hint">Beispiel: Beleidigung, Werbelink</string>
+    <string name="responder_hide_words_help">Gilt für Kommentare auf Facebook und Instagram. Ein ausgeblendeter Kommentar wird nicht beantwortet.</string>
+    <string name="responder_reason_complaint">Beschwerde</string>
+    <string name="responder_reason_ai_unavailable">KI ist nicht verfügbar</string>
+    <string name="responder_reason_ai_plan">Erfordert einen Tarif mit KI</string>
+    <string name="responder_reason_ai_quota">Das KI-Kontingent ist aufgebraucht</string>
+    <string name="responder_reason_no_rule">Keine passende Regel</string>
+    <string name="responder_reason_no_plan">Kein aktiver Tarif</string>
+    <string name="responder_reason_disabled">Der Responder ist in den Einstellungen ausgeschaltet</string>
+    <string name="responder_reason_hidden">Kommentar ausgeblendet</string>
+    <string name="responder_reason_hide_failed">Der Kommentar konnte nicht ausgeblendet werden</string>
+    <string name="responder_reason_attachment">Bild, Sprachnachricht oder Anhang</string>
+    <string name="responder_reason_limit">Konto außerhalb des Tariflimits</string>
+    <string name="responder_reason_private_failed">Die private Nachricht konnte nicht gesendet werden</string>
+</resources>

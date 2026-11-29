@@ -32,8 +32,10 @@ class ResponderRepository(private val api: ApiService) {
     suspend fun purchasePlan(id: String, offerId: String? = null) = call(AppStrings.get(R.string.s_da0717d9)) { api.purchaseResponderPlan(id, ResponderPlanPurchaseDto(offerId)) }
     suspend fun activate() = call(AppStrings.get(R.string.s_da0717d9)) { api.activateResponder() }
     suspend fun renew() = call(AppStrings.get(R.string.s_daaa4ebe)) { api.renewResponder() }
-    suspend fun saveProfile(description: String, tone: String, fallbackMode: String, fallbackReply: String) =
-        call(AppStrings.get(R.string.s_98bd1e1e)) { api.saveResponderProfile(ProfileRequest(description, tone, fallbackMode, fallbackReply.ifBlank { null })) }
+    suspend fun saveProfile(description: String, tone: String, fallbackMode: String, fallbackReply: String, hideWords: List<String>) =
+        call(AppStrings.get(R.string.s_98bd1e1e)) { api.saveResponderProfile(ProfileRequest(description, tone, fallbackMode, fallbackReply.ifBlank { null }, hideWords)) }
+
+    suspend fun templates() = call(AppStrings.get(R.string.s_a3e249b8)) { api.getResponderTemplates() }
 
     suspend fun stats() = call(AppStrings.get(R.string.s_221bae78)) { api.getResponderStats() }
 

@@ -21,6 +21,7 @@ data class ResponderStatusDto(
     val fallbackMode: String = "OFF",
     val fallbackReply: String? = null,
     val activePlans: List<ResponderActivePlanDto> = emptyList(),
+    val hideWords: List<String> = emptyList(),
 )
 
 @Serializable
@@ -93,7 +94,7 @@ data class ConnectRequest(val channelId: String, val credentials: Map<String, St
 data class ToggleRequest(val isActive: Boolean)
 
 @Serializable
-data class ProfileRequest(val businessDescription: String, val tone: String, val fallbackMode: String? = null, val fallbackReply: String? = null)
+data class ProfileRequest(val businessDescription: String, val tone: String, val fallbackMode: String? = null, val fallbackReply: String? = null, val hideWords: List<String>? = null)
 
 @Serializable
 data class RuleDto(
@@ -106,7 +107,17 @@ data class RuleDto(
     val postIds: List<String> = emptyList(),
     val priority: Int = 0,
     val isActive: Boolean = true,
+    val appliesTo: String = "ALL",
+    val privateReply: String = "",
+    val buttons: List<String> = emptyList(),
 )
+
+/** Ready-made rules by kind of business, already in the app's language. */
+@kotlinx.serialization.Serializable
+data class RuleTemplateDto(val name: String, val keywords: List<String> = emptyList(), val reply: String, val privateReply: String = "")
+
+@kotlinx.serialization.Serializable
+data class RuleTemplateGroupDto(val key: String, val title: String, val rules: List<RuleTemplateDto> = emptyList())
 
 @Serializable
 data class CreateRuleRequest(
@@ -117,6 +128,10 @@ data class CreateRuleRequest(
     val aiInstructions: String,
     val postIds: List<String> = emptyList(),
     val priority: Int = 0,
+    // No defaults on purpose: the JSON settings may drop default values, and clearing a field must still be sent.
+    val appliesTo: String,
+    val privateReply: String,
+    val buttons: List<String>,
 )
 
 @Serializable
@@ -129,6 +144,7 @@ data class InboxItemDto(
     val reply: String? = null,
     val status: String,
     val reason: String? = null,
+    val privateReply: String? = null,
 )
 
 @Serializable

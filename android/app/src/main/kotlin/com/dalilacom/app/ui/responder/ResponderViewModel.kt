@@ -34,6 +34,7 @@ data class ResponderUiState(
     val connections: List<ConnectionDto> = emptyList(),
     val rules: List<RuleDto> = emptyList(),
     val inbox: List<InboxItemDto> = emptyList(),
+    val templates: List<com.dalilacom.app.data.network.RuleTemplateGroupDto> = emptyList(),
     val tab: Int = 0,
     val posts: List<PostDto> = emptyList(),
     val postsLoading: Boolean = false,
@@ -48,6 +49,9 @@ data class ResponderUiState(
     val metaPages: List<MetaPageDto> = emptyList(),
     val metaLoading: Boolean = false,
 )
+
+/** The parts of the rule form that only some messages use; [buttons] is the text as typed. */
+data class RuleExtras(val appliesTo: String = "ALL", val privateReply: String = "", val buttons: String = "")
 
 class ResponderViewModel(private val repository: ResponderRepository) : ViewModel() {
     private val _uiState = MutableStateFlow(ResponderUiState())
@@ -70,6 +74,7 @@ class ResponderViewModel(private val repository: ResponderRepository) : ViewMode
             val inbox = repository.inbox().getOrNull().orEmpty()
             val metaStatus = repository.metaStatus().getOrNull()
             val stats = repository.stats().getOrNull()
+            val templates = repository.templates().getOrNull().orEmpty()
             _uiState.update {
                 it.copy(
                     isLoading = false,
@@ -81,6 +86,7 @@ class ResponderViewModel(private val repository: ResponderRepository) : ViewMode
                     connections = connections,
                     rules = rules,
                     inbox = inbox,
+                    templates = templates,
                     metaStatus = metaStatus ?: it.metaStatus,
                 )
             }
@@ -122,8 +128,18 @@ class ResponderViewModel(private val repository: ResponderRepository) : ViewMode
         }
     }
 
-    fun saveProfile(description: String, tone: String, fallbackMode: String, fallbackReply: String) =
-        act(AppStrings.get(R.string.s_a1ec84ae)) { repository.saveProfile(description.trim(), tone.trim(), fallbackMode, fallbackReply.trim()) }
+    fun saveProfile(description: String, tone: String, fallbackMode: String, fallbackReply: String, hideWords: String) =
+        act(AppStrings.get(R.string.s_a1ec84ae)) { repository.saveProfile(description.trim(), tone.trim(), fallbackMode, fallbackReply.trim(), splitList(hideWords)) }
+
+    private fun splitList(text: String) = text.split(",", AppStrings.get(R.string.s_2e1a34c3), "\n").map { it.trim() }.filter { it.isNotEmpty() }
+
+    /** The server refuses more than three buttons or a title over 20 characters: say so before sending. */
+    private fun buttonsOrError(text: String): List<String>? {
+        val buttons = splitList(text)
+        if (buttons.size <= 3 && buttons.all { it.length <= 20 }) return buttons
+        _uiState.update { it.copy(error = AppStrings.get(R.string.responder_buttons_invalid), info = null) }
+        return null
+    }
 
     fun connect(channelId: String, credentials: Map<String, String>) =
         act(AppStrings.get(R.string.s_0224de46)) { repository.connect(channelId, credentials) }
@@ -132,29 +148,31 @@ class ResponderViewModel(private val repository: ResponderRepository) : ViewMode
 
     fun toggleConnection(id: String, active: Boolean) = act(null) { repository.toggleConnection(id, active) }
 
-    fun addRule(name: String, keywords: String, mode: String, replyTemplate: String, aiInstructions: String, priority: Int = 0) {
+    fun addRule(name: String, keywords: String, mode: String, replyTemplate: String, aiInstructions: String, priority: Int, extras: RuleExtras, onDone: () -> Unit) {
         val list = keywords.split(",", AppStrings.get(R.string.s_2e1a34c3)).map { it.trim() }.filter { it.isNotEmpty() }
         if (name.isBlank() || list.isEmpty()) {
             _uiState.update { it.copy(error = AppStrings.get(R.string.s_56be3fdb), info = null) }
             return
         }
+        val buttons = buttonsOrError(extras.buttons) ?: return
         val postIds = _uiState.value.selectedPostIds.toList()
         act(AppStrings.get(R.string.s_14737605)) {
-            repository.createRule(CreateRuleRequest(name.trim(), list, mode, replyTemplate.trim(), aiInstructions.trim(), postIds, priority))
-                .also { if (it.isSuccess) clearPostPicker() }
+            repository.createRule(CreateRuleRequest(name.trim(), list, mode, replyTemplate.trim(), aiInstructions.trim(), postIds, priority, extras.appliesTo, extras.privateReply.trim(), buttons))
+                .also { if (it.isSuccess) { clearPostPicker(); onDone() } }
         }
     }
 
     /** Saves changes to an existing rule; the form that creates a rule is reused for this. */
-    fun updateRule(id: String, name: String, keywords: String, mode: String, replyTemplate: String, aiInstructions: String, priority: Int = 0, onDone: () -> Unit) {
+    fun updateRule(id: String, name: String, keywords: String, mode: String, replyTemplate: String, aiInstructions: String, priority: Int, extras: RuleExtras, onDone: () -> Unit) {
         val list = keywords.split(",", AppStrings.get(R.string.s_2e1a34c3)).map { it.trim() }.filter { it.isNotEmpty() }
         if (name.isBlank() || list.isEmpty()) {
             _uiState.update { it.copy(error = AppStrings.get(R.string.s_56be3fdb), info = null) }
             return
         }
+        val buttons = buttonsOrError(extras.buttons) ?: return
         val postIds = _uiState.value.selectedPostIds.toList()
         act(AppStrings.get(R.string.s_14737605)) {
-            repository.updateRule(id, CreateRuleRequest(name.trim(), list, mode, replyTemplate.trim(), aiInstructions.trim(), postIds, priority))
+            repository.updateRule(id, CreateRuleRequest(name.trim(), list, mode, replyTemplate.trim(), aiInstructions.trim(), postIds, priority, extras.appliesTo, extras.privateReply.trim(), buttons))
                 .also { if (it.isSuccess) { clearPostPicker(); onDone() } }
         }
     }

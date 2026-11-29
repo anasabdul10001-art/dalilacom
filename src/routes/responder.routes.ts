@@ -11,8 +11,9 @@ import { decryptJson, encryptJson } from "../services/crypto.service";
 import { drivers } from "../services/channels";
 import { getSettings } from "../services/settings.service";
 import { InsufficientBalanceError } from "../services/wallet.service";
-import { activate, AlreadyRunningError, getActiveResponderEntitlements, getSubscription, maybeNotifyEnding, pay, purchaseResponderPlan, RESPONDER_PLAN_SERVICE, ResponderPlanNotFoundError, ResponderPlanPriceUnsetError, ResponderTrialUnavailableError, sendThroughConnection, startResponderTrial } from "../services/responder.service";
+import { activate, AlreadyRunningError, connectionLimit, getActiveResponderEntitlements, getSubscription, maybeNotifyEnding, pay, purchaseResponderPlan, RESPONDER_PLAN_SERVICE, ResponderPlanNotFoundError, ResponderPlanPriceUnsetError, ResponderTrialUnavailableError, sendThroughConnection, startResponderTrial } from "../services/responder.service";
 import { getCatalog } from "../services/plan.service";
+import { RESPONDER_TEMPLATES } from "../data/responderTemplates";
 import { metaOAuthRouter } from "./metaOAuth.routes";
 import { isMetaDriver, META_NOT_OPEN_MESSAGE, metaOpenFor } from "../lib/metaAccess";
 
@@ -70,7 +71,10 @@ responderRouter.get("/status", requireAuth, route(async (req, res) => {
     creditName: settings.creditName,
     balance: wallet?.balance ?? 0,
     aiRepliesUsed: sub.aiRepliesUsed,
-    aiReplyLimit: settings.responder.monthlyAiReplyLimit,
+    // The quota that really applies is the plan's own, not the global default.
+    aiReplyLimit: Math.max(0, ...entitlements.filter((e) => e.plan.includesAi).map((e) => e.plan.aiReplyLimit)),
+    maxConnections: connectionLimit(entitlements),
+    hideWords: sub.hideWords,
     businessDescription: sub.businessDescription,
     tone: sub.tone,
     fallbackMode: sub.fallbackMode,
@@ -84,15 +88,18 @@ responderRouter.get("/plans", requireAuth, route(async (req, res) => {
   const catalog = await getCatalog(account?.countryCode ?? null, resolveLanguage(req));
   const plans = catalog.services.find((service) => service.service === RESPONDER_PLAN_SERVICE)?.plans ?? [];
   const [planDetails, existingTrials] = await Promise.all([
-    prisma.servicePlan.findMany({ where: { id: { in: plans.map((plan) => plan.id) } }, select: { id: true, includesAi: true, aiReplyLimit: true, removesBadge: true } }),
+    prisma.servicePlan.findMany({ where: { id: { in: plans.map((plan) => plan.id) } }, select: { id: true, includesAi: true, aiReplyLimit: true, removesBadge: true, maxConnections: true } }),
     prisma.responderEntitlement.findMany({ where: { userId: req.user!.id, planId: { in: plans.map((plan) => plan.id) } }, select: { planId: true } }),
   ]);
   const detailsById = new Map(planDetails.map((plan) => [plan.id, plan]));
   const usedTrials = new Set(existingTrials.map((entitlement) => entitlement.planId));
   const offers = await prisma.planOffer.findMany({ where: { planId: { in: plans.map((plan) => plan.id) }, isActive: true, AND: [{ OR: [{ startsAt: null }, { startsAt: { lte: new Date() } }] }, { OR: [{ endsAt: null }, { endsAt: { gt: new Date() } }] }] } });
+  // Card payment is offered only when the server really has Stripe set up.
+  const cardPayment = Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET && process.env.PUBLIC_APP_URL);
   res.json(plans.map((plan) => ({
     ...plan,
     ...detailsById.get(plan.id),
+    cardPayment: cardPayment && plan.cashAmountCents > 0,
     trialAvailable: plan.trialDays > 0 && !usedTrials.has(plan.id),
     offers: offers.filter((offer) => offer.planId === plan.id),
   })));
@@ -163,6 +170,7 @@ const profileSchema = z.object({
   tone: z.string().max(200).optional(),
   fallbackMode: z.enum(["OFF", "AI", "TEMPLATE"]).optional(),
   fallbackReply: z.string().max(1000).optional(),
+  hideWords: z.array(z.string().trim().min(1).max(60)).max(100).optional(),
   enabled: z.boolean().optional(),
 });
 
@@ -176,7 +184,7 @@ responderRouter.patch("/profile", requireAuth, route(async (req, res) => {
   const reply = merged.fallbackReply ?? current.fallbackReply;
   if (mode === "TEMPLATE" && !reply?.trim()) return sendError(res, 400, "BAD_REQUEST", "اكتب نص الرد الاحتياطي");
   const sub = await prisma.responderSubscription.update({ where: { userId: req.user!.id }, data: merged });
-  res.json({ businessDescription: sub.businessDescription, tone: sub.tone, fallbackMode: sub.fallbackMode, fallbackReply: sub.fallbackReply, enabled: sub.enabled });
+  res.json({ businessDescription: sub.businessDescription, tone: sub.tone, fallbackMode: sub.fallbackMode, fallbackReply: sub.fallbackReply, hideWords: sub.hideWords, enabled: sub.enabled });
 }));
 
 // The last 30 days at a glance: what was answered, what waits for a person, what failed.
@@ -242,6 +250,11 @@ responderRouter.post("/connections", requireAuth, route(async (req, res) => {
   const channel = await prisma.socialChannel.findUnique({ where: { id: parsed.data.channelId } });
   if (!channel || !channel.isEnabled) return sendError(res, 404, "NOT_FOUND", "القناة غير متاحة");
   if (isMetaDriver(channel.driver) && !metaOpenFor(req.user!.role)) return sendError(res, 403, "META_NOT_OPEN", META_NOT_OPEN_MESSAGE);
+
+  const limit = connectionLimit(await getActiveResponderEntitlements(req.user!.id));
+  if (limit !== null && (await prisma.channelConnection.count({ where: { userId: req.user!.id, channel: { driver: channel.driver } } })) >= limit) {
+    return sendError(res, 409, "PLAN_CONNECTION_LIMIT", "وصلت إلى حد باقتك من الحسابات المربوطة من هذا النوع. احذف حساباً أو اختر باقة أكبر", { limit });
+  }
 
   const driver = drivers[channel.driver];
   const invalid = driver.validateCredentials(parsed.data.credentials);
@@ -328,6 +341,26 @@ responderRouter.get("/connections/:id/posts", requireAuth, route(async (req, res
   }
 }));
 
+/* ---------------- ready-made rules ---------------- */
+
+// In the reader's language: the owner edits them and they become the replies customers get.
+responderRouter.get("/templates", requireAuth, route(async (req, res) => {
+  const lang = resolveLanguage(req);
+  const say = (text: string) => translateText(text, lang);
+  res.json(
+    RESPONDER_TEMPLATES.map((group) => ({
+      key: group.key,
+      title: say(group.title),
+      rules: group.rules.map((r) => ({
+        name: say(r.name),
+        keywords: say(r.keywords).split(/[,،]/).map((k) => k.trim()).filter(Boolean),
+        reply: say(r.reply),
+        privateReply: r.privateReply ? say(r.privateReply) : "",
+      })),
+    })),
+  );
+}));
+
 /* ---------------- rules ---------------- */
 
 const ruleSchema = z.object({
@@ -338,6 +371,10 @@ const ruleSchema = z.object({
   aiInstructions: z.string().max(1000).default(""),
   channelId: z.string().uuid().nullable().optional(),
   postIds: z.array(z.string().min(1).max(100)).max(30).default([]),
+  appliesTo: z.enum(["ALL", "COMMENT", "MESSAGE"]).default("ALL"),
+  privateReply: z.string().max(1000).default(""),
+  // Messenger and Instagram cut a button's title at 20 characters.
+  buttons: z.array(z.string().trim().min(1).max(20)).max(3).default([]),
   priority: z.number().int().min(-1000).max(1000).default(0),
   isActive: z.boolean().default(true),
 });
@@ -349,7 +386,7 @@ responderRouter.get("/rules", requireAuth, route(async (req, res) => {
 responderRouter.post("/rules", requireAuth, route(async (req, res) => {
   const parsed = ruleSchema.safeParse(req.body);
   if (!parsed.success) return sendValidationError(res, parsed.error);
-  if (parsed.data.mode === "FIXED" && !parsed.data.replyTemplate.trim()) {
+  if (parsed.data.mode === "FIXED" && !parsed.data.replyTemplate.trim() && !parsed.data.privateReply.trim()) {
     return sendError(res, 400, "BAD_REQUEST", "اكتب نص الرد الثابت");
   }
   if ((await prisma.responderRule.count({ where: { userId: req.user!.id } })) >= 50) {
@@ -367,6 +404,10 @@ responderRouter.patch("/rules/:id", requireAuth, route(async (req, res) => {
     replyTemplate: z.string().max(1000).optional(),
     aiInstructions: z.string().max(1000).optional(),
     postIds: z.array(z.string().min(1).max(100)).max(30).optional(),
+    appliesTo: z.enum(["ALL", "COMMENT", "MESSAGE"]).optional(),
+    privateReply: z.string().max(1000).optional(),
+    buttons: z.array(z.string().trim().min(1).max(20)).max(3).optional(),
+    priority: z.number().int().min(-1000).max(1000).optional(),
     isActive: z.boolean().optional(),
   }).safeParse(req.body);
   if (!parsed.success) return sendValidationError(res, parsed.error);

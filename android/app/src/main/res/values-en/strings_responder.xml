@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="responder_templates_title">Ready-made rules</string>
+    <string name="responder_templates_help">Choose your kind of business, then read the rule and edit it before saving.</string>
+    <string name="responder_template_use">Use</string>
+    <string name="responder_applies_title">The rule applies to</string>
+    <string name="responder_applies_all">Comments and messages</string>
+    <string name="responder_applies_comments">Comments only</string>
+    <string name="responder_applies_messages">Messages only</string>
+    <string name="responder_private_reply">Private message to the commenter (Facebook and Instagram, optional)</string>
+    <string name="responder_buttons">Quick-reply buttons under a message (optional, comma-separated)</string>
+    <string name="responder_buttons_help">Up to three buttons, each up to 20 characters.</string>
+    <string name="responder_buttons_invalid">Use up to three buttons, each up to 20 characters</string>
+    <string name="responder_private_value">Private message: %1$s</string>
+    <string name="responder_buttons_value">Buttons: %1$s</string>
+    <string name="responder_hide_words">Words that hide a comment (comma-separated)</string>
+    <string name="responder_hide_words_hint">Example: insult, ad link</string>
+    <string name="responder_hide_words_help">Works on Facebook and Instagram comments. A hidden comment is not answered.</string>
+    <string name="responder_reason_complaint">Complaint</string>
+    <string name="responder_reason_ai_unavailable">AI is unavailable</string>
+    <string name="responder_reason_ai_plan">Needs a plan with AI</string>
+    <string name="responder_reason_ai_quota">The AI quota is used up</string>
+    <string name="responder_reason_no_rule">No matching rule</string>
+    <string name="responder_reason_no_plan">No active plan</string>
+    <string name="responder_reason_disabled">The responder is switched off in settings</string>
+    <string name="responder_reason_hidden">Comment hidden</string>
+    <string name="responder_reason_hide_failed">Could not hide the comment</string>
+    <string name="responder_reason_attachment">Picture, voice note or attachment</string>
+    <string name="responder_reason_limit">Account beyond the plan limit</string>
+    <string name="responder_reason_private_failed">The private message could not be sent</string>
+</resources>

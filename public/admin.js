@@ -1822,6 +1822,12 @@ function planCardHtml(p) {
       ${isMerchant ? `<div><label>حد الرسائل الجماعية بالشهر</label><input placeholder="مثال: 10" id="pl-broadcast-${p.id}" value="${p.monthlyBroadcastLimit ?? ''}" /></div>` : ''}
       ${isResponder ? `<div><label>عدد المنشورات المجدولة بالشهر (فارغ = بدون نشر)</label><input placeholder="مثال: 10" id="pl-posts-${p.id}" value="${p.monthlyPostLimit ?? ''}" /></div>` : ''}
     </div>
+    ${isResponder ? `<div class="row">
+      <div style="flex:0 0 auto"><label>فيها ذكاء اصطناعي</label><input type="checkbox" id="pl-ai-${p.id}" style="width:auto" ${p.includesAi ? 'checked' : ''} /></div>
+      <div><label>عدد ردود الذكاء بالشهر</label><input placeholder="مثال: 1000" id="pl-ailimit-${p.id}" value="${p.aiReplyLimit || 0}" /></div>
+      <div style="flex:0 0 auto"><label>بدون سطر دليلكم تحت الرد</label><input type="checkbox" id="pl-nobadge-${p.id}" style="width:auto" ${p.removesBadge ? 'checked' : ''} /></div>
+      <div><label>عدد الحسابات المربوطة من كل نوع (فارغ = بلا حد)</label><input placeholder="مثال: 1" id="pl-maxconn-${p.id}" value="${p.maxConnections ?? ''}" /></div>
+    </div>` : ''}
     <div class="row">
       <div><label>السعر (بالعملة)</label><input placeholder="مثال: 9.99" id="pl-price-${p.id}" value="${money(p.priceCents)}" /></div>
       <div><label>العملة</label><input placeholder="مثال: EUR" id="pl-currency-${p.id}" maxlength="3" value="${escHtml(p.currency)}" /></div>
@@ -1967,6 +1973,14 @@ async function savePlanFull(id) {
     const rawPosts = get('posts').value.trim();
     body.monthlyPostLimit = rawPosts === '' ? null : parseNonNegInt(rawPosts, 'عدد المنشورات بالشهر');
     if (rawPosts !== '' && body.monthlyPostLimit === null) return;
+    body.includesAi = get('ai').checked;
+    body.removesBadge = get('nobadge').checked;
+    body.aiReplyLimit = parseNonNegInt(get('ailimit').value.trim() || '0', 'عدد ردود الذكاء');
+    if (body.aiReplyLimit === null) return;
+    if (body.includesAi && body.aiReplyLimit === 0) { alert('باقة فيها ذكاء اصطناعي بدها عدد ردود أكبر من صفر'); return; }
+    const rawMax = get('maxconn').value.trim();
+    body.maxConnections = rawMax === '' ? null : parseNonNegInt(rawMax, 'عدد الحسابات المربوطة');
+    if (rawMax !== '' && !body.maxConnections) { alert('عدد الحسابات المربوطة يا فارغ يا 1 وما فوق'); return; }
   }
   const saved = await api('PATCH', '/plans/' + id, body);
   if (!saved.ok) { alert(errText(saved.data, 'تعذّر الحفظ')); return; }

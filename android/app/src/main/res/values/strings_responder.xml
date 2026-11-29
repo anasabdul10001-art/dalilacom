@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="responder_templates_title">قوالب جاهزة</string>
+    <string name="responder_templates_help">اختر نوع نشاطك، ثم راجع القاعدة وعدّلها قبل حفظها.</string>
+    <string name="responder_template_use">استخدام</string>
+    <string name="responder_applies_title">تعمل القاعدة على</string>
+    <string name="responder_applies_all">التعليقات والرسائل</string>
+    <string name="responder_applies_comments">التعليقات فقط</string>
+    <string name="responder_applies_messages">الرسائل فقط</string>
+    <string name="responder_private_reply">رسالة خاصة لصاحب التعليق (فيسبوك وإنستغرام، اختياري)</string>
+    <string name="responder_buttons">أزرار رد سريع تحت الرسالة (اختياري، افصل بينها بفاصلة)</string>
+    <string name="responder_buttons_help">ثلاثة أزرار على الأكثر، ولا يزيد نص الزر على 20 حرفًا.</string>
+    <string name="responder_buttons_invalid">الأزرار ثلاثة على الأكثر، ولا يزيد نص الزر على 20 حرفًا</string>
+    <string name="responder_private_value">رسالة خاصة: %1$s</string>
+    <string name="responder_buttons_value">الأزرار: %1$s</string>
+    <string name="responder_hide_words">كلمات تُخفي التعليق (افصل بينها بفاصلة)</string>
+    <string name="responder_hide_words_hint">مثال: شتيمة، رابط إعلاني</string>
+    <string name="responder_hide_words_help">يعمل على تعليقات فيسبوك وإنستغرام. التعليق المخفي لا يُردّ عليه.</string>
+    <string name="responder_reason_complaint">شكوى</string>
+    <string name="responder_reason_ai_unavailable">الذكاء الاصطناعي غير متاح</string>
+    <string name="responder_reason_ai_plan">تحتاج إلى خطة فيها ذكاء اصطناعي</string>
+    <string name="responder_reason_ai_quota">انتهت حصة الذكاء الاصطناعي</string>
+    <string name="responder_reason_no_rule">لا توجد قاعدة مطابقة</string>
+    <string name="responder_reason_no_plan">لا توجد خطة فعّالة</string>
+    <string name="responder_reason_disabled">المجيب متوقف من الإعدادات</string>
+    <string name="responder_reason_hidden">تعليق مخفي</string>
+    <string name="responder_reason_hide_failed">تعذّر إخفاء التعليق</string>
+    <string name="responder_reason_attachment">صورة أو صوت أو مرفق</string>
+    <string name="responder_reason_limit">حساب خارج حد الباقة</string>
+    <string name="responder_reason_private_failed">تعذّر إرسال الرسالة الخاصة</string>
+</resources>

@@ -773,6 +773,9 @@ interface ApiService {
     @GET("responder/connections/{id}/posts")
     suspend fun getConnectionPosts(@Path("id") id: String): Response<List<PostDto>>
 
+    @GET("responder/templates")
+    suspend fun getResponderTemplates(): Response<List<RuleTemplateGroupDto>>
+
     @GET("responder/rules")
     suspend fun getResponderRules(): Response<List<RuleDto>>
 

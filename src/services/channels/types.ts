@@ -7,7 +7,12 @@ export interface IncomingMessage {
   postId?: string;
   /** The platform's id for this message/comment, used to ignore webhook redeliveries. */
   externalId?: string;
+  /** A picture, voice note, sticker... with no text: it waits for a person instead of being answered by rules. */
+  unsupported?: boolean;
 }
+
+/** What [text] holds for a message that has no text of its own. */
+export const UNSUPPORTED_TEXT = "[مرفق بلا نص]";
 
 export interface PostSummary {
   id: string;
@@ -20,7 +25,12 @@ export interface PostSummary {
 export interface ChannelDriverImpl {
   /** Turns a raw webhook request into a message (null = nothing to answer, e.g. an edit or a non-text update). */
   parseIncoming(body: any, headers: Record<string, string | string[] | undefined>, ctx: DriverContext): IncomingMessage | null;
-  sendReply(text: string, conversationRef: string, ctx: DriverContext): Promise<void>;
+  /** [buttons] are quick-reply suggestions under a direct message; a platform without them ignores them. */
+  sendReply(text: string, conversationRef: string, ctx: DriverContext, buttons?: string[]): Promise<void>;
+  /** A private message to whoever wrote a comment (Facebook/Instagram allow one, within 7 days of the comment). */
+  sendPrivateReply?(text: string, conversationRef: string, ctx: DriverContext): Promise<void>;
+  /** Hides a comment from the public. */
+  hideComment?(conversationRef: string, ctx: DriverContext): Promise<void>;
   /** Called when a user connects: registers the webhook with the platform where needed. */
   register?(ctx: DriverContext): Promise<{ externalAccountId?: string; accountName?: string }>;
   /** Validates the credentials a user must supply, or returns an error message. */

@@ -63,7 +63,8 @@ billingRouter.post("/checkout", requireAuth, route(async (req, res) => {
   const params = new URLSearchParams();
   params.set("mode", "subscription");
   params.set("payment_method_types[0]", "card");
-  params.set("payment_method_types[1]", "sepa_debit");
+  // SEPA debit exists in euros only: asking for it with another currency makes Stripe refuse the whole session.
+  if (priced.currency.toUpperCase() === "EUR") params.set("payment_method_types[1]", "sepa_debit");
   params.set("client_reference_id", sub.id);
   params.set("line_items[0][quantity]", "1");
   params.set("line_items[0][price_data][currency]", priced.currency.toLowerCase());
@@ -96,7 +97,7 @@ billingRouter.post("/trial", requireAuth, route(async (req, res) => {
   const endsAt = new Date(Date.now() + priced.plan.trialDays * DAY);
   await prisma.$transaction(async tx => {
     await tx.platformSubscription.create({ data: { userId: req.user!.id, planId: priced.plan.id, provider: "TRIAL", status: "ACTIVE", amountCents: 0, currency: priced.currency, currentPeriodEnd: endsAt } });
-    await activatePlan(tx, req.user!.id, priced.plan.id, priced.plan.service, endsAt);
+    await activatePlan(tx, req.user!.id, priced.plan.id, priced.plan.service, endsAt, "TRIAL");
   });
   res.status(201).json({ ok: true, endsAt });
 }));
@@ -149,8 +150,9 @@ function verifyStripe(rawBody: Buffer, header: string | undefined, secret: strin
   return signatures.some(value => { try { const got = Buffer.from(value, "hex"); return got.length === expected.length && timingSafeEqual(got, expected); } catch { return false; } });
 }
 
-async function deactivatePlan(tx: Prisma.TransactionClient, userId: string, service: ServiceKind) {
+async function deactivatePlan(tx: Prisma.TransactionClient, userId: string, service: ServiceKind, planId: string) {
   const now = new Date();
+  if (service === "RESPONDER_BASIC") await tx.responderEntitlement.updateMany({ where: { userId, planId, status: { in: ["ACTIVE", "TRIAL"] } }, data: { status: "EXPIRED", periodEnd: now } });
   if (service === "MEMBERSHIP") await tx.membership.updateMany({ where: { userId, status: "ACTIVE" }, data: { endDate: now } });
   if (service === "RESPONDER_CUSTOMER" || service === "RESPONDER_MERCHANT") await tx.responderSubscription.updateMany({ where: { userId, status: "ACTIVE" }, data: { status: "EXPIRED", periodEnd: now } });
   if (service === "MERCHANT_ACCOUNT") {
@@ -200,7 +202,7 @@ billingRouter.post("/webhook/stripe", route(async (req, res) => {
     const sub = externalId ? await prisma.platformSubscription.findFirst({ where: { providerSubscriptionId: externalId } }) : null;
     if (sub) await prisma.$transaction(async tx => {
       await tx.platformSubscription.update({ where: { id: sub.id }, data: { status: "CANCELLED", currentPeriodEnd: new Date() } });
-      await deactivatePlan(tx, sub.userId, (await tx.servicePlan.findUniqueOrThrow({ where: { id: sub.planId } })).service);
+      await deactivatePlan(tx, sub.userId, (await tx.servicePlan.findUniqueOrThrow({ where: { id: sub.planId } })).service, sub.planId);
     });
   }
   res.json({ received: true });
@@ -250,7 +252,7 @@ billingRouter.post("/webhook/paypal", route(async (req, res) => {
   } else if (sub && ["BILLING.SUBSCRIPTION.CANCELLED", "BILLING.SUBSCRIPTION.EXPIRED"].includes(event.event_type || "")) {
     await prisma.$transaction(async tx => {
       await tx.platformSubscription.update({ where: { id: sub.id }, data: { status: "CANCELLED", currentPeriodEnd: new Date() } });
-      await deactivatePlan(tx, sub.userId, sub.plan.service);
+      await deactivatePlan(tx, sub.userId, sub.plan.service, sub.planId);
     });
   }
   res.json({ received: true });

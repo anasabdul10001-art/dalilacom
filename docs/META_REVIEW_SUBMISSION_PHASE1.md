@@ -39,7 +39,9 @@ unsubscribe the Page. We do not change any Page settings.
 
 We use pages_messaging to receive the messages customers send to the connected Page and to send the reply in the same
 Messenger conversation. The reply comes from a rule the owner wrote, from the AI fallback the owner turned on, or from the
-owner typing in our inbox. We reply only to people who wrote to the Page first. We do not send promotional or bulk messages.
+owner typing in our inbox. When the owner adds a private message to a rule, we also send that one private reply to a person
+who commented on the Page's post, as a reply to that comment. We reply only to people who wrote or commented first. We do
+not send promotional or bulk messages.
 
 ### 4. pages_read_engagement
 
@@ -57,7 +59,8 @@ to answer them.
 ### 6. pages_manage_engagement
 
 We use pages_manage_engagement to publish the Page's reply under a customer's comment, using the rule the owner wrote or the
-AI fallback the owner turned on. We do not like, delete or hide comments, and we do not comment on other Pages.
+AI fallback the owner turned on. We also use it to hide a comment that contains one of the words the owner listed for
+hiding. We do not like or delete comments, and we do not comment on other Pages.
 
 ### 7. business_management
 
@@ -159,4 +162,5 @@ owner typing in our inbox. We reply only to people who wrote first. We do not se
 ### 10. instagram_manage_comments
 
 We use instagram_manage_comments to read comments on the connected account's posts and to publish the reply under a
-comment, using the owner's rule or the AI fallback the owner turned on. We do not delete or hide comments.
+comment, using the owner's rule or the AI fallback the owner turned on, and to hide a comment that contains one of the
+words the owner listed for hiding. We do not delete comments.

@@ -9191,13 +9191,14 @@ function screenResponder() {
 }
 
 async function loadResponder() {
-  const [st, ch, cn, ru, ib, sx, plans] = await Promise.all([
+  const [st, ch, cn, ru, ib, sx, plans, templates] = await Promise.all([
     api("GET", "/responder/status"), api("GET", "/responder/channels"), api("GET", "/responder/connections"),
     api("GET", "/responder/rules"), api("GET", "/responder/inbox"), api("GET", "/responder/stats"), api("GET", "/responder/plans"),
+    api("GET", "/responder/templates"),
   ]);
   const tab = (S._resp && S._resp.tab) || "overview";
   const keep = S._resp || {};
-  S._resp = { loading: false, tab, notice: keep.notice, needsTopUp: keep.needsTopUp, ruleDraft: keep.ruleDraft, posts: keep.posts, selectedPosts: keep.selectedPosts, postsError: keep.postsError, status: st.ok ? st.data : null, channels: ch.ok ? ch.data : [], connections: cn.ok ? cn.data : [], rules: ru.ok ? ru.data : [], inbox: ib.ok ? ib.data : [], stats: sx.ok ? sx.data : null, plans: plans.ok ? plans.data : [] };
+  S._resp = { loading: false, tab, notice: keep.notice, needsTopUp: keep.needsTopUp, ruleDraft: keep.ruleDraft, posts: keep.posts, selectedPosts: keep.selectedPosts, postsError: keep.postsError, status: st.ok ? st.data : null, channels: ch.ok ? ch.data : [], connections: cn.ok ? cn.data : [], rules: ru.ok ? ru.data : [], inbox: ib.ok ? ib.data : [], stats: sx.ok ? sx.data : null, plans: plans.ok ? plans.data : [], templates: templates.ok ? templates.data : [], templateGroup: keep.templateGroup };
   render();
 }
 
@@ -9223,6 +9224,7 @@ function respOverview() {
       : null;
     return `<div>${active ? `<span class="badge success">${esc(t("responder.planCurrent"))}</span>` : `<span class="badge ${plan.includesAi ? "info" : "neutral"}">${esc(plan.includesAi ? t("responder.aiIncluded") : t("responder.fixedIncluded"))}</span>`}
       ${planCardHtml({ ...plan, trialDays: plan.trialAvailable ? plan.trialDays : 0 }, st.creditName, action)}
+      ${!active && plan.cardPayment ? `<button class="btn small outline" ${S.busy ? "disabled" : ""} onclick="respPayByCard('${plan.id}')">الدفع بالبطاقة</button>` : ""}
       ${plan.offers?.map((offer) => `<p class="muted">${esc(offer.text)} · ${esc(t("responder.offerBonusDays", { n: offer.bonusDays }))}</p><button class="btn small outline" ${S.busy ? "disabled" : ""} onclick="respChoosePlan('${plan.id}', '${offer.id}')">${esc(t("responder.buyOffer"))}</button>`).join("") || ""}
       ${!active && plan.priceCredits === null ? `<p class="muted">${esc(t("pricing.notPriced"))}</p>` : ""}</div>`;
   }).join("") : `<div class="empty-state">${esc(t("pricing.empty"))}</div>`;
@@ -9258,6 +9260,8 @@ function respOverview() {
           <option value="TEMPLATE" ${st.fallbackMode === "TEMPLATE" ? "selected" : ""}>نص ثابت</option>
         </select></div>
       ${st.fallbackMode === "TEMPLATE" ? `<div class="field"><label>نص الرد الاحتياطي ({name} = اسم الزبون)</label><textarea id="rp-fbtext" placeholder="مثال: شكرًا لتواصلك! سنردّ عليك في أقرب وقت." rows="3">${esc(st.fallbackReply || "")}</textarea></div>` : ""}
+      <div class="field"><label>إخفاء التعليقات التي تحتوي هذه الكلمات (افصل بينها بفاصلة)</label><textarea id="rp-hide" rows="2" placeholder="مثال: شتيمة، رابط إعلاني">${esc((st.hideWords || []).join("، "))}</textarea>
+        <p class="muted">يعمل على تعليقات فيسبوك وإنستغرام. التعليق المخفي لا يُردّ عليه.</p></div>
       <button class="btn small" onclick="respSaveProfile()">حفظ</button>
     </div>`;
 }
@@ -9283,6 +9287,16 @@ async function respChoosePlan(id, offerId) {
   await loadResponder();
 }
 
+/** A recurring card payment on Stripe's own page; the plan turns on when Stripe confirms it. */
+async function respPayByCard(planId) {
+  if (S.busy) return;
+  S.error = null; S.busy = true; render();
+  const { ok, data } = await api("POST", "/billing/checkout", { planId, provider: "STRIPE" });
+  S.busy = false;
+  if (!ok) { S.error = errMsg(data, t("plans.paymentSetup")); return render(); }
+  location.assign(data.checkoutUrl);
+}
+
 async function respActivate() {
   S.error = null;
   const { ok, data } = await api("POST", "/responder/activate");
@@ -9298,6 +9312,7 @@ async function respRenew() {
 async function respSaveProfile() {
   const body = { businessDescription: qs("rp-desc").value.trim(), tone: qs("rp-tone").value.trim(), fallbackMode: qs("rp-fb").value };
   if (qs("rp-fbtext")) body.fallbackReply = qs("rp-fbtext").value.trim();
+  if (qs("rp-hide")) body.hideWords = qs("rp-hide").value.split(/[,،\n]/).map((w) => w.trim()).filter(Boolean);
   const { ok, data } = await api("PATCH", "/responder/profile", body);
   if (!ok) { S.error = errMsg(data, "تعذّر الحفظ"); return render(); }
   S.error = null;
@@ -9376,12 +9391,16 @@ function respRules() {
         <div class="title-line"><strong>${esc(x.name)}</strong><span class="badge neutral">${esc(t("responder.priority", { n: Number(x.priority || 0) }))}</span><span class="badge ${x.mode === "AI" ? "info" : "neutral"}">${x.mode === "AI" ? "ذكاء اصطناعي" : "رد ثابت"}</span></div>
         <p class="muted">كلمات: ${x.keywords.map(esc).join("، ")}${x.postIds && x.postIds.length ? ` · 📌 محصورة بـ ${x.postIds.length} منشور` : ""}</p>
         ${x.replyTemplate ? `<p class="muted">الرد: ${esc(x.replyTemplate)}</p>` : ""}
+        ${x.appliesTo === "COMMENT" ? `<p class="muted">للتعليقات فقط</p>` : x.appliesTo === "MESSAGE" ? `<p class="muted">للرسائل فقط</p>` : ""}
+        ${x.privateReply ? `<p class="muted">رسالة خاصة لصاحب التعليق: ${esc(x.privateReply)}</p>` : ""}
+        ${(x.buttons || []).length ? `<p class="muted">الأزرار: ${x.buttons.map(esc).join(" · ")}</p>` : ""}
         <div class="row" style="margin-top:8px;gap:6px">
           <button class="btn small outline" style="width:auto" onclick="respRuleToggle('${x.id}', ${!x.isActive})">${x.isActive ? "إيقاف" : "تشغيل"}</button>
           <button class="btn small outline" style="width:auto" onclick="respRuleEdit('${x.id}')">تعديل</button>
           <button class="btn small danger" style="width:auto" onclick="respRuleDelete('${x.id}')">حذف</button>
         </div>
       </div>`).join("")}
+    ${respTemplatesCard()}
     <div class="card">
       <div class="section-title" style="margin-top:0">${r.editingRuleId ? "تعديل القاعدة" : "قاعدة جديدة"}</div>
       <div class="field"><label>اسم القاعدة</label><input id="ru-name" placeholder="مثال: سؤال عن السعر" value="${esc(d.name || "")}" /></div>
@@ -9390,6 +9409,11 @@ function respRules() {
       <div class="field"><label>نوع الرد</label>
         <select id="ru-mode"><option value="FIXED" ${d.mode !== "AI" ? "selected" : ""}>رد ثابت</option><option value="AI" ${d.mode === "AI" ? "selected" : ""}>ذكاء اصطناعي</option></select></div>
       <div class="field"><label>نص الرد (استخدم {name} لاسم الزبون)</label><input id="ru-reply" placeholder="مثال: أهلًا {name}، سعر المنتج 25" value="${esc(d.reply || "")}" /></div>
+      <div class="field"><label>تعمل القاعدة على</label>
+        <select id="ru-applies"><option value="ALL" ${!d.applies || d.applies === "ALL" ? "selected" : ""}>التعليقات والرسائل</option><option value="COMMENT" ${d.applies === "COMMENT" ? "selected" : ""}>التعليقات فقط</option><option value="MESSAGE" ${d.applies === "MESSAGE" ? "selected" : ""}>الرسائل فقط</option></select></div>
+      <div class="field"><label>رسالة خاصة لصاحب التعليق (فيسبوك وإنستغرام، اختياري)</label><textarea id="ru-private" rows="2" maxlength="1000" placeholder="مثال: أهلًا {name}، رأينا تعليقك">${esc(d.privateReply || "")}</textarea></div>
+      <div class="field"><label>أزرار رد سريع تحت الرسالة (اختياري: 3 على الأكثر، افصل بينها بفاصلة)</label><input id="ru-buttons" placeholder="مثال: الأسعار، التوصيل" value="${esc(d.buttons || "")}" />
+        <p class="muted">لا يزيد نص الزر على 20 حرفًا.</p></div>
       <div class="field"><label>تعليمات للذكاء الاصطناعي (اختياري)</label><input id="ru-ai" placeholder="مثال: أجب عن المواعيد والأسعار باختصار" value="${esc(d.ai || "")}" /></div>
       <div class="field"><label>القناة</label>
         <select id="ru-channel"><option value="">كل القنوات</option>${r.channels.filter((c) => c.connectable).map((c) => `<option value="${c.id}" ${d.channel === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div>
@@ -9418,7 +9442,9 @@ function respRules() {
 
 async function respAddRule() {
   const keywords = qs("ru-keys").value.split(/[,،]/).map((k) => k.trim()).filter(Boolean);
-  const body = { name: qs("ru-name").value.trim(), keywords, priority: Number(qs("ru-priority").value || 0), mode: qs("ru-mode").value, replyTemplate: qs("ru-reply").value.trim(), aiInstructions: qs("ru-ai").value.trim(), channelId: qs("ru-channel").value || null, postIds: S._resp.selectedPosts || [] };
+  const buttons = qs("ru-buttons").value.split(/[,،]/).map((b) => b.trim()).filter(Boolean);
+  const body = { name: qs("ru-name").value.trim(), keywords, priority: Number(qs("ru-priority").value || 0), mode: qs("ru-mode").value, replyTemplate: qs("ru-reply").value.trim(), aiInstructions: qs("ru-ai").value.trim(), channelId: qs("ru-channel").value || null, postIds: S._resp.selectedPosts || [], appliesTo: qs("ru-applies").value, privateReply: qs("ru-private").value.trim(), buttons };
+  if (buttons.length > 3 || buttons.some((b) => b.length > 20)) { snapshotRuleDraft(); S.error = "الأزرار ثلاثة على الأكثر، ولا يزيد نص الزر على 20 حرفًا"; return render(); }
   if (!body.name || keywords.length === 0) { S.error = "اكتب اسم القاعدة وكلمة مفتاحية واحدة على الأقل"; return render(); }
   S.error = null;
   const editing = S._resp.editingRuleId;
@@ -9433,7 +9459,7 @@ function respRuleEdit(id) {
   const x = (S._resp.rules || []).find((r) => r.id === id);
   if (!x) return;
   S._resp.editingRuleId = id;
-  S._resp.ruleDraft = { name: x.name, keys: (x.keywords || []).join("، "), priority: x.priority || 0, mode: x.mode, reply: x.replyTemplate || "", ai: x.aiInstructions || "" };
+  S._resp.ruleDraft = { name: x.name, keys: (x.keywords || []).join("، "), priority: x.priority || 0, mode: x.mode, reply: x.replyTemplate || "", ai: x.aiInstructions || "", applies: x.appliesTo || "ALL", privateReply: x.privateReply || "", buttons: (x.buttons || []).join("، "), channel: x.channelId || "" };
   S._resp.selectedPosts = x.postIds || [];
   S._resp.posts = [];
   S.error = null;
@@ -9448,7 +9474,7 @@ function respRuleEditCancel() {
 // The rule form is rebuilt on every render, so its fields are snapshotted into state first.
 function snapshotRuleDraft() {
   const d = {};
-  [["name", "ru-name"], ["keys", "ru-keys"], ["priority", "ru-priority"], ["mode", "ru-mode"], ["reply", "ru-reply"], ["ai", "ru-ai"], ["conn", "ru-conn"], ["channel", "ru-channel"]].forEach(([k, id]) => { const el = qs(id); if (el) d[k] = el.value; });
+  [["name", "ru-name"], ["keys", "ru-keys"], ["priority", "ru-priority"], ["mode", "ru-mode"], ["reply", "ru-reply"], ["ai", "ru-ai"], ["conn", "ru-conn"], ["channel", "ru-channel"], ["applies", "ru-applies"], ["privateReply", "ru-private"], ["buttons", "ru-buttons"]].forEach(([k, id]) => { const el = qs(id); if (el) d[k] = el.value; });
   S._resp.ruleDraft = d;
 }
 // Whatever is typed in the rule form is kept as it is typed, so a redraw of the page (the responder reloads in the background) cannot wipe it.
@@ -9472,10 +9498,32 @@ function respTogglePost(id) {
 async function respRuleToggle(id, isActive) { await api("PATCH", "/responder/rules/" + id, { isActive }); loadResponder(); }
 async function respRuleDelete(id) { await api("DELETE", "/responder/rules/" + id); loadResponder(); }
 
+/** Ready-made rules by kind of business: choosing one only fills the form, the owner reads it and saves. */
+function respTemplatesCard() {
+  const groups = S._resp.templates || [];
+  if (!groups.length || S._resp.editingRuleId) return "";
+  const group = groups.find((g) => g.key === S._resp.templateGroup) || null;
+  return `<div class="card">
+    <div class="section-title" style="margin-top:0">قوالب جاهزة</div>
+    <div class="field"><label>اختر نوع نشاطك</label>
+      <select onchange="S._resp.templateGroup = this.value; render()"><option value="">اختر</option>${groups.map((g) => `<option value="${esc(g.key)}" ${group && group.key === g.key ? "selected" : ""}>${esc(g.title)}</option>`).join("")}</select></div>
+    ${group ? group.rules.map((x, i) => `<div class="title-line" style="margin-top:6px"><span>${esc(x.name)}</span><button class="btn small outline" style="width:auto" onclick="respUseTemplate('${esc(group.key)}', ${i})">استخدام</button></div>`).join("") : ""}
+  </div>`;
+}
+function respUseTemplate(key, index) {
+  const x = (S._resp.templates || []).find((g) => g.key === key)?.rules[index];
+  if (!x) return;
+  S._resp.ruleDraft = { name: x.name, keys: x.keywords.join("، "), priority: 0, mode: "FIXED", reply: x.reply, ai: "", applies: "ALL", privateReply: x.privateReply || "", buttons: "" };
+  S._resp.selectedPosts = [];
+  S.error = null;
+  render();
+  const f = qs("ru-name"); if (f) f.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
 function respInbox() {
   const r = S._resp;
   const label = { SENT: ["success", "تم الرد"], NEEDS_REVIEW: ["warning", "بانتظار ردك"], FAILED: ["danger", "فشل الإرسال"], SKIPPED: ["neutral", "تجاهلناها"] };
-  const reason = { complaint: "شكوى", ai_unavailable: "الذكاء الاصطناعي غير متاح", empty_template: "نص الرد فارغ", no_matching_rule: "لا توجد قاعدة مطابقة", subscription_inactive: "الاشتراك منتهي" };
+  const reason = { complaint: "شكوى", ai_unavailable: "الذكاء الاصطناعي غير متاح", ai_requires_plan: "تحتاج إلى خطة فيها ذكاء اصطناعي", ai_quota_exhausted: "انتهت حصة الذكاء الاصطناعي", empty_template: "نص الرد فارغ", no_matching_rule: "لا توجد قاعدة مطابقة", subscription_inactive: "الاشتراك منتهي", basic_plan_required: "لا توجد خطة فعّالة", responder_disabled: "المجيب متوقف من الإعدادات", comment_hidden: "تعليق مخفي", hide_failed: "تعذّر إخفاء التعليق", unsupported_content: "صورة أو صوت أو مرفق", plan_connection_limit: "حساب خارج حد الباقة", private_reply_failed: "تعذّر إرسال الرسالة الخاصة" };
   return `
     ${errorBanner()}
     ${r.inbox.length === 0 ? uiEmpty("💬", "لم تصل رسائل بعد") : r.inbox.map((i) => {
@@ -9486,6 +9534,7 @@ function respInbox() {
         <div class="item-sub">${esc(i.channel)} · <bdi>${String(i.createdAt).slice(0, 16).replace("T", " ")}</bdi></div>
         <p style="margin:6px 0 0">${esc(i.message)}</p>
         ${i.reply ? `<p style="color:var(--primary);margin:6px 0 0">↩ ${esc(i.reply)}</p>` : ""}
+        ${i.privateReply ? `<p class="muted" style="margin:6px 0 0">🔒 ${esc(i.privateReply)}</p>` : ""}
         <div class="chips"><span class="chip ${tone}">${text}</span>${i.reason ? `<span class="chip">${esc(reason[i.reason] || i.reason)}</span>` : ""}</div>
         ${i.status === "NEEDS_REVIEW" || i.status === "FAILED" ? `
           <div class="field" style="margin-top:8px"><input id="ib-${i.id}" placeholder="اكتب ردك..." /></div>

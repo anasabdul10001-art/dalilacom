@@ -1,5 +1,5 @@
 import crypto from "crypto";
-import { ChannelDriverImpl, DriverContext, IncomingMessage, PostSummary } from "./types";
+import { ChannelDriverImpl, DriverContext, IncomingMessage, PostSummary, UNSUPPORTED_TEXT } from "./types";
 
 // WhatsApp still goes through Meta's review before it can read or send anything, so that channel stays
 // in the catalogue but cannot be connected — it fails loudly instead of pretending to work.
@@ -40,25 +40,49 @@ function validateMetaCredentials(needsInstagram: boolean) {
   };
 }
 
-/** Replies to a comment, or sends a DM, depending on what the conversationRef points at. */
-async function replyViaMeta(kind: "facebook" | "instagram", text: string, ref: string, ctx: DriverContext) {
-  const token = ctx.credentials.pageAccessToken;
+function splitRef(ref: string): { type: string; id: string } {
   const split = ref.indexOf(":");
-  const type = ref.slice(0, split);
-  const id = ref.slice(split + 1);
+  return { type: ref.slice(0, split), id: ref.slice(split + 1) };
+}
+
+/** Replies to a comment, or sends a DM, depending on what the conversationRef points at. */
+async function replyViaMeta(kind: "facebook" | "instagram", text: string, ref: string, ctx: DriverContext, buttons: string[] = []) {
+  const token = ctx.credentials.pageAccessToken;
+  const { type, id } = splitRef(ref);
   if (type === "comment") {
     await graph(`${id}/${kind === "facebook" ? "comments" : "replies"}`, token, { method: "POST", body: { message: text } });
   } else {
     await graph(`${ctx.credentials.pageId}/messages`, token, {
       method: "POST",
-      body: { recipient: { id }, messaging_type: "RESPONSE", message: { text } },
+      body: {
+        recipient: { id },
+        messaging_type: "RESPONSE",
+        message: { text, ...(buttons.length ? { quick_replies: buttons.map((title) => ({ content_type: "text", title, payload: title })) } : {}) },
+      },
     });
   }
 }
 
+/** Meta's private reply: addressed to the comment, delivered to its author's inbox. */
+async function privateReplyViaMeta(text: string, ref: string, ctx: DriverContext) {
+  const { type, id } = splitRef(ref);
+  if (type !== "comment") return;
+  await graph(`${ctx.credentials.pageId}/messages`, ctx.credentials.pageAccessToken, {
+    method: "POST",
+    body: { recipient: { comment_id: id }, message: { text } },
+  });
+}
+
+/** Facebook and Instagram name the same switch differently. */
+async function hideViaMeta(kind: "facebook" | "instagram", ref: string, ctx: DriverContext) {
+  const { type, id } = splitRef(ref);
+  if (type !== "comment") return;
+  await graph(id, ctx.credentials.pageAccessToken, { method: "POST", body: kind === "facebook" ? { is_hidden: true } : { hide: true } });
+}
+
 async function subscribePage(pageId: string, token: string) {
   // Best effort: the user may also (or instead) subscribe the page from the Meta dashboard.
-  await graph(`${pageId}/subscribed_apps`, token, { method: "POST", body: { subscribed_fields: ["feed", "messages"] } }).catch(() => undefined);
+  await graph(`${pageId}/subscribed_apps`, token, { method: "POST", body: { subscribed_fields: ["feed", "messages", "messaging_postbacks"] } }).catch(() => undefined);
 }
 
 /** Stops Facebook from delivering this Page's messages and comments to our app. Best effort: the connection is deleted regardless. */
@@ -69,7 +93,9 @@ async function unsubscribePage(pageId: string, token: string) {
 export const facebookDriver: ChannelDriverImpl = {
   validateCredentials: validateMetaCredentials(false),
   parseIncoming: () => null, // Meta posts to the single app-level /hooks/meta endpoint, parsed by parseMetaWebhook()
-  sendReply: (text, ref, ctx) => replyViaMeta("facebook", text, ref, ctx),
+  sendReply: (text, ref, ctx, buttons) => replyViaMeta("facebook", text, ref, ctx, buttons),
+  sendPrivateReply: privateReplyViaMeta,
+  hideComment: (ref, ctx) => hideViaMeta("facebook", ref, ctx),
 
   async register(ctx) {
     const { pageId, pageAccessToken } = ctx.credentials;
@@ -124,7 +150,9 @@ export const facebookDriver: ChannelDriverImpl = {
 export const instagramDriver: ChannelDriverImpl = {
   validateCredentials: validateMetaCredentials(true),
   parseIncoming: () => null,
-  sendReply: (text, ref, ctx) => replyViaMeta("instagram", text, ref, ctx),
+  sendReply: (text, ref, ctx, buttons) => replyViaMeta("instagram", text, ref, ctx, buttons),
+  sendPrivateReply: privateReplyViaMeta,
+  hideComment: (ref, ctx) => hideViaMeta("instagram", ref, ctx),
 
   async register(ctx) {
     const { pageId, instagramAccountId, pageAccessToken } = ctx.credentials;
@@ -232,14 +260,20 @@ export function parseMetaWebhook(body: any): MetaEvent[] {
     }
 
     for (const m of entry.messaging ?? []) {
-      if (!m.message?.text || m.message.is_echo || !m.sender?.id || String(m.sender.id) === accountId) continue;
+      if (m.message?.is_echo || !m.sender?.id || String(m.sender.id) === accountId) continue;
+      // A tapped menu button or ice breaker arrives as a postback: its title is what the customer "said".
+      const text: string | undefined = m.message?.text || m.postback?.title;
+      const unsupported = !text && Array.isArray(m.message?.attachments) && m.message.attachments.length > 0;
+      if (!text && !unsupported) continue;
+      const mid = m.message?.mid ?? m.postback?.mid;
       events.push({
         accountId,
         message: {
           conversationRef: `dm:${m.sender.id}`,
           authorName: isInstagram ? "Instagram user" : "Messenger user",
-          text: m.message.text,
-          externalId: m.message.mid ? String(m.message.mid) : undefined,
+          text: text || UNSUPPORTED_TEXT,
+          externalId: mid ? String(mid) : undefined,
+          ...(unsupported ? { unsupported: true } : {}),
         },
       });
     }

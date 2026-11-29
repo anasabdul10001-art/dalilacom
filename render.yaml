@@ -249,6 +249,13 @@ services:
         sync: false
       - key: STRIPE_WEBHOOK_SECRET
         sync: false
+      # Sham Cash automatic top-up checking (optional): without them a transfer is approved by hand in the admin panel.
+      - key: SHAMCASH_API_BASE
+        sync: false
+      - key: SHAMCASH_API_TOKEN
+        sync: false
+      - key: SHAMCASH_ACCOUNT_ID
+        sync: false
       - key: PUBLIC_APP_URL
         value: https://dalilacom.com
       - key: PAYPAL_CLIENT_ID

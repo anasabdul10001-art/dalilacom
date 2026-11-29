@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="responder_templates_title">Готовые правила</string>
+    <string name="responder_templates_help">Выберите тип вашего дела, проверьте правило и измените его перед сохранением.</string>
+    <string name="responder_template_use">Использовать</string>
+    <string name="responder_applies_title">Правило действует на</string>
+    <string name="responder_applies_all">Комментарии и сообщения</string>
+    <string name="responder_applies_comments">Только комментарии</string>
+    <string name="responder_applies_messages">Только сообщения</string>
+    <string name="responder_private_reply">Личное сообщение автору комментария (Facebook и Instagram, необязательно)</string>
+    <string name="responder_buttons">Кнопки быстрого ответа под сообщением (необязательно, через запятую)</string>
+    <string name="responder_buttons_help">Не более трёх кнопок, до 20 символов каждая.</string>
+    <string name="responder_buttons_invalid">Не более трёх кнопок, до 20 символов каждая</string>
+    <string name="responder_private_value">Личное сообщение: %1$s</string>
+    <string name="responder_buttons_value">Кнопки: %1$s</string>
+    <string name="responder_hide_words">Слова, скрывающие комментарий (через запятую)</string>
+    <string name="responder_hide_words_hint">Пример: оскорбление, рекламная ссылка</string>
+    <string name="responder_hide_words_help">Действует для комментариев в Facebook и Instagram. На скрытый комментарий ответа не будет.</string>
+    <string name="responder_reason_complaint">Жалоба</string>
+    <string name="responder_reason_ai_unavailable">ИИ недоступен</string>
+    <string name="responder_reason_ai_plan">Нужен тариф с ИИ</string>
+    <string name="responder_reason_ai_quota">Лимит ИИ исчерпан</string>
+    <string name="responder_reason_no_rule">Нет подходящего правила</string>
+    <string name="responder_reason_no_plan">Нет активного тарифа</string>
+    <string name="responder_reason_disabled">Автоответчик выключен в настройках</string>
+    <string name="responder_reason_hidden">Комментарий скрыт</string>
+    <string name="responder_reason_hide_failed">Не удалось скрыть комментарий</string>
+    <string name="responder_reason_attachment">Изображение, голосовое сообщение или вложение</string>
+    <string name="responder_reason_limit">Аккаунт сверх лимита тарифа</string>
+    <string name="responder_reason_private_failed">Не удалось отправить личное сообщение</string>
+</resources>

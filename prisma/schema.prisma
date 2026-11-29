@@ -355,6 +355,9 @@ model ServicePlan {
   monthlyPostLimit      Int?
   includesAi            Boolean     @default(false)
   aiReplyLimit          Int         @default(0)
+  // Responder plans: how many connections of each kind (Facebook Pages, Instagram accounts, bots) the plan answers on.
+  // Null = no limit.
+  maxConnections        Int?
   removesBadge          Boolean     @default(false)
   // A launch offer: a percentage off the price in credits until discountEndsAt (null = until the admin switches it off).
   // When it ends everyone is charged the regular price again at the next renewal, including those who joined during it.
@@ -1739,6 +1742,8 @@ model ResponderSubscription {
   // fixed text (TEMPLATE, fallbackReply).
   fallbackMode        String          @default("OFF")
   fallbackReply       String?
+  // Facebook/Instagram comments containing one of these are hidden instead of answered.
+  hideWords           String[]        @default([])
   // The end date (trial end or period end) the owner was last warned about, so each ending is announced once.
   expiryNoticeFor     DateTime?
   weeklyReportSentAt  DateTime?
@@ -1797,6 +1802,9 @@ model ResponderRule {
   mode           ResponderMode @default(FIXED)
   replyTemplate  String        @default("")
   aiInstructions String        @default("")
+  appliesTo      String        @default("ALL") // ALL, COMMENT (comments only) or MESSAGE (direct messages only)
+  privateReply   String        @default("") // comments only: also sent as a private message to whoever commented
+  buttons        String[]      @default([]) // direct messages only: quick-reply buttons under the answer
   channelId      String? // null = applies to every connected channel
   postIds        String[]      @default([]) // empty = any message/post; otherwise only comments on these posts (Facebook/Instagram)
   priority       Int           @default(0)
@@ -1829,6 +1837,7 @@ model ResponderInteraction {
   reason          String?
   postId          String? // the Facebook/Instagram post a comment was made on
   externalId      String? // the platform's own id for this message/comment — makes webhook redelivery idempotent
+  privateReply    String? // the private message sent to the author of a comment
   matchedRuleId   String?
   noMatchingRule  Boolean           @default(false)
   createdAt       DateTime          @default(now())

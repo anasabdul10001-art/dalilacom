@@ -38,6 +38,24 @@ export async function getActiveResponderEntitlements(userId: string) {
   });
 }
 
+/** How many connections of one kind the account's plans answer on. Null = no limit (or no active plan: nothing is answered then anyway). */
+export function connectionLimit(entitlements: { plan: { maxConnections: number | null } }[]): number | null {
+  if (!entitlements.length || entitlements.some((e) => e.plan.maxConnections === null)) return null;
+  return Math.max(...entitlements.map((e) => e.plan.maxConnections!));
+}
+
+/** The oldest connections of each kind are the ones a limited plan keeps answering on. */
+async function withinConnectionLimit(connection: ConnectionWithChannel, limit: number | null): Promise<boolean> {
+  if (limit === null) return true;
+  const first = await prisma.channelConnection.findMany({
+    where: { userId: connection.userId, isActive: true, channel: { driver: connection.channel.driver } },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    take: limit,
+    select: { id: true },
+  });
+  return first.some((c) => c.id === connection.id);
+}
+
 /** Extend one plan without charging. Only the super-admin grant action calls this helper. */
 export async function grantResponderEntitlement(userId: string, planId: string, days: number) {
   const existing = await prisma.responderEntitlement.findUnique({ where: { userId_planId: { userId, planId } } });
@@ -317,9 +335,22 @@ async function historyFor(connectionId: string, conversationRef: string): Promis
 }
 
 type ConnectionWithChannel = ChannelConnection & { channel: SocialChannel };
-type Outcome = { status: "SENT" | "NEEDS_REVIEW" | "FAILED" | "SKIPPED"; intent?: string | null; reply?: string | null; reason?: string; matchedRuleId?: string | null; noMatchingRule?: boolean };
+type Outcome = { status: "SENT" | "NEEDS_REVIEW" | "FAILED" | "SKIPPED"; intent?: string | null; reply?: string | null; privateReply?: string | null; reason?: string; matchedRuleId?: string | null; noMatchingRule?: boolean };
 
-export async function handleIncoming(connection: ConnectionWithChannel, msg: IncomingMessage) {
+const inFlight = new Map<string, ReturnType<typeof answerIncoming>>();
+
+/** A platform may redeliver a message while the first delivery is still being answered: the second one waits for it. */
+export async function handleIncoming(connection: ConnectionWithChannel, msg: IncomingMessage): ReturnType<typeof answerIncoming> {
+  if (!msg.externalId) return answerIncoming(connection, msg);
+  const key = `${connection.id}:${msg.externalId}`;
+  const running = inFlight.get(key);
+  if (running) return running;
+  const work = answerIncoming(connection, msg).finally(() => inFlight.delete(key));
+  inFlight.set(key, work);
+  return work;
+}
+
+async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMessage) {
   const userId = connection.userId;
   const base = {
     userId,
@@ -355,6 +386,25 @@ export async function handleIncoming(connection: ConnectionWithChannel, msg: Inc
     if (notice.count) await tell(userId, "المجيب الآلي يحتاج خطة فعّالة", "اختر خطة للمجيب الآلي ليعود للرد على الرسائل. قنواتك وقواعدك محفوظة.", { reason: "basic_plan_required" });
     return record({ status: "SKIPPED", reason: "basic_plan_required" });
   }
+  if (!(await withinConnectionLimit(connection, connectionLimit(entitlements)))) {
+    return record({ status: "SKIPPED", reason: "plan_connection_limit" });
+  }
+  const isComment = msg.conversationRef.startsWith("comment:");
+  const driver = drivers[connection.channel.driver];
+  if (isComment && driver.hideComment && sub.hideWords.length) {
+    const said = normalizeText(msg.text);
+    if (sub.hideWords.some((word) => { const w = normalizeText(word); return w && said.includes(w); })) {
+      try {
+        await driver.hideComment(msg.conversationRef, driverContext(connection));
+        return record({ status: "SKIPPED", reason: "comment_hidden" });
+      } catch (err) {
+        console.warn("Hiding a comment failed:", err instanceof Error ? err.message : err);
+        return record({ status: "NEEDS_REVIEW", reason: "hide_failed" });
+      }
+    }
+  }
+  // Nothing to match or to give the AI: a person looks at the picture or listens to the voice note.
+  if (msg.unsupported) return record({ status: "NEEDS_REVIEW", reason: "unsupported_content" });
   const aiEntitlements = entitlements.filter((entitlement) => entitlement.plan.includesAi);
   const hasAiPlan = aiEntitlements.length > 0;
   const aiLimit = hasAiPlan ? Math.max(...aiEntitlements.map((entitlement) => entitlement.plan.aiReplyLimit || 0)) : 0;
@@ -365,8 +415,7 @@ export async function handleIncoming(connection: ConnectionWithChannel, msg: Inc
   const withBadge = (text: string) => {
     if (!badgeText) return text;
     const candidate = `${text.trimEnd()}\n${badgeText}`;
-    const driver = connection.channel.driver;
-    const limit = driver === "TELEGRAM" ? 4096 : 1000;
+    const limit = connection.channel.driver === "TELEGRAM" ? 4096 : 1000;
     return Array.from(candidate).length <= limit ? candidate : text;
   };
 
@@ -399,6 +448,7 @@ export async function handleIncoming(connection: ConnectionWithChannel, msg: Inc
   const normalizedMessage = normalizeText(msg.text);
   const matches = (r: (typeof rules)[number]) =>
       (!r.channelId || r.channelId === connection.channelId) &&
+      (r.appliesTo === "ALL" || (r.appliesTo === "COMMENT") === isComment) &&
       // A rule limited to specific posts only ever answers comments on those posts (never DMs or other posts).
       (r.postIds.length === 0 || (!!msg.postId && r.postIds.includes(msg.postId))) &&
       r.keywords.some((k) => { const keyword = normalizeText(k); return keyword && normalizedMessage.includes(keyword); });
@@ -436,6 +486,16 @@ export async function handleIncoming(connection: ConnectionWithChannel, msg: Inc
       reply = answer?.reply ?? null;
     }
     if (!reply && rule.replyTemplate) reply = personalise(rule.replyTemplate);
+    // A rule may answer a comment only in private: there is no public text then, and that is not a problem.
+    if (!reply && rule.mode === "FIXED" && isComment && rule.privateReply.trim() && driver.sendPrivateReply) {
+      const privateText = withBadge(personalise(rule.privateReply));
+      try {
+        await driver.sendPrivateReply(privateText, msg.conversationRef, driverContext(connection));
+        return record({ status: "SENT", intent: replyIntent, privateReply: privateText, ...matchTracking });
+      } catch (err) {
+        return record({ status: "FAILED", intent: replyIntent, reason: err instanceof Error ? err.message : "send_failed", ...matchTracking });
+      }
+    }
     if (!reply && rule.mode === "AI" && hasAiPlan && sub.aiRepliesUsed >= aiLimit) heldBack = "ai_quota_exhausted";
   } else if (sub.fallbackMode === "TEMPLATE" && sub.fallbackReply?.trim()) {
     reply = personalise(sub.fallbackReply);
@@ -460,11 +520,22 @@ export async function handleIncoming(connection: ConnectionWithChannel, msg: Inc
   reply = withBadge(reply);
 
   try {
-    await sendThroughConnection(connection, reply, msg.conversationRef);
-    return record({ status: "SENT", intent: replyIntent, reply, ...matchTracking });
+    await sendThroughConnection(connection, reply, msg.conversationRef, isComment ? [] : rule?.buttons ?? []);
   } catch (err) {
     return record({ status: "FAILED", intent: replyIntent, reply, reason: err instanceof Error ? err.message : "send_failed", ...matchTracking });
   }
+  if (isComment && rule?.privateReply.trim() && driver.sendPrivateReply) {
+    const privateText = withBadge(personalise(rule.privateReply));
+    try {
+      await driver.sendPrivateReply(privateText, msg.conversationRef, driverContext(connection));
+      return record({ status: "SENT", intent: replyIntent, reply, privateReply: privateText, ...matchTracking });
+    } catch (err) {
+      // The public answer is out, so this is not a failed message: the reason says what is missing.
+      console.warn("Private reply failed:", err instanceof Error ? err.message : err);
+      return record({ status: "SENT", intent: replyIntent, reply, reason: "private_reply_failed", ...matchTracking });
+    }
+  }
+  return record({ status: "SENT", intent: replyIntent, reply, ...matchTracking });
 }
 
 /** Tells the owner a message is waiting for a person (a complaint, a failed send, no AI): at most once an hour per conversation. */
@@ -488,11 +559,14 @@ async function tellAboutMessage(userId: string, msg: IncomingMessage, outcome: O
   await tell(userId, title, `${msg.authorName}: ${msg.text.slice(0, 90)}`, { reason: "review", conversationRef: msg.conversationRef });
 }
 
-export async function sendThroughConnection(connection: ConnectionWithChannel, text: string, conversationRef: string) {
-  const driver = drivers[connection.channel.driver];
-  await driver.sendReply(text, conversationRef, {
-    credentials: decryptJson(connection.credentialsEnc),
+function driverContext(connection: ConnectionWithChannel) {
+  return {
+    credentials: decryptJson<Record<string, string>>(connection.credentialsEnc),
     hookToken: connection.hookToken,
     channelConfig: connection.channel.config as Record<string, any>,
-  });
+  };
+}
+
+export async function sendThroughConnection(connection: ConnectionWithChannel, text: string, conversationRef: string, buttons: string[] = []) {
+  await drivers[connection.channel.driver].sendReply(text, conversationRef, driverContext(connection), buttons);
 }

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="responder_templates_title">Готові правила</string>
+    <string name="responder_templates_help">Оберіть тип вашої справи, перегляньте правило та змініть його перед збереженням.</string>
+    <string name="responder_template_use">Використати</string>
+    <string name="responder_applies_title">Правило діє на</string>
+    <string name="responder_applies_all">Коментарі та повідомлення</string>
+    <string name="responder_applies_comments">Лише коментарі</string>
+    <string name="responder_applies_messages">Лише повідомлення</string>
+    <string name="responder_private_reply">Особисте повідомлення автору коментаря (Facebook та Instagram, необов’язково)</string>
+    <string name="responder_buttons">Кнопки швидкої відповіді під повідомленням (необов’язково, через кому)</string>
+    <string name="responder_buttons_help">Не більше трьох кнопок, до 20 символів кожна.</string>
+    <string name="responder_buttons_invalid">Не більше трьох кнопок, до 20 символів кожна</string>
+    <string name="responder_private_value">Особисте повідомлення: %1$s</string>
+    <string name="responder_buttons_value">Кнопки: %1$s</string>
+    <string name="responder_hide_words">Слова, що приховують коментар (через кому)</string>
+    <string name="responder_hide_words_hint">Приклад: образа, рекламне посилання</string>
+    <string name="responder_hide_words_help">Діє для коментарів у Facebook та Instagram. На прихований коментар відповіді не буде.</string>
+    <string name="responder_reason_complaint">Скарга</string>
+    <string name="responder_reason_ai_unavailable">ШІ недоступний</string>
+    <string name="responder_reason_ai_plan">Потрібен тариф зі ШІ</string>
+    <string name="responder_reason_ai_quota">Ліміт ШІ вичерпано</string>
+    <string name="responder_reason_no_rule">Немає відповідного правила</string>
+    <string name="responder_reason_no_plan">Немає активного тарифу</string>
+    <string name="responder_reason_disabled">Автовідповідач вимкнено в налаштуваннях</string>
+    <string name="responder_reason_hidden">Коментар приховано</string>
+    <string name="responder_reason_hide_failed">Не вдалося приховати коментар</string>
+    <string name="responder_reason_attachment">Зображення, голосове повідомлення чи вкладення</string>
+    <string name="responder_reason_limit">Акаунт понад ліміт тарифу</string>
+    <string name="responder_reason_private_failed">Не вдалося надіслати особисте повідомлення</string>
+</resources>

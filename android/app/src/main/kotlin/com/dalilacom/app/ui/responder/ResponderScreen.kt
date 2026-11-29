@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -73,6 +74,23 @@ private fun interactionLabel(status: String) = when (status) {
     "NEEDS_REVIEW" -> AppStrings.get(R.string.s_4b028e52)
     "FAILED" -> AppStrings.get(R.string.s_ee5aea07)
     else -> AppStrings.get(R.string.s_d7359b3c)
+}
+
+/** Why a message was not answered, or what is missing from an answer. Other values are technical and stay hidden. */
+private fun reasonText(reason: String?): Int? = when (reason) {
+    "complaint" -> R.string.responder_reason_complaint
+    "ai_unavailable" -> R.string.responder_reason_ai_unavailable
+    "ai_requires_plan" -> R.string.responder_reason_ai_plan
+    "ai_quota_exhausted" -> R.string.responder_reason_ai_quota
+    "no_matching_rule" -> R.string.responder_reason_no_rule
+    "basic_plan_required" -> R.string.responder_reason_no_plan
+    "responder_disabled" -> R.string.responder_reason_disabled
+    "comment_hidden" -> R.string.responder_reason_hidden
+    "hide_failed" -> R.string.responder_reason_hide_failed
+    "unsupported_content" -> R.string.responder_reason_attachment
+    "plan_connection_limit" -> R.string.responder_reason_limit
+    "private_reply_failed" -> R.string.responder_reason_private_failed
+    else -> null
 }
 
 @Composable
@@ -151,7 +169,7 @@ private fun OverviewTab(
     plans: List<ResponderPlanDto>,
     busy: Boolean,
     onChoosePlan: (ResponderPlanDto, String?) -> Unit,
-    onSaveProfile: (String, String, String, String) -> Unit,
+    onSaveProfile: (String, String, String, String, String) -> Unit,
 ) {
     if (status == null) {
         Text(AppStrings.get(R.string.s_8c818f60))
@@ -246,7 +264,12 @@ private fun OverviewTab(
         OutlinedTextField(fallbackReply, { fallbackReply = it }, label = { Text(AppStrings.get(R.string.responder_fallback_reply)) }, modifier = Modifier.fillMaxWidth(), minLines = 2, placeholder = { Hint(stringResource(R.string.ph_fallback)) })
     }
     Spacer(Modifier.height(8.dp))
-    OutlinedButton(onClick = { onSaveProfile(description, tone, fallbackMode, fallbackReply) }, enabled = !busy) { Text(AppStrings.get(R.string.s_56ee6e0d)) }
+    val separator = stringResource(R.string.list_separator)
+    var hideWords by remember(status.hideWords) { mutableStateOf(status.hideWords.joinToString(separator)) }
+    OutlinedTextField(hideWords, { hideWords = it }, label = { Text(stringResource(R.string.responder_hide_words)) }, modifier = Modifier.fillMaxWidth(), placeholder = { Hint(stringResource(R.string.responder_hide_words_hint)) })
+    Text(stringResource(R.string.responder_hide_words_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+    Spacer(Modifier.height(8.dp))
+    OutlinedButton(onClick = { onSaveProfile(description, tone, fallbackMode, fallbackReply, hideWords) }, enabled = !busy) { Text(AppStrings.get(R.string.s_56ee6e0d)) }
 }
 
 @Composable
@@ -414,6 +437,33 @@ private fun RulesTab(state: ResponderUiState, viewModel: ResponderViewModel) {
     var instructions by remember { mutableStateOf("") }
     var priority by remember { mutableStateOf("0") }
     var editingId by remember { mutableStateOf<String?>(null) }
+    var appliesTo by remember { mutableStateOf("ALL") }
+    var privateReply by remember { mutableStateOf("") }
+    var buttons by remember { mutableStateOf("") }
+    fun clearForm() {
+        editingId = null; name = ""; keywords = ""; template = ""; instructions = ""; priority = "0"; appliesTo = "ALL"; privateReply = ""; buttons = ""; mode = "FIXED"
+    }
+    val separator = stringResource(R.string.list_separator)
+
+    if (editingId == null && state.templates.isNotEmpty()) {
+        var groupKey by remember { mutableStateOf<String?>(null) }
+        Text(stringResource(R.string.responder_templates_title), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.responder_templates_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+            state.templates.forEach { group -> FilterChip(selected = groupKey == group.key, onClick = { groupKey = if (groupKey == group.key) null else group.key }, label = { Text(group.title) }) }
+        }
+        state.templates.firstOrNull { it.key == groupKey }?.rules?.forEach { example ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text(example.name, modifier = Modifier.weight(1f))
+                TextButton(onClick = {
+                    clearForm()
+                    name = example.name; keywords = example.keywords.joinToString(separator); template = example.reply; privateReply = example.privateReply
+                    viewModel.selectPosts(emptyList())
+                }) { Text(stringResource(R.string.responder_template_use)) }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+    }
 
     Text(if (editingId != null) stringResource(R.string.rule_editing) else AppStrings.get(R.string.s_c9fbbd3c), style = MaterialTheme.typography.titleMedium)
     OutlinedTextField(name, { name = it }, label = { Text(AppStrings.get(R.string.s_5ffc2bb8)) }, modifier = Modifier.fillMaxWidth(), singleLine = true, placeholder = { Hint(stringResource(R.string.ph_rule_name)) })
@@ -429,6 +479,15 @@ private fun RulesTab(state: ResponderUiState, viewModel: ResponderViewModel) {
         OutlinedTextField(instructions, { instructions = it }, label = { Text(AppStrings.get(R.string.s_54b49c02)) }, modifier = Modifier.fillMaxWidth(), minLines = 2, placeholder = { Hint(stringResource(R.string.ph_rule_ai)) })
         OutlinedTextField(template, { template = it }, label = { Text(AppStrings.get(R.string.s_faa866bc)) }, modifier = Modifier.fillMaxWidth(), placeholder = { Hint(stringResource(R.string.ph_rule_fallback)) })
     }
+    Text(stringResource(R.string.responder_applies_title), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+        listOf("ALL" to R.string.responder_applies_all, "COMMENT" to R.string.responder_applies_comments, "MESSAGE" to R.string.responder_applies_messages).forEach { (value, label) ->
+            FilterChip(selected = appliesTo == value, onClick = { appliesTo = value }, label = { Text(stringResource(label)) })
+        }
+    }
+    OutlinedTextField(privateReply, { privateReply = it.take(1000) }, label = { Text(stringResource(R.string.responder_private_reply)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+    OutlinedTextField(buttons, { buttons = it }, label = { Text(stringResource(R.string.responder_buttons)) }, modifier = Modifier.fillMaxWidth())
+    Text(stringResource(R.string.responder_buttons_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
     val socialConnections = state.connections.filter { it.supportsPosts }
     if (socialConnections.isNotEmpty()) {
         Spacer(Modifier.height(10.dp))
@@ -486,20 +545,18 @@ private fun RulesTab(state: ResponderUiState, viewModel: ResponderViewModel) {
         Button(
             onClick = {
                 val id = editingId
+                val extras = RuleExtras(appliesTo, privateReply, buttons)
                 if (id != null) {
-                    viewModel.updateRule(id, name, keywords, mode, template, instructions, priority.toIntOrNull() ?: 0) {
-                        editingId = null; name = ""; keywords = ""; template = ""; instructions = ""; priority = "0"
-                    }
+                    viewModel.updateRule(id, name, keywords, mode, template, instructions, priority.toIntOrNull() ?: 0, extras) { clearForm() }
                 } else {
-                    viewModel.addRule(name, keywords, mode, template, instructions, priority.toIntOrNull() ?: 0)
-                    name = ""; keywords = ""; template = ""; instructions = ""; priority = "0"
+                    viewModel.addRule(name, keywords, mode, template, instructions, priority.toIntOrNull() ?: 0, extras) { clearForm() }
                 }
             },
             enabled = !busy,
         ) { Text(if (editingId != null) stringResource(R.string.rule_save_changes) else AppStrings.get(R.string.s_7f9255f4)) }
         if (editingId != null) {
             TextButton(onClick = {
-                editingId = null; name = ""; keywords = ""; template = ""; instructions = ""
+                clearForm()
                 viewModel.selectPosts(emptyList())
             }) { Text(stringResource(R.string.rule_cancel_edit)) }
         }
@@ -519,6 +576,9 @@ private fun RulesTab(state: ResponderUiState, viewModel: ResponderViewModel) {
                 Text(AppStrings.get(R.string.responder_priority_value, rule.priority), style = MaterialTheme.typography.bodySmall)
                 if (rule.postIds.isNotEmpty()) Text(AppStrings.get(R.string.fmt_limited_posts, rule.postIds.size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                 Text(if (rule.mode == "AI") AppStrings.get(R.string.s_ec6d9289) else AppStrings.get(R.string.fmt_fixed_reply, rule.replyTemplate.orEmpty()), style = MaterialTheme.typography.bodySmall)
+                if (rule.appliesTo != "ALL") Text(stringResource(if (rule.appliesTo == "COMMENT") R.string.responder_applies_comments else R.string.responder_applies_messages), style = MaterialTheme.typography.bodySmall)
+                if (rule.privateReply.isNotBlank()) Text(stringResource(R.string.responder_private_value, rule.privateReply), style = MaterialTheme.typography.bodySmall)
+                if (rule.buttons.isNotEmpty()) Text(stringResource(R.string.responder_buttons_value, rule.buttons.joinToString(" · ")), style = MaterialTheme.typography.bodySmall)
                 Row {
                     TextButton(onClick = {
                         editingId = rule.id
@@ -528,6 +588,9 @@ private fun RulesTab(state: ResponderUiState, viewModel: ResponderViewModel) {
                         template = rule.replyTemplate.orEmpty()
                         instructions = rule.aiInstructions.orEmpty()
                         priority = rule.priority.toString()
+                        appliesTo = rule.appliesTo
+                        privateReply = rule.privateReply
+                        buttons = rule.buttons.joinToString(separator)
                         viewModel.selectPosts(rule.postIds)
                     }) { Text(stringResource(R.string.rule_edit)) }
                     TextButton(onClick = { viewModel.deleteRule(rule.id) }) { Text(AppStrings.get(R.string.s_2d2bbdc2), color = MaterialTheme.colorScheme.error) }
@@ -555,6 +618,8 @@ private fun InboxTab(inbox: List<InboxItemDto>, busy: Boolean, onSend: (String, 
                 Text(item.channel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
                 Text(item.message)
                 item.reply?.let { Text(AppStrings.get(R.string.fmt_reply, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
+                item.privateReply?.let { Text(stringResource(R.string.responder_private_value, it), style = MaterialTheme.typography.bodySmall) }
+                reasonText(item.reason)?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline) }
                 com.dalilacom.app.ui.common.StatusChip(
                     interactionLabel(item.status),
                     when (item.status) { "SENT" -> "ok"; "NEEDS_REVIEW" -> "warn"; "FAILED" -> "bad"; else -> "neutral" },
