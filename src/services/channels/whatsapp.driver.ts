@@ -20,6 +20,7 @@ async function graph<T = any>(path: string, token: string, init?: { method?: "GE
 }
 
 /** Countries whose businesses Meta does not allow on the WhatsApp Business Platform: Cuba, Iran, North Korea, Syria. */
+export const RESTRICTED_WHATSAPP_COUNTRIES = ["CU", "IR", "KP", "SY"];
 const RESTRICTED_PREFIXES = ["53", "98", "850", "963"];
 export const WHATSAPP_RESTRICTED_MESSAGE = "منصة واتساب للأعمال من Meta غير متاحة لأرقام هذا البلد";
 

@@ -16,6 +16,8 @@ import { getCatalog } from "../services/plan.service";
 import { RESPONDER_TEMPLATES } from "../data/responderTemplates";
 import { metaOAuthRouter } from "./metaOAuth.routes";
 import { isMetaDriver, META_NOT_OPEN_MESSAGE, META_WHATSAPP_NOT_OPEN_MESSAGE, metaOpenFor } from "../lib/metaAccess";
+import { whatsappBlockedFor } from "../lib/whatsappAvailability";
+import { WHATSAPP_RESTRICTED_MESSAGE } from "../services/channels/whatsapp.driver";
 
 export const responderRouter = Router();
 
@@ -211,7 +213,9 @@ responderRouter.get("/stats", requireAuth, route(async (req, res) => {
 
 responderRouter.get("/channels", requireAuth, route(async (req, res) => {
   const lang = resolveLanguage(req);
-  const channels = await prisma.socialChannel.findMany({ where: { isEnabled: true }, orderBy: { createdAt: "asc" } });
+  const all = await prisma.socialChannel.findMany({ where: { isEnabled: true }, orderBy: { createdAt: "asc" } });
+  const noWhatsapp = await whatsappBlockedFor(req.user!.id);
+  const channels = all.filter((c) => !(noWhatsapp && (c.driver === "WHATSAPP" || c.key === "whatsapp")));
   res.json(
     channels.map((c) => ({
       id: c.id,
@@ -254,6 +258,7 @@ responderRouter.post("/connections", requireAuth, route(async (req, res) => {
 
   const channel = await prisma.socialChannel.findUnique({ where: { id: parsed.data.channelId } });
   if (!channel || !channel.isEnabled) return sendError(res, 404, "NOT_FOUND", "القناة غير متاحة");
+  if (channel.driver === "WHATSAPP" && (await whatsappBlockedFor(req.user!.id))) return sendError(res, 403, "WHATSAPP_NOT_AVAILABLE", WHATSAPP_RESTRICTED_MESSAGE);
   if (isMetaDriver(channel.driver) && !metaOpenFor(req.user!.role)) return sendError(res, 403, "META_NOT_OPEN", channel.driver === "WHATSAPP" ? META_WHATSAPP_NOT_OPEN_MESSAGE : META_NOT_OPEN_MESSAGE);
 
   const limit = connectionLimit(await getActiveResponderEntitlements(req.user!.id));

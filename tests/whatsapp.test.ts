@@ -108,6 +108,31 @@ describe("Connecting a WhatsApp number", () => {
     }
   });
 
+  it("is not offered at all in an excluded country, not even to an admin", async () => {
+    const owner = await merchant();
+    const listed = async () => (await request(app).get("/responder/channels").set(owner.auth)).body.some((c: { key: string }) => c.key === "whatsapp");
+    const place = (data: { countryCode: string | null; phone?: string | null }) => prisma.user.update({ where: { id: owner.id }, data });
+    expect(await listed()).toBe(true);
+    for (const countryCode of ["SY", "IR", "CU", "KP"]) {
+      await place({ countryCode });
+      expect(await listed()).toBe(false);
+    }
+    calls.length = 0;
+    const { res } = await connect(owner);
+    expect(res.status).toBe(403);
+    expect(res.body.error.code).toBe("WHATSAPP_NOT_AVAILABLE");
+    expect(calls).toHaveLength(0);
+    // without a country the international phone number decides; with one, the country does
+    const tail = String(Date.now()).slice(-8);
+    await place({ countryCode: null, phone: `+963${tail}` });
+    expect(await listed()).toBe(false);
+    await place({ countryCode: "DE" });
+    expect(await listed()).toBe(true);
+    await place({ countryCode: null, phone: `098${tail}` }); // a local number says nothing about the country
+    expect(await listed()).toBe(true);
+    await place({ countryCode: null, phone: null });
+  });
+
   it("knows which countries are excluded", () => {
     for (const n of ["+963944000111", "00963 944 000 111", "+98 912 000", "+53 5 000", "+850 000"]) expect(isRestrictedWhatsappNumber(n)).toBe(true);
     for (const n of ["+49 170 1", "+971 50 1", "+90 532 1", "+1 555 1", "+961 3 1"]) expect(isRestrictedWhatsappNumber(n)).toBe(false);
