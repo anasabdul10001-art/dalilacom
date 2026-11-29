@@ -11,6 +11,7 @@ import { normalizeText } from "./category.service";
 import { creditsChargeFor } from "./plan.service";
 import { detectCustomerLanguage } from "../lib/customerLanguage";
 import { translateText } from "../i18n";
+import { AWAY_EVERY_MS, isDirect, isPaused, isWithinHours, noteCustomerMessage, rememberSent, WELCOME_AFTER_SILENCE_MS } from "./responderConversation.service";
 
 const DAY = 24 * 60 * 60 * 1000;
 export const RESPONDER_LEGACY_PLAN_ID = "00000000-0000-4000-8000-000000000001";
@@ -381,10 +382,12 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
     postId: msg.postId,
     externalId: msg.externalId,
   };
+  const greetings: string[] = []; // what was said around the answer (welcome, away, the contact question)
+  let ownerIsThere = false; // writing from the platform itself right now: they see the message, no need to notify
   const record = async (data: Outcome) => {
-    const row = await prisma.responderInteraction.create({ data: { ...base, ...data } });
+    const row = await prisma.responderInteraction.create({ data: { ...base, ...data, greetings } });
     // A complaint always reaches the owner, even when it was answered; anything else only when it waits for a person.
-    if (data.status === "NEEDS_REVIEW" || data.status === "FAILED" || data.reason === "complaint") await tellAboutMessage(userId, msg, data);
+    if (!ownerIsThere && (data.status === "NEEDS_REVIEW" || data.status === "FAILED" || data.reason === "complaint")) await tellAboutMessage(userId, msg, data);
     return row;
   };
 
@@ -394,6 +397,8 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
     if (duplicate) return duplicate;
   }
 
+  // Who wrote is recorded even while the responder is off: the owner still sees them in the conversations.
+  const person = isDirect(msg.conversationRef) ? await noteCustomerMessage(connection, msg) : null;
   const sub = await getSubscription(userId);
   if (!sub.enabled) return record({ status: "SKIPPED", reason: "responder_disabled" });
   const entitlements = await getActiveResponderEntitlements(userId);
@@ -409,6 +414,11 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
   if (!(await withinConnectionLimit(connection, connectionLimit(entitlements)))) {
     return record({ status: "SKIPPED", reason: "plan_connection_limit" });
   }
+  // The owner took this conversation over: nothing automatic goes into it.
+  if (isPaused(person?.contact)) {
+    ownerIsThere = person!.contact.pauseSource === "PLATFORM";
+    return record({ status: "NEEDS_REVIEW", reason: "paused" });
+  }
   const isComment = msg.conversationRef.startsWith("comment:");
   const driver = drivers[connection.channel.driver];
   if (isComment && driver.hideComment && sub.hideWords.length) {
@@ -423,6 +433,42 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
       }
     }
   }
+  const personalise = (template: string) => template.replaceAll("{name}", msg.authorName);
+  /** Sends one extra text, claiming it first so two messages arriving together do not both say it. */
+  const sayOnce = async (claim: () => Promise<{ count: number }>, template: string) => {
+    if (!(await claim()).count) return;
+    const text = personalise(template);
+    try {
+      await sendThroughConnection(connection, text, msg.conversationRef);
+      greetings.push(text);
+    } catch (err) {
+      console.warn("A greeting could not be sent:", err instanceof Error ? err.message : err);
+    }
+  };
+  // Someone upset gets the apology alone, not a welcome or a note about opening hours.
+  if (person && !looksLikeComplaint(msg.text)) {
+    const now = new Date();
+    const { id } = person.contact;
+    const newOrBack = !person.previousCustomerAt || now.getTime() - person.previousCustomerAt.getTime() > WELCOME_AFTER_SILENCE_MS;
+    if (newOrBack && sub.welcomeMessage?.trim()) {
+      await sayOnce(() => prisma.responderContact.updateMany({
+        where: { id, OR: [{ welcomedAt: null }, { welcomedAt: { lt: new Date(now.getTime() - WELCOME_AFTER_SILENCE_MS) } }] },
+        data: { welcomedAt: now },
+      }), sub.welcomeMessage);
+    }
+    if (sub.awayMessage?.trim() && !isWithinHours(sub.workingHours, sub.timezone, now)) {
+      await sayOnce(() => prisma.responderContact.updateMany({
+        where: { id, OR: [{ awaySentAt: null }, { awaySentAt: { lt: new Date(now.getTime() - AWAY_EVERY_MS) } }] },
+        data: { awaySentAt: now },
+      }), sub.awayMessage);
+    }
+  }
+  /** After an answer, once: asks for what the owner wants to know while the person's number is unknown. */
+  const askForContact = async () => {
+    if (!person || person.contact.phone || !sub.contactQuestion?.trim()) return;
+    await sayOnce(() => prisma.responderContact.updateMany({ where: { id: person.contact.id, askedAt: null }, data: { askedAt: new Date() } }), sub.contactQuestion);
+  };
+
   // Nothing to match or to give the AI: a person looks at the picture or listens to the voice note.
   if (msg.unsupported) return record({ status: "NEEDS_REVIEW", reason: "unsupported_content" });
   const aiEntitlements = entitlements.filter((entitlement) => entitlement.plan.includesAi);
@@ -490,7 +536,6 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
     });
     return answer;
   };
-  const personalise = (template: string) => template.replaceAll("{name}", msg.authorName);
 
   let reply: string | null = null;
   let replyIntent = intent;
@@ -512,7 +557,7 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
     if (!reply && rule.mode === "FIXED" && isComment && rule.privateReply.trim() && driver.sendPrivateReply) {
       const privateText = withBadge(personalise(rule.privateReply));
       try {
-        await driver.sendPrivateReply(privateText, msg.conversationRef, driverContext(connection));
+        await sendPrivately(connection, privateText, msg.conversationRef);
         return record({ status: "SENT", intent: replyIntent, privateReply: privateText, ...matchTracking });
       } catch (err) {
         return record({ status: "FAILED", intent: replyIntent, reason: err instanceof Error ? err.message : "send_failed", ...matchTracking });
@@ -549,7 +594,7 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
   if (isComment && rule?.privateReply.trim() && driver.sendPrivateReply) {
     const privateText = withBadge(personalise(rule.privateReply));
     try {
-      await driver.sendPrivateReply(privateText, msg.conversationRef, driverContext(connection));
+      await sendPrivately(connection, privateText, msg.conversationRef);
       return record({ status: "SENT", intent: replyIntent, reply, privateReply: privateText, ...matchTracking });
     } catch (err) {
       // The public answer is out, so this is not a failed message: the reason says what is missing.
@@ -557,6 +602,7 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
       return record({ status: "SENT", intent: replyIntent, reply, reason: "private_reply_failed", ...matchTracking });
     }
   }
+  await askForContact();
   return record({ status: "SENT", intent: replyIntent, reply, ...matchTracking });
 }
 
@@ -589,6 +635,12 @@ function driverContext(connection: ConnectionWithChannel) {
   };
 }
 
+async function sendPrivately(connection: ConnectionWithChannel, text: string, conversationRef: string) {
+  rememberSent(connection.id, text);
+  await drivers[connection.channel.driver].sendPrivateReply!(text, conversationRef, driverContext(connection));
+}
+
 export async function sendThroughConnection(connection: ConnectionWithChannel, text: string, conversationRef: string, buttons: string[] = []) {
+  rememberSent(connection.id, text); // before sending: the platform's echo can arrive before this call returns
   await drivers[connection.channel.driver].sendReply(text, conversationRef, driverContext(connection), buttons);
 }

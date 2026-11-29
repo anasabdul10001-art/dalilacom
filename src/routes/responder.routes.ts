@@ -1,6 +1,7 @@
 import { route } from "../lib/asyncRoute";
 import { resolveLanguage } from "../lib/languages";
 import { translateText } from "../i18n";
+import type { ResponderSubscription } from "@prisma/client";
 import { Router } from "express";
 import crypto from "crypto";
 import { z } from "zod";
@@ -15,6 +16,8 @@ import { activate, AlreadyRunningError, connectionLimit, getActiveResponderEntit
 import { getCatalog } from "../services/plan.service";
 import { RESPONDER_TEMPLATES } from "../data/responderTemplates";
 import { metaOAuthRouter } from "./metaOAuth.routes";
+import { responderConversationRouter } from "./responderConversation.routes";
+import { isDirect, isTimezone, pauseAfterOwnerWrote } from "../services/responderConversation.service";
 import { isMetaDriver, META_NOT_OPEN_MESSAGE, META_WHATSAPP_NOT_OPEN_MESSAGE, metaOpenFor } from "../lib/metaAccess";
 import { whatsappBlockedFor } from "../lib/whatsappAvailability";
 import { WHATSAPP_RESTRICTED_MESSAGE } from "../services/channels/whatsapp.driver";
@@ -23,6 +26,8 @@ export const responderRouter = Router();
 
 // "Log in with Facebook" so a merchant never has to paste a Page token (section 7/23).
 responderRouter.use("/meta", metaOAuthRouter);
+// Direct conversations and the customer list.
+responderRouter.use(responderConversationRouter);
 
 // What a user must supply to connect each kind of channel (the UI renders these as form fields).
 const CREDENTIAL_FIELDS = {
@@ -48,6 +53,15 @@ const CREDENTIAL_FIELDS = {
   ],
   META_PENDING: [],
 } as const;
+
+const conversationSettings = (sub: ResponderSubscription) => ({
+  pauseHours: sub.pauseHours,
+  welcomeMessage: sub.welcomeMessage,
+  awayMessage: sub.awayMessage,
+  contactQuestion: sub.contactQuestion,
+  workingHours: sub.workingHours,
+  timezone: sub.timezone,
+});
 
 function insufficient(res: any, err: InsufficientBalanceError) {
   return sendError(res, 402, "PAYMENT_REQUIRED", "رصيدك لا يكفي — اشحن محفظتك أولًا", { balance: err.balance, needed: err.needed });
@@ -82,6 +96,7 @@ responderRouter.get("/status", requireAuth, route(async (req, res) => {
     aiReplyLimit: Math.max(0, ...entitlements.filter((e) => e.plan.includesAi).map((e) => e.plan.aiReplyLimit)),
     maxConnections: connectionLimit(entitlements),
     hideWords: sub.hideWords,
+    ...conversationSettings(sub),
     businessDescription: sub.businessDescription,
     tone: sub.tone,
     fallbackMode: sub.fallbackMode,
@@ -179,6 +194,16 @@ const profileSchema = z.object({
   fallbackReply: z.string().max(1000).optional(),
   hideWords: z.array(z.string().trim().min(1).max(60)).max(100).optional(),
   enabled: z.boolean().optional(),
+  pauseHours: z.number().int().min(0).max(720).optional(),
+  welcomeMessage: z.string().trim().max(900).optional(),
+  awayMessage: z.string().trim().max(900).optional(),
+  contactQuestion: z.string().trim().max(900).optional(),
+  workingHours: z.object({
+    days: z.array(z.number().int().min(0).max(6)).max(7),
+    from: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+    to: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+  }).optional(),
+  timezone: z.string().max(64).refine(isTimezone, "المنطقة الزمنية غير صالحة").optional(),
 });
 
 responderRouter.patch("/profile", requireAuth, route(async (req, res) => {
@@ -191,13 +216,13 @@ responderRouter.patch("/profile", requireAuth, route(async (req, res) => {
   const reply = merged.fallbackReply ?? current.fallbackReply;
   if (mode === "TEMPLATE" && !reply?.trim()) return sendError(res, 400, "BAD_REQUEST", "اكتب نص الرد الاحتياطي");
   const sub = await prisma.responderSubscription.update({ where: { userId: req.user!.id }, data: merged });
-  res.json({ businessDescription: sub.businessDescription, tone: sub.tone, fallbackMode: sub.fallbackMode, fallbackReply: sub.fallbackReply, hideWords: sub.hideWords, enabled: sub.enabled });
+  res.json({ businessDescription: sub.businessDescription, tone: sub.tone, fallbackMode: sub.fallbackMode, fallbackReply: sub.fallbackReply, hideWords: sub.hideWords, enabled: sub.enabled, ...conversationSettings(sub) });
 }));
 
 // The last 30 days at a glance: what was answered, what waits for a person, what failed.
 responderRouter.get("/stats", requireAuth, route(async (req, res) => {
   const since = new Date(Date.now() - 30 * 24 * 3600 * 1000);
-  const where = { userId: req.user!.id, createdAt: { gte: since } };
+  const where = { userId: req.user!.id, createdAt: { gte: since }, byOwner: false };
   const [groups, usage, unmatchedCount, unmatchedSamples] = await Promise.all([
     prisma.responderInteraction.groupBy({ by: ["status"], where, _count: { _all: true } }),
     prisma.responderInteraction.groupBy({ by: ["matchedRuleId"], where: { ...where, matchedRuleId: { not: null } }, _count: { _all: true }, orderBy: { _count: { matchedRuleId: "desc" } }, take: 5 }),
@@ -442,7 +467,7 @@ responderRouter.delete("/rules/:id", requireAuth, route(async (req, res) => {
 responderRouter.get("/inbox", requireAuth, route(async (req, res) => {
   const status = z.enum(["SENT", "NEEDS_REVIEW", "FAILED", "SKIPPED"]).optional().safeParse(req.query.status);
   const list = await prisma.responderInteraction.findMany({
-    where: { userId: req.user!.id, ...(status.success && status.data ? { status: status.data } : {}) },
+    where: { userId: req.user!.id, byOwner: false, ...(status.success && status.data ? { status: status.data } : {}) },
     include: { connection: { select: { channel: { select: { name: true } } } } },
     orderBy: { createdAt: "desc" },
     take: 100,
@@ -476,5 +501,9 @@ responderRouter.post("/inbox/:id/send", requireAuth, route(async (req, res) => {
     where: { id: item.id },
     data: { status: "SENT", reply: parsed.data.reply, reason: null },
   });
+  if (isDirect(item.conversationRef)) {
+    const contact = await prisma.responderContact.findUnique({ where: { connectionId_conversationRef: { connectionId: item.connectionId, conversationRef: item.conversationRef } } });
+    if (contact) await pauseAfterOwnerWrote(contact, sub.pauseHours, "REPLY");
+  }
   res.json(updated);
 }));

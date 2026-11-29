@@ -2598,7 +2598,7 @@ async function loadOrders() {
 
 const SITES = {
   accounting: { icon: "🧮", tabs: ["summary", "reports", "entry", "recurring", "sale", "purchases", "parties", "invoices", "stock", "locations", "tax", "statements"], art: ["bars", "receipt", "stock"], features: ["📒", "📦", "🧾", "📊"], details: 4 },
-  responder: { icon: "🤖", tabs: ["overview", "channels", "rules", "inbox"], art: ["chat", "orbit", "ai"], features: ["💬", "⚙️", "✨", "📥"], details: 4 },
+  responder: { icon: "🤖", tabs: ["overview", "channels", "rules", "chats", "inbox"], art: ["chat", "orbit", "ai"], features: ["💬", "⚙️", "✨", "📥"], details: 4 },
   hr: { icon: "👥", tabs: [], art: ["team", "payslip", "calendar"], features: ["🕒", "🏖️", "💵", "🤝"] },
 };
 function siteTab(kind) { return (S._site && S._site[kind]) || "home"; }
@@ -9188,7 +9188,7 @@ function screenResponder() {
   const r = S._resp;
   r.tab = tab;
   if (r.loading) return backRow() + siteShell("responder", tab, skeleton("list", 4));
-  return backRow() + siteShell("responder", tab, { overview: respOverview, channels: respChannels, rules: respRules, inbox: respInbox }[tab]());
+  return backRow() + siteShell("responder", tab, { overview: respOverview, channels: respChannels, rules: respRules, chats: respChats, inbox: respInbox }[tab]());
 }
 
 async function loadResponder() {
@@ -9264,7 +9264,8 @@ function respOverview() {
       <div class="field"><label>إخفاء التعليقات التي تحتوي هذه الكلمات (افصل بينها بفاصلة)</label><textarea id="rp-hide" rows="2" placeholder="مثال: شتيمة، رابط إعلاني">${esc((st.hideWords || []).join("، "))}</textarea>
         <p class="muted">يعمل على تعليقات فيسبوك وإنستغرام. التعليق المخفي لا يُردّ عليه.</p></div>
       <button class="btn small" onclick="respSaveProfile()">حفظ</button>
-    </div>`;
+    </div>
+    ${respAutoCard(st)}`;
 }
 
 async function respChoosePlan(id, offerId) {
@@ -9317,6 +9318,191 @@ async function respSaveProfile() {
   const { ok, data } = await api("PATCH", "/responder/profile", body);
   if (!ok) { S.error = errMsg(data, "تعذّر الحفظ"); return render(); }
   S.error = null;
+  loadResponder();
+}
+
+/* ---- conversations: one customer's whole thread, taking it over, and what is known about them (the customer list) ---- */
+
+const respWhen = (d) => (d ? new Date(d).toLocaleString(LANG, { dateStyle: "short", timeStyle: "short" }) : "");
+const respWho = (c) => c.name || c.authorName;
+
+function respChats() {
+  const r = S._resp;
+  if (!r.chats) { r.chats = { loading: true, q: "", tag: "" }; loadRespChats(); }
+  const c = r.chats;
+  if (c.open) return respChatThread();
+  if (c.loading) return skeleton("list", 4);
+  return `
+    ${errorBanner()}
+    <div class="card">
+      <p class="muted" style="margin-top:0">كل من راسلك على الخاص يظهر هنا. افتح المحادثة لتقرأها كاملة وترد بنفسك أو توقف المجيب فيها.</p>
+      <div class="field"><input id="rc-q" placeholder="ابحث بالاسم أو الرقم أو البريد" value="${esc(c.q)}" onchange="respChatSearch(this.value)" /></div>
+      ${c.tags.length ? `<div class="chips-row">${c.tags.map((tag) => `<button class="chip ${c.tag === tag ? "active" : ""}" onclick="respChatTag(${esc(JSON.stringify(tag))})"><bdi>${esc(tag)}</bdi></button>`).join("")}</div>` : ""}
+      <div style="height:8px"></div>
+      <button class="btn small outline" style="width:auto" onclick="loadRespChats()">تحديث القائمة</button>
+      <button class="btn small outline" style="width:auto" onclick="respExportCustomers()">تنزيل قائمة الزبائن</button>
+    </div>
+    ${c.list.length === 0 ? uiEmpty("👥", "لا توجد محادثات بعد") : c.list.map((x) => `
+      <div class="item clickable" onclick="respChatOpen('${x.id}')">${uiAvatar(respWho(x))}<div class="item-main">
+        <div class="item-title"><bdi>${esc(respWho(x))}</bdi></div>
+        <div class="item-sub">${esc(x.channel)} · <bdi>${esc(respWhen(x.lastMessageAt))}</bdi></div>
+        <p style="margin:6px 0 0"><bdi>${esc(x.preview)}</bdi></p>
+        <div class="chips">${x.waiting ? `<span class="chip warn">بانتظار ردك</span>` : ""}${x.paused ? `<span class="chip">المجيب متوقف هنا</span>` : ""}${x.phone ? `<span class="chip"><bdi>${esc(x.phone)}</bdi></span>` : ""}${x.tags.map((tag) => `<span class="chip"><bdi>${esc(tag)}</bdi></span>`).join("")}</div>
+      </div></div>`).join("")}`;
+}
+
+function respChatThread() {
+  const c = S._resp.chats, x = c.open;
+  const bubble = (mine, text, label) => `<div class="resp-bubble ${mine ? "mine" : ""}">${label ? `<small>${esc(label)}</small>` : ""}<bdi>${esc(text)}</bdi></div>`;
+  const thread = x.messages.map((m) => `
+    ${m.message ? bubble(false, m.message) : ""}
+    ${(m.greetings || []).map((g) => bubble(true, g, "رسالة تلقائية")).join("")}
+    ${m.reply ? (m.status === "FAILED" ? bubble(true, m.reply, "لم يُرسل") : bubble(true, m.reply, m.byOwner ? "أنت" : "المجيب")) : ""}
+    <div class="resp-when"><bdi>${esc(respWhen(m.createdAt))}</bdi></div>`).join("");
+  return `
+    ${errorBanner()}
+    <button class="link-btn" onclick="respChatClose()">→ العودة إلى المحادثات</button>
+    <div class="card">
+      <div class="title-line"><strong><bdi>${esc(respWho(x))}</bdi></strong><span class="badge ${x.paused ? "warning" : "success"}">${x.paused ? "المجيب متوقف هنا" : "المجيب يرد هنا"}</span></div>
+      <p class="muted">${esc(x.channel)}</p>
+      ${x.paused && x.pausedUntil ? `<p class="muted">يعود المجيب تلقائيًا في <bdi>${esc(respWhen(x.pausedUntil))}</bdi></p>` : ""}
+      <button class="btn small ${x.paused ? "" : "outline"}" style="width:auto" onclick="respChatPause('${x.id}', ${x.paused ? 0 : "null"})">${x.paused ? "شغّل المجيب لهذا الزبون" : "أوقف المجيب لهذا الزبون"}</button>
+      <button class="btn small outline" style="width:auto" onclick="respChatOpen('${x.id}')">تحديث المحادثة</button>
+    </div>
+    <div class="card resp-thread">${thread || `<p class="muted">لا توجد رسائل</p>`}</div>
+    <div class="card">
+      ${x.canReply ? `
+        <div class="field"><textarea id="rc-reply" rows="2" maxlength="2000" placeholder="اكتب ردك..."></textarea></div>
+        <button class="btn small" ${c.sending ? "disabled" : ""} onclick="respChatSend('${x.id}')">إرسال</button>`
+      : `<p class="muted">مرّ أكثر من 24 ساعة على آخر رسالة من هذا الزبون، ولا تسمح المنصة بالإرسال قبل أن يكتب من جديد</p>`}
+    </div>
+    <div class="card">
+      <div class="section-title" style="margin-top:0">معلومات الزبون</div>
+      <div class="field"><label>الاسم</label><input id="rc-name" maxlength="80" placeholder="${esc(x.authorName)}" value="${esc(x.name || "")}" /></div>
+      <div class="field"><label>رقم الهاتف</label><input id="rc-phone" type="tel" dir="ltr" maxlength="20" value="${esc(x.phone || "")}" /></div>
+      <div class="field"><label>البريد الإلكتروني</label><input id="rc-email" type="email" dir="ltr" maxlength="120" value="${esc(x.email || "")}" /></div>
+      <div class="field"><label>الوسوم (افصل بينها بفاصلة)</label><input id="rc-tags" value="${esc(x.tags.join("، "))}" /></div>
+      <div class="field"><label>ملاحظة</label><textarea id="rc-note" rows="2" maxlength="1000">${esc(x.note)}</textarea></div>
+      <button class="btn small" style="width:auto" onclick="respChatSave('${x.id}')">حفظ</button>
+      <button class="btn small outline" style="width:auto" onclick="respChatDelete('${x.id}')">حذف الزبون ومحادثته</button>
+    </div>`;
+}
+
+async function loadRespChats() {
+  const c = S._resp && S._resp.chats;
+  if (!c) return;
+  const query = new URLSearchParams();
+  if (c.q) query.set("q", c.q);
+  if (c.tag) query.set("tag", c.tag);
+  const { ok, data } = await api("GET", "/responder/conversations?" + query);
+  c.loading = false;
+  c.list = ok ? data.conversations : [];
+  c.tags = ok ? data.tags : [];
+  if (!ok) S.error = errMsg(data, "تعذّر تحميل المحادثات");
+  render();
+}
+
+function respChatSearch(q) { S._resp.chats.q = q.trim(); loadRespChats(); }
+function respChatTag(tag) { const c = S._resp.chats; c.tag = c.tag === tag ? "" : tag; loadRespChats(); }
+function respChatClose() { S._resp.chats.open = null; S.error = null; render(); loadRespChats(); }
+
+async function respChatOpen(id) {
+  const { ok, data } = await api("GET", "/responder/conversations/" + id);
+  S.error = ok ? null : errMsg(data, "تعذّر تحميل المحادثات");
+  if (ok && S._resp && S._resp.chats) S._resp.chats.open = data;
+  render();
+  const box = document.querySelector(".resp-thread");
+  if (box) box.scrollTop = box.scrollHeight;
+}
+
+async function respChatSend(id) {
+  const reply = qs("rc-reply").value.trim();
+  const c = S._resp.chats;
+  if (!reply || c.sending) return;
+  c.sending = true;
+  const { ok, data } = await api("POST", `/responder/conversations/${id}/send`, { reply });
+  c.sending = false;
+  if (!ok) { S.error = errMsg(data, "تعذّر الإرسال"); render(); const box = qs("rc-reply"); if (box) box.value = reply; return; }
+  respChatOpen(id);
+}
+
+async function respChatPause(id, hours) {
+  const { ok, data } = await api("POST", `/responder/conversations/${id}/pause`, { hours });
+  if (!ok) { S.error = errMsg(data, "تعذّر الحفظ"); return render(); }
+  respChatOpen(id);
+}
+
+async function respChatSave(id) {
+  const body = {
+    name: qs("rc-name").value.trim(), phone: qs("rc-phone").value.trim(), email: qs("rc-email").value.trim(), note: qs("rc-note").value.trim(),
+    tags: qs("rc-tags").value.split(/[,،\n]/).map((w) => w.trim()).filter(Boolean),
+  };
+  const { ok, data } = await api("PATCH", "/responder/conversations/" + id, body);
+  if (!ok) { S.error = errMsg(data, "تعذّر الحفظ"); const typed = { ...body }; render(); Object.entries({ name: "rc-name", phone: "rc-phone", email: "rc-email", note: "rc-note" }).forEach(([k, el]) => { if (qs(el)) qs(el).value = typed[k]; }); if (qs("rc-tags")) qs("rc-tags").value = typed.tags.join("، "); return; }
+  toast("تم الحفظ ✅");
+  respChatOpen(id);
+}
+
+async function respChatDelete(id) {
+  if (!confirm("سيُحذف هذا الزبون وكل رسائل محادثته من دليلكم. لا يمكن التراجع. هل تريد المتابعة؟")) return;
+  const { ok, data } = await api("DELETE", "/responder/conversations/" + id);
+  if (!ok) { S.error = errMsg(data, "تعذّر الحذف"); return render(); }
+  S._resp.chats.open = null;
+  loadResponder();
+}
+
+async function respExportCustomers() {
+  let res;
+  try { res = await fetch(API_BASE + "/responder/conversations/export.csv", { headers: { Authorization: "Bearer " + S.token, "Accept-Language": LANG } }); } catch (e) { return toast("تعذّر تنزيل الملف"); }
+  if (!res.ok) return toast("تعذّر تنزيل الملف");
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement("a");
+  a.href = url; a.download = "dalilacom-customers.csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* ---- automatic messages: stepping back for the owner, welcome, away, and asking for a number ---- */
+
+function respAutoCard(st) {
+  const hours = st.workingHours || { days: [0, 1, 2, 3, 4, 5, 6], from: "09:00", to: "18:00" };
+  const zone = st.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  // 4 January 2026 was a Sunday: the day names come from the browser in the page's language.
+  const dayName = (d) => new Date(Date.UTC(2026, 0, 4 + d, 12)).toLocaleDateString(LANG, { weekday: "long", timeZone: "UTC" });
+  const pauses = [[0, "لا توقفه تلقائيًا"], [1, "ساعة واحدة"], [6, "6 ساعات"], [12, "12 ساعة"], [24, "يوم كامل"], [72, "3 أيام"]];
+  if (!pauses.some(([n]) => n === st.pauseHours)) pauses.push([st.pauseHours, String(st.pauseHours)]);
+  return `
+    <div class="card">
+      <div class="section-title" style="margin-top:0">الرسائل التلقائية والتسليم لك</div>
+      <div class="field"><label>عندما ترد بنفسك على زبون، يتوقف المجيب في محادثته مدة</label>
+        <select id="ra-pause">${pauses.map(([n, label]) => `<option value="${n}" ${n === st.pauseHours ? "selected" : ""}>${esc(label)}</option>`).join("")}</select></div>
+      <div class="field"><label>رسالة الترحيب ({name} = اسم الزبون)</label><textarea id="ra-welcome" rows="2" maxlength="900" placeholder="مثال: أهلًا بك! كيف نستطيع مساعدتك؟">${esc(st.welcomeMessage || "")}</textarea>
+        <p class="muted">تُرسل لمن يراسلك أول مرة، أو بعد شهر من آخر رسالة. اتركها فارغة لإلغائها.</p></div>
+      <div class="field"><label>رسالة خارج الدوام</label><textarea id="ra-away" rows="2" maxlength="900" placeholder="مثال: نحن خارج الدوام الآن، وسنرد عليك عند العودة.">${esc(st.awayMessage || "")}</textarea>
+        <p class="muted">تُرسل مرة كل 12 ساعة للزبون الذي يكتب خارج الدوام، وتبقى القواعد تعمل.</p></div>
+      <div class="field"><label>أيام الدوام</label><div class="chips-row ra-days">${[0, 1, 2, 3, 4, 5, 6].map((d) => `<label class="chip"><input type="checkbox" class="ra-day" value="${d}" ${hours.days.includes(d) ? "checked" : ""} /> ${esc(dayName(d))}</label>`).join("")}</div></div>
+      <div class="field"><label>من الساعة</label><input id="ra-from" type="time" value="${esc(hours.from)}" /></div>
+      <div class="field"><label>إلى الساعة</label><input id="ra-to" type="time" value="${esc(hours.to)}" /></div>
+      <div class="field"><label>المنطقة الزمنية لأوقات الدوام</label><input id="ra-zone" dir="ltr" value="${esc(zone)}" /></div>
+      <div class="field"><label>سؤال لجمع رقم الزبون</label><textarea id="ra-ask" rows="2" maxlength="900" placeholder="مثال: ما رقم هاتفك لنتواصل معك؟">${esc(st.contactQuestion || "")}</textarea>
+        <p class="muted">يُرسل مرة واحدة بعد أول رد، إذا كان رقم الزبون غير معروف. ويُحفظ الرقم في قائمة الزبائن.</p></div>
+      <button class="btn small" onclick="respSaveAuto()">حفظ</button>
+    </div>`;
+}
+
+async function respSaveAuto() {
+  const body = {
+    pauseHours: Number(qs("ra-pause").value),
+    welcomeMessage: qs("ra-welcome").value.trim(),
+    awayMessage: qs("ra-away").value.trim(),
+    contactQuestion: qs("ra-ask").value.trim(),
+    workingHours: { days: [...document.querySelectorAll(".ra-day:checked")].map((el) => Number(el.value)), from: qs("ra-from").value || "09:00", to: qs("ra-to").value || "18:00" },
+    timezone: qs("ra-zone").value.trim() || "UTC",
+  };
+  const { ok, data } = await api("PATCH", "/responder/profile", body);
+  if (!ok) { S.error = errMsg(data, "تعذّر الحفظ"); toast(S.error); return; }
+  S.error = null;
+  toast("تم الحفظ ✅");
   loadResponder();
 }
 
@@ -9524,7 +9710,7 @@ function respUseTemplate(key, index) {
 function respInbox() {
   const r = S._resp;
   const label = { SENT: ["success", "تم الرد"], NEEDS_REVIEW: ["warning", "بانتظار ردك"], FAILED: ["danger", "فشل الإرسال"], SKIPPED: ["neutral", "تجاهلناها"] };
-  const reason = { complaint: "شكوى", ai_unavailable: "الذكاء الاصطناعي غير متاح", ai_requires_plan: "تحتاج إلى خطة فيها ذكاء اصطناعي", ai_quota_exhausted: "انتهت حصة الذكاء الاصطناعي", empty_template: "نص الرد فارغ", no_matching_rule: "لا توجد قاعدة مطابقة", subscription_inactive: "الاشتراك منتهي", basic_plan_required: "لا توجد خطة فعّالة", responder_disabled: "المجيب متوقف من الإعدادات", comment_hidden: "تعليق مخفي", hide_failed: "تعذّر إخفاء التعليق", unsupported_content: "صورة أو صوت أو مرفق", plan_connection_limit: "حساب خارج حد الباقة", private_reply_failed: "تعذّر إرسال الرسالة الخاصة" };
+  const reason = { complaint: "شكوى", paused: "المجيب متوقف في هذه المحادثة", handled_by_owner: "رددت عليها بنفسك", ai_unavailable: "الذكاء الاصطناعي غير متاح", ai_requires_plan: "تحتاج إلى خطة فيها ذكاء اصطناعي", ai_quota_exhausted: "انتهت حصة الذكاء الاصطناعي", empty_template: "نص الرد فارغ", no_matching_rule: "لا توجد قاعدة مطابقة", subscription_inactive: "الاشتراك منتهي", basic_plan_required: "لا توجد خطة فعّالة", responder_disabled: "المجيب متوقف من الإعدادات", comment_hidden: "تعليق مخفي", hide_failed: "تعذّر إخفاء التعليق", unsupported_content: "صورة أو صوت أو مرفق", plan_connection_limit: "حساب خارج حد الباقة", private_reply_failed: "تعذّر إرسال الرسالة الخاصة" };
   return `
     ${errorBanner()}
     ${r.inbox.length === 0 ? uiEmpty("💬", "لم تصل رسائل بعد") : r.inbox.map((i) => {

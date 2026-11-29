@@ -28,4 +28,58 @@
     <string name="responder_reason_attachment">Изображение, голосовое сообщение или вложение</string>
     <string name="responder_reason_limit">Аккаунт сверх лимита тарифа</string>
     <string name="responder_reason_private_failed">Не удалось отправить личное сообщение</string>
+    <string name="responder_chat_tab" formatted="false">Диалоги</string>
+    <string name="responder_chat_intro" formatted="false">Здесь все, кто писал вам в личные сообщения. Откройте диалог, чтобы прочитать его целиком, ответить самому или остановить в нём автоответчик.</string>
+    <string name="responder_chat_search" formatted="false">Поиск по имени, номеру или почте</string>
+    <string name="responder_chat_refresh" formatted="false">Найти и обновить</string>
+    <string name="responder_chat_export" formatted="false">Скачать список клиентов</string>
+    <string name="responder_chat_exported" formatted="false">Файл сохранён</string>
+    <string name="responder_chat_export_failed" formatted="false">Не удалось скачать файл</string>
+    <string name="responder_chat_load_failed" formatted="false">Не удалось загрузить диалоги</string>
+    <string name="responder_chat_none" formatted="false">Диалогов пока нет</string>
+    <string name="responder_chat_waiting" formatted="false">Ждёт вашего ответа</string>
+    <string name="responder_chat_paused_here" formatted="false">Автоответчик здесь остановлен</string>
+    <string name="responder_chat_active_here" formatted="false">Автоответчик здесь отвечает</string>
+    <string name="responder_chat_back" formatted="false">Назад к диалогам</string>
+    <string name="responder_chat_resumes">Автоответчик снова включится %1$s</string>
+    <string name="responder_chat_pause" formatted="false">Остановить автоответчик для этого клиента</string>
+    <string name="responder_chat_resume" formatted="false">Включить автоответчик для этого клиента</string>
+    <string name="responder_chat_refresh_one" formatted="false">Обновить диалог</string>
+    <string name="responder_chat_automatic" formatted="false">Автоматическое сообщение</string>
+    <string name="responder_chat_not_sent" formatted="false">Не отправлено</string>
+    <string name="responder_chat_you" formatted="false">Вы</string>
+    <string name="responder_chat_bot" formatted="false">Автоответчик</string>
+    <string name="responder_chat_reply" formatted="false">Напишите ответ</string>
+    <string name="responder_chat_send" formatted="false">Отправить</string>
+    <string name="responder_chat_window_closed" formatted="false">С последнего сообщения клиента прошло более 24 часов, и платформа не разрешает писать, пока он не напишет снова</string>
+    <string name="responder_chat_customer" formatted="false">Данные клиента</string>
+    <string name="responder_chat_name" formatted="false">Имя</string>
+    <string name="responder_chat_phone" formatted="false">Номер телефона</string>
+    <string name="responder_chat_email" formatted="false">Эл. почта</string>
+    <string name="responder_chat_tags" formatted="false">Метки (через запятую)</string>
+    <string name="responder_chat_note" formatted="false">Заметка</string>
+    <string name="responder_chat_save" formatted="false">Сохранить</string>
+    <string name="responder_chat_delete" formatted="false">Удалить клиента</string>
+    <string name="responder_chat_delete_confirm" formatted="false">Клиент и все сообщения диалога будут удалены из Dalilacom. Отменить это нельзя. Продолжить?</string>
+    <string name="responder_chat_cancel" formatted="false">Отмена</string>
+    <string name="responder_reason_paused" formatted="false">Автоответчик остановлен в этом диалоге</string>
+    <string name="responder_reason_handled" formatted="false">Вы ответили сами</string>
+    <string name="responder_auto_title" formatted="false">Автосообщения и передача диалога вам</string>
+    <string name="responder_auto_pause" formatted="false">Когда вы отвечаете сами, автоответчик в этом диалоге замолкает на</string>
+    <string name="responder_auto_pause_never" formatted="false">Не останавливать</string>
+    <string name="responder_auto_pause_1" formatted="false">1 час</string>
+    <string name="responder_auto_pause_6" formatted="false">6 часов</string>
+    <string name="responder_auto_pause_12" formatted="false">12 часов</string>
+    <string name="responder_auto_pause_24" formatted="false">Сутки</string>
+    <string name="responder_auto_pause_72" formatted="false">3 дня</string>
+    <string name="responder_auto_welcome" formatted="false">Приветствие ({name} = имя клиента)</string>
+    <string name="responder_auto_welcome_help" formatted="false">Отправляется тем, кто пишет впервые или спустя месяц после последнего сообщения. Оставьте пустым, чтобы отключить.</string>
+    <string name="responder_auto_away" formatted="false">Сообщение вне рабочего времени</string>
+    <string name="responder_auto_away_help" formatted="false">Отправляется раз в 12 часов клиенту, пишущему вне рабочего времени. Правила продолжают работать.</string>
+    <string name="responder_auto_days" formatted="false">Рабочие дни</string>
+    <string name="responder_auto_from" formatted="false">С</string>
+    <string name="responder_auto_to" formatted="false">До</string>
+    <string name="responder_auto_zone" formatted="false">Часовой пояс рабочего времени</string>
+    <string name="responder_auto_ask" formatted="false">Вопрос, чтобы узнать номер клиента</string>
+    <string name="responder_auto_ask_help" formatted="false">Отправляется один раз после первого ответа, если номер клиента неизвестен. Номер сохраняется в списке клиентов.</string>
 </resources>

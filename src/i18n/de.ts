@@ -3,6 +3,9 @@ import type { LanguagePack } from "./index";
 /** Deutsch — translation pack of the server texts. Keys are the Arabic source texts. */
 export const pack: LanguagePack = {
   phrases: {
+    "المنطقة الزمنية غير صالحة": "Ungültige Zeitzone",
+    "المحادثة غير موجودة": "Unterhaltung nicht gefunden",
+    "مرّ أكثر من 24 ساعة على آخر رسالة من هذا الزبون، ولا تسمح المنصة بالإرسال قبل أن يكتب من جديد": "Seit der letzten Nachricht dieses Kunden sind mehr als 24 Stunden vergangen. Die Plattform erlaubt erst wieder das Senden, wenn er erneut schreibt",
     "الربط بحسابات ميتا يحتاج إلى موافقتهم — غير متاح بعد.": "Für die Verbindung von Meta-Konten ist deren Genehmigung nötig – noch nicht verfügbar.",
     "phoneNumberId غير صالح (أرقام فقط)": "Ungültige phoneNumberId (nur Ziffern)",
     "wabaId غير صالح (أرقام فقط)": "Ungültige wabaId (nur Ziffern)",

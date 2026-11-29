@@ -28,4 +28,58 @@
     <string name="responder_reason_attachment">صورة أو صوت أو مرفق</string>
     <string name="responder_reason_limit">حساب خارج حد الباقة</string>
     <string name="responder_reason_private_failed">تعذّر إرسال الرسالة الخاصة</string>
+    <string name="responder_chat_tab" formatted="false">المحادثات</string>
+    <string name="responder_chat_intro" formatted="false">كل من راسلك على الخاص يظهر هنا. افتح المحادثة لتقرأها كاملة وترد بنفسك أو توقف المجيب فيها.</string>
+    <string name="responder_chat_search" formatted="false">ابحث بالاسم أو الرقم أو البريد</string>
+    <string name="responder_chat_refresh" formatted="false">بحث وتحديث</string>
+    <string name="responder_chat_export" formatted="false">تنزيل قائمة الزبائن</string>
+    <string name="responder_chat_exported" formatted="false">حُفظ الملف</string>
+    <string name="responder_chat_export_failed" formatted="false">تعذّر تنزيل الملف</string>
+    <string name="responder_chat_load_failed" formatted="false">تعذّر تحميل المحادثات</string>
+    <string name="responder_chat_none" formatted="false">لا توجد محادثات بعد</string>
+    <string name="responder_chat_waiting" formatted="false">بانتظار ردك</string>
+    <string name="responder_chat_paused_here" formatted="false">المجيب متوقف هنا</string>
+    <string name="responder_chat_active_here" formatted="false">المجيب يرد هنا</string>
+    <string name="responder_chat_back" formatted="false">العودة إلى المحادثات</string>
+    <string name="responder_chat_resumes">يعود المجيب تلقائيًا في %1$s</string>
+    <string name="responder_chat_pause" formatted="false">أوقف المجيب لهذا الزبون</string>
+    <string name="responder_chat_resume" formatted="false">شغّل المجيب لهذا الزبون</string>
+    <string name="responder_chat_refresh_one" formatted="false">تحديث المحادثة</string>
+    <string name="responder_chat_automatic" formatted="false">رسالة تلقائية</string>
+    <string name="responder_chat_not_sent" formatted="false">لم يُرسل</string>
+    <string name="responder_chat_you" formatted="false">أنت</string>
+    <string name="responder_chat_bot" formatted="false">المجيب</string>
+    <string name="responder_chat_reply" formatted="false">اكتب ردك</string>
+    <string name="responder_chat_send" formatted="false">إرسال</string>
+    <string name="responder_chat_window_closed" formatted="false">مرّ أكثر من 24 ساعة على آخر رسالة من هذا الزبون، ولا تسمح المنصة بالإرسال قبل أن يكتب من جديد</string>
+    <string name="responder_chat_customer" formatted="false">معلومات الزبون</string>
+    <string name="responder_chat_name" formatted="false">الاسم</string>
+    <string name="responder_chat_phone" formatted="false">رقم الهاتف</string>
+    <string name="responder_chat_email" formatted="false">البريد الإلكتروني</string>
+    <string name="responder_chat_tags" formatted="false">الوسوم (افصل بينها بفاصلة)</string>
+    <string name="responder_chat_note" formatted="false">ملاحظة</string>
+    <string name="responder_chat_save" formatted="false">حفظ</string>
+    <string name="responder_chat_delete" formatted="false">حذف الزبون</string>
+    <string name="responder_chat_delete_confirm" formatted="false">سيُحذف هذا الزبون وكل رسائل محادثته من دليلكم. لا يمكن التراجع. هل تريد المتابعة؟</string>
+    <string name="responder_chat_cancel" formatted="false">إلغاء</string>
+    <string name="responder_reason_paused" formatted="false">المجيب متوقف في هذه المحادثة</string>
+    <string name="responder_reason_handled" formatted="false">رددت عليها بنفسك</string>
+    <string name="responder_auto_title" formatted="false">الرسائل التلقائية والتسليم لك</string>
+    <string name="responder_auto_pause" formatted="false">عندما ترد بنفسك على زبون، يتوقف المجيب في محادثته مدة</string>
+    <string name="responder_auto_pause_never" formatted="false">لا توقفه</string>
+    <string name="responder_auto_pause_1" formatted="false">ساعة</string>
+    <string name="responder_auto_pause_6" formatted="false">6 ساعات</string>
+    <string name="responder_auto_pause_12" formatted="false">12 ساعة</string>
+    <string name="responder_auto_pause_24" formatted="false">يوم كامل</string>
+    <string name="responder_auto_pause_72" formatted="false">3 أيام</string>
+    <string name="responder_auto_welcome" formatted="false">رسالة الترحيب ({name} = اسم الزبون)</string>
+    <string name="responder_auto_welcome_help" formatted="false">تُرسل لمن يراسلك أول مرة، أو بعد شهر من آخر رسالة. اتركها فارغة لإلغائها.</string>
+    <string name="responder_auto_away" formatted="false">رسالة خارج الدوام</string>
+    <string name="responder_auto_away_help" formatted="false">تُرسل مرة كل 12 ساعة للزبون الذي يكتب خارج الدوام، وتبقى القواعد تعمل.</string>
+    <string name="responder_auto_days" formatted="false">أيام الدوام</string>
+    <string name="responder_auto_from" formatted="false">من الساعة</string>
+    <string name="responder_auto_to" formatted="false">إلى الساعة</string>
+    <string name="responder_auto_zone" formatted="false">المنطقة الزمنية لأوقات الدوام</string>
+    <string name="responder_auto_ask" formatted="false">سؤال لجمع رقم الزبون</string>
+    <string name="responder_auto_ask_help" formatted="false">يُرسل مرة واحدة بعد أول رد، إذا كان رقم الزبون غير معروف. ويُحفظ الرقم في قائمة الزبائن.</string>
 </resources>

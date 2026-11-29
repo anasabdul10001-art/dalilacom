@@ -1,0 +1,251 @@
+package com.dalilacom.app.ui.responder
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.dalilacom.app.R
+import com.dalilacom.app.data.network.AutoMessagesRequest
+import com.dalilacom.app.data.network.ContactDetailsRequest
+import com.dalilacom.app.data.network.ConversationDto
+import com.dalilacom.app.data.network.ResponderStatusDto
+import com.dalilacom.app.data.network.WorkingHoursDto
+import com.dalilacom.app.ui.common.PersonAvatar
+import com.dalilacom.app.ui.common.StatusChip
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.time.format.TextStyle
+import java.util.TimeZone
+
+private fun shownTime(iso: String?): String = runCatching {
+    DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).withZone(ZoneId.systemDefault()).format(Instant.parse(iso))
+}.getOrDefault("")
+
+private val ARABIC_COMMA = Char(0x060C).toString() // written by its number: it is punctuation, not a text to translate
+
+private fun splitTags(text: String) = text.split(",", ARABIC_COMMA, "\n").map { it.trim() }.filter { it.isNotEmpty() }
+
+/** Everyone who wrote directly; one tap opens the whole conversation. */
+@Composable
+internal fun ConversationsTab(state: ResponderUiState, viewModel: ResponderViewModel) {
+    val open = state.openConversation
+    if (open != null) {
+        ConversationThread(open, state.isBusy, viewModel)
+        return
+    }
+    val context = LocalContext.current
+    val saveFile = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        if (uri != null) viewModel.exportCustomers { bytes ->
+            runCatching { context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) } != null }.getOrDefault(false)
+        }
+    }
+    Text(stringResource(R.string.responder_chat_intro), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+    Spacer(Modifier.height(8.dp))
+    var query by remember { mutableStateOf(state.conversationQuery) }
+    OutlinedTextField(query, { query = it }, label = { Text(stringResource(R.string.responder_chat_search)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+    if (state.conversationTags.isNotEmpty()) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            state.conversationTags.forEach { tag ->
+                FilterChip(selected = state.conversationTag == tag, onClick = { viewModel.filterByTag(tag) }, label = { Text(tag) })
+            }
+        }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = { viewModel.searchConversations(query) }) { Text(stringResource(R.string.responder_chat_refresh)) }
+        OutlinedButton(onClick = { saveFile.launch("dalilacom-customers.csv") }, enabled = !state.isBusy) { Text(stringResource(R.string.responder_chat_export)) }
+    }
+    Spacer(Modifier.height(8.dp))
+    if (state.conversations.isEmpty() && !state.conversationsLoading) Text(stringResource(R.string.responder_chat_none), color = MaterialTheme.colorScheme.outline)
+    state.conversations.forEach { item ->
+        Card(Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable { viewModel.openConversation(item.id) }) {
+            Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                PersonAvatar(item.shownName)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(item.shownName, fontWeight = FontWeight.ExtraBold)
+                    Text("${item.channel} · ${shownTime(item.lastMessageAt)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+                    Text(item.preview, maxLines = 2)
+                    if (item.waiting > 0) StatusChip(stringResource(R.string.responder_chat_waiting), "warn")
+                    if (item.paused) StatusChip(stringResource(R.string.responder_chat_paused_here), "neutral")
+                    val details = listOfNotNull(item.phone) + item.tags
+                    if (details.isNotEmpty()) Text(details.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Bubble(text: String, mine: Boolean, label: String? = null) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = if (mine) Alignment.End else Alignment.Start) {
+        Surface(
+            shape = RoundedCornerShape(14.dp),
+            border = BorderStroke(1.dp, if (mine) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
+            modifier = Modifier.padding(vertical = 3.dp).widthIn(max = 300.dp),
+        ) {
+            Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                if (label != null) Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
+                Text(text)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ConversationThread(chat: ConversationDto, busy: Boolean, viewModel: ResponderViewModel) {
+    TextButton(onClick = viewModel::closeConversation) { Text(stringResource(R.string.responder_chat_back)) }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(chat.shownName, style = MaterialTheme.typography.titleMedium)
+            Text(chat.channel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+            StatusChip(stringResource(if (chat.paused) R.string.responder_chat_paused_here else R.string.responder_chat_active_here), if (chat.paused) "warn" else "ok")
+            if (chat.paused && chat.pausedUntil != null) Text(stringResource(R.string.responder_chat_resumes, shownTime(chat.pausedUntil)), style = MaterialTheme.typography.bodySmall)
+            OutlinedButton(onClick = { viewModel.pauseConversation(chat.id, if (chat.paused) 0 else null) }, enabled = !busy) {
+                Text(stringResource(if (chat.paused) R.string.responder_chat_resume else R.string.responder_chat_pause))
+            }
+            TextButton(onClick = { viewModel.openConversation(chat.id) }) { Text(stringResource(R.string.responder_chat_refresh_one)) }
+        }
+    }
+    Spacer(Modifier.height(10.dp))
+    chat.messages.forEach { m ->
+        if (m.message.isNotEmpty()) Bubble(m.message, mine = false)
+        m.greetings.forEach { Bubble(it, mine = true, label = stringResource(R.string.responder_chat_automatic)) }
+        m.reply?.let {
+            Bubble(it, mine = true, label = stringResource(when {
+                m.status == "FAILED" -> R.string.responder_chat_not_sent
+                m.byOwner -> R.string.responder_chat_you
+                else -> R.string.responder_chat_bot
+            }))
+        }
+        Text(shownTime(m.createdAt), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
+    }
+    Spacer(Modifier.height(10.dp))
+    if (chat.canReply) {
+        var reply by remember(chat.id) { mutableStateOf("") }
+        OutlinedTextField(reply, { reply = it.take(2000) }, label = { Text(stringResource(R.string.responder_chat_reply)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+        // The text stays until the server accepted it.
+        Button(onClick = { viewModel.sendInConversation(chat.id, reply) { reply = "" } }, enabled = !busy && reply.isNotBlank()) { Text(stringResource(R.string.responder_chat_send)) }
+    } else {
+        Text(stringResource(R.string.responder_chat_window_closed), color = MaterialTheme.colorScheme.outline)
+    }
+    Spacer(Modifier.height(16.dp))
+    Text(stringResource(R.string.responder_chat_customer), style = MaterialTheme.typography.titleSmall)
+    var name by remember(chat.id, chat.name) { mutableStateOf(chat.name.orEmpty()) }
+    var phone by remember(chat.id, chat.phone) { mutableStateOf(chat.phone.orEmpty()) }
+    var email by remember(chat.id, chat.email) { mutableStateOf(chat.email.orEmpty()) }
+    val tagText = chat.tags.joinToString("$ARABIC_COMMA ")
+    var tags by remember(chat.id, tagText) { mutableStateOf(tagText) }
+    var note by remember(chat.id, chat.note) { mutableStateOf(chat.note) }
+    OutlinedTextField(name, { name = it.take(80) }, label = { Text(stringResource(R.string.responder_chat_name)) }, placeholder = { Text(chat.authorName) }, modifier = Modifier.fillMaxWidth())
+    OutlinedTextField(phone, { phone = it.take(20) }, label = { Text(stringResource(R.string.responder_chat_phone)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), modifier = Modifier.fillMaxWidth())
+    OutlinedTextField(email, { email = it.take(120) }, label = { Text(stringResource(R.string.responder_chat_email)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), modifier = Modifier.fillMaxWidth())
+    OutlinedTextField(tags, { tags = it }, label = { Text(stringResource(R.string.responder_chat_tags)) }, modifier = Modifier.fillMaxWidth())
+    OutlinedTextField(note, { note = it.take(1000) }, label = { Text(stringResource(R.string.responder_chat_note)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+    var confirmDelete by remember { mutableStateOf(false) }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(onClick = { viewModel.saveContact(chat.id, ContactDetailsRequest(name.trim(), phone.trim(), email.trim(), note.trim(), splitTags(tags))) }, enabled = !busy) {
+            Text(stringResource(R.string.responder_chat_save))
+        }
+        OutlinedButton(onClick = { confirmDelete = true }, enabled = !busy) { Text(stringResource(R.string.responder_chat_delete)) }
+    }
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            text = { Text(stringResource(R.string.responder_chat_delete_confirm)) },
+            confirmButton = { TextButton(onClick = { confirmDelete = false; viewModel.deleteContact(chat.id) }) { Text(stringResource(R.string.responder_chat_delete)) } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.responder_chat_cancel)) } },
+        )
+    }
+}
+
+/** Stepping back when the owner writes, the welcome and away texts with the working hours, and asking for a number. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun AutoMessagesCard(status: ResponderStatusDto, busy: Boolean, onSave: (AutoMessagesRequest) -> Unit) {
+    var pauseHours by remember(status.pauseHours) { mutableStateOf(status.pauseHours) }
+    var welcome by remember(status.welcomeMessage) { mutableStateOf(status.welcomeMessage.orEmpty()) }
+    var away by remember(status.awayMessage) { mutableStateOf(status.awayMessage.orEmpty()) }
+    var ask by remember(status.contactQuestion) { mutableStateOf(status.contactQuestion.orEmpty()) }
+    var days by remember(status.workingHours) { mutableStateOf(status.workingHours?.days?.toSet() ?: (0..6).toSet()) }
+    var from by remember(status.workingHours) { mutableStateOf(status.workingHours?.from ?: "09:00") }
+    var to by remember(status.workingHours) { mutableStateOf(status.workingHours?.to ?: "18:00") }
+    var zone by remember(status.timezone) { mutableStateOf(status.timezone ?: TimeZone.getDefault().id) }
+    val locale = LocalConfiguration.current.locales[0]
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.responder_auto_title), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.responder_auto_pause), style = MaterialTheme.typography.bodySmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val choices = listOf(
+                    0 to R.string.responder_auto_pause_never, 1 to R.string.responder_auto_pause_1, 6 to R.string.responder_auto_pause_6,
+                    12 to R.string.responder_auto_pause_12, 24 to R.string.responder_auto_pause_24, 72 to R.string.responder_auto_pause_72,
+                )
+                choices.forEach { (hours, label) -> FilterChip(selected = pauseHours == hours, onClick = { pauseHours = hours }, label = { Text(stringResource(label)) }) }
+            }
+            OutlinedTextField(welcome, { welcome = it.take(900) }, label = { Text(stringResource(R.string.responder_auto_welcome)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+            Text(stringResource(R.string.responder_auto_welcome_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+            OutlinedTextField(away, { away = it.take(900) }, label = { Text(stringResource(R.string.responder_auto_away)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+            Text(stringResource(R.string.responder_auto_away_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+            Text(stringResource(R.string.responder_auto_days), style = MaterialTheme.typography.bodySmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                (0..6).forEach { day -> // 0 = Sunday, as the server counts
+                    FilterChip(
+                        selected = day in days,
+                        onClick = { days = if (day in days) days - day else days + day },
+                        label = { Text(DayOfWeek.of(if (day == 0) 7 else day).getDisplayName(TextStyle.SHORT, locale)) },
+                    )
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(from, { from = it.take(5) }, label = { Text(stringResource(R.string.responder_auto_from)) }, singleLine = true, modifier = Modifier.weight(1f))
+                OutlinedTextField(to, { to = it.take(5) }, label = { Text(stringResource(R.string.responder_auto_to)) }, singleLine = true, modifier = Modifier.weight(1f))
+            }
+            OutlinedTextField(zone, { zone = it.take(64) }, label = { Text(stringResource(R.string.responder_auto_zone)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(ask, { ask = it.take(900) }, label = { Text(stringResource(R.string.responder_auto_ask)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+            Text(stringResource(R.string.responder_auto_ask_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+            OutlinedButton(
+                onClick = { onSave(AutoMessagesRequest(pauseHours, welcome.trim(), away.trim(), ask.trim(), WorkingHoursDto(days.sorted(), from.trim(), to.trim()), zone.trim().ifEmpty { "UTC" })) },
+                enabled = !busy,
+            ) { Text(stringResource(R.string.responder_chat_save)) }
+        }
+    }
+}

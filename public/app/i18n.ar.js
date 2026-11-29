@@ -341,6 +341,7 @@ DICT.ar = {
   "site.responder.tab.overview": "الحالة",
   "site.responder.tab.channels": "القنوات",
   "site.responder.tab.rules": "القواعد",
+  "site.responder.tab.chats": "المحادثات",
   "site.responder.tab.inbox": "الوارد",
   "site.accounting.tab.summary": "الملخص",
   "site.accounting.tab.entry": "إضافة حركة",

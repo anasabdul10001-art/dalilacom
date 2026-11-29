@@ -794,6 +794,30 @@ interface ApiService {
     @DELETE("responder/rules/{id}")
     suspend fun deleteResponderRule(@Path("id") id: String): Response<kotlinx.serialization.json.JsonElement>
 
+    @PATCH("responder/profile")
+    suspend fun saveResponderAuto(@Body body: AutoMessagesRequest): Response<kotlinx.serialization.json.JsonElement>
+
+    @GET("responder/conversations")
+    suspend fun getConversations(@retrofit2.http.Query("q") q: String?, @retrofit2.http.Query("tag") tag: String?): Response<ConversationListDto>
+
+    @GET("responder/conversations/export.csv")
+    suspend fun exportCustomers(): Response<okhttp3.ResponseBody>
+
+    @GET("responder/conversations/{id}")
+    suspend fun getConversation(@Path("id") id: String): Response<ConversationDto>
+
+    @POST("responder/conversations/{id}/send")
+    suspend fun sendInConversation(@Path("id") id: String, @Body body: SendReplyRequest): Response<kotlinx.serialization.json.JsonElement>
+
+    @POST("responder/conversations/{id}/pause")
+    suspend fun pauseConversation(@Path("id") id: String, @Body body: ConversationPauseRequest): Response<kotlinx.serialization.json.JsonElement>
+
+    @PATCH("responder/conversations/{id}")
+    suspend fun saveContact(@Path("id") id: String, @Body body: ContactDetailsRequest): Response<kotlinx.serialization.json.JsonElement>
+
+    @DELETE("responder/conversations/{id}")
+    suspend fun deleteContact(@Path("id") id: String): Response<kotlinx.serialization.json.JsonElement>
+
     @GET("responder/inbox")
     suspend fun getResponderInbox(): Response<List<InboxItemDto>>
 

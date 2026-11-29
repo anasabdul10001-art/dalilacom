@@ -4,7 +4,9 @@ import { prisma } from "../prisma";
 import { sendError } from "../lib/apiError";
 import { decryptJson } from "../services/crypto.service";
 import { drivers } from "../services/channels";
-import { parseMetaWebhook, verifyMetaSignature } from "../services/channels/meta.driver";
+import { parseMetaEchoes, parseMetaWebhook, verifyMetaSignature } from "../services/channels/meta.driver";
+import { noteOwnerEcho } from "../services/responderConversation.service";
+import { metaAppId } from "../services/metaOAuth.service";
 import { parseWhatsappWebhook } from "../services/channels/whatsapp.driver";
 import { handleIncoming } from "../services/responder.service";
 
@@ -30,6 +32,18 @@ webhookRouter.post("/meta", route(async (req, res) => {
 
   // A phone number id and a Page id are different things: each delivery only ever looks among its own kind.
   const whatsapp = req.body?.object === "whatsapp_business_account";
+  // What the Page's own people wrote in Messenger or Instagram: the responder steps back from that conversation.
+  for (const echo of whatsapp ? [] : parseMetaEchoes(req.body, metaAppId())) {
+    try {
+      const connection = await prisma.channelConnection.findFirst({
+        where: { externalAccountId: echo.accountId, isActive: true, channel: { isEnabled: true, driver: { in: ["FACEBOOK", "INSTAGRAM"] } } },
+        include: { channel: true },
+      });
+      if (connection) await noteOwnerEcho(connection, echo);
+    } catch (err) {
+      console.error("Meta echo failed:", err instanceof Error ? err.message : err);
+    }
+  }
   for (const event of whatsapp ? parseWhatsappWebhook(req.body) : parseMetaWebhook(req.body)) {
     try {
       const connection = await prisma.channelConnection.findFirst({

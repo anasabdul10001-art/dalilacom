@@ -1701,6 +1701,7 @@ model ChannelConnection {
   user         User                   @relation(fields: [userId], references: [id])
   channel      SocialChannel          @relation(fields: [channelId], references: [id])
   interactions ResponderInteraction[]
+  contacts     ResponderContact[]
 
   @@index([userId])
 }
@@ -1745,6 +1746,13 @@ model ResponderSubscription {
   fallbackReply       String?
   // Facebook/Instagram comments containing one of these are hidden instead of answered.
   hideWords           String[]        @default([])
+  // Hours the responder stays quiet in a conversation after the owner writes in it themselves (0 = never).
+  pauseHours          Int             @default(12)
+  welcomeMessage      String? // sent to someone writing for the first time, or again after a month of silence
+  awayMessage         String? // sent outside workingHours, at most once in 12 hours per conversation
+  workingHours        Json? // { days: [0..6] (0 = Sunday), from: "09:00", to: "18:00" }
+  timezone            String? // IANA name the working hours are written in
+  contactQuestion     String? // asked once after an answer, while the customer's phone number is unknown
   // The end date (trial end or period end) the owner was last warned about, so each ending is announced once.
   expiryNoticeFor     DateTime?
   weeklyReportSentAt  DateTime?
@@ -1841,6 +1849,8 @@ model ResponderInteraction {
   privateReply    String? // the private message sent to the author of a comment
   matchedRuleId   String?
   noMatchingRule  Boolean           @default(false)
+  byOwner         Boolean           @default(false) // written by the owner in the conversation: [message] is empty
+  greetings       String[]          @default([]) // the welcome, away or contact-question texts sent with this message
   createdAt       DateTime          @default(now())
 
   user       User              @relation(fields: [userId], references: [id])
@@ -3405,4 +3415,32 @@ model AuctionBid {
 
   @@index([auctionId, amountCents])
   @@index([userId])
+}
+
+/// One person writing to one connected account: the owner's conversation with them and what is known about them.
+/// Direct messages only: a comment is public and belongs to its post.
+model ResponderContact {
+  id              String    @id @default(uuid())
+  userId          String
+  connectionId    String
+  conversationRef String
+  authorName      String // as the platform names them
+  name            String? // what the owner calls them
+  phone           String?
+  email           String?
+  note            String    @default("")
+  tags            String[]  @default([])
+  pausedUntil     DateTime? // the responder stays quiet until then
+  pauseSource     String? // OWNER (the button), REPLY (wrote from Dalilacom), PLATFORM (wrote from Messenger or Instagram)
+  welcomedAt      DateTime?
+  awaySentAt      DateTime?
+  askedAt         DateTime? // when the contact question went out
+  lastCustomerAt  DateTime? // their latest message: what the 24 hour reply window of Meta counts from
+  lastMessageAt   DateTime  @default(now())
+  createdAt       DateTime  @default(now())
+
+  connection ChannelConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+
+  @@unique([connectionId, conversationRef])
+  @@index([userId, lastMessageAt])
 }

@@ -28,4 +28,58 @@
     <string name="responder_reason_attachment">Зображення, голосове повідомлення чи вкладення</string>
     <string name="responder_reason_limit">Акаунт понад ліміт тарифу</string>
     <string name="responder_reason_private_failed">Не вдалося надіслати особисте повідомлення</string>
+    <string name="responder_chat_tab" formatted="false">Діалоги</string>
+    <string name="responder_chat_intro" formatted="false">Тут усі, хто писав вам в особисті повідомлення. Відкрийте діалог, щоб прочитати його повністю, відповісти самому або зупинити в ньому автовідповідач.</string>
+    <string name="responder_chat_search" formatted="false">Пошук за ім’ям, номером або поштою</string>
+    <string name="responder_chat_refresh" formatted="false">Знайти й оновити</string>
+    <string name="responder_chat_export" formatted="false">Завантажити список клієнтів</string>
+    <string name="responder_chat_exported" formatted="false">Файл збережено</string>
+    <string name="responder_chat_export_failed" formatted="false">Не вдалося завантажити файл</string>
+    <string name="responder_chat_load_failed" formatted="false">Не вдалося завантажити діалоги</string>
+    <string name="responder_chat_none" formatted="false">Діалогів поки немає</string>
+    <string name="responder_chat_waiting" formatted="false">Чекає на вашу відповідь</string>
+    <string name="responder_chat_paused_here" formatted="false">Автовідповідач тут зупинений</string>
+    <string name="responder_chat_active_here" formatted="false">Автовідповідач тут відповідає</string>
+    <string name="responder_chat_back" formatted="false">Назад до діалогів</string>
+    <string name="responder_chat_resumes">Автовідповідач увімкнеться знову %1$s</string>
+    <string name="responder_chat_pause" formatted="false">Зупинити автовідповідач для цього клієнта</string>
+    <string name="responder_chat_resume" formatted="false">Увімкнути автовідповідач для цього клієнта</string>
+    <string name="responder_chat_refresh_one" formatted="false">Оновити діалог</string>
+    <string name="responder_chat_automatic" formatted="false">Автоматичне повідомлення</string>
+    <string name="responder_chat_not_sent" formatted="false">Не надіслано</string>
+    <string name="responder_chat_you" formatted="false">Ви</string>
+    <string name="responder_chat_bot" formatted="false">Автовідповідач</string>
+    <string name="responder_chat_reply" formatted="false">Напишіть відповідь</string>
+    <string name="responder_chat_send" formatted="false">Надіслати</string>
+    <string name="responder_chat_window_closed" formatted="false">Від останнього повідомлення клієнта минуло понад 24 години, і платформа не дозволяє писати, доки він не напише знову</string>
+    <string name="responder_chat_customer" formatted="false">Дані клієнта</string>
+    <string name="responder_chat_name" formatted="false">Ім’я</string>
+    <string name="responder_chat_phone" formatted="false">Номер телефону</string>
+    <string name="responder_chat_email" formatted="false">Ел. пошта</string>
+    <string name="responder_chat_tags" formatted="false">Мітки (через кому)</string>
+    <string name="responder_chat_note" formatted="false">Нотатка</string>
+    <string name="responder_chat_save" formatted="false">Зберегти</string>
+    <string name="responder_chat_delete" formatted="false">Видалити клієнта</string>
+    <string name="responder_chat_delete_confirm" formatted="false">Клієнта та всі повідомлення діалогу буде видалено з Dalilacom. Скасувати це неможливо. Продовжити?</string>
+    <string name="responder_chat_cancel" formatted="false">Скасувати</string>
+    <string name="responder_reason_paused" formatted="false">Автовідповідач зупинений у цьому діалозі</string>
+    <string name="responder_reason_handled" formatted="false">Ви відповіли самі</string>
+    <string name="responder_auto_title" formatted="false">Автоповідомлення та передача діалогу вам</string>
+    <string name="responder_auto_pause" formatted="false">Коли ви відповідаєте самі, автовідповідач у цьому діалозі замовкає на</string>
+    <string name="responder_auto_pause_never" formatted="false">Не зупиняти</string>
+    <string name="responder_auto_pause_1" formatted="false">1 година</string>
+    <string name="responder_auto_pause_6" formatted="false">6 годин</string>
+    <string name="responder_auto_pause_12" formatted="false">12 годин</string>
+    <string name="responder_auto_pause_24" formatted="false">Доба</string>
+    <string name="responder_auto_pause_72" formatted="false">3 дні</string>
+    <string name="responder_auto_welcome" formatted="false">Привітання ({name} = ім’я клієнта)</string>
+    <string name="responder_auto_welcome_help" formatted="false">Надсилається тим, хто пише вперше або через місяць після останнього повідомлення. Залиште порожнім, щоб вимкнути.</string>
+    <string name="responder_auto_away" formatted="false">Повідомлення в неробочий час</string>
+    <string name="responder_auto_away_help" formatted="false">Надсилається раз на 12 годин клієнту, який пише в неробочий час. Правила працюють далі.</string>
+    <string name="responder_auto_days" formatted="false">Робочі дні</string>
+    <string name="responder_auto_from" formatted="false">З</string>
+    <string name="responder_auto_to" formatted="false">До</string>
+    <string name="responder_auto_zone" formatted="false">Часовий пояс робочого часу</string>
+    <string name="responder_auto_ask" formatted="false">Запитання, щоб дізнатися номер клієнта</string>
+    <string name="responder_auto_ask_help" formatted="false">Надсилається один раз після першої відповіді, якщо номер клієнта невідомий. Номер зберігається у списку клієнтів.</string>
 </resources>

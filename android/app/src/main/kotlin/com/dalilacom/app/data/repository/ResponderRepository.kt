@@ -60,6 +60,16 @@ class ResponderRepository(private val api: ApiService) {
     suspend fun sendReply(id: String, reply: String) =
         call(AppStrings.get(R.string.s_0c05c599)) { api.sendInboxReply(id, SendReplyRequest(reply)) }
 
+    // ---- Direct conversations (the customer list) and the automatic messages ----
+    suspend fun saveAutoMessages(request: com.dalilacom.app.data.network.AutoMessagesRequest) = call(AppStrings.get(R.string.s_98bd1e1e)) { api.saveResponderAuto(request) }
+    suspend fun conversations(q: String?, tag: String?) = call(AppStrings.get(R.string.responder_chat_load_failed)) { api.getConversations(q, tag) }
+    suspend fun conversation(id: String) = call(AppStrings.get(R.string.responder_chat_load_failed)) { api.getConversation(id) }
+    suspend fun sendInConversation(id: String, reply: String) = call(AppStrings.get(R.string.s_0c05c599)) { api.sendInConversation(id, SendReplyRequest(reply)) }
+    suspend fun pauseConversation(id: String, hours: Int?) = call(AppStrings.get(R.string.s_fd98f999)) { api.pauseConversation(id, com.dalilacom.app.data.network.ConversationPauseRequest(hours)) }
+    suspend fun saveContact(id: String, request: com.dalilacom.app.data.network.ContactDetailsRequest) = call(AppStrings.get(R.string.s_98bd1e1e)) { api.saveContact(id, request) }
+    suspend fun deleteContact(id: String) = call(AppStrings.get(R.string.s_47228890)) { api.deleteContact(id) }
+    suspend fun exportCustomers() = call(AppStrings.get(R.string.responder_chat_export_failed)) { api.exportCustomers() }
+
     // ---- Facebook Login (no Page token is ever typed by the merchant) ----
     suspend fun metaStatus() = call(AppStrings.get(R.string.s_a4409754)) { api.getMetaOAuthStatus() }
     suspend fun metaStart() = call(AppStrings.get(R.string.s_55cf1553)) { api.startMetaOAuth() }

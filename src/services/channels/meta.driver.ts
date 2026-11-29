@@ -82,7 +82,7 @@ async function hideViaMeta(kind: "facebook" | "instagram", ref: string, ctx: Dri
 
 async function subscribePage(pageId: string, token: string) {
   // Best effort: the user may also (or instead) subscribe the page from the Meta dashboard.
-  await graph(`${pageId}/subscribed_apps`, token, { method: "POST", body: { subscribed_fields: ["feed", "messages", "messaging_postbacks"] } }).catch(() => undefined);
+  await graph(`${pageId}/subscribed_apps`, token, { method: "POST", body: { subscribed_fields: ["feed", "messages", "messaging_postbacks", "message_echoes"] } }).catch(() => undefined);
 }
 
 /** Stops Facebook from delivering this Page's messages and comments to our app. Best effort: the connection is deleted regardless. */
@@ -279,4 +279,28 @@ export function parseMetaWebhook(body: any): MetaEvent[] {
     }
   }
   return events;
+}
+
+export interface MetaEcho {
+  accountId: string;
+  conversationRef: string; // the customer the Page wrote to
+  text: string;
+  externalId?: string;
+}
+
+/**
+ * Direct messages the Page itself sent from somewhere else: its owner or staff answering in Messenger or Instagram.
+ * Meta also echoes what this app sends, marked with this app's id. Without META_APP_ID the two cannot be told apart,
+ * so nothing is reported.
+ */
+export function parseMetaEchoes(body: any, ourAppId: string | undefined): MetaEcho[] {
+  const echoes: MetaEcho[] = [];
+  if (!ourAppId || (body?.object !== "page" && body?.object !== "instagram")) return echoes;
+  for (const entry of body.entry ?? []) {
+    for (const m of entry.messaging ?? []) {
+      if (!m.message?.is_echo || !m.recipient?.id || String(m.message.app_id ?? "") === ourAppId) continue;
+      echoes.push({ accountId: String(entry.id), conversationRef: `dm:${m.recipient.id}`, text: String(m.message.text ?? ""), externalId: m.message.mid ? String(m.message.mid) : undefined });
+    }
+  }
+  return echoes;
 }

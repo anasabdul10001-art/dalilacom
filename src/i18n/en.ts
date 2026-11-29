@@ -9,6 +9,9 @@ import type { LanguagePack } from "./index";
  */
 export const en: LanguagePack = {
   phrases: {
+    "المنطقة الزمنية غير صالحة": "Invalid time zone",
+    "المحادثة غير موجودة": "Conversation not found",
+    "مرّ أكثر من 24 ساعة على آخر رسالة من هذا الزبون، ولا تسمح المنصة بالإرسال قبل أن يكتب من جديد": "More than 24 hours have passed since this customer’s last message, and the platform does not allow sending until they write again",
     "الربط بحسابات ميتا يحتاج إلى موافقتهم — غير متاح بعد.": "Connecting Meta accounts needs their approval — not available yet.",
     "phoneNumberId غير صالح (أرقام فقط)": "Invalid phoneNumberId (digits only)",
     "wabaId غير صالح (أرقام فقط)": "Invalid wabaId (digits only)",

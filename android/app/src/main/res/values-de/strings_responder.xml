@@ -28,4 +28,58 @@
     <string name="responder_reason_attachment">Bild, Sprachnachricht oder Anhang</string>
     <string name="responder_reason_limit">Konto außerhalb des Tariflimits</string>
     <string name="responder_reason_private_failed">Die private Nachricht konnte nicht gesendet werden</string>
+    <string name="responder_chat_tab" formatted="false">Chats</string>
+    <string name="responder_chat_intro" formatted="false">Alle, die dir direkt geschrieben haben, erscheinen hier. Öffne eine Unterhaltung, um sie ganz zu lesen, selbst zu antworten oder die Auto-Antwort darin anzuhalten.</string>
+    <string name="responder_chat_search" formatted="false">Nach Name, Nummer oder E-Mail suchen</string>
+    <string name="responder_chat_refresh" formatted="false">Suchen und aktualisieren</string>
+    <string name="responder_chat_export" formatted="false">Kundenliste herunterladen</string>
+    <string name="responder_chat_exported" formatted="false">Datei gespeichert</string>
+    <string name="responder_chat_export_failed" formatted="false">Datei konnte nicht heruntergeladen werden</string>
+    <string name="responder_chat_load_failed" formatted="false">Unterhaltungen konnten nicht geladen werden</string>
+    <string name="responder_chat_none" formatted="false">Noch keine Unterhaltungen</string>
+    <string name="responder_chat_waiting" formatted="false">Wartet auf deine Antwort</string>
+    <string name="responder_chat_paused_here" formatted="false">Auto-Antwort ist hier angehalten</string>
+    <string name="responder_chat_active_here" formatted="false">Auto-Antwort ist hier aktiv</string>
+    <string name="responder_chat_back" formatted="false">Zurück zu den Unterhaltungen</string>
+    <string name="responder_chat_resumes">Auto-Antwort startet wieder am %1$s</string>
+    <string name="responder_chat_pause" formatted="false">Auto-Antwort für diesen Kunden anhalten</string>
+    <string name="responder_chat_resume" formatted="false">Auto-Antwort für diesen Kunden fortsetzen</string>
+    <string name="responder_chat_refresh_one" formatted="false">Unterhaltung aktualisieren</string>
+    <string name="responder_chat_automatic" formatted="false">Automatische Nachricht</string>
+    <string name="responder_chat_not_sent" formatted="false">Nicht gesendet</string>
+    <string name="responder_chat_you" formatted="false">Du</string>
+    <string name="responder_chat_bot" formatted="false">Auto-Antwort</string>
+    <string name="responder_chat_reply" formatted="false">Antwort schreiben</string>
+    <string name="responder_chat_send" formatted="false">Senden</string>
+    <string name="responder_chat_window_closed" formatted="false">Seit der letzten Nachricht dieses Kunden sind mehr als 24 Stunden vergangen. Die Plattform erlaubt erst wieder das Senden, wenn er erneut schreibt</string>
+    <string name="responder_chat_customer" formatted="false">Kundendaten</string>
+    <string name="responder_chat_name" formatted="false">Name</string>
+    <string name="responder_chat_phone" formatted="false">Telefonnummer</string>
+    <string name="responder_chat_email" formatted="false">E-Mail</string>
+    <string name="responder_chat_tags" formatted="false">Tags (mit Komma trennen)</string>
+    <string name="responder_chat_note" formatted="false">Notiz</string>
+    <string name="responder_chat_save" formatted="false">Speichern</string>
+    <string name="responder_chat_delete" formatted="false">Kunde löschen</string>
+    <string name="responder_chat_delete_confirm" formatted="false">Dieser Kunde und alle Nachrichten der Unterhaltung werden aus Dalilacom gelöscht. Das lässt sich nicht rückgängig machen. Fortfahren?</string>
+    <string name="responder_chat_cancel" formatted="false">Abbrechen</string>
+    <string name="responder_reason_paused" formatted="false">Auto-Antwort ist in dieser Unterhaltung angehalten</string>
+    <string name="responder_reason_handled" formatted="false">Du hast selbst geantwortet</string>
+    <string name="responder_auto_title" formatted="false">Automatische Nachrichten und Übergabe an dich</string>
+    <string name="responder_auto_pause" formatted="false">Wenn du selbst antwortest, pausiert die Auto-Antwort in dieser Unterhaltung für</string>
+    <string name="responder_auto_pause_never" formatted="false">Nie</string>
+    <string name="responder_auto_pause_1" formatted="false">1 Stunde</string>
+    <string name="responder_auto_pause_6" formatted="false">6 Stunden</string>
+    <string name="responder_auto_pause_12" formatted="false">12 Stunden</string>
+    <string name="responder_auto_pause_24" formatted="false">Ein Tag</string>
+    <string name="responder_auto_pause_72" formatted="false">3 Tage</string>
+    <string name="responder_auto_welcome" formatted="false">Begrüßung ({name} = Kundenname)</string>
+    <string name="responder_auto_welcome_help" formatted="false">Geht an Personen, die zum ersten Mal schreiben oder einen Monat nach ihrer letzten Nachricht. Leer lassen zum Ausschalten.</string>
+    <string name="responder_auto_away" formatted="false">Abwesenheitsnachricht</string>
+    <string name="responder_auto_away_help" formatted="false">Wird höchstens alle 12 Stunden an Kunden gesendet, die außerhalb der Öffnungszeiten schreiben. Die Regeln arbeiten weiter.</string>
+    <string name="responder_auto_days" formatted="false">Arbeitstage</string>
+    <string name="responder_auto_from" formatted="false">Von</string>
+    <string name="responder_auto_to" formatted="false">Bis</string>
+    <string name="responder_auto_zone" formatted="false">Zeitzone der Öffnungszeiten</string>
+    <string name="responder_auto_ask" formatted="false">Frage nach der Nummer des Kunden</string>
+    <string name="responder_auto_ask_help" formatted="false">Wird einmal nach der ersten Antwort gesendet, wenn die Nummer unbekannt ist. Die Nummer wird in der Kundenliste gespeichert.</string>
 </resources>

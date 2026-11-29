@@ -28,4 +28,58 @@
     <string name="responder_reason_attachment">Picture, voice note or attachment</string>
     <string name="responder_reason_limit">Account beyond the plan limit</string>
     <string name="responder_reason_private_failed">The private message could not be sent</string>
+    <string name="responder_chat_tab" formatted="false">Chats</string>
+    <string name="responder_chat_intro" formatted="false">Everyone who messaged you directly appears here. Open a conversation to read all of it, reply yourself or pause the auto-reply in it.</string>
+    <string name="responder_chat_search" formatted="false">Search by name, number or email</string>
+    <string name="responder_chat_refresh" formatted="false">Search and refresh</string>
+    <string name="responder_chat_export" formatted="false">Download customer list</string>
+    <string name="responder_chat_exported" formatted="false">File saved</string>
+    <string name="responder_chat_export_failed" formatted="false">Could not download the file</string>
+    <string name="responder_chat_load_failed" formatted="false">Could not load the conversations</string>
+    <string name="responder_chat_none" formatted="false">No conversations yet</string>
+    <string name="responder_chat_waiting" formatted="false">Waiting for your reply</string>
+    <string name="responder_chat_paused_here" formatted="false">Auto-reply is paused here</string>
+    <string name="responder_chat_active_here" formatted="false">Auto-reply is active here</string>
+    <string name="responder_chat_back" formatted="false">Back to conversations</string>
+    <string name="responder_chat_resumes">Auto-reply resumes on %1$s</string>
+    <string name="responder_chat_pause" formatted="false">Pause auto-reply for this customer</string>
+    <string name="responder_chat_resume" formatted="false">Resume auto-reply for this customer</string>
+    <string name="responder_chat_refresh_one" formatted="false">Refresh the conversation</string>
+    <string name="responder_chat_automatic" formatted="false">Automatic message</string>
+    <string name="responder_chat_not_sent" formatted="false">Not sent</string>
+    <string name="responder_chat_you" formatted="false">You</string>
+    <string name="responder_chat_bot" formatted="false">Auto-reply</string>
+    <string name="responder_chat_reply" formatted="false">Write your reply</string>
+    <string name="responder_chat_send" formatted="false">Send</string>
+    <string name="responder_chat_window_closed" formatted="false">More than 24 hours have passed since this customer’s last message, and the platform does not allow sending until they write again</string>
+    <string name="responder_chat_customer" formatted="false">Customer details</string>
+    <string name="responder_chat_name" formatted="false">Name</string>
+    <string name="responder_chat_phone" formatted="false">Phone number</string>
+    <string name="responder_chat_email" formatted="false">Email</string>
+    <string name="responder_chat_tags" formatted="false">Tags (separate with commas)</string>
+    <string name="responder_chat_note" formatted="false">Note</string>
+    <string name="responder_chat_save" formatted="false">Save</string>
+    <string name="responder_chat_delete" formatted="false">Delete customer</string>
+    <string name="responder_chat_delete_confirm" formatted="false">This customer and all messages of the conversation will be deleted from Dalilacom. This cannot be undone. Continue?</string>
+    <string name="responder_chat_cancel" formatted="false">Cancel</string>
+    <string name="responder_reason_paused" formatted="false">Auto-reply is paused in this conversation</string>
+    <string name="responder_reason_handled" formatted="false">You replied yourself</string>
+    <string name="responder_auto_title" formatted="false">Automatic messages and handover to you</string>
+    <string name="responder_auto_pause" formatted="false">When you reply to a customer yourself, auto-reply pauses in that conversation for</string>
+    <string name="responder_auto_pause_never" formatted="false">Never</string>
+    <string name="responder_auto_pause_1" formatted="false">1 hour</string>
+    <string name="responder_auto_pause_6" formatted="false">6 hours</string>
+    <string name="responder_auto_pause_12" formatted="false">12 hours</string>
+    <string name="responder_auto_pause_24" formatted="false">A full day</string>
+    <string name="responder_auto_pause_72" formatted="false">3 days</string>
+    <string name="responder_auto_welcome" formatted="false">Welcome message ({name} = customer name)</string>
+    <string name="responder_auto_welcome_help" formatted="false">Sent to someone writing for the first time, or a month after their last message. Leave empty to turn it off.</string>
+    <string name="responder_auto_away" formatted="false">Away message</string>
+    <string name="responder_auto_away_help" formatted="false">Sent once every 12 hours to a customer writing outside working hours. Your rules keep working.</string>
+    <string name="responder_auto_days" formatted="false">Working days</string>
+    <string name="responder_auto_from" formatted="false">From</string>
+    <string name="responder_auto_to" formatted="false">To</string>
+    <string name="responder_auto_zone" formatted="false">Time zone of the working hours</string>
+    <string name="responder_auto_ask" formatted="false">Question to collect the customer’s number</string>
+    <string name="responder_auto_ask_help" formatted="false">Sent once after the first reply if the customer’s number is unknown. The number is saved in the customer list.</string>
 </resources>

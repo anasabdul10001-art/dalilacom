@@ -15,6 +15,8 @@ import com.dalilacom.app.data.network.ResponderStatusDto
 import com.dalilacom.app.data.network.ResponderPlanDto
 import com.dalilacom.app.data.network.RuleDto
 import com.dalilacom.app.data.repository.ResponderRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -34,6 +36,12 @@ data class ResponderUiState(
     val connections: List<ConnectionDto> = emptyList(),
     val rules: List<RuleDto> = emptyList(),
     val inbox: List<InboxItemDto> = emptyList(),
+    val conversations: List<com.dalilacom.app.data.network.ConversationDto> = emptyList(),
+    val conversationTags: List<String> = emptyList(),
+    val conversationQuery: String = "",
+    val conversationTag: String = "",
+    val conversationsLoading: Boolean = false,
+    val openConversation: com.dalilacom.app.data.network.ConversationDto? = null,
     val templates: List<com.dalilacom.app.data.network.RuleTemplateGroupDto> = emptyList(),
     val tab: Int = 0,
     val posts: List<PostDto> = emptyList(),
@@ -53,6 +61,9 @@ data class ResponderUiState(
 /** The parts of the rule form that only some messages use; [buttons] is the text as typed. */
 data class RuleExtras(val appliesTo: String = "ALL", val privateReply: String = "", val buttons: String = "")
 
+/** The place of the conversations among the screen's tabs. */
+const val CONVERSATIONS_TAB = 3
+
 class ResponderViewModel(private val repository: ResponderRepository) : ViewModel() {
     private val _uiState = MutableStateFlow(ResponderUiState())
     val uiState: StateFlow<ResponderUiState> = _uiState.asStateFlow()
@@ -61,7 +72,99 @@ class ResponderViewModel(private val repository: ResponderRepository) : ViewMode
         refresh()
     }
 
-    fun setTab(tab: Int) = _uiState.update { it.copy(tab = tab, error = null, info = null) }
+    fun setTab(tab: Int) {
+        _uiState.update { it.copy(tab = tab, error = null, info = null) }
+        if (tab == CONVERSATIONS_TAB) loadConversations()
+    }
+
+    fun searchConversations(query: String) {
+        _uiState.update { it.copy(conversationQuery = query.trim()) }
+        loadConversations()
+    }
+
+    fun filterByTag(tag: String) {
+        _uiState.update { it.copy(conversationTag = if (it.conversationTag == tag) "" else tag) }
+        loadConversations()
+    }
+
+    private fun loadConversations() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(conversationsLoading = true) }
+            val state = _uiState.value
+            val result = repository.conversations(state.conversationQuery.ifEmpty { null }, state.conversationTag.ifEmpty { null })
+            _uiState.update {
+                it.copy(
+                    conversationsLoading = false,
+                    conversations = result.getOrNull()?.conversations ?: it.conversations,
+                    conversationTags = result.getOrNull()?.tags ?: it.conversationTags,
+                    error = result.exceptionOrNull()?.message ?: it.error,
+                )
+            }
+        }
+    }
+
+    fun openConversation(id: String) {
+        viewModelScope.launch {
+            val result = repository.conversation(id)
+            _uiState.update { it.copy(openConversation = result.getOrNull() ?: it.openConversation, error = result.exceptionOrNull()?.message) }
+        }
+    }
+
+    fun closeConversation() {
+        _uiState.update { it.copy(openConversation = null, error = null, info = null) }
+        loadConversations()
+    }
+
+    /** One change to a conversation, then it is read again; the inbox and the counts follow. */
+    private fun chatAction(id: String?, success: String?, block: suspend () -> Result<*>, onDone: () -> Unit = {}) {
+        if (_uiState.value.isBusy) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isBusy = true, error = null, info = null) }
+            val failure = block().exceptionOrNull()
+            _uiState.update { it.copy(isBusy = false, error = failure?.message, info = if (failure == null) success else null) }
+            if (failure == null) {
+                onDone()
+                if (id != null) {
+                    val again = repository.conversation(id).getOrNull()
+                    val inbox = repository.inbox().getOrNull()
+                    _uiState.update { it.copy(openConversation = again ?: it.openConversation, inbox = inbox ?: it.inbox) }
+                }
+            }
+        }
+    }
+
+    fun sendInConversation(id: String, reply: String, onSent: () -> Unit) {
+        if (reply.isBlank()) return
+        chatAction(id, AppStrings.get(R.string.s_e470027c), { repository.sendInConversation(id, reply.trim()) }, onSent)
+    }
+
+    fun pauseConversation(id: String, hours: Int?) = chatAction(id, null, { repository.pauseConversation(id, hours) })
+
+    fun saveContact(id: String, details: com.dalilacom.app.data.network.ContactDetailsRequest) =
+        chatAction(id, AppStrings.get(R.string.s_a1ec84ae), { repository.saveContact(id, details) })
+
+    fun deleteContact(id: String) = chatAction(null, null, { repository.deleteContact(id) }) {
+        closeConversation()
+        refresh()
+    }
+
+    /** [write] puts the file where the owner chose; it runs off the main thread. */
+    fun exportCustomers(write: (ByteArray) -> Boolean) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(error = null, info = null) }
+            val result = repository.exportCustomers()
+            val saved = withContext(Dispatchers.IO) { result.getOrNull()?.let { body -> runCatching { write(body.bytes()) }.getOrDefault(false) } ?: false }
+            _uiState.update {
+                it.copy(
+                    info = if (saved) AppStrings.get(R.string.responder_chat_exported) else null,
+                    error = if (saved) null else result.exceptionOrNull()?.message ?: AppStrings.get(R.string.responder_chat_export_failed),
+                )
+            }
+        }
+    }
+
+    fun saveAutoMessages(request: com.dalilacom.app.data.network.AutoMessagesRequest) =
+        act(AppStrings.get(R.string.s_a1ec84ae)) { repository.saveAutoMessages(request) }
 
     fun refresh() {
         viewModelScope.launch {

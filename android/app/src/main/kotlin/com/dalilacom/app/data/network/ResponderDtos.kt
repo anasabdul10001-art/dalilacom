@@ -22,6 +22,12 @@ data class ResponderStatusDto(
     val fallbackReply: String? = null,
     val activePlans: List<ResponderActivePlanDto> = emptyList(),
     val hideWords: List<String> = emptyList(),
+    val pauseHours: Int = 12,
+    val welcomeMessage: String? = null,
+    val awayMessage: String? = null,
+    val contactQuestion: String? = null,
+    val workingHours: WorkingHoursDto? = null,
+    val timezone: String? = null,
 )
 
 @Serializable

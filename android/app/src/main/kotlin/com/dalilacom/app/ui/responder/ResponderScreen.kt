@@ -33,7 +33,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -60,7 +59,7 @@ import com.dalilacom.app.data.network.CatalogPlanDto
 import com.dalilacom.app.ui.pricing.PlanCard
 import com.dalilacom.app.ui.ViewModelFactory
 
-private val TAB_TITLES get() = listOf(AppStrings.get(R.string.s_90a91c96), AppStrings.get(R.string.s_53655660), AppStrings.get(R.string.s_b642dd5a), AppStrings.get(R.string.s_a3e7dfc4))
+private val TAB_TITLES get() = listOf(AppStrings.get(R.string.s_90a91c96), AppStrings.get(R.string.s_53655660), AppStrings.get(R.string.s_b642dd5a), AppStrings.get(R.string.responder_chat_tab), AppStrings.get(R.string.s_a3e7dfc4))
 
 private fun statusLabel(status: String) = when (status) {
     "TRIAL" -> AppStrings.get(R.string.s_4e387930)
@@ -90,6 +89,8 @@ private fun reasonText(reason: String?): Int? = when (reason) {
     "unsupported_content" -> R.string.responder_reason_attachment
     "plan_connection_limit" -> R.string.responder_reason_limit
     "private_reply_failed" -> R.string.responder_reason_private_failed
+    "paused" -> R.string.responder_reason_paused
+    "handled_by_owner" -> R.string.responder_reason_handled
     else -> null
 }
 
@@ -132,7 +133,7 @@ fun ResponderScreen(
             TextButton(onClick = onBack) { Text(AppStrings.get(R.string.s_328ddce5)) }
             Text(AppStrings.get(R.string.s_2136e58d), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
         }
-        TabRow(selectedTabIndex = state.tab) {
+        androidx.compose.material3.ScrollableTabRow(selectedTabIndex = state.tab, edgePadding = 8.dp) {
             TAB_TITLES.forEachIndexed { index, title ->
                 Tab(selected = state.tab == index, onClick = { viewModel.setTab(index) }, text = { Text(title) })
             }
@@ -153,9 +154,16 @@ fun ResponderScreen(
             if (state.error != null || state.info != null) Spacer(Modifier.height(10.dp))
 
             when (state.tab) {
-                0 -> OverviewTab(state.status, state.stats, state.plans, state.isBusy, onChoosePlan = viewModel::choosePlan, onSaveProfile = viewModel::saveProfile)
+                0 -> {
+                    OverviewTab(state.status, state.stats, state.plans, state.isBusy, onChoosePlan = viewModel::choosePlan, onSaveProfile = viewModel::saveProfile)
+                    state.status?.let {
+                        Spacer(Modifier.height(16.dp))
+                        AutoMessagesCard(it, state.isBusy, viewModel::saveAutoMessages)
+                    }
+                }
                 1 -> ChannelsTab(state, viewModel)
                 2 -> RulesTab(state, viewModel)
+                CONVERSATIONS_TAB -> ConversationsTab(state, viewModel)
                 else -> InboxTab(state.inbox, state.isBusy, onSend = viewModel::sendReply)
             }
         }
