@@ -15,7 +15,7 @@ import { activate, AlreadyRunningError, connectionLimit, getActiveResponderEntit
 import { getCatalog } from "../services/plan.service";
 import { RESPONDER_TEMPLATES } from "../data/responderTemplates";
 import { metaOAuthRouter } from "./metaOAuth.routes";
-import { isMetaDriver, META_NOT_OPEN_MESSAGE, metaOpenFor } from "../lib/metaAccess";
+import { isMetaDriver, META_NOT_OPEN_MESSAGE, META_WHATSAPP_NOT_OPEN_MESSAGE, metaOpenFor } from "../lib/metaAccess";
 
 export const responderRouter = Router();
 
@@ -38,6 +38,11 @@ const CREDENTIAL_FIELDS = {
     { key: 'instagramAccountId', label: 'رقم حساب إنستغرام Business', secret: false },
     { key: 'pageId', label: 'رقم صفحة فيسبوك المربوطة (Page ID)', secret: false },
     { key: 'pageAccessToken', label: 'Page Access Token', secret: true },
+  ],
+  WHATSAPP: [
+    { key: 'phoneNumberId', label: 'معرّف رقم الهاتف (Phone Number ID)', secret: false },
+    { key: 'wabaId', label: 'معرّف حساب واتساب للأعمال (WABA ID)', secret: false },
+    { key: 'accessToken', label: 'Access Token', secret: true },
   ],
   META_PENDING: [],
 } as const;
@@ -249,7 +254,7 @@ responderRouter.post("/connections", requireAuth, route(async (req, res) => {
 
   const channel = await prisma.socialChannel.findUnique({ where: { id: parsed.data.channelId } });
   if (!channel || !channel.isEnabled) return sendError(res, 404, "NOT_FOUND", "القناة غير متاحة");
-  if (isMetaDriver(channel.driver) && !metaOpenFor(req.user!.role)) return sendError(res, 403, "META_NOT_OPEN", META_NOT_OPEN_MESSAGE);
+  if (isMetaDriver(channel.driver) && !metaOpenFor(req.user!.role)) return sendError(res, 403, "META_NOT_OPEN", channel.driver === "WHATSAPP" ? META_WHATSAPP_NOT_OPEN_MESSAGE : META_NOT_OPEN_MESSAGE);
 
   const limit = connectionLimit(await getActiveResponderEntitlements(req.user!.id));
   if (limit !== null && (await prisma.channelConnection.count({ where: { userId: req.user!.id, channel: { driver: channel.driver } } })) >= limit) {
@@ -272,7 +277,7 @@ responderRouter.post("/connections", requireAuth, route(async (req, res) => {
     return sendError(res, 400, "CHANNEL_CONNECT_FAILED", err instanceof Error ? err.message : "تعذّر ربط القناة");
   }
 
-  const isMeta = channel.driver === "FACEBOOK" || channel.driver === "INSTAGRAM";
+  const isMeta = isMetaDriver(channel.driver);
   if (isMeta && externalAccountId) {
     // One Meta page/account can feed only one connection, otherwise a comment would be answered twice.
     const taken = await prisma.channelConnection.findFirst({ where: { externalAccountId, channel: { driver: channel.driver } } });
@@ -307,8 +312,12 @@ responderRouter.delete("/connections/:id", requireAuth, route(async (req, res) =
   if (!existing || existing.userId !== req.user!.id) return sendError(res, 404, "NOT_FOUND", "Connection not found");
   const driver = drivers[existing.channel.driver];
   try {
-    await driver.unregister?.({
-      credentials: decryptJson(existing.credentialsEnc),
+    const credentials = decryptJson<Record<string, string>>(existing.credentialsEnc);
+    // WhatsApp subscribes a whole business account: it stays subscribed while another of its numbers is connected.
+    const shared = existing.channel.driver === "WHATSAPP" && (await prisma.channelConnection.findMany({ where: { id: { not: existing.id }, channel: { driver: "WHATSAPP" } }, select: { credentialsEnc: true } }))
+      .some((other) => decryptJson<Record<string, string>>(other.credentialsEnc).wabaId === credentials.wabaId);
+    if (!shared) await driver.unregister?.({
+      credentials,
       hookToken: existing.hookToken,
       channelConfig: existing.channel.config as Record<string, any>,
     });

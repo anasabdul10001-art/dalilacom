@@ -5,11 +5,12 @@ import { sendError } from "../lib/apiError";
 import { decryptJson } from "../services/crypto.service";
 import { drivers } from "../services/channels";
 import { parseMetaWebhook, verifyMetaSignature } from "../services/channels/meta.driver";
+import { parseWhatsappWebhook } from "../services/channels/whatsapp.driver";
 import { handleIncoming } from "../services/responder.service";
 
 export const webhookRouter = Router();
 
-// Meta (Facebook + Instagram) uses ONE app-level webhook for every connected page, not a per-connection URL.
+// Meta (Facebook, Instagram and WhatsApp) uses ONE app-level webhook for every connected page, not a per-connection URL.
 // Step 1 — subscription handshake: Meta calls this once with a challenge when the webhook is saved in the dashboard.
 webhookRouter.get("/meta", (req, res) => {
   const expected = process.env.META_VERIFY_TOKEN;
@@ -27,13 +28,15 @@ webhookRouter.post("/meta", route(async (req, res) => {
     return sendError(res, 401, "AUTH_INVALID_SIGNATURE", "Invalid signature");
   }
 
-  for (const event of parseMetaWebhook(req.body)) {
+  // A phone number id and a Page id are different things: each delivery only ever looks among its own kind.
+  const whatsapp = req.body?.object === "whatsapp_business_account";
+  for (const event of whatsapp ? parseWhatsappWebhook(req.body) : parseMetaWebhook(req.body)) {
     try {
       const connection = await prisma.channelConnection.findFirst({
         where: {
           externalAccountId: event.accountId,
           isActive: true,
-          channel: { isEnabled: true, driver: { in: ["FACEBOOK", "INSTAGRAM"] } },
+          channel: { isEnabled: true, driver: { in: whatsapp ? ["WHATSAPP"] : ["FACEBOOK", "INSTAGRAM"] } },
         },
         include: { channel: true },
       });

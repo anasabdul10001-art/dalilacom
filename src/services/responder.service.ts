@@ -436,7 +436,7 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
   const withBadge = (text: string) => {
     if (!badgeText) return text;
     const candidate = `${text.trimEnd()}\n${translateText(badgeText, customerLanguage)}`;
-    const limit = connection.channel.driver === "TELEGRAM" ? 4096 : 1000;
+    const limit = connection.channel.driver === "TELEGRAM" || connection.channel.driver === "WHATSAPP" ? 4096 : 1000;
     return Array.from(candidate).length <= limit ? candidate : text;
   };
 

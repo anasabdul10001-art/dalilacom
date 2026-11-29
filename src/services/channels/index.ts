@@ -3,6 +3,7 @@ import { ChannelDriverImpl } from "./types";
 import { telegramDriver } from "./telegram.driver";
 import { webhookDriver } from "./webhook.driver";
 import { facebookDriver, instagramDriver, metaPendingDriver } from "./meta.driver";
+import { whatsappDriver } from "./whatsapp.driver";
 
 export const drivers: Record<ChannelDriver, ChannelDriverImpl> = {
   TELEGRAM: telegramDriver,
@@ -10,4 +11,5 @@ export const drivers: Record<ChannelDriver, ChannelDriverImpl> = {
   META_PENDING: metaPendingDriver,
   FACEBOOK: facebookDriver,
   INSTAGRAM: instagramDriver,
+  WHATSAPP: whatsappDriver,
 };

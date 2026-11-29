@@ -1670,6 +1670,7 @@ enum ChannelDriver {
   META_PENDING
   FACEBOOK
   INSTAGRAM
+  WHATSAPP
 }
 
 // A social channel the super admin offers. GENERIC_WEBHOOK lets new platforms be added without code.

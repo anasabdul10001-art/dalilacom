@@ -9,6 +9,14 @@ import type { LanguagePack } from "./index";
  */
 export const en: LanguagePack = {
   phrases: {
+    "الربط بحسابات ميتا يحتاج إلى موافقتهم — غير متاح بعد.": "Connecting Meta accounts needs their approval — not available yet.",
+    "phoneNumberId غير صالح (أرقام فقط)": "Invalid phoneNumberId (digits only)",
+    "wabaId غير صالح (أرقام فقط)": "Invalid wabaId (digits only)",
+    "accessToken غير صالح": "Invalid accessToken",
+    "رقم الهاتف لا يتبع حساب واتساب للأعمال هذا": "This phone number does not belong to this WhatsApp Business account",
+    "منصة واتساب للأعمال من Meta غير متاحة لأرقام هذا البلد": "Meta’s WhatsApp Business Platform is not available for numbers from this country",
+    "معرّف رقم الهاتف (Phone Number ID)": "Phone Number ID",
+    "معرّف حساب واتساب للأعمال (WABA ID)": "WhatsApp Business account ID (WABA ID)",
     "نعتذر منك على هذا الإزعاج 🙏 وصلت رسالتك إلى فريقنا، وسيتواصل معك أحد أعضاء الفريق قريبًا.": "We are sorry for the trouble 🙏 Your message has reached our team, and someone will get back to you soon.",
     "⚡ بواسطة دليلكم": "⚡ Powered by Dalilacom",
     "محل أو متجر": "Shop or store",

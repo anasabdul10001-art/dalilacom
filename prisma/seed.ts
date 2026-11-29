@@ -42,12 +42,12 @@ async function main() {
   const channels = [
     { key: "telegram", name: "Telegram", driver: "TELEGRAM" as const },
     { key: "webhook", name: "Webhook عام (أي منصة)", driver: "GENERIC_WEBHOOK" as const },
-    { key: "whatsapp", name: "WhatsApp (بانتظار Meta)", driver: "META_PENDING" as const },
+    { key: "whatsapp", name: "WhatsApp", driver: "WHATSAPP" as const },
     { key: "facebook", name: "Facebook", driver: "FACEBOOK" as const },
     { key: "instagram", name: "Instagram", driver: "INSTAGRAM" as const },
   ];
-  // Facebook/Instagram were catalogued as META_PENDING before their drivers existed — switch those two over.
-  for (const key of ["facebook", "instagram"]) {
+  // These were catalogued as META_PENDING before their drivers existed — switch them over.
+  for (const key of ["facebook", "instagram", "whatsapp"]) {
     const c = channels.find((x) => x.key === key)!;
     await prisma.socialChannel.updateMany({ where: { key, driver: "META_PENDING" }, data: { driver: c.driver, name: c.name } });
   }

@@ -3,6 +3,14 @@ import type { LanguagePack } from "./index";
 /** Deutsch — translation pack of the server texts. Keys are the Arabic source texts. */
 export const pack: LanguagePack = {
   phrases: {
+    "الربط بحسابات ميتا يحتاج إلى موافقتهم — غير متاح بعد.": "Für die Verbindung von Meta-Konten ist deren Genehmigung nötig – noch nicht verfügbar.",
+    "phoneNumberId غير صالح (أرقام فقط)": "Ungültige phoneNumberId (nur Ziffern)",
+    "wabaId غير صالح (أرقام فقط)": "Ungültige wabaId (nur Ziffern)",
+    "accessToken غير صالح": "Ungültiges accessToken",
+    "رقم الهاتف لا يتبع حساب واتساب للأعمال هذا": "Diese Telefonnummer gehört nicht zu diesem WhatsApp-Business-Konto",
+    "منصة واتساب للأعمال من Meta غير متاحة لأرقام هذا البلد": "Die WhatsApp Business Platform von Meta ist für Nummern aus diesem Land nicht verfügbar",
+    "معرّف رقم الهاتف (Phone Number ID)": "Telefonnummer-ID (Phone Number ID)",
+    "معرّف حساب واتساب للأعمال (WABA ID)": "WhatsApp-Business-Konto-ID (WABA ID)",
     "نعتذر منك على هذا الإزعاج 🙏 وصلت رسالتك إلى فريقنا، وسيتواصل معك أحد أعضاء الفريق قريبًا.": "Entschuldigen Sie die Unannehmlichkeiten 🙏 Ihre Nachricht ist bei unserem Team angekommen, jemand meldet sich bald bei Ihnen.",
     "⚡ بواسطة دليلكم": "⚡ Bereitgestellt von Dalilacom",
     "محل أو متجر": "Laden oder Geschäft",
