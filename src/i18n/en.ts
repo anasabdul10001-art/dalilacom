@@ -752,6 +752,7 @@ export const en: LanguagePack = {
     [/^تبقّى (\d+) (?:يوم|أيام) على انتهاء عضويتك\. جدّدها لتستمر في الاستفادة من الحسومات\.$/, (m) => `${m[1]} ${m[1] === "1" ? "day" : "days"} left until your membership ends. Renew it to keep your discounts.`],
     [/^تم ربط «(.+)» ✅$/, "“$1” connected ✅"],
     [/^لم تُمنح الصلاحية: (.+)$/, "Permission wasn't granted: $1"],
+    [/^وجدنا (?:«(.+)»|صفحة) لكن فيسبوك لم يمنحنا صلاحية الإدارة عليها\. .+وجرّب من جديد\.$/, (m) => `We found ${m[1] ? `“${m[1].split("، ").join(", ")}”` : "a Page"}, but Facebook did not give us admin access to it. This usually happens when the Page belongs to a business portfolio and you have no direct access to it as a Page admin. Add yourself as a Page admin in the Page settings (Facebook access with full control), then try again.`],
     [/^ربط إنستغرام \(@(.+)\)$/, "Connect Instagram (@$1)"],
   ],
   words: { "دليلكم كوين": "Dalilacom Credits" },

@@ -713,6 +713,7 @@ export const pack: LanguagePack = {
     [/^تبقّى (\d+) (?:يوم|أيام) على انتهاء عضويتك\. جدّدها لتستمر في الاستفادة من الحسومات\.$/, m=>`Noch ${m[1]} ${m[1]==="1"?"Tag":"Tage"} bis zum Ende Ihrer Mitgliedschaft. Verlängern Sie sie, um weiter von den Rabatten zu profitieren.`],
     [/^تم ربط «(.+)» ✅$/, "„$1“ verbunden ✅"],
     [/^لم تُمنح الصلاحية: (.+)$/, "Berechtigung nicht erteilt: $1"],
+    [/^وجدنا (?:«(.+)»|صفحة) لكن فيسبوك لم يمنحنا صلاحية الإدارة عليها\. .+وجرّب من جديد\.$/, (m) => `Wir haben ${m[1] ? `„${m[1].split("، ").join(", ")}“` : "eine Seite"} gefunden, aber Facebook hat uns keinen Administratorzugriff darauf gegeben. Das passiert meist, wenn die Seite zu einem Business-Portfolio gehört und Sie keinen direkten Zugriff als Seitenadministrator haben. Fügen Sie sich in den Seiteneinstellungen als Administrator hinzu (Facebook-Zugriff mit voller Kontrolle) und versuchen Sie es erneut.`],
     [/^ربط إنستغرام \(@(.+)\)$/, "Instagram verbinden (@$1)"],
   ],
   words: {

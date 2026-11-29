@@ -70,8 +70,8 @@ or delete anything in the portfolio, and we do not access ad accounts.
 
 Paste after replacing the three values in angle brackets. Type the password only in the dashboard field.
 
-> The website interface can be switched to English from the language menu. Some Auto-responder screens and the Page
-> selection screen after Facebook Login are still partly in Arabic; the screen recording has English captions for them.
+> The website interface can be switched to English from the language menu. The Page selection screen after Facebook Login
+> follows the browser language, so set the browser to English. Plan names and text typed by people may appear in Arabic.
 >
 > 1. Open https://dalilacom.com/app/ and sign in with the test account <email> and the password given in this field.
 > 2. Open the Responder section. On the "Status" tab, start the free trial. No payment is needed.

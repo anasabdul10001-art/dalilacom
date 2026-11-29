@@ -9752,8 +9752,11 @@ function bootMetaReturn() {
   S.params = {};
   (S._site = S._site || {}).responder = "channels";
   S._resp = { loading: true, tab: "channels", notice: q.get("ok") === "1" ? "تم ربط الصفحة ✅" : null };
-  if (q.get("ok") !== "1") S.error = "تعذّر ربط الصفحة. جرّب من جديد." + (q.get("msg") ? " (" + q.get("msg") + ")" : "");
   go("responder");
+  if (q.get("ok") !== "1") { // set after go(), which clears the last error
+    S.error = tr("تعذّر ربط الصفحة. جرّب من جديد.") + (q.get("msg") ? " (" + q.get("msg") + ")" : "");
+    render();
+  }
   loadResponder(); // go() only loads when there is no state yet, and this state is already marked as loading
   return true;
 }
@@ -9796,7 +9799,10 @@ async function chooseLanding() {
   setHomeTab(target);
 }
 
-bootSocialReturn().then((social) => {
+// The screens also use functions from the scripts after this one (ui.js...), so nothing starts before they have all loaded.
+const scriptsLoaded = new Promise((resolve) => document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", resolve, { once: true }) : resolve());
+
+Promise.all([bootSocialReturn(), scriptsLoaded]).then(([social]) => {
   setTimeout(ensureCity, 1200); // first use: ask for the city once
   if (social) return;
   if (bootMetaReturn()) return;

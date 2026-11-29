@@ -4,6 +4,8 @@ import { ChannelDriver } from "@prisma/client";
 import { prisma } from "../prisma";
 import { sendError } from "../lib/apiError";
 import { requireAuth } from "../middleware/auth";
+import { resolveLanguage } from "../lib/languages";
+import { translateText } from "../i18n";
 import { META_NOT_OPEN_MESSAGE, metaOpenFor } from "../lib/metaAccess";
 import {
   appDeepLink,
@@ -40,8 +42,8 @@ body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#faf7f
 .card{max-width:520px;margin:0 auto;background:#fff;border-radius:16px;padding:28px;box-shadow:0 6px 24px rgba(0,0,0,.06)}
 h2{color:#BA2A34;margin:0 0 8px}p{line-height:1.7;color:#444}
 .btn{display:inline-block;margin-top:12px;background:#BA2A34;color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:700}
-.pg{display:block;text-align:right;border:1px solid #eee;border-radius:12px;padding:14px;margin:10px 0}
-.pg b{display:block;margin-bottom:8px}.pg a{margin-left:8px}
+.pg{display:block;text-align:start;border:1px solid #eee;border-radius:12px;padding:14px;margin:10px 0}
+.pg b{display:block;margin-bottom:8px}.pg a{margin-inline-end:8px}
 .muted{color:#888;font-size:13px}</style></head>
 <body><div class="card"><h2>🅳 دليلكم</h2><p>${escapeHtml(title)}</p>${body}${link}</div>${autoRedirect && deepLink ? '<script src="/meta-oauth-return.js" defer></script>' : ""}</body></html>`;
 }
@@ -107,6 +109,8 @@ metaOAuthRouter.get("/oauth/callback", route(async (req, res) => {
   }
   const web = stateIsWeb(rawState);
   const back = (params: Record<string, string> = {}) => appDeepLink(params, web);
+  // The message inside the return link is not page text, so the page translation does not reach it.
+  const inReaderLanguage = (text: string) => translateText(text, resolveLanguage(req));
 
   if (typeof req.query.error === "string") {
     const reason = typeof req.query.error_description === "string" ? req.query.error_description : req.query.error;
@@ -123,7 +127,7 @@ metaOAuthRouter.get("/oauth/callback", route(async (req, res) => {
     ({ pages, skipped, diag } = await exchangeCodeForPages(code));
   } catch (err) {
     const message = err instanceof MetaOAuthError ? err.message : "تعذّر الاتصال بفيسبوك";
-    return res.status(502).send(page("تعذّر إكمال الربط", `<p>${escapeHtml(message.slice(0, 300))}</p>`, back({ ok: "0", msg: message.slice(0, 200) })));
+    return res.status(502).send(page("تعذّر إكمال الربط", `<p>${escapeHtml(message.slice(0, 300))}</p>`, back({ ok: "0", msg: inReaderLanguage(message).slice(0, 200) })));
   }
 
   if (pages.length === 0) {
@@ -131,7 +135,7 @@ metaOAuthRouter.get("/oauth/callback", route(async (req, res) => {
     const detail = skipped.length > 0
       ? `<p>وجدنا ${names ? `«${names}»` : "صفحة"} لكن فيسبوك لم يمنحنا صلاحية الإدارة عليها. يحدث هذا غالبًا عندما تكون الصفحة ضمن حافظة أعمال وليس لديك عليها وصول مباشر كمدير صفحة. أضف نفسك مدير صفحة مباشرة من إعدادات الصفحة (وصول فيسبوك الكامل) وجرّب من جديد.</p>`
       : "<p>ليس في حسابك صفحات فيسبوك تديرها، أو لم تمنح صلاحية الوصول إلى صفحاتك.</p>";
-    return res.status(400).send(page("لم نجد صفحات", detail, back({ ok: "0", msg: ((skipped.length > 0 ? "وجدنا الصفحة لكن فيسبوك لم يمنحنا صلاحية الإدارة عليها" : "ليس في حسابك صفحات فيسبوك تديرها، أو لم تمنح صلاحية الوصول إلى صفحاتك") + (diag ? ` [${diag}]` : "")).slice(0, 400) })));
+    return res.status(400).send(page("لم نجد صفحات", detail, back({ ok: "0", msg: (inReaderLanguage(skipped.length > 0 ? "وجدنا الصفحة لكن فيسبوك لم يمنحنا صلاحية الإدارة عليها" : "ليس في حسابك صفحات فيسبوك تديرها، أو لم تمنح صلاحية الوصول إلى صفحاتك") + (diag ? ` [${diag}]` : "")).slice(0, 400) })));
   }
 
   const sessionId = await createSession(userId, pages);
@@ -145,7 +149,7 @@ metaOAuthRouter.get("/oauth/callback", route(async (req, res) => {
       );
     } catch (err) {
       const message = err instanceof MetaOAuthError ? err.message : "تعذّر ربط الصفحة";
-      return res.status(400).send(page("تعذّر ربط الصفحة", `<p>${escapeHtml(message.slice(0, 300))}</p>`, back({ ok: "0", msg: message.slice(0, 200) })));
+      return res.status(400).send(page("تعذّر ربط الصفحة", `<p>${escapeHtml(message.slice(0, 300))}</p>`, back({ ok: "0", msg: inReaderLanguage(message).slice(0, 200) })));
     }
   }
 
@@ -196,7 +200,7 @@ metaOAuthRouter.get("/oauth/pick", route(async (req, res) => {
     return res.send(page("تم الربط ✅", "<p>أصبح المجيب الآلي مربوطًا. عد إلى التطبيق لترى القناة.</p>", appDeepLink({ ok: "1", connectionId: connection.id }, web)));
   } catch (err) {
     const message = err instanceof MetaOAuthError ? err.message : "تعذّر الربط";
-    return res.status(400).send(page("تعذّر الربط", `<p>${escapeHtml(message.slice(0, 300))}</p>`, appDeepLink({ ok: "0", msg: message.slice(0, 200) }, web)));
+    return res.status(400).send(page("تعذّر الربط", `<p>${escapeHtml(message.slice(0, 300))}</p>`, appDeepLink({ ok: "0", msg: translateText(message, resolveLanguage(req)).slice(0, 200) }, web)));
   }
 }));
 

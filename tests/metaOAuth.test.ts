@@ -228,6 +228,18 @@ describe("Facebook Login: the callback", () => {
     expect(res.text).toContain("صلاحية الإدارة");
   });
 
+  it("explains in the reader's language why a listed Page cannot be connected, in the page and in the return link", async () => {
+    pagesForAccounts = [{ id: PAGE_A, name: "My Shop" }];
+    const { state } = await startState(token);
+    const res = await request(app).get("/responder/meta/oauth/callback").set("Accept-Language", "en").query({ state, code: "c" });
+    expect(res.status).toBe(400);
+    expect(res.text).toContain("We found “My Shop”, but Facebook did not give us admin access to it.");
+    expect(res.text.replace(/<style>[\s\S]*?<\/style>/, "")).not.toMatch(/[؀-ۿ]/);
+    const msg = new URL(res.text.match(/href="(dalilacom:[^"]+)"/)![1].replace(/&amp;/g, "&")).searchParams.get("msg");
+    expect(msg).toContain("We found the Page");
+    expect(msg).not.toMatch(/[؀-ۿ]/);
+  });
+
   it("connects the only Page straight away, subscribes it, and stores the token encrypted", async () => {
     pagesForAccounts = [{ id: PAGE_A, name: "متجر الأمل", access_token: PAGE_TOKEN }];
     calls.length = 0;
