@@ -58,5 +58,43 @@ export async function exportPersonalData(userId: string) {
     favorites,
     notifications,
     securityEvents,
+    autoResponder: await exportResponderData(userId),
+  };
+}
+
+/**
+ * The auto-responder part of the copy: the settings, the connected accounts (never their keys or webhook addresses), the
+ * rules, every recorded message with its replies, and the customer list. Null for an account that never used it.
+ */
+async function exportResponderData(userId: string) {
+  const channelName = { connection: { select: { accountName: true, channel: { select: { name: true } } } } } as const;
+  const where = { userId };
+  const [settings, plans, connections, rules, messages, customers] = await Promise.all([
+    prisma.responderSubscription.findUnique({ where }),
+    prisma.responderEntitlement.findMany({ where, select: { status: true, source: true, trialEndsAt: true, periodEnd: true, createdAt: true, plan: { select: { name: true } } }, orderBy: { createdAt: "asc" } }),
+    prisma.channelConnection.findMany({ where, select: { accountName: true, externalAccountId: true, isActive: true, createdAt: true, channel: { select: { name: true } } }, orderBy: { createdAt: "asc" } }),
+    prisma.responderRule.findMany({ where, orderBy: { createdAt: "asc" } }),
+    prisma.responderInteraction.findMany({
+      where,
+      select: { conversationRef: true, authorName: true, message: true, reply: true, privateReply: true, greetings: true, byOwner: true, intent: true, status: true, reason: true, postId: true, createdAt: true, ...channelName },
+      orderBy: { createdAt: "asc" },
+    }),
+    prisma.responderContact.findMany({
+      where,
+      select: { conversationRef: true, authorName: true, name: true, phone: true, email: true, note: true, tags: true, pausedUntil: true, lastCustomerAt: true, lastMessageAt: true, createdAt: true, ...channelName },
+      orderBy: { createdAt: "asc" },
+    }),
+  ]);
+  const withoutOwner = <T extends { userId: string }>({ userId: _owner, ...row }: T) => row;
+  if (!settings && !connections.length && !rules.length && !messages.length) return null;
+  const flat = <T extends { connection: { accountName: string | null; channel: { name: string } } }>({ connection, ...row }: T) =>
+    ({ channel: connection.channel.name, account: connection.accountName, ...row });
+  return {
+    settings: settings && withoutOwner(settings),
+    plans: plans.map(({ plan, ...rest }) => ({ plan: plan.name, ...rest })),
+    connections: connections.map(({ channel, ...rest }) => ({ channel: channel.name, ...rest })),
+    rules: rules.map(withoutOwner),
+    messages: messages.map(flat),
+    customers: customers.map(flat),
   };
 }

@@ -1199,6 +1199,7 @@
     <string name="reg_must_accept">Щоб зареєструватися, потрібно прийняти умови використання та політику конфіденційності</string>
     <string name="profile_export_data">Завантажити мої дані</string>
     <string name="profile_export_failed">Не вдалося підготувати ваші дані</string>
+    <string name="profile_export_saved">Файл із вашими даними збережено</string>
     <string name="price_currency">Валюта, в якій ви вказуєте ціни на товари</string>
     <string name="price_syp">Сирійський фунт</string>
     <string name="price_usd">Долар США</string>

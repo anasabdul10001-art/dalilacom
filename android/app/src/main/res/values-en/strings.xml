@@ -1199,6 +1199,7 @@
     <string name="reg_must_accept">You must accept the terms of use and the privacy policy to sign up</string>
     <string name="profile_export_data">Download my data</string>
     <string name="profile_export_failed">Your data could not be prepared</string>
+    <string name="profile_export_saved">Your data file was saved</string>
     <string name="price_currency">The money you write your product prices in</string>
     <string name="price_syp">Syrian pound</string>
     <string name="price_usd">US dollar</string>

@@ -1203,6 +1203,7 @@
     <string name="reg_must_accept">يجب أن توافق على شروط الاستخدام وسياسة الخصوصية لتسجّل</string>
     <string name="profile_export_data">تحميل بياناتي</string>
     <string name="profile_export_failed">تعذّر تجهيز بياناتك</string>
+    <string name="profile_export_saved">حُفظ ملف بياناتك</string>
     <string name="price_currency">العملة التي تكتب بها أسعار منتجاتك</string>
     <string name="price_syp">ليرة سورية</string>
     <string name="price_usd">دولار</string>

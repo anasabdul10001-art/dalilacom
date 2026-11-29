@@ -303,22 +303,27 @@ if (role == "CUSTOMER") {
         ProfileSection("⚙️", stringResource(R.string.prof_sec_account), stringResource(R.string.prof_sec_account_sub), openSection == "account", { toggle("account") }) {
             ProfileRow("⚙️", stringResource(R.string.profile_account_settings), onClick = onOpenAccount)
             ProfileRow("🔔", stringResource(R.string.profile_notifications) + if (unread > 0) " ($unread)" else "", onClick = onOpenNotifications)
-        // "Download my data" (GDPR right of access): everything held about the person, handed to the share sheet as text
+        // "Download my data" (GDPR right of access): everything held about the person, saved as a file where they choose.
+        // Not the share sheet: with the conversations in it, the text can be larger than Android carries between apps.
         val exportContext = androidx.compose.ui.platform.LocalContext.current
-        OutlinedButton(onClick = {
-            scope.launch {
+        val exportSaved = stringResource(R.string.profile_export_saved)
+        val exportFailed = stringResource(R.string.profile_export_failed)
+        val saveExport = androidx.activity.compose.rememberLauncherForActivityResult(
+            androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json"),
+        ) { uri ->
+            if (uri != null) scope.launch {
+                fun say(text: String?) = android.widget.Toast.makeText(exportContext, text, android.widget.Toast.LENGTH_SHORT).show()
                 container.profileRepository.exportData()
                     .onSuccess { json ->
-                        val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(android.content.Intent.EXTRA_SUBJECT, "dalilacom-my-data.json")
-                            putExtra(android.content.Intent.EXTRA_TEXT, json)
+                        val written = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            runCatching { exportContext.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) } != null }.getOrDefault(false)
                         }
-                        exportContext.startActivity(android.content.Intent.createChooser(send, null))
+                        say(if (written) exportSaved else exportFailed)
                     }
-                    .onFailure { android.widget.Toast.makeText(exportContext, it.message, android.widget.Toast.LENGTH_SHORT).show() }
+                    .onFailure { say(it.message) }
             }
-        }, modifier = Modifier.fillMaxWidth()) { Text("⬇️ " + stringResource(R.string.profile_export_data)) }
+        }
+        OutlinedButton(onClick = { saveExport.launch("dalilacom-my-data.json") }, modifier = Modifier.fillMaxWidth()) { Text("⬇️ " + stringResource(R.string.profile_export_data)) }
             Spacer(Modifier.height(4.dp))
         Button(onClick = {
             scope.launch {

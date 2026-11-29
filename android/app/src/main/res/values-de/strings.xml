@@ -1114,6 +1114,7 @@
     <string name="reg_must_accept">Sie müssen die Nutzungsbedingungen und die Datenschutzerklärung akzeptieren, um sich anzumelden</string>
     <string name="profile_export_data">Meine Daten herunterladen</string>
     <string name="profile_export_failed">Ihre Daten konnten nicht aufbereitet werden</string>
+    <string name="profile_export_saved">Deine Datendatei wurde gespeichert</string>
     <string name="price_currency">Die Währung, in der Sie Ihre Produktpreise angeben</string>
     <string name="price_syp">Syrisches Pfund</string>
     <string name="price_usd">US-Dollar</string>
