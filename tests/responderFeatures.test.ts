@@ -174,6 +174,23 @@ describe("Hiding comments, rule scope and quick replies", () => {
   });
 });
 
+describe("The customer's language", () => {
+  it.each([
+    ["This is terrible, I want a refund", "We are sorry for the trouble", "Powered by Dalilacom"],
+    ["Das ist kaputt, sehr schlecht", "Entschuldigen Sie die Unannehmlichkeiten", "Bereitgestellt von Dalilacom"],
+    ["Ужасно, ничего не работает", "Приносим извинения", "Работает на Dalilacom"],
+    ["Жахливо, нічого не працює", "Вибачте за незручності", "Працює на Dalilacom"],
+    ["خدمة سيئة", "نعتذر منك", "بواسطة دليلكم"],
+  ])("answers the complaint \"%s\" in the same language", async (complaint, apology, badge) => {
+    const shop = await merchantWithPage({ removesBadge: false });
+    calls.length = 0;
+    await deliver(message(shop.pageId, { message: { mid: newId(), text: complaint } }));
+    const sent = sentTo(`/${shop.pageId}/messages`)[0].body.message.text as string;
+    expect(sent).toContain(apology);
+    expect(sent).toContain(badge);
+  });
+});
+
 describe("What a plan allows", () => {
   it("answers on as many accounts of a kind as the plan says, the oldest first", async () => {
     const shop = await merchantWithPage({ maxConnections: 1 });

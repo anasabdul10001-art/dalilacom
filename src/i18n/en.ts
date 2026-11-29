@@ -9,6 +9,8 @@ import type { LanguagePack } from "./index";
  */
 export const en: LanguagePack = {
   phrases: {
+    "نعتذر منك على هذا الإزعاج 🙏 وصلت رسالتك إلى فريقنا، وسيتواصل معك أحد أعضاء الفريق قريبًا.": "We are sorry for the trouble 🙏 Your message has reached our team, and someone will get back to you soon.",
+    "⚡ بواسطة دليلكم": "⚡ Powered by Dalilacom",
     "محل أو متجر": "Shop or store",
     "مطعم أو مقهى": "Restaurant or café",
     "عيادة أو مركز خدمات": "Clinic or service centre",

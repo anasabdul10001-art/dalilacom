@@ -1,0 +1,28 @@
+/**
+ * Which language a customer wrote in, for the few fixed texts the responder sends by itself (AI replies are asked to
+ * follow the customer's language in their prompt). It only has to choose among the platform's own languages: another
+ * Latin-script language gets English. Null means the text has no letters to judge by.
+ */
+export type CustomerLanguage = "ar" | "en" | "de" | "ru" | "uk";
+
+const ARABIC = /[؀-ۿ]/g;
+const CYRILLIC = /[Ѐ-ӿ]/g;
+const LATIN = /[A-Za-zÀ-ɏ]/g;
+
+// Letters Ukrainian has and Russian does not, and a few everyday words without them.
+const UKRAINIAN = /[іїєґ]|(^|[^а-яё])(дякую|будь ласка|добрий|що|коли|чому|замовлення)(?![а-яё])/i;
+const GERMAN_WORDS = /(^|[^a-zäöüß])(ich|ist|nicht|und|der|die|das|ein|eine|wie|was|wann|wo|bitte|danke|hallo|preis|kostet|viel|lieferung|bestellung|habe|haben|gibt|mein|meine|sehr|schlecht|kaputt)(?![a-zäöüß])/gi;
+// Letters of other Latin-script languages that also use ö or ü.
+const NOT_GERMAN = /[çğışñãõâêôîûłśżź]/i;
+
+export function detectCustomerLanguage(text: string): CustomerLanguage | null {
+  const arabic = text.match(ARABIC)?.length ?? 0;
+  const cyrillic = text.match(CYRILLIC)?.length ?? 0;
+  const latin = text.match(LATIN)?.length ?? 0;
+  if (!arabic && !cyrillic && !latin) return null;
+  if (arabic >= cyrillic && arabic >= latin) return "ar";
+  if (cyrillic >= latin) return UKRAINIAN.test(text) ? "uk" : "ru";
+  if (NOT_GERMAN.test(text)) return "en";
+  const germanWords = text.match(GERMAN_WORDS)?.length ?? 0;
+  return /[äöüß]/i.test(text) || germanWords >= 2 || /(^|\s)(preis|kostet|lieferung|bestellung|danke|bitte)(?![a-z])/i.test(text) ? "de" : "en";
+}

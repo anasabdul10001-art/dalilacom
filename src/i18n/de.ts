@@ -3,6 +3,8 @@ import type { LanguagePack } from "./index";
 /** Deutsch — translation pack of the server texts. Keys are the Arabic source texts. */
 export const pack: LanguagePack = {
   phrases: {
+    "نعتذر منك على هذا الإزعاج 🙏 وصلت رسالتك إلى فريقنا، وسيتواصل معك أحد أعضاء الفريق قريبًا.": "Entschuldigen Sie die Unannehmlichkeiten 🙏 Ihre Nachricht ist bei unserem Team angekommen, jemand meldet sich bald bei Ihnen.",
+    "⚡ بواسطة دليلكم": "⚡ Bereitgestellt von Dalilacom",
     "محل أو متجر": "Laden oder Geschäft",
     "مطعم أو مقهى": "Restaurant oder Café",
     "عيادة أو مركز خدمات": "Praxis oder Servicecenter",

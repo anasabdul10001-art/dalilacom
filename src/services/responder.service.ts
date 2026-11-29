@@ -9,6 +9,8 @@ import { getSettings } from "./settings.service";
 import { notify } from "./notification.service";
 import { normalizeText } from "./category.service";
 import { creditsChargeFor } from "./plan.service";
+import { detectCustomerLanguage } from "../lib/customerLanguage";
+import { translateText } from "../i18n";
 
 const DAY = 24 * 60 * 60 * 1000;
 export const RESPONDER_LEGACY_PLAN_ID = "00000000-0000-4000-8000-000000000001";
@@ -237,11 +239,29 @@ const COMPLAINT_WORDS = [
   "شكوى", "شكوي", "سيء", "سيئ", "سيئة", "مشكلة", "مشاكل", "زفت", "نصب", "احتيال", "استرجاع", "ظلم", "ما عجبني", "ماعجبني", "ما وصل", "ماوصل", "تأخر", "تأخير", "خدمة سيئة", "غالي كتير",
   "complaint", "complain", "terrible", "worst", "refund", "scam", "broken", "not working", "disappointed", "bad service",
   "beschwerde", "schlecht", "kaputt", "rückerstattung", "betrug", "nicht angekommen",
+  "жалоба", "ужасно", "мошенник", "обман", "верните деньги", "возврат денег", "не работает", "сломан", "не пришел", "не пришёл", "не получил", "плохой сервис",
+  "скарга", "жахливо", "шахрай", "поверніть гроші", "не працює", "зламаний", "не прийшл", "не прийшов", "не отримав", "поганий сервіс",
 ];
 
 function looksLikeComplaint(text: string) {
   const t = normalizeText(text);
   return COMPLAINT_WORDS.some((w) => t.includes(normalizeText(w)));
+}
+
+/**
+ * The language for a text the responder writes on its own: the customer's, read from this message or, when it has no
+ * letters, from what they said earlier in the conversation; failing that, the owner's own language.
+ */
+async function replyLanguage(userId: string, connectionId: string, msg: IncomingMessage): Promise<string> {
+  const now = detectCustomerLanguage(msg.text);
+  if (now) return now;
+  const earlier = await historyFor(connectionId, msg.conversationRef);
+  for (const turn of earlier.reverse()) {
+    const found = detectCustomerLanguage(turn.customer);
+    if (found) return found;
+  }
+  const owner = await prisma.user.findUnique({ where: { id: userId }, select: { language: true } });
+  return owner?.language ?? "ar";
 }
 
 async function consumeAi(userId: string, limit: number): Promise<boolean> {
@@ -412,9 +432,10 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
   const badgeText = settings.responderBadge.enabled && !entitlements.some((entitlement) => entitlement.plan.removesBadge)
     ? settings.responderBadge.text.trim()
     : "";
+  const customerLanguage = await replyLanguage(userId, connection.id, msg);
   const withBadge = (text: string) => {
     if (!badgeText) return text;
-    const candidate = `${text.trimEnd()}\n${badgeText}`;
+    const candidate = `${text.trimEnd()}\n${translateText(badgeText, customerLanguage)}`;
     const limit = connection.channel.driver === "TELEGRAM" ? 4096 : 1000;
     return Array.from(candidate).length <= limit ? candidate : text;
   };
@@ -423,6 +444,7 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
   // Complaints are checked first. The free plan uses a holding reply; an AI plan handles
   // the apology and indirect-complaint decision with the same single call used to write it.
   if (intent === "complaint") {
+    const holdingReply = translateText(COMPLAINT_HOLDING_REPLY, customerLanguage);
     try {
       let answer: Awaited<ReturnType<typeof generateResponderReply>> = null;
       if (hasAiPlan && aiAvailable() && (await consumeAi(userId, aiLimit))) {
@@ -436,11 +458,11 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
           onUsage: (usage) => recordAiCall(userId, usage),
         });
       }
-      const reply = withBadge(answer?.reply ?? COMPLAINT_HOLDING_REPLY);
+      const reply = withBadge(answer?.reply ?? holdingReply);
       await sendThroughConnection(connection, reply, msg.conversationRef);
       return record({ status: "NEEDS_REVIEW", intent, reply, reason: "complaint" });
     } catch (err) {
-      return record({ status: "FAILED", intent, reply: COMPLAINT_HOLDING_REPLY, reason: err instanceof Error ? err.message : "send_failed" });
+      return record({ status: "FAILED", intent, reply: holdingReply, reason: err instanceof Error ? err.message : "send_failed" });
     }
   }
 
