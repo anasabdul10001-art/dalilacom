@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -194,6 +195,21 @@ private fun ConversationThread(chat: ConversationDto, busy: Boolean, viewModel: 
             confirmButton = { TextButton(onClick = { confirmDelete = false; viewModel.deleteContact(chat.id) }) { Text(stringResource(R.string.responder_chat_delete)) } },
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.responder_chat_cancel)) } },
         )
+    }
+}
+
+/** Only for an account with a shop: the AI reads its public shop page when the owner turns this on. */
+@Composable
+internal fun StoreFactsCard(on: Boolean, busy: Boolean, onChange: (Boolean) -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.responder_store_title), style = MaterialTheme.typography.titleSmall)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.responder_store_allow), Modifier.weight(1f))
+                Switch(checked = on, onCheckedChange = onChange, enabled = !busy)
+            }
+            Text(stringResource(R.string.responder_store_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+        }
     }
 }
 

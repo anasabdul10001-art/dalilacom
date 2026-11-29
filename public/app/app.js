@@ -9265,7 +9265,25 @@ function respOverview() {
         <p class="muted">يعمل على تعليقات فيسبوك وإنستغرام. التعليق المخفي لا يُردّ عليه.</p></div>
       <button class="btn small" onclick="respSaveProfile()">حفظ</button>
     </div>
+    ${st.hasShop ? respStoreCard(st) : ""}
     ${respAutoCard(st)}`;
+}
+
+/** Only for an account with a shop: the AI reads its public shop page when the owner turns this on. */
+function respStoreCard(st) {
+  return `
+    <div class="card">
+      <div class="section-title" style="margin-top:0">متجرك في دليلكم</div>
+      <label class="resp-switch"><input type="checkbox" ${st.storeFacts ? "checked" : ""} onchange="respSetStoreFacts(this.checked)" /> <span>اسمح للذكاء الاصطناعي بالإجابة من متجري</span></label>
+      <p class="muted">يقرأ ما يراه الزبون في صفحة متجرك: المنتجات وأسعارها، والعنوان والهاتف وأوقات الدوام، والخصومات الجارية. لا يقرأ التكلفة ولا أعداد المخزون. يعمل مع الباقات التي تتضمن الذكاء الاصطناعي.</p>
+    </div>`;
+}
+
+async function respSetStoreFacts(on) {
+  const { ok, data } = await api("PATCH", "/responder/profile", { storeFacts: on });
+  if (!ok) { toast(errMsg(data, "تعذّر الحفظ")); return render(); } // the box goes back to what is saved
+  S._resp.status.storeFacts = data.storeFacts; // no reload: what is being typed in the other cards stays
+  toast("تم الحفظ ✅");
 }
 
 async function respChoosePlan(id, offerId) {

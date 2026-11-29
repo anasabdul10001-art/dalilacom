@@ -1753,6 +1753,8 @@ model ResponderSubscription {
   workingHours        Json? // { days: [0..6] (0 = Sunday), from: "09:00", to: "18:00" }
   timezone            String? // IANA name the working hours are written in
   contactQuestion     String? // asked once after an answer, while the customer's phone number is unknown
+  // The owner lets the AI read their Dalilacom shop page (products, prices, hours, discounts). Off unless they turn it on.
+  storeFacts          Boolean         @default(false)
   // The end date (trial end or period end) the owner was last warned about, so each ending is announced once.
   expiryNoticeFor     DateTime?
   weeklyReportSentAt  DateTime?

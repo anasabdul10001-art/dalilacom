@@ -82,4 +82,7 @@
     <string name="responder_auto_zone" formatted="false">Zeitzone der Öffnungszeiten</string>
     <string name="responder_auto_ask" formatted="false">Frage nach der Nummer des Kunden</string>
     <string name="responder_auto_ask_help" formatted="false">Wird einmal nach der ersten Antwort gesendet, wenn die Nummer unbekannt ist. Die Nummer wird in der Kundenliste gespeichert.</string>
+    <string name="responder_store_title" formatted="false">Dein Shop bei Dalilacom</string>
+    <string name="responder_store_allow" formatted="false">Die KI darf aus meinem Shop antworten</string>
+    <string name="responder_store_help" formatted="false">Sie liest, was Kunden auf deiner Shopseite sehen: Produkte und Preise, Adresse, Telefon und Öffnungszeiten sowie laufende Rabatte. Einkaufspreise und Lagerbestände liest sie nicht. Funktioniert mit Tarifen, die KI enthalten.</string>
 </resources>

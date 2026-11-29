@@ -82,4 +82,7 @@
     <string name="responder_auto_zone" formatted="false">Часовой пояс рабочего времени</string>
     <string name="responder_auto_ask" formatted="false">Вопрос, чтобы узнать номер клиента</string>
     <string name="responder_auto_ask_help" formatted="false">Отправляется один раз после первого ответа, если номер клиента неизвестен. Номер сохраняется в списке клиентов.</string>
+    <string name="responder_store_title" formatted="false">Ваш магазин в Dalilacom</string>
+    <string name="responder_store_allow" formatted="false">Разрешить ИИ отвечать по данным моего магазина</string>
+    <string name="responder_store_help" formatted="false">ИИ читает то, что клиент видит на странице магазина: товары и цены, адрес, телефон и часы работы, действующие скидки. Себестоимость и остатки он не читает. Работает на тарифах с ИИ.</string>
 </resources>

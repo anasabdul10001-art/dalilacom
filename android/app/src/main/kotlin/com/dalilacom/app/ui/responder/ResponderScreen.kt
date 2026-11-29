@@ -158,6 +158,10 @@ fun ResponderScreen(
                     OverviewTab(state.status, state.stats, state.plans, state.isBusy, onChoosePlan = viewModel::choosePlan, onSaveProfile = viewModel::saveProfile)
                     state.status?.let {
                         Spacer(Modifier.height(16.dp))
+                        if (it.hasShop) {
+                            StoreFactsCard(it.storeFacts, state.isBusy, viewModel::setStoreFacts)
+                            Spacer(Modifier.height(16.dp))
+                        }
                         AutoMessagesCard(it, state.isBusy, viewModel::saveAutoMessages)
                     }
                 }

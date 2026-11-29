@@ -59,6 +59,7 @@ const conversationSettings = (sub: ResponderSubscription) => ({
   welcomeMessage: sub.welcomeMessage,
   awayMessage: sub.awayMessage,
   contactQuestion: sub.contactQuestion,
+  storeFacts: sub.storeFacts,
   workingHours: sub.workingHours,
   timezone: sub.timezone,
 });
@@ -74,6 +75,8 @@ responderRouter.get("/status", requireAuth, route(async (req, res) => {
     prisma.wallet.findUnique({ where: { userId: req.user!.id } }),
   ]);
   const entitlements = await getActiveResponderEntitlements(req.user!.id);
+  // the shop switch is offered only to an account that has a shop of its own
+  const shop = await prisma.merchantProfile.findUnique({ where: { userId: req.user!.id }, select: { approvalStatus: true } });
   // Looking at the service is a natural moment to warn that it is about to end (once per ending).
   await maybeNotifyEnding(sub).catch(() => null);
   const price = req.user!.role === "MERCHANT" ? settings.responder.priceMerchant : settings.responder.priceCustomer;
@@ -96,6 +99,7 @@ responderRouter.get("/status", requireAuth, route(async (req, res) => {
     aiReplyLimit: Math.max(0, ...entitlements.filter((e) => e.plan.includesAi).map((e) => e.plan.aiReplyLimit)),
     maxConnections: connectionLimit(entitlements),
     hideWords: sub.hideWords,
+    hasShop: shop?.approvalStatus === "APPROVED",
     ...conversationSettings(sub),
     businessDescription: sub.businessDescription,
     tone: sub.tone,
@@ -198,6 +202,7 @@ const profileSchema = z.object({
   welcomeMessage: z.string().trim().max(900).optional(),
   awayMessage: z.string().trim().max(900).optional(),
   contactQuestion: z.string().trim().max(900).optional(),
+  storeFacts: z.boolean().optional(),
   workingHours: z.object({
     days: z.array(z.number().int().min(0).max(6)).max(7),
     from: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),

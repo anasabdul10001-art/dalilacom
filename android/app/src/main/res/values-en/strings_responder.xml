@@ -82,4 +82,7 @@
     <string name="responder_auto_zone" formatted="false">Time zone of the working hours</string>
     <string name="responder_auto_ask" formatted="false">Question to collect the customer’s number</string>
     <string name="responder_auto_ask_help" formatted="false">Sent once after the first reply if the customer’s number is unknown. The number is saved in the customer list.</string>
+    <string name="responder_store_title" formatted="false">Your shop on Dalilacom</string>
+    <string name="responder_store_allow" formatted="false">Let the AI answer from my shop</string>
+    <string name="responder_store_help" formatted="false">It reads what a customer sees on your shop page: products and prices, address, phone and opening hours, and running discounts. It does not read costs or stock counts. Works with plans that include AI.</string>
 </resources>

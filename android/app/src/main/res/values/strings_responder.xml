@@ -82,4 +82,7 @@
     <string name="responder_auto_zone" formatted="false">المنطقة الزمنية لأوقات الدوام</string>
     <string name="responder_auto_ask" formatted="false">سؤال لجمع رقم الزبون</string>
     <string name="responder_auto_ask_help" formatted="false">يُرسل مرة واحدة بعد أول رد، إذا كان رقم الزبون غير معروف. ويُحفظ الرقم في قائمة الزبائن.</string>
+    <string name="responder_store_title" formatted="false">متجرك في دليلكم</string>
+    <string name="responder_store_allow" formatted="false">اسمح للذكاء الاصطناعي بالإجابة من متجري</string>
+    <string name="responder_store_help" formatted="false">يقرأ ما يراه الزبون في صفحة متجرك: المنتجات وأسعارها، والعنوان والهاتف وأوقات الدوام، والخصومات الجارية. لا يقرأ التكلفة ولا أعداد المخزون. يعمل مع الباقات التي تتضمن الذكاء الاصطناعي.</string>
 </resources>

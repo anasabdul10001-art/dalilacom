@@ -2151,3 +2151,5 @@ html[dir="rtl"] .pd-seller-go::after { transform: scaleX(-1); }
 .resp-when { align-self: center; opacity: 0.5; font-size: 11px; }
 .field .ra-days label { display: inline-flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; }
 .field .ra-days input { width: auto; margin: 0; padding: 0; }
+.resp-switch { display: flex; align-items: center; gap: 10px; font-weight: 700; cursor: pointer; }
+.resp-switch input { width: 20px; height: 20px; flex: none; }

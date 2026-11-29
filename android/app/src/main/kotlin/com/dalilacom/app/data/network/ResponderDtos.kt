@@ -28,6 +28,8 @@ data class ResponderStatusDto(
     val contactQuestion: String? = null,
     val workingHours: WorkingHoursDto? = null,
     val timezone: String? = null,
+    val storeFacts: Boolean = false,
+    val hasShop: Boolean = false,
 )
 
 @Serializable

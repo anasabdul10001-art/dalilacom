@@ -2294,6 +2294,9 @@ DICT.de = {
   "auc.sellCtaBtn": "Auktion starten",
 };
 PHRASES.de = {
+  "متجرك في دليلكم": "Dein Shop bei Dalilacom",
+  "اسمح للذكاء الاصطناعي بالإجابة من متجري": "Die KI darf aus meinem Shop antworten",
+  "يقرأ ما يراه الزبون في صفحة متجرك: المنتجات وأسعارها، والعنوان والهاتف وأوقات الدوام، والخصومات الجارية. لا يقرأ التكلفة ولا أعداد المخزون. يعمل مع الباقات التي تتضمن الذكاء الاصطناعي.": "Sie liest, was Kunden auf deiner Shopseite sehen: Produkte und Preise, Adresse, Telefon und Öffnungszeiten sowie laufende Rabatte. Einkaufspreise und Lagerbestände liest sie nicht. Funktioniert mit Tarifen, die KI enthalten.",
   "كل من راسلك على الخاص يظهر هنا. افتح المحادثة لتقرأها كاملة وترد بنفسك أو توقف المجيب فيها.": "Alle, die dir direkt geschrieben haben, erscheinen hier. Öffne eine Unterhaltung, um sie ganz zu lesen, selbst zu antworten oder den Auto-Antworter darin anzuhalten.",
   "ابحث بالاسم أو الرقم أو البريد": "Nach Name, Nummer oder E-Mail suchen",
   "تحديث القائمة": "Liste aktualisieren",

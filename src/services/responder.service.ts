@@ -11,6 +11,7 @@ import { normalizeText } from "./category.service";
 import { creditsChargeFor } from "./plan.service";
 import { detectCustomerLanguage } from "../lib/customerLanguage";
 import { translateText } from "../i18n";
+import { storeFactsFor } from "./responderStoreFacts.service";
 import { AWAY_EVERY_MS, isDirect, isPaused, isWithinHours, noteCustomerMessage, rememberSent, WELCOME_AFTER_SILENCE_MS } from "./responderConversation.service";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -315,10 +316,9 @@ async function recordAiCall(userId: string, usage: AiCallUsage) {
 }
 
 /**
- * Facts the AI may use: only what the connected Facebook Page / Instagram account says about itself (about text,
- * address, hours, its own posts), read through the platform. The responder is a service for those accounts and
- * never reads anything from the Dalilacom store. Telegram and webhook channels give none, so the AI there relies
- * on the description the owner wrote in the responder settings alone. Cached a few minutes per connection.
+ * What the connected account says about itself (about text, address, hours, its own posts), read through the platform:
+ * nothing from the Dalilacom store, which only factsFor() adds and only when the owner switched it on. Telegram and
+ * webhook channels give none. Cached a few minutes per connection.
  */
 const FACTS_TTL = 10 * 60 * 1000;
 const factsCache = new Map<string, { at: number; text: string | undefined }>();
@@ -342,6 +342,15 @@ export async function businessInfoFor(connection: ConnectionWithChannel): Promis
   }
   factsCache.set(connection.id, { at: Date.now(), text });
   return text;
+}
+
+/** The facts an AI reply may state: the connected account's own, and the owner's shop page if they allowed it. */
+async function factsFor(connection: ConnectionWithChannel, sub: ResponderSubscription, question: string): Promise<string | undefined> {
+  const [account, store] = await Promise.all([
+    businessInfoFor(connection),
+    sub.storeFacts ? storeFactsFor(connection.userId, question).catch((err) => { console.warn("Reading the shop for the AI failed:", err instanceof Error ? err.message : err); return undefined; }) : undefined,
+  ]);
+  return [account, store].filter(Boolean).join("\n\n") || undefined;
 }
 
 /** The last few turns of this conversation (within a day), oldest first. */
@@ -498,7 +507,7 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
           message: msg.text,
           businessDescription: sub.businessDescription,
           tone: sub.tone,
-          businessInfo: await businessInfoFor(connection),
+          businessInfo: await factsFor(connection, sub, msg.text),
           history: await historyFor(connection.id, msg.conversationRef),
           forceComplaint: true,
           onUsage: (usage) => recordAiCall(userId, usage),
@@ -530,7 +539,7 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
       businessDescription: sub.businessDescription,
       tone: sub.tone,
       instructions,
-      businessInfo: await businessInfoFor(connection),
+      businessInfo: await factsFor(connection, sub, msg.text),
       history: await historyFor(connection.id, msg.conversationRef),
       onUsage: (usage) => recordAiCall(userId, usage),
     });

@@ -163,6 +163,8 @@ class ResponderViewModel(private val repository: ResponderRepository) : ViewMode
         }
     }
 
+    fun setStoreFacts(on: Boolean) = act(AppStrings.get(R.string.s_a1ec84ae)) { repository.setStoreFacts(on) }
+
     fun saveAutoMessages(request: com.dalilacom.app.data.network.AutoMessagesRequest) =
         act(AppStrings.get(R.string.s_a1ec84ae)) { repository.saveAutoMessages(request) }
 

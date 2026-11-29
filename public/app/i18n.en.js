@@ -1186,6 +1186,9 @@ DICT.en = {
 // To add a language, copy this file (e.g. i18n.de.js), translate the values, keep the keys, and load it in index.html.
 // PHRASES = whole texts; PATTERNS = texts with numbers or names inside (regex -> replacement or function).
 PHRASES.en = {
+  "متجرك في دليلكم": "Your shop on Dalilacom",
+  "اسمح للذكاء الاصطناعي بالإجابة من متجري": "Let the AI answer from my shop",
+  "يقرأ ما يراه الزبون في صفحة متجرك: المنتجات وأسعارها، والعنوان والهاتف وأوقات الدوام، والخصومات الجارية. لا يقرأ التكلفة ولا أعداد المخزون. يعمل مع الباقات التي تتضمن الذكاء الاصطناعي.": "It reads what a customer sees on your shop page: products and prices, address, phone and opening hours, and running discounts. It does not read costs or stock counts. Works with plans that include AI.",
   "كل من راسلك على الخاص يظهر هنا. افتح المحادثة لتقرأها كاملة وترد بنفسك أو توقف المجيب فيها.": "Everyone who messaged you directly appears here. Open a conversation to read all of it, reply yourself or pause the auto-reply in it.",
   "ابحث بالاسم أو الرقم أو البريد": "Search by name, number or email",
   "تحديث القائمة": "Refresh the list",

@@ -41,6 +41,9 @@ data class ConversationMessageDto(
 @Serializable
 data class ConversationListDto(val conversations: List<ConversationDto> = emptyList(), val tags: List<String> = emptyList())
 
+@Serializable
+data class StoreFactsRequest(val storeFacts: Boolean) // no default, so false is sent too
+
 // No defaults below: a default is not sent, and the server must receive every one of these (null pause = until resumed).
 @Serializable
 data class ConversationPauseRequest(val hours: Int?)

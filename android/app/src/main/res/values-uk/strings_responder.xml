@@ -82,4 +82,7 @@
     <string name="responder_auto_zone" formatted="false">Часовий пояс робочого часу</string>
     <string name="responder_auto_ask" formatted="false">Запитання, щоб дізнатися номер клієнта</string>
     <string name="responder_auto_ask_help" formatted="false">Надсилається один раз після першої відповіді, якщо номер клієнта невідомий. Номер зберігається у списку клієнтів.</string>
+    <string name="responder_store_title" formatted="false">Ваш магазин у Dalilacom</string>
+    <string name="responder_store_allow" formatted="false">Дозволити ШІ відповідати за даними мого магазину</string>
+    <string name="responder_store_help" formatted="false">ШІ читає те, що клієнт бачить на сторінці магазину: товари й ціни, адресу, телефон і години роботи, чинні знижки. Собівартість і залишки він не читає. Працює на тарифах із ШІ.</string>
 </resources>
