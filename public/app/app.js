@@ -7370,6 +7370,7 @@ async function acctSaveLocation() {
   if (!ok) return acctDone(null, errMsg(data, "تعذّر الحفظ"));
   S._acct.profile = data;
   S._store = null; // another country: another shops list and another money
+  S._resp = null; // the auto-responder channels depend on the country
   loadMarket();
   acctDone("تم الحفظ ✅");
 }
@@ -9696,6 +9697,7 @@ async function cityGatePick(token) {
   cityRemember({ id: city.id, name: geoName(city), countryCode: country.isoCode2 });
   S._cityGate = null;
   S._store = null; // another city: another shops list
+  S._resp = null; // the auto-responder channels depend on the country
   loadMarket(); // the country decides the money and the shops
   render();
 }
