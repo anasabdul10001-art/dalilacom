@@ -390,7 +390,7 @@
     <string name="s_cc3ae185">Товаров в месяц: %1$s · %2$s</string>
     <string name="s_6152db49" formatted="false">б/у и новые</string>
     <string name="s_7d192e2b" formatted="false">только б/у товары</string>
-    <string name="s_55270d0e" formatted="false">باقة متجرك المجانية</string>
+    <string name="s_55270d0e" formatted="false">Ваш бесплатный пакет магазина</string>
     <string name="s_4a6a560a">Получатель: %1$s</string>
     <string name="s_2c0bca89">Номер перевода: %1$s</string>
     <string name="s_16765e8a">Номер операции отправлен: %1$s</string>
@@ -399,53 +399,53 @@
     <string name="s_9c976ca3" formatted="false">Я отправил перевод</string>
     <string name="s_f5c962b6" formatted="false">Ожидается подтверждение владельца магазина, что перевод пришёл.</string>
     <string name="s_6b666b63" formatted="false">Подтвердить, что перевод пришёл</string>
-    <string name="s_e4b4c234" formatted="false">سوق المستخدمين</string>
+    <string name="s_e4b4c234" formatted="false">Рынок пользователей</string>
     <string name="s_b179bf25" formatted="false">Как вы получаете деньги за свои продажи?</string>
     <string name="s_2ace6138" formatted="false">Выберите имеющиеся у вас способы. Клиент видит их только после заказа вашего товара.</string>
     <string name="s_01a85ddc" formatted="false">Имя на счёте</string>
     <string name="s_54744a3d" formatted="false">Номер счёта или кошелька</string>
     <string name="s_4816f255" formatted="false">Способы оплаты сохранены</string>
     <string name="s_40c2c372" formatted="false">Сохранить способы оплаты</string>
-    <string name="s_29c83806" formatted="false">تم إرفاق الصورة</string>
-    <string name="s_4810cb93" formatted="false">تعذّر رفع الصورة</string>
-    <string name="s_fa9309cd" formatted="false">← رجوع</string>
-    <string name="s_ac6aac42" formatted="false">افتح متجرك الخاص</string>
-    <string name="s_d4d43912" formatted="false">اختر اسماً لمتجرك، وبعدها أضف منتجاتك وشارك صفحته مع الناس.</string>
-    <string name="s_e72dca5d" formatted="false">اسم المتجر</string>
-    <string name="s_886333f5" formatted="false">وصف المتجر (اختياري)</string>
-    <string name="s_2203e3d9" formatted="false">تم إنشاء متجرك</string>
-    <string name="s_01b266ff" formatted="false">تعذّر إنشاء المتجر</string>
-    <string name="s_13adebab" formatted="false">إنشاء المتجر</string>
-    <string name="s_d7e8f7da" formatted="false">عرض متجري</string>
-    <string name="s_0ee0b71f" formatted="false">أضف منتج للبيع</string>
-    <string name="s_23a79f17">الإعلانات المجانية المتبقية هذا الشهر: %1$s من %2$s</string>
-    <string name="s_df644ae1" formatted="false">اسم المنتج</string>
-    <string name="s_b5a7adde" formatted="false">وصف المنتج</string>
-    <string name="s_3601146c" formatted="false">السعر</string>
-    <string name="s_5e7ac625" formatted="false">رقم للتواصل (اختياري)</string>
-    <string name="s_fe3ac683" formatted="false">الصورة مرفقة ✓</string>
-    <string name="s_c5cd4e00" formatted="false">إضافة صورة للمنتج</string>
-    <string name="s_019d1ca7" formatted="false">مستعمل</string>
-    <string name="s_03c2e7e4" formatted="false">جديد</string>
-    <string name="s_9cd5d5cd" formatted="false">وصلت للحد المجاني. اختر باقة من باقات المتجر للمتابعة.</string>
-    <string name="s_a1272e5c" formatted="false">تم تفعيل الباقة</string>
-    <string name="s_928735d6" formatted="false">رصيد</string>
-    <string name="s_43b0c75a" formatted="false">تم إرسال إعلانك للمراجعة</string>
-    <string name="s_0b9aa735" formatted="false">إرسال للمراجعة</string>
-    <string name="s_985b09fd" formatted="false">إعلاناتي</string>
-    <string name="s_92e97e03" formatted="false">بانتظار المراجعة</string>
-    <string name="s_bae1ccce" formatted="false">مرفوض بعد مراجعة الذكاء الاصطناعي</string>
-    <string name="s_9b9d8a97" formatted="false">منشور</string>
-    <string name="s_d85a8a38" formatted="false">مباع</string>
-    <string name="s_94f37dcd" formatted="false">السبب: </string>
-    <string name="s_9a7d8a0f" formatted="false">سجّل دخولك لتضيف إعلاناً</string>
-    <string name="s_b6d4223e" formatted="false">تسجيل الدخول</string>
-    <string name="s_318421e6" formatted="false">أحدث المنتجات</string>
-    <string name="s_72608e10" formatted="false">المتجر: </string>
-    <string name="s_698d3436" formatted="false">للتواصل: </string>
-    <string name="s_1bf1c6ab" formatted="false">ما في إعلانات منشورة حالياً</string>
-    <string name="s_e767f75b" formatted="false">عم نحمل المتجر…</string>
-    <string name="s_9aba83cd" formatted="false">ما في منتجات منشورة بهالمتجر حالياً</string>
+    <string name="s_29c83806" formatted="false">Фото прикреплено</string>
+    <string name="s_4810cb93" formatted="false">Не удалось загрузить фото</string>
+    <string name="s_fa9309cd" formatted="false">← Назад</string>
+    <string name="s_ac6aac42" formatted="false">Откройте свой магазин</string>
+    <string name="s_d4d43912" formatted="false">Выберите название, добавьте товары и поделитесь страницей магазина.</string>
+    <string name="s_e72dca5d" formatted="false">Название магазина</string>
+    <string name="s_886333f5" formatted="false">Описание магазина (необязательно)</string>
+    <string name="s_2203e3d9" formatted="false">Ваш магазин открыт</string>
+    <string name="s_01b266ff" formatted="false">Не удалось создать магазин</string>
+    <string name="s_13adebab" formatted="false">Открыть магазин</string>
+    <string name="s_d7e8f7da" formatted="false">Посмотреть мой магазин</string>
+    <string name="s_0ee0b71f" formatted="false">Разместить товар</string>
+    <string name="s_23a79f17">Бесплатных объявлений в этом месяце осталось: %1$s из %2$s</string>
+    <string name="s_df644ae1" formatted="false">Название товара</string>
+    <string name="s_b5a7adde" formatted="false">Описание</string>
+    <string name="s_3601146c" formatted="false">Цена</string>
+    <string name="s_5e7ac625" formatted="false">Телефон для связи (необязательно)</string>
+    <string name="s_fe3ac683" formatted="false">Фото прикреплено ✓</string>
+    <string name="s_c5cd4e00" formatted="false">Добавить фото товара</string>
+    <string name="s_019d1ca7" formatted="false">Б/у</string>
+    <string name="s_03c2e7e4" formatted="false">Новое</string>
+    <string name="s_9cd5d5cd" formatted="false">Выберите пакет магазина, чтобы продолжить.</string>
+    <string name="s_a1272e5c" formatted="false">Пакет активирован</string>
+    <string name="s_928735d6" formatted="false">кредитов</string>
+    <string name="s_43b0c75a" formatted="false">Отправлено на проверку</string>
+    <string name="s_0b9aa735" formatted="false">Отправить на проверку</string>
+    <string name="s_985b09fd" formatted="false">Мои объявления</string>
+    <string name="s_92e97e03" formatted="false">Ожидает проверки</string>
+    <string name="s_bae1ccce" formatted="false">Отклонено проверкой ИИ</string>
+    <string name="s_9b9d8a97" formatted="false">Опубликовано</string>
+    <string name="s_d85a8a38" formatted="false">Продано</string>
+    <string name="s_94f37dcd" formatted="false">Причина:\u0020</string>
+    <string name="s_9a7d8a0f" formatted="false">Войдите, чтобы разместить объявление</string>
+    <string name="s_b6d4223e" formatted="false">Войти</string>
+    <string name="s_318421e6" formatted="false">Новые товары</string>
+    <string name="s_72608e10" formatted="false">Магазин:\u0020</string>
+    <string name="s_698d3436" formatted="false">Контакт:\u0020</string>
+    <string name="s_1bf1c6ab" formatted="false">Объявлений пока нет</string>
+    <string name="s_e767f75b" formatted="false">Загрузка магазина…</string>
+    <string name="s_9aba83cd" formatted="false">В этом магазине пока нет опубликованных товаров</string>
     <string name="sec_why" formatted="false">Что вы получите</string>
     <string name="sec_how" formatted="false">Как это работает</string>
     <string name="sec_about" formatted="false">ⓘ Об этом разделе</string>

@@ -223,7 +223,7 @@ function walk(dir: string, extensions: string[], skip: (file: string) => boolean
 }
 
 /** Server files whose Arabic is data or an internal word list, not text a user reads. */
-const SERVER_IGNORE = ["src/i18n/", "src/lib/languages.ts", "src/services/category.service.ts", "src/services/geo.service.ts", "src/services/responder.service.ts", "src/lib/storeSections.ts", "src/services/demoStore.service.ts", "src/services/ai.service.ts"];
+const SERVER_IGNORE = ["src/i18n/", "src/lib/languages.ts", "src/services/category.service.ts", "src/services/geo.service.ts", "src/services/responder.service.ts", "src/lib/storeSections.ts", "src/services/demoStore.service.ts", "src/services/ai.service.ts", "src/lib/orderIntent.ts"];
 
 export async function checkLanguages(root: string): Promise<CheckReport> {
   const langs = registeredLanguages(root).filter((l) => l.code !== "ar");
@@ -265,7 +265,11 @@ export async function checkLanguages(root: string): Promise<CheckReport> {
     void reference;
 
     const android = androidStrings(root, `values-${code}`);
-    const missingAndroid = Object.keys(arAndroid).filter((k) => !(k in android)).map((k) => `string ${k}`);
+    // A key that exists but still holds Arabic is not translated (or was pasted into the wrong file, as happened on 2026-11-30).
+    const missingAndroid = [
+      ...Object.keys(arAndroid).filter((k) => !(k in android)).map((k) => `string ${k}`),
+      ...Object.entries(android).filter(([, v]) => hasArabic(v)).map(([k]) => `string ${k} (still in Arabic)`),
+    ];
     const sameAndroid = code === "en" ? 0 : Object.entries(android).filter(([k, v]) => v === enAndroid[k] && looksTranslatable(v)).length;
 
     const missingServer: string[] = [];
