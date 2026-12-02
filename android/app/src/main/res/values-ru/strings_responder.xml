@@ -176,4 +176,6 @@
     <string name="responder_team_name" formatted="false">Имя сотрудника</string>
     <string name="responder_team_add" formatted="false">Добавить сотрудника для ответов</string>
     <string name="responder_team_auto" formatted="false">Автоматически назначать диалог, требующий ответа, наименее загруженному сотруднику</string>
+    <string name="responder_embed_help" formatted="false">Вставьте эту строку на страницы вашего сайта, чтобы окно чата появилось у посетителей</string>
+    <string name="responder_embed_note" formatted="false">Окно работает только на вашем сайте. Его сообщения хранятся 30 дней, а диалог остаётся в вашем списке диалогов. Укажите в политике конфиденциальности вашего сайта, что вы храните диалоги из окна.</string>
 </resources>

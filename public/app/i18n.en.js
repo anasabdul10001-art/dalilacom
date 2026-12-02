@@ -1189,6 +1189,8 @@ DICT.en = {
 // To add a language, copy this file (e.g. i18n.de.js), translate the values, keep the keys, and load it in index.html.
 // PHRASES = whole texts; PATTERNS = texts with numbers or names inside (regex -> replacement or function).
 PHRASES.en = {
+  "الصق هذا السطر في صفحات موقعك لتظهر نافذة المحادثة للزائرين": "Paste this line in the pages of your website so that the chat window appears for visitors",
+  "تعمل النافذة على موقعك فقط. تُحفظ رسائلها 30 يومًا، وتبقى المحادثة في قائمة محادثاتك. اذكر في سياسة خصوصية موقعك أنك تحتفظ بمحادثات النافذة.": "The window works on your website only. Its messages are kept for 30 days, and the conversation stays in your conversations list. State in your website's privacy policy that you keep the window's conversations.",
   "الكل": "All",
   "غير مسندة": "Unassigned",
   "محادثاتي": "My conversations",

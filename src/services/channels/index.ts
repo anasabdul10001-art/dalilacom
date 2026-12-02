@@ -4,6 +4,7 @@ import { telegramDriver } from "./telegram.driver";
 import { webhookDriver } from "./webhook.driver";
 import { facebookDriver, instagramDriver, metaPendingDriver } from "./meta.driver";
 import { whatsappDriver } from "./whatsapp.driver";
+import { webchatDriver } from "./webchat.driver";
 
 export const drivers: Record<ChannelDriver, ChannelDriverImpl> = {
   TELEGRAM: telegramDriver,
@@ -12,4 +13,5 @@ export const drivers: Record<ChannelDriver, ChannelDriverImpl> = {
   FACEBOOK: facebookDriver,
   INSTAGRAM: instagramDriver,
   WHATSAPP: whatsappDriver,
+  WEBCHAT: webchatDriver,
 };

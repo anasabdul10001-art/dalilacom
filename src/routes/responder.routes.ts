@@ -57,6 +57,11 @@ const CREDENTIAL_FIELDS = {
     { key: 'wabaId', label: 'معرّف حساب واتساب للأعمال (WABA ID)', secret: false },
     { key: 'accessToken', label: 'Access Token', secret: true },
   ],
+  WEBCHAT: [
+    { key: "domain", label: "نطاق موقعك (مثال: example.com)", secret: false },
+    { key: "title", label: "عنوان النافذة", secret: false },
+    { key: "greeting", label: "رسالة الترحيب في النافذة (اختياري)", secret: false },
+  ],
   META_PENDING: [],
 } as const;
 
@@ -299,6 +304,8 @@ responderRouter.get("/connections", requireAuth, route(async (req, res) => {
       supportsPosts: c.channel.driver === "FACEBOOK" || c.channel.driver === "INSTAGRAM",
       // Only generic-webhook users need the URL (they paste it into the other platform); Telegram sets it itself.
       hookUrl: c.channel.driver === "GENERIC_WEBHOOK" ? `${base}/hooks/${c.hookToken}` : null,
+      // the line the owner pastes into their website
+      embedCode: c.channel.driver === "WEBCHAT" ? `<script src="${base}/widget.js" data-key="${c.hookToken}" async></script>` : null,
     })),
   );
 }));

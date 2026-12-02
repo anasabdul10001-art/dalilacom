@@ -31,6 +31,7 @@ export const forgotPasswordRateLimiter = makeLimiter("AUTH_FORGOT_PASSWORD", 5, 
 export const resetPasswordRateLimiter = makeLimiter("AUTH_RESET_PASSWORD", 10, 15);
 export const verifyEmailRateLimiter = makeLimiter("AUTH_VERIFY_EMAIL", 20, 15);
 export const resendVerificationRateLimiter = makeLimiter("AUTH_RESEND_VERIFICATION", 5, 15);
+export const widgetRateLimiter = makeLimiter("WIDGET", 90, 1);
 export const qrRedeemRateLimiter = makeLimiter("QR_REDEEM", 30, 1);
 export const qrVerifyRateLimiter = makeLimiter("QR_VERIFY", 60, 1);
 export const routeRateLimiter = makeLimiter("ROUTE", 40, 1);

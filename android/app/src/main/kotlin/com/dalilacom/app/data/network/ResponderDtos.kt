@@ -114,6 +114,7 @@ data class ConnectionDto(
     val accountName: String? = null,
     val isActive: Boolean,
     val hookUrl: String? = null,
+    val embedCode: String? = null,
     val driver: String = "",
     val supportsPosts: Boolean = false,
 )

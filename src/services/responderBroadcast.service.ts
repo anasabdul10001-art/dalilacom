@@ -28,7 +28,7 @@ async function audience(userId: string, tag?: string | null) {
   for (const c of contacts) {
     const driver = c.connection.channel.driver;
     const windowEnds = replyWindowEnds(driver, c.lastCustomerAt);
-    const open = driver !== "WHATSAPP" && (!windowEnds || windowEnds.getTime() > now) && isDirect(c.conversationRef) && !c.optedOut && c.connection.isActive;
+    const open = driver !== "WHATSAPP" && driver !== "WEBCHAT" && (!windowEnds || windowEnds.getTime() > now) && isDirect(c.conversationRef) && !c.optedOut && c.connection.isActive;
     if (open) reachable.push(c); else skipped++;
   }
   return { reachable, skipped };

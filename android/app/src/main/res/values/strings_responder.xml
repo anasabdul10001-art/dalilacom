@@ -176,4 +176,6 @@
     <string name="responder_team_name" formatted="false">اسم الموظف</string>
     <string name="responder_team_add" formatted="false">أضف موظف ردود</string>
     <string name="responder_team_auto" formatted="false">أسند المحادثة التي تحتاج ردًا إلى الموظف الأقل انشغالًا تلقائيًا</string>
+    <string name="responder_embed_help" formatted="false">الصق هذا السطر في صفحات موقعك لتظهر نافذة المحادثة للزائرين</string>
+    <string name="responder_embed_note" formatted="false">تعمل النافذة على موقعك فقط. تُحفظ رسائلها 30 يومًا، وتبقى المحادثة في قائمة محادثاتك. اذكر في سياسة خصوصية موقعك أنك تحتفظ بمحادثات النافذة.</string>
 </resources>

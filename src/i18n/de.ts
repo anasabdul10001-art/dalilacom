@@ -3,6 +3,13 @@ import type { LanguagePack } from "./index";
 /** Deutsch — translation pack of the server texts. Keys are the Arabic source texts. */
 export const pack: LanguagePack = {
   phrases: {
+    "نافذة محادثة لموقعك": "Chatfenster für Ihre Website",
+    "نطاق موقعك (مثال: example.com)": "Domain Ihrer Website (Beispiel: example.com)",
+    "عنوان النافذة": "Titel des Fensters",
+    "رسالة الترحيب في النافذة (اختياري)": "Begrüßung im Fenster (optional)",
+    "اكتب نطاق موقعك، مثل example.com": "Geben Sie die Domain Ihrer Website ein, z. B. example.com",
+    "عنوان النافذة طويل": "Der Titel des Fensters ist zu lang",
+    "رسالة الترحيب طويلة": "Die Begrüßung ist zu lang",
     "محادثة أُسندت إليك": "Ihnen wurde ein Gespräch zugewiesen",
     "لم نجد نصًا في هذه الصفحة": "Auf dieser Seite wurde kein Text gefunden",
     "الرابط غير صالح": "Der Link ist ungültig",

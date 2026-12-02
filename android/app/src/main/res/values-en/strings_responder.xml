@@ -176,4 +176,6 @@
     <string name="responder_team_name" formatted="false">Staff member\'s name</string>
     <string name="responder_team_add" formatted="false">Add a reply staff member</string>
     <string name="responder_team_auto" formatted="false">Automatically give a conversation that needs an answer to the least busy staff member</string>
+    <string name="responder_embed_help" formatted="false">Paste this line in the pages of your website so that the chat window appears for visitors</string>
+    <string name="responder_embed_note" formatted="false">The window works on your website only. Its messages are kept for 30 days, and the conversation stays in your conversations list. State in your website\'s privacy policy that you keep the window\'s conversations.</string>
 </resources>

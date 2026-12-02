@@ -380,6 +380,11 @@ private fun ChannelsTab(
                     Switch(checked = connection.isActive, onCheckedChange = { viewModel.toggleConnection(connection.id, it) })
                 }
                 connection.hookUrl?.let { Text(AppStrings.get(R.string.fmt_hook_url, it), style = MaterialTheme.typography.bodySmall) }
+                connection.embedCode?.let {
+                    Text(stringResource(R.string.responder_embed_help), style = MaterialTheme.typography.bodySmall)
+                    androidx.compose.foundation.text.selection.SelectionContainer { Text(it, style = MaterialTheme.typography.bodySmall, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) }
+                    Text(stringResource(R.string.responder_embed_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+                }
                 TextButton(onClick = { confirmDeleteId = connection.id }) { Text(stringResource(R.string.conn_delete), color = MaterialTheme.colorScheme.error) }
             }
         }

@@ -176,4 +176,6 @@
     <string name="responder_team_name" formatted="false">Name des Mitarbeiters</string>
     <string name="responder_team_add" formatted="false">Antwort-Mitarbeiter hinzufügen</string>
     <string name="responder_team_auto" formatted="false">Ein Gespräch, das eine Antwort braucht, automatisch dem am wenigsten beschäftigten Mitarbeiter zuweisen</string>
+    <string name="responder_embed_help" formatted="false">Fügen Sie diese Zeile in die Seiten Ihrer Website ein, damit das Chatfenster für Besucher erscheint</string>
+    <string name="responder_embed_note" formatted="false">Das Fenster funktioniert nur auf Ihrer Website. Seine Nachrichten werden 30 Tage gespeichert, und das Gespräch bleibt in Ihrer Gesprächsliste. Erwähnen Sie in der Datenschutzerklärung Ihrer Website, dass Sie die Gespräche des Fensters speichern.</string>
 </resources>

@@ -9,6 +9,13 @@ import type { LanguagePack } from "./index";
  */
 export const en: LanguagePack = {
   phrases: {
+    "نافذة محادثة لموقعك": "Chat window for your website",
+    "نطاق موقعك (مثال: example.com)": "Your website domain (example: example.com)",
+    "عنوان النافذة": "Window title",
+    "رسالة الترحيب في النافذة (اختياري)": "Welcome message in the window (optional)",
+    "اكتب نطاق موقعك، مثل example.com": "Write your website domain, like example.com",
+    "عنوان النافذة طويل": "The window title is too long",
+    "رسالة الترحيب طويلة": "The welcome message is too long",
     "محادثة أُسندت إليك": "A conversation was assigned to you",
     "لم نجد نصًا في هذه الصفحة": "We found no text on this page",
     "الرابط غير صالح": "The link is not valid",

@@ -45,6 +45,7 @@ export async function sendFollowUp(contactId: string, now = new Date()): Promise
   const sub = await getSubscription(contact.userId);
   if (!sub.enabled || !sub.followUpEnabled) return "dropped";
   if (!(await getActiveResponderEntitlements(contact.userId)).length) return "dropped";
+  if (contact.connection.channel.driver === "WEBCHAT") return "dropped"; // the visitor may have left; a message waiting for their return is not a follow-up
   const windowEnds = replyWindowEnds(contact.connection.channel.driver, contact.lastCustomerAt);
   if (windowEnds && windowEnds.getTime() <= now.getTime()) return "dropped";
   // not in the middle of the night of the shop: try again later, if the platform still lets us

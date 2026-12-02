@@ -9836,6 +9836,8 @@ function respChannels() {
         ${c.accountName ? `<p style="margin:2px 0;font-weight:600">${esc(c.accountName)}</p>` : ""}
         ${c.externalAccountId ? `<p class="muted">${c.accountName ? "ID: " : "@"}${esc(c.externalAccountId)}</p>` : ""}
         ${c.hookUrl ? `<div class="field"><label>رابط استقبال الرسائل (الصقه في المنصة)</label><input readonly value="${esc(c.hookUrl)}" onclick="this.select()" /></div>` : ""}
+        ${c.embedCode ? `<div class="field"><label>الصق هذا السطر في صفحات موقعك لتظهر نافذة المحادثة للزائرين</label><textarea readonly rows="3" dir="ltr" onclick="this.select()">${esc(c.embedCode)}</textarea>
+          <p class="muted">تعمل النافذة على موقعك فقط. تُحفظ رسائلها 30 يومًا، وتبقى المحادثة في قائمة محادثاتك. اذكر في سياسة خصوصية موقعك أنك تحتفظ بمحادثات النافذة.</p></div>` : ""}
         <div class="row" style="gap:6px">
           <button class="btn small outline" style="width:auto" onclick="respToggleConn('${c.id}', ${!c.isActive})">${c.isActive ? "إيقاف" : "تشغيل"}</button>
           <button class="btn small danger" style="width:auto" onclick="respDeleteConn('${c.id}')">حذف</button>

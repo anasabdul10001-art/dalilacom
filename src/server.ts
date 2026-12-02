@@ -18,6 +18,8 @@ import { affiliateRouter } from "./routes/affiliate.routes";
 import { walletRouter } from "./routes/wallet.routes";
 import { responderRouter } from "./routes/responder.routes";
 import { webhookRouter } from "./routes/webhook.routes";
+import { widgetRouter } from "./routes/widget.routes";
+import { purgeOldWebchat } from "./services/webchat.service";
 import { adminRouter } from "./routes/admin.routes";
 import { adminPagePath } from "./lib/adminPath";
 import { geoRouter } from "./routes/geo.routes";
@@ -101,6 +103,11 @@ const inlineEventHandlerFreePages = new Set([
 app.use((req, res, next) => {
   const headers = inlineEventHandlerFreePages.has(req.path) ? staticDocumentSecurityHeaders : securityHeaders;
   headers(req, res, next);
+});
+// The chat window script and its calls are used from other people's websites.
+app.use((req, res, next) => {
+  if (req.path === "/widget.js" || req.path.startsWith("/widget-api/")) res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+  next();
 });
 app.use(corsMiddleware);
 app.use(localizeResponses);
@@ -218,6 +225,7 @@ app.use("/affiliates", affiliateRouter);
 app.use("/wallet", walletRouter);
 app.use("/responder", responderRouter);
 app.use("/hooks", webhookRouter);
+app.use("/widget-api", widgetRouter);
 app.use("/admin", adminRouter);
 app.use("/geo", geoRouter);
 app.use("/addresses", addressRouter);
@@ -302,6 +310,8 @@ if (process.env.NODE_ENV !== "test") {
       settleDueAuctions().catch(logFail("Auction settling"));
       // customers who went quiet after an answer (the timers of a restarted process are gone: this catches them)
       sendDueFollowUps().catch(logFail("Responder follow-ups"));
+      // chat window messages are kept 30 days
+      purgeOldWebchat().catch(logFail("Chat window clean-up"));
     };
     setTimeout(tick, 60_000).unref();
     setInterval(tick, 15 * 60 * 1000).unref();

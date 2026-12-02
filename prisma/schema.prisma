@@ -1671,6 +1671,7 @@ enum ChannelDriver {
   FACEBOOK
   INSTAGRAM
   WHATSAPP
+  WEBCHAT
 }
 
 // A social channel the super admin offers. GENERIC_WEBHOOK lets new platforms be added without code.
@@ -1702,6 +1703,7 @@ model ChannelConnection {
   channel      SocialChannel          @relation(fields: [channelId], references: [id])
   interactions ResponderInteraction[]
   contacts     ResponderContact[]
+  webchat      WebchatMessage[]
 
   @@index([userId])
 }
@@ -3497,6 +3499,22 @@ model ResponderKnowledge {
   createdAt DateTime  @default(now())
 
   @@index([userId])
+}
+
+// What a visitor of an owner's website and the owner's answers say in the chat window (both directions, kept 30 days).
+model WebchatMessage {
+  id           BigInt   @id @default(autoincrement())
+  connectionId String
+  visitorId    String // made by the window in the visitor's browser; whoever knows it can read this one conversation
+  fromVisitor  Boolean
+  text         String
+  buttons      String[] @default([])
+  createdAt    DateTime @default(now())
+
+  connection ChannelConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+
+  @@index([connectionId, visitorId, id])
+  @@index([createdAt])
 }
 
 model ResponderContact {

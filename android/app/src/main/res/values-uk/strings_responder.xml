@@ -176,4 +176,6 @@
     <string name="responder_team_name" formatted="false">Ім\'я співробітника</string>
     <string name="responder_team_add" formatted="false">Додати співробітника для відповідей</string>
     <string name="responder_team_auto" formatted="false">Автоматично призначати діалог, що потребує відповіді, найменш завантаженому співробітнику</string>
+    <string name="responder_embed_help" formatted="false">Вставте цей рядок на сторінки вашого сайту, щоб вікно чату з\'явилося у відвідувачів</string>
+    <string name="responder_embed_note" formatted="false">Вікно працює лише на вашому сайті. Його повідомлення зберігаються 30 днів, а діалог залишається у вашому списку діалогів. Вкажіть у політиці конфіденційності вашого сайту, що ви зберігаєте діалоги з вікна.</string>
 </resources>

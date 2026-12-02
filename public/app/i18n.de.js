@@ -2297,6 +2297,8 @@ DICT.de = {
   "auc.sellCtaBtn": "Auktion starten",
 };
 PHRASES.de = {
+  "الصق هذا السطر في صفحات موقعك لتظهر نافذة المحادثة للزائرين": "Fügen Sie diese Zeile in die Seiten Ihrer Website ein, damit das Chatfenster für Besucher erscheint",
+  "تعمل النافذة على موقعك فقط. تُحفظ رسائلها 30 يومًا، وتبقى المحادثة في قائمة محادثاتك. اذكر في سياسة خصوصية موقعك أنك تحتفظ بمحادثات النافذة.": "Das Fenster funktioniert nur auf Ihrer Website. Seine Nachrichten werden 30 Tage gespeichert, und das Gespräch bleibt in Ihrer Gesprächsliste. Erwähnen Sie in der Datenschutzerklärung Ihrer Website, dass Sie die Gespräche des Fensters speichern.",
   "الكل": "Alle",
   "غير مسندة": "Nicht zugewiesen",
   "محادثاتي": "Meine Gespräche",

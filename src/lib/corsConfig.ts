@@ -43,6 +43,8 @@ const policy: OriginPolicy = {
 const reflect = cors({ origin: true, credentials: true });
 
 export function corsMiddleware(req: Request, res: Response, next: NextFunction) {
+  // the chat window of an owner's website is called from that website: its router answers for its own origins
+  if (req.path.startsWith("/widget-api/")) return next();
   if (!isOriginAllowed({ origin: req.header("origin"), host: req.get("host"), protocol: req.protocol }, policy)) {
     return sendError(res, 403, "CORS_FORBIDDEN", "Origin not allowed");
   }
