@@ -128,7 +128,7 @@ The exact list of providers, their countries and any retention period are not co
 ## Still needed before pressing Submit
 
 - [x] The three Instagram permissions removed from the submission draft (2026-11-28).
-- [ ] A test Page that is owned by a business portfolio, to show business_management.
+- [x] A test Page that is owned by a business portfolio, to show business_management. Checked 2026-12-02: the Page "منصة دليلكم Dalilacom" (ID 1427696977090276) is owned by the portfolio "Anas Abdulaziz", the only Page in it. It is also the Page connected to the responder. The portfolio listing itself (`businessPages()`) is not yet shown on the live site: that happens in the connect flow (delete the connection, connect again).
 - [ ] Comment replies and a portfolio-owned Page tested on the live site (so far only automated tests with a fake Facebook).
 - [x] The live site works with its database again (`/categories`, `/geo/countries` and `/health` answered 200 on 2026-12-02).
 - [ ] App icon (`brand-kit/logo/meta-app-icon-1024.png`) saved in App settings, Basic. The category was saved on
