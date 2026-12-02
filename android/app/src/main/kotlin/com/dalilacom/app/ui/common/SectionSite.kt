@@ -346,16 +346,16 @@ private fun SiteArt(name: String) {
             )
             Box(Modifier.align(Alignment.TopStart).padding(12.dp)) { Text(stringResource(R.string.site_art_net) + "  + 1,250", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, color = Color(0xFF1E7E34), modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(Color.White).padding(horizontal = 16.dp, vertical = 7.dp)) }
         }
-        "receipt" -> card(Modifier.width(210.dp)) {
+        "receipt" -> Box(Modifier.width(310.dp), contentAlignment = Alignment.BottomCenter) {
+            val a = appear(150)
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(R.drawable.accounting_scan_photo), contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier.fillMaxWidth().aspectRatio(1.5f).graphicsLayer { alpha = a }.clip(RoundedCornerShape(24.dp)),
+            )
+            // the scanning line moves over the paper, as when the app reads the invoice
             val y = wave(0f, 1f, 2200)
-            Box {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(stringResource(R.string.site_art_invoice), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, color = Ink)
-                    listOf(1f, 1f, 0.6f, 1f).forEach { w -> Box(Modifier.fillMaxWidth(w).height(9.dp).clip(RoundedCornerShape(5.dp)).background(Color(0xFFF0E6DE))) }
-                    Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) { Text(stringResource(R.string.site_art_total), color = Ink, fontSize = 13.sp); Text("86.40", fontWeight = FontWeight.ExtraBold, color = Ink) }
-                }
-                Box(Modifier.fillMaxWidth().height(3.dp).graphicsLayer { translationY = y * 150.dp.toPx() }.background(MaterialTheme.colorScheme.primary))
-            }
+            Box(Modifier.fillMaxWidth(0.86f).padding(bottom = 18.dp).graphicsLayer { translationY = -(y * 70.dp.toPx()) }.height(3.dp).background(MaterialTheme.colorScheme.primary))
+            Box(Modifier.align(Alignment.TopStart).padding(12.dp)) { Text(stringResource(R.string.site_art_invoice) + "  86.40", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, color = Ink, modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(Color.White).padding(horizontal = 14.dp, vertical = 6.dp)) }
         }
         "stock" -> Column(Modifier.width(290.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             listOf(Triple(R.string.site_art_item1, 0.82f, false), Triple(R.string.site_art_item2, 0.46f, false), Triple(R.string.site_art_item3, 0.12f, true)).forEachIndexed { i, (res, w, low) ->

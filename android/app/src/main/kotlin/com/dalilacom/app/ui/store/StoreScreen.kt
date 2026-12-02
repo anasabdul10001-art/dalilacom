@@ -141,7 +141,7 @@ fun StorePrice(product: StoreProductDto, big: Boolean = false) {
     product.auction?.let { a ->
         Column {
             Text(com.dalilacom.app.ui.common.formatCents(a.currentBidCents), fontWeight = FontWeight.ExtraBold, fontSize = size)
-            Text("🔨 " + stringResource(R.string.auc_badge) + " · " + stringResource(R.string.auc_bids, a.bidCount), color = StoreSale, fontSize = if (big) 14.sp else 12.sp)
+            Text(stringResource(R.string.auc_badge) + " · " + stringResource(R.string.auc_bids, a.bidCount), color = StoreSale, fontSize = if (big) 14.sp else 12.sp)
         }
         return
     }
@@ -168,7 +168,7 @@ fun StoreProductCard(product: StoreProductDto, added: Boolean, onOpen: () -> Uni
                 modifier = Modifier.align(Alignment.TopStart).padding(8.dp).background(Color.Black, RoundedCornerShape(3.dp)).padding(horizontal = 7.dp, vertical = 3.dp),
             )
             if (product.auction != null) Text(
-                "🔨 " + stringResource(R.string.auc_badge),
+                stringResource(R.string.auc_badge),
                 color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp).background(StoreSale, RoundedCornerShape(3.dp)).padding(horizontal = 7.dp, vertical = 3.dp),
             ) else Surface(
@@ -323,7 +323,7 @@ fun StoreScreen(
         // the departments as a black strip with an underline on the chosen one
         LazyRow(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             item { StoreTab(stringResource(R.string.store_all), ui.section.isBlank() && !ui.dealsOnly && !ui.auctionsOnly) { vm.pickSection("") } }
-            item { StoreTab("🔨 " + stringResource(R.string.auc_filter), ui.auctionsOnly) { vm.pickAuctions() } }
+            item { StoreTab(stringResource(R.string.auc_filter), ui.auctionsOnly) { vm.pickAuctions() } }
             items(ui.sections, key = { it.id }) { s -> StoreTab(s.label(), ui.section == s.id) { vm.pickSection(s.id) } }
         }
 
@@ -331,7 +331,7 @@ fun StoreScreen(
             if (!ui.filtering) item {
                 StoreCard {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("🔨  " + stringResource(R.string.auc_sell_cta), fontWeight = FontWeight.ExtraBold)
+                        Text(stringResource(R.string.auc_sell_cta), fontWeight = FontWeight.ExtraBold)
                         Text(stringResource(R.string.auc_sell_cta_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         AppButton(onClick = {
                             scope.launch {
@@ -345,7 +345,7 @@ fun StoreScreen(
             if (role == "CUSTOMER") item {
                 StoreCard {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("🛍️  " + stringResource(R.string.store_start_selling), fontWeight = FontWeight.ExtraBold)
+                        Text(stringResource(R.string.store_start_selling), fontWeight = FontWeight.ExtraBold)
                         Text(stringResource(R.string.profile_start_selling_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         AppButton(onClick = onStartSelling, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.profile_register_merchant)) }
                     }
@@ -360,14 +360,14 @@ fun StoreScreen(
                 }
                 Column(Modifier.padding(horizontal = 10.dp)) {
                     Surface(onClick = { whereOpen = !whereOpen }, shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), color = MaterialTheme.colorScheme.surface) {
-                        Text("📍 $where  " + if (whereOpen) "▴" else "▾", fontSize = 12.5.sp, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+                        Text("$where  " + if (whereOpen) "▴" else "▾", fontSize = 12.5.sp, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
                     }
                     if (whereOpen) Surface(Modifier.padding(top = 8.dp).fillMaxWidth(), shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surface) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                item { FilterChip(selected = ui.scope == "country", onClick = { vm.setScope("country") }, label = { Text("🌍 " + ui.countryName.ifBlank { stringResource(R.string.store_country) }) }) }
-                                item { FilterChip(selected = ui.scope == "city", onClick = { vm.setScope("city") }, label = { Text("🏙️ " + stringResource(R.string.store_city_scope)) }) }
-                                item { FilterChip(selected = ui.scope == "radius", onClick = { chooseAroundMe() }, label = { Text("📡 " + stringResource(R.string.store_around_me)) }) }
+                                item { FilterChip(selected = ui.scope == "country", onClick = { vm.setScope("country") }, label = { Text(ui.countryName.ifBlank { stringResource(R.string.store_country) }) }) }
+                                item { FilterChip(selected = ui.scope == "city", onClick = { vm.setScope("city") }, label = { Text(stringResource(R.string.store_city_scope)) }) }
+                                item { FilterChip(selected = ui.scope == "radius", onClick = { chooseAroundMe() }, label = { Text(stringResource(R.string.store_around_me)) }) }
                             }
                             if (ui.scope == "city") Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 if (ui.regions.isNotEmpty()) UnitPicker(stringResource(R.string.store_all_governorates), ui.regions.map { it.id to it.title() }, ui.regionId, vm::pickRegion, Modifier.weight(1f))
@@ -457,7 +457,7 @@ fun StoreScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            "📢 " + if (offer != null) stringResource(R.string.ads_pitch, offer.fromCredits, offer.creditName, offer.days) else stringResource(R.string.ads_pitch_generic),
+                            if (offer != null) stringResource(R.string.ads_pitch, offer.fromCredits, offer.creditName, offer.days) else stringResource(R.string.ads_pitch_generic),
                             color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, modifier = Modifier.weight(1f),
                         )
                         Spacer(Modifier.width(10.dp))
@@ -604,7 +604,10 @@ private fun DealsSlide(up: Int, onClick: () -> Unit) {
                 Spacer(Modifier.height(12.dp))
                 Text(stringResource(R.string.store_shop_now), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.background(Color.Black, RoundedCornerShape(3.dp)).padding(horizontal = 20.dp, vertical = 8.dp))
             }
-            Text("🛍️", fontSize = 76.sp)
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(R.drawable.store_boutique_photo), contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier.size(112.dp).clip(RoundedCornerShape(18.dp)),
+            )
         }
     }
 }
@@ -674,7 +677,7 @@ private fun PromoSlide(key: String, onClick: () -> Unit) {
     val trial = badge != null
     Box(Modifier.fillMaxWidth().height(170.dp).background(Brush.linearGradient(colors)).clickable(onClick = onClick)) {
         Row(Modifier.fillMaxSize().padding(horizontal = 22.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            Text(promo.icon, fontSize = 64.sp)
+            com.dalilacom.app.ui.common.SymbolIcon(promo.icon, 64.dp, tint = MaterialTheme.colorScheme.primary)
             Column(Modifier.weight(1f)) {
                 if (badge != null) Text(badge, color = Color(0xFF3A2A00), fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, modifier = Modifier.background(Color(0xFFFFD54A), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 3.dp))
                 Text(stringResource(promo.title), color = Color.White, fontWeight = FontWeight.Black, fontSize = 22.sp, lineHeight = 28.sp)
@@ -742,7 +745,7 @@ private fun PromoTile(i: Int, onClick: () -> Unit) {
     }
     Box(Modifier.width(168.dp).aspectRatio(1.4f).clip(RoundedCornerShape(6.dp)).background(Brush.linearGradient(colors)).clickable(onClick = onClick)) {
         Row(Modifier.fillMaxSize().padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(promo.icon, fontSize = 30.sp)
+            com.dalilacom.app.ui.common.SymbolIcon(promo.icon, 30.dp, tint = MaterialTheme.colorScheme.primary)
             Column(Modifier.weight(1f)) {
                 Text(stringResource(promo.title), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, lineHeight = 17.sp)
                 Text(stringResource(promo.sub), color = Color.White.copy(alpha = 0.9f), fontSize = 10.5.sp, lineHeight = 14.sp)
@@ -789,7 +792,7 @@ private fun AdSlot(sl: com.dalilacom.app.data.network.StoreSlotDto, onOpen: () -
         if (sl.creativeUrl != null) AsyncImage(model = com.dalilacom.app.data.network.absoluteUrl(sl.creativeUrl), contentDescription = p.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         else StorePic(p, Modifier.fillMaxSize(), emojiSize = 44.sp)
         if (sl.ad) Text(stringResource(R.string.ads_tag), color = Color.White, fontSize = 10.5.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.TopStart).padding(6.dp).background(Color(0xC7000000), RoundedCornerShape(3.dp)).padding(horizontal = 7.dp, vertical = 2.dp))
-        else Text("📢 " + stringResource(R.string.ads_here), color = Color(0xFF111111), fontSize = 10.5.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.TopStart).padding(6.dp).background(Color(0xEBFFFFFF), RoundedCornerShape(3.dp)).clickable(onClick = onAdvertise).padding(horizontal = 7.dp, vertical = 2.dp))
+        else Text(stringResource(R.string.ads_here), color = Color(0xFF111111), fontSize = 10.5.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.TopStart).padding(6.dp).background(Color(0xEBFFFFFF), RoundedCornerShape(3.dp)).clickable(onClick = onAdvertise).padding(horizontal = 7.dp, vertical = 2.dp))
         Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0x00000000), Color(0xB8000000)))).padding(start = 8.dp, end = 40.dp, top = 16.dp, bottom = 6.dp)) {
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(com.dalilacom.app.ui.common.storePrice(p, p.memberDiscountEnabled && p.memberPriceCents != null), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
