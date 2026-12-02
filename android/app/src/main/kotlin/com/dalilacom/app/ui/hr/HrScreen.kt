@@ -85,6 +85,8 @@ fun HrScreen(container: AppContainer, onOpenPlans: () -> Unit) {
     val scope = rememberCoroutineScope()
     var version by remember { mutableIntStateOf(0) }
     var overview by remember { mutableStateOf<JsonObject?>(null) }
+    val syncTick by com.dalilacom.app.data.network.OfflineStore.syncTick.collectAsState()
+    LaunchedEffect(syncTick) { if (syncTick > 0) { overview = null; version++ } }
     var failed by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     var codeShown by remember { mutableStateOf<String?>(null) }

@@ -63,6 +63,9 @@ private data class QueuedRequest(
 object OfflineStore {
     const val OFFLINE_HEADER = "X-Dalilacom-Offline"
 
+    /** Goes up each time kept writes were sent and the saved lists were refreshed: screens reload when it changes. */
+    val syncTick = MutableStateFlow(0)
+
     /** How many writes are waiting to be sent. */
     val pending = MutableStateFlow(0)
 
@@ -254,7 +257,7 @@ object OfflineStore {
         val last = path.trim('/').split('/').last()
         when (request.method) {
             "POST" -> if (path in simpleLists && body != null) changeSavedList(listRequest(path)) { list ->
-                listOf<JsonElement>(buildJsonObject { body.forEach { (k, v) -> put(k, v) }; put("id", JsonPrimitive("pending-" + item.id)); put("pending", JsonPrimitive(true)) }) + list
+                listOf<JsonElement>(buildJsonObject { body.forEach { (k, v) -> put(k, v) }; put("id", JsonPrimitive("pending-" + item.id)); put("pending", JsonPrimitive(true)); if (path == "/hr/employees" && !body.containsKey("employmentStatus")) put("employmentStatus", JsonPrimitive("ACTIVE")) }) + list
             }
             "PATCH", "PUT" -> if (parent in simpleLists && body != null) changeSavedList(listRequest(parent)) { list ->
                 list.map { e -> if (e is JsonObject && (e["id"] as? JsonPrimitive)?.content == last) buildJsonObject { e.forEach { (k, v) -> put(k, v) }; body.forEach { (k, v) -> put(k, v) }; put("pending", JsonPrimitive(true)) } else e }
@@ -296,6 +299,7 @@ object OfflineStore {
         flushLock.withLock {
             val token = tokenProvider() ?: return
             val me = userIdOf("Bearer $token")
+            var sent = 0
             val client = OkHttpClient.Builder().connectTimeout(30, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).writeTimeout(60, TimeUnit.SECONDS).build()
             for (file in queueFiles()) {
                 val item = runCatching { json.decodeFromString<QueuedRequest>(file.readText()) }.getOrNull()
@@ -317,16 +321,19 @@ object OfflineStore {
                 // sent, or refused for good (4xx): it leaves the queue; a refusal is shown to the owner
                 if (code in 400..499) recordRefused(item, refusedText.orEmpty())
                 file.delete()
+                sent++
                 refreshPending()
             }
             refreshPending()
+            if (sent > 0 && pending.value == 0) sentSomething = true
         }
-        if (pending.value == 0) refreshSaved(force = true)
+        if (sentSomething) { sentSomething = false; refreshSaved(force = true); syncTick.value = syncTick.value + 1 }
     }
 
     /** The app's own HTTP client, set once: lets the saved lists be refreshed with the same headers and language as any screen. */
     @Volatile var client: OkHttpClient? = null
     private var lastRefreshAt = 0L
+    private var sentSomething = false
     private val seedPaths = listOf(
         "accounting/summary", "accounting/products", "accounting/recurring", "accounting/tax/rates", "accounting/settings", "accounting/purchases",
         "accounting/parties", "accounting/stock/low", "accounting/locations", "accounting/stock/overview", "accounting/sales",

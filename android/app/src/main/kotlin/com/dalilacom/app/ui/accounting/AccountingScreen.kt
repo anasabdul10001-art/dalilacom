@@ -27,6 +27,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -204,6 +205,8 @@ fun AccountingScreen(container: AppContainer, onOpenPlans: () -> Unit = {}) {
         loadedOnce = true
     }
     LaunchedEffect(Unit) { reload() }
+    val syncTick by com.dalilacom.app.data.network.OfflineStore.syncTick.collectAsState()
+    LaunchedEffect(syncTick) { if (syncTick > 0) reload() }
     // the loaded list holds the first 300 products; the search finds the others
     suspend fun productByBarcode(code: String): AccountingProductDto? =
         products.firstOrNull { it.barcode == code } ?: container.accountingRepository.products(code).firstOrNull { it.barcode == code }
