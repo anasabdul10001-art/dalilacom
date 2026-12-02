@@ -13,6 +13,9 @@ import retrofit2.Response
  */
 suspend fun <T> safeApiCall(block: suspend () -> Response<T>): Response<T>? = try {
     block()
+} catch (e: QueuedOfflineException) {
+    // no connection: the write is saved on the phone and goes out by itself later; the caller sees a success without a body
+    Response.success<T>(null)
 } catch (e: Exception) {
     null
 }

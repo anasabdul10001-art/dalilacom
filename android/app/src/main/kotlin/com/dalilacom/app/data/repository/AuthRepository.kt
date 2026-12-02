@@ -106,6 +106,7 @@ class AuthRepository(
 
     suspend fun logout() {
         runCatching { api.logout() }
+        com.dalilacom.app.data.network.OfflineStore.clear()
         tokenStore.clearToken()
         sessionStore.clearRole()
     }

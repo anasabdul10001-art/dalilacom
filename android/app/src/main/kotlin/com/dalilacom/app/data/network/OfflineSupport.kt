@@ -1,0 +1,211 @@
+package com.dalilacom.app.data.network
+
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import okhttp3.Interceptor
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
+import okio.Buffer
+import java.io.File
+import java.io.IOException
+import java.net.ConnectException
+import java.net.NoRouteToHostException
+import java.net.UnknownHostException
+import java.security.MessageDigest
+import java.util.concurrent.TimeUnit
+
+/** Thrown (as an IOException) when a write was kept on the phone to be sent later; [safeApiCall] turns it into a success. */
+class QueuedOfflineException : IOException("queued for later")
+
+@Serializable
+private data class QueuedRequest(
+    val id: String,
+    val userId: String,
+    val method: String,
+    val url: String,
+    val contentType: String,
+    val body: String,
+    val language: String,
+    val businessOwner: String? = null,
+)
+
+/**
+ * Offline support, kept in one place so every screen gets it:
+ *  - Reads (GET): every successful JSON answer is saved on the phone. With no connection the last saved answer is
+ *    shown instead (marked with [OFFLINE_HEADER]), so screens open and show what was there the last time.
+ *  - Writes: a short list of accounting writes (see [queueable]) is kept in a queue on the phone when there is no
+ *    connection, and sent in order when the connection is back (and each time the app starts).
+ * The queue is only ever sent with the same account that created it; signing out clears everything saved here.
+ */
+object OfflineStore {
+    const val OFFLINE_HEADER = "X-Dalilacom-Offline"
+
+    /** How many writes are waiting to be sent. */
+    val pending = MutableStateFlow(0)
+
+    private var root: File? = null
+    private val flushLock = Mutex()
+    private val json = Json { ignoreUnknownKeys = true }
+
+    fun init(context: Context) {
+        root = File(context.applicationContext.filesDir, "offline").also { File(it, "cache").mkdirs(); File(it, "queue").mkdirs() }
+        pending.value = queueFiles().size
+    }
+
+    private fun cacheDir() = File(root!!, "cache")
+    private fun queueDir() = File(root!!, "queue")
+    private fun queueFiles(): List<File> = if (root == null) emptyList() else queueDir().listFiles()?.sortedBy { it.name }.orEmpty()
+
+    private fun sha(text: String) = MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
+
+    /** The account id inside the sign-in token (its `sub`), or "" when there is none. */
+    fun userIdOf(authHeader: String?): String {
+        val token = authHeader?.removePrefix("Bearer ")?.trim().orEmpty()
+        val payload = token.split(".").getOrNull(1) ?: return ""
+        return runCatching {
+            val bytes = android.util.Base64.decode(payload, android.util.Base64.URL_SAFE or android.util.Base64.NO_PADDING or android.util.Base64.NO_WRAP)
+            (Json.parseToJsonElement(String(bytes)) as kotlinx.serialization.json.JsonObject)["sub"]
+                ?.let { (it as kotlinx.serialization.json.JsonPrimitive).content }.orEmpty()
+        }.getOrDefault("")
+    }
+
+    private fun cacheable(request: Request): Boolean {
+        if (request.method != "GET" || request.header("Authorization") == null) return false
+        val path = request.url.encodedPath
+        return listOf("/auth", "/payments", "/wallet", "/admin", "/hr/me/clock").none { path.startsWith(it) }
+    }
+
+    private fun cacheKey(request: Request) = sha(
+        request.header("Authorization").orEmpty() + "|" + request.header("X-Business-Owner").orEmpty() + "|" +
+            request.header("Accept-Language").orEmpty() + "|" + request.url,
+    )
+
+    fun save(request: Request, body: String) {
+        if (root == null || body.length > 1_500_000) return
+        runCatching {
+            val file = File(cacheDir(), cacheKey(request))
+            val tmp = File(cacheDir(), cacheKey(request) + ".tmp")
+            tmp.writeText(body)
+            tmp.renameTo(file)
+        }
+    }
+
+    fun load(request: Request): String? = runCatching {
+        File(cacheDir(), cacheKey(request)).takeIf { it.isFile }?.readText()
+    }.getOrNull()
+
+    /** A write that may be kept for later: it only ever adds sales or entries, and the app ignores the answer's body. */
+    private fun queueable(request: Request): Boolean {
+        if (request.method != "POST" || request.header("Authorization") == null) return false
+        val path = request.url.encodedPath
+        return path == "/accounting/entries" || Regex("^/accounting/products/[^/]+/sell$").matches(path)
+    }
+
+    /** The request can only have failed before it was sent (no network, no address for the server). */
+    private fun neverSent(e: IOException) = e is UnknownHostException || e is ConnectException || e is NoRouteToHostException
+
+    fun enqueue(request: Request): Boolean {
+        if (root == null) return false
+        return runCatching {
+            val buffer = Buffer().also { request.body?.writeTo(it) }
+            val item = QueuedRequest(
+                id = "%013d-%s".format(System.currentTimeMillis(), java.util.UUID.randomUUID().toString().take(8)),
+                userId = userIdOf(request.header("Authorization")),
+                method = request.method,
+                url = request.url.toString(),
+                contentType = request.body?.contentType()?.toString() ?: "application/json",
+                body = buffer.readUtf8(),
+                language = request.header("Accept-Language") ?: "ar",
+                businessOwner = request.header("X-Business-Owner"),
+            )
+            File(queueDir(), item.id).writeText(json.encodeToString(item))
+            pending.value = queueFiles().size
+            true
+        }.getOrDefault(false)
+    }
+
+    /** Sends the waiting writes in order. Stops at the first one the network cannot carry; drops the ones the server refuses. */
+    suspend fun flush(tokenProvider: suspend () -> String?) {
+        if (root == null || queueFiles().isEmpty()) return
+        flushLock.withLock {
+            val token = tokenProvider() ?: return
+            val me = userIdOf("Bearer $token")
+            val client = OkHttpClient.Builder().connectTimeout(30, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).writeTimeout(60, TimeUnit.SECONDS).build()
+            for (file in queueFiles()) {
+                val item = runCatching { json.decodeFromString<QueuedRequest>(file.readText()) }.getOrNull()
+                if (item == null) { file.delete(); continue }
+                if (item.userId != me) continue // belongs to another account: kept until that account signs in again
+                val request = Request.Builder().url(item.url)
+                    .method(item.method, item.body.toRequestBody(item.contentType.toMediaTypeOrNull()))
+                    .header("Authorization", "Bearer $token").header("Accept-Language", item.language)
+                    .apply { item.businessOwner?.let { header("X-Business-Owner", it) } }
+                    .build()
+                val code = try {
+                    client.newCall(request).execute().use { it.code }
+                } catch (e: IOException) {
+                    break // still no connection: try again later, keep the order
+                }
+                // sent, or refused for good (4xx): either way it leaves the queue; a server error (5xx) is retried later
+                if (code < 500) file.delete() else break
+                pending.value = queueFiles().size
+            }
+            pending.value = queueFiles().size
+        }
+    }
+
+    /** Signing out: nothing of this account stays on the phone. */
+    fun clear() {
+        runCatching { cacheDir().listFiles()?.forEach { it.delete() }; queueDir().listFiles()?.forEach { it.delete() } }
+        pending.value = 0
+    }
+
+    /** Sends the queue again whenever the phone gets a connection. */
+    fun watchConnection(context: Context, tokenProvider: suspend () -> String?) {
+        val manager = context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
+        val scope = CoroutineScope(Dispatchers.IO)
+        runCatching {
+            manager.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: Network) { scope.launch { flush(tokenProvider) } }
+            })
+        }
+        scope.launch { flush(tokenProvider) }
+    }
+
+    val interceptor = Interceptor { chain ->
+        val request = chain.request()
+        try {
+            val response = chain.proceed(request)
+            if (response.isSuccessful && cacheable(request) && response.body?.contentType()?.subtype == "json") {
+                val text = response.peekBody(1_600_000).string()
+                save(request, text)
+            }
+            response
+        } catch (e: IOException) {
+            if (cacheable(request)) {
+                val saved = load(request)
+                if (saved != null) {
+                    return@Interceptor Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(200).message("OK (saved on the phone)")
+                        .header(OFFLINE_HEADER, "1")
+                        .body(saved.toResponseBody("application/json".toMediaTypeOrNull())).build()
+                }
+            }
+            if (queueable(request) && neverSent(e) && enqueue(request)) throw QueuedOfflineException()
+            throw e
+        }
+    }
+}

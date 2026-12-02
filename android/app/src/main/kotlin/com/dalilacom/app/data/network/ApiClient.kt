@@ -68,6 +68,7 @@ object ApiClient {
             .addInterceptor(AuthInterceptor(tokenStore))
             .addInterceptor(SessionExpiredInterceptor(onSessionExpired))
             .addInterceptor { chain -> chain.proceed(chain.request().newBuilder().header("Accept-Language", languageProvider()).build()) }
+            .addInterceptor(OfflineStore.interceptor)
             .addInterceptor(logging)
             .build()
 

@@ -30,6 +30,7 @@ class AppContainer(context: Context) {
     val pendingDoctorBooking = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
 
     val tokenStore = TokenStore(context.applicationContext)
+    private val offlineInit = com.dalilacom.app.data.network.OfflineStore.init(context)
     val sessionStore = SessionStore(context.applicationContext)
     /** Fires when the server no longer accepts the stored session; the screens go back to the start (see NavGraph). */
     val sessionExpired = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
@@ -38,7 +39,7 @@ class AppContainer(context: Context) {
         tokenStore,
         languageProvider = { com.dalilacom.app.ui.i18n.AppLanguages.find(kotlinx.coroutines.runBlocking { sessionStore.getLanguage() }).code },
         onSessionExpired = {
-            kotlinx.coroutines.runBlocking { tokenStore.clearToken(); sessionStore.clearRole() }
+            kotlinx.coroutines.runBlocking { tokenStore.clearToken(); sessionStore.clearRole() } // saved offline data stays: the same account sees it again after signing in
             sessionExpired.tryEmit(Unit)
         },
     )
@@ -68,6 +69,7 @@ class AppContainer(context: Context) {
     val shopAffiliateRepository = com.dalilacom.app.data.repository.ShopAffiliateRepository(api)
 
     init {
+        com.dalilacom.app.data.network.OfflineStore.watchConnection(context) { tokenStore.getToken() }
         // our social media pages the owner switched on: read once at start; until they load the Facebook page shows
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch { storeRepository.socialLinks()?.let { com.dalilacom.app.ui.common.SocialLinks.links.value = it } }
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch { responderRepository.offerDays()?.let { com.dalilacom.app.data.network.ResponderOffer.days = it } }
