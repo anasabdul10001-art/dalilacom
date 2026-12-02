@@ -9,6 +9,11 @@ import type { LanguagePack } from "./index";
  */
 export const en: LanguagePack = {
   phrases: {
+    "للتوقف عن استقبال هذه الرسائل أرسل كلمة: إيقاف": "To stop receiving these messages, send the word: stop",
+    "تم إيقاف الرسائل الجماعية عنك.": "Broadcast messages to you have been stopped.",
+    "يجب أن تكون لديك خطة فعّالة لترسل رسالة جماعية": "You need an active plan to send a message to many customers",
+    "يمكنك إرسال 3 رسائل جماعية كل 24 ساعة": "You can send 3 broadcast messages every 24 hours",
+    "لا يوجد زبائن يمكن إرسال الرسالة إليهم الآن": "There are no customers who can receive the message right now",
     "يمكنك اختيار الوقت المناسب وحجز موعدك من هذا الرابط:": "You can choose a time that suits you and book your appointment here:",
     "تحتاج إلى حساب في دليلكم لتأكيد الحجز.": "You need a Dalilacom account to confirm the booking.",
     "يمكنك طلب هذا المنتج من متجرنا في دليلكم:": "You can order this product from our shop on Dalilacom:",

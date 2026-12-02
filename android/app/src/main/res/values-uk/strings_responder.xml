@@ -91,4 +91,28 @@
     <string name="responder_links_help" formatted="false">Коли клієнт пише в особистому повідомленні, що хоче замовити або записатися, автовідповідач надсилає посилання на вашу сторінку в Dalilacom, і клієнт завершує все там зі своїм обліковим записом. У листуванні не приймаються ні замовлення, ні оплата. Якщо повідомлення відповідає одному з ваших правил, спочатку надійде відповідь за правилом, а потім посилання.</string>
     <string name="responder_reason_order_link" formatted="false">Надіслано посилання для замовлення</string>
     <string name="responder_reason_booking_link" formatted="false">Надіслано посилання для запису</string>
+    <string name="responder_bc_title">Повідомлення кільком клієнтам</string>
+    <string name="responder_bc_help">Повідомлення отримають усі, хто вам писав і не просив зупинити розсилку. У Facebook та Instagram воно дійде лише до тих, хто писав за останні 24 години; WhatsApp не входить. Наприкінці додається, як відмовитися від розсилки.</string>
+    <string name="responder_bc_tag">Надсилається клієнтам з міткою: %1$s</string>
+    <string name="responder_bc_hint">Напишіть повідомлення...</string>
+    <string name="responder_bc_reaches">Скільком людям дійде повідомлення: %1$d</string>
+    <string name="responder_bc_send">Надіслати всім</string>
+    <string name="responder_bc_result">Надіслано %1$d · Не вдалося %2$d · Не дійшло %3$d</string>
+    <string name="responder_bc_confirm">Надіслати це повідомлення зараз усім вибраним клієнтам? Це неможливо скасувати.</string>
+    <string name="responder_bc_cancel">Скасувати</string>
+    <string name="responder_bc_done">Надіслано</string>
+    <string name="responder_bc_failed">Не вдалося надіслати</string>
+    <string name="responder_reason_broadcast">Розсилка</string>
+    <string name="responder_reason_opted_out">Попросив зупинити розсилки</string>
+    <string name="responder_report_title">Розширений звіт</string>
+    <string name="responder_report_messages">Вхідні повідомлення: %1$d</string>
+    <string name="responder_report_customers">Клієнтів у списку: %1$d</string>
+    <string name="responder_report_new">Нові клієнти: %1$d</string>
+    <string name="responder_report_optout">Відмовилися від розсилок: %1$d</string>
+    <string name="responder_report_owner">Відповіді, написані вами: %1$d</string>
+    <string name="responder_report_orders">Надіслано посилань на замовлення: %1$d</string>
+    <string name="responder_report_booking">Надіслано посилань на запис: %1$d</string>
+    <string name="responder_report_broadcasts">Надіслано розсилок: %1$d</string>
+    <string name="responder_report_ai">Відповіді ШІ: %1$d</string>
+    <string name="responder_report_by_account">Повідомлення за акаунтами</string>
 </resources>

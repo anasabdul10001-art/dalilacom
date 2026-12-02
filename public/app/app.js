@@ -9243,6 +9243,7 @@ function respOverview() {
   const stats = sx && st.running ? `<p class="muted" style="margin:4px 0 0">${esc(t("responder.last30", { sent: sx.sent, review: sx.needsReview, failed: sx.failed }))}</p>
     <p class="muted">${esc(t("responder.unmatched", { n: sx.unmatchedCount || 0 }))}</p>
     ${(sx.topRules || []).length ? `<p class="muted">${esc(t("responder.topRules"))}: ${sx.topRules.map((x) => `${esc(x.name)} (${x.count})`).join(" · ")}</p>` : ""}
+    ${respReportDetails(sx)}
     ${(sx.unmatchedSamples || []).length ? `<details><summary>${esc(t("responder.unmatchedSamples"))}</summary>${sx.unmatchedSamples.map((x) => `<p class="muted">${esc(x.message)}</p>`).join("")}</details>` : ""}` : "";
   return `
     <div class="card">
@@ -9376,6 +9377,27 @@ async function respSaveProfile() {
 const respWhen = (d) => (d ? new Date(d).toLocaleString(LANG, { dateStyle: "short", timeStyle: "short" }) : "");
 const respWho = (c) => c.name || c.authorName;
 
+/** The wider report of the last 30 days: messages per day and per account, the customer list, the links and broadcasts sent. */
+function respReportDetails(sx) {
+  if (!sx || !Array.isArray(sx.perDay)) return "";
+  const top = Math.max(1, ...sx.perDay.map((d) => d.count));
+  const row = (label, n) => `<div class="resp-stat"><span>${esc(label)}</span> <bdi>${n}</bdi></div>`;
+  const bars = sx.perDay.map((d) => `<i title="${esc(d.date)}: ${d.count}" style="display:inline-block;width:3%;margin-right:.3%;background:var(--primary,#f26a21);opacity:${d.count ? 1 : 0.18};height:${Math.max(3, Math.round((d.count / top) * 44))}px"></i>`).join("");
+  return `<details><summary>التقرير الموسّع</summary>
+    <div dir="ltr" style="display:flex;align-items:flex-end;height:48px;margin:8px 0">${bars}</div>
+    ${row("الرسائل الواردة", sx.total)}
+    ${row("زبائن في القائمة", sx.customers.total)}
+    ${row("زبائن جدد", sx.customers.added)}
+    ${row("طلبوا إيقاف الرسائل الجماعية", sx.customers.optedOut)}
+    ${row("ردود كتبتها بنفسك", sx.ownerReplies)}
+    ${row("روابط الطلب المرسلة", sx.links.orders)}
+    ${row("روابط الحجز المرسلة", sx.links.booking)}
+    ${row("رسائل جماعية أُرسلت", sx.broadcasts.count)}
+    ${row("ردود الذكاء الاصطناعي", sx.aiReplies)}
+    ${(sx.byAccount || []).length ? `<p class="muted" style="margin-bottom:2px">الرسائل حسب الحساب</p>${sx.byAccount.map((a) => `<div class="resp-stat"><bdi>${esc(a.name)}</bdi> <bdi>${a.count}</bdi></div>`).join("")}` : ""}
+  </details>`;
+}
+
 function respChats() {
   const r = S._resp;
   if (!r.chats) { r.chats = { loading: true, q: "", tag: "" }; loadRespChats(); }
@@ -9392,6 +9414,7 @@ function respChats() {
       <button class="btn small outline" style="width:auto" onclick="loadRespChats()">تحديث القائمة</button>
       <button class="btn small outline" style="width:auto" onclick="respExportCustomers()">تنزيل قائمة الزبائن</button>
     </div>
+    ${respBroadcastCard(c)}
     ${c.list.length === 0 ? uiEmpty("👥", "لا توجد محادثات بعد") : c.list.map((x) => `
       <div class="item clickable" onclick="respChatOpen('${x.id}')">${uiAvatar(respWho(x))}<div class="item-main">
         <div class="item-title"><bdi>${esc(respWho(x))}</bdi></div>
@@ -9399,6 +9422,40 @@ function respChats() {
         <p style="margin:6px 0 0"><bdi>${esc(x.preview)}</bdi></p>
         <div class="chips">${x.waiting ? `<span class="chip warn">بانتظار ردك</span>` : ""}${x.paused ? `<span class="chip">المجيب متوقف هنا</span>` : ""}${x.phone ? `<span class="chip"><bdi>${esc(x.phone)}</bdi></span>` : ""}${x.tags.map((tag) => `<span class="chip"><bdi>${esc(tag)}</bdi></span>`).join("")}</div>
       </div></div>`).join("")}`;
+}
+
+/** One message to many customers: those who wrote on a direct conversation and did not ask to stop (those with the chosen tag, when one is chosen). */
+function respBroadcastCard(c) {
+  const bc = c.bc;
+  if (!bc) return "";
+  const done = c.bcResult;
+  return `
+    <div class="card">
+      <details>
+        <summary><strong>رسالة إلى عدة زبائن</strong></summary>
+        <p class="muted">تصل الرسالة إلى من راسلك ولم يطلب التوقف. على فيسبوك وإنستغرام لا تصل إلا إلى من راسلك خلال آخر 24 ساعة، ولا يشمل الإرسال واتساب. تُضاف في آخرها طريقة التوقف عن الاستقبال.</p>
+        ${c.tag ? `<p class="muted"><span>تُرسل لأصحاب الوسم</span>: <bdi>${esc(c.tag)}</bdi></p>` : ""}
+        <div class="field"><textarea id="rc-bc" rows="3" maxlength="1000" placeholder="اكتب الرسالة..."></textarea></div>
+        <p class="muted"><span>عدد من ستصلهم الرسالة</span>: <bdi>${bc.recipients}</bdi></p>
+        <button class="btn small" style="width:auto" ${c.bcSending || !bc.recipients ? "disabled" : ""} onclick="respBroadcastSend()">إرسال للجميع</button>
+        ${done ? `<div class="chips"><span class="chip"><span>أُرسلت</span> <bdi>${done.sent}</bdi></span><span class="chip"><span>تعذّر الإرسال</span> <bdi>${done.failed}</bdi></span><span class="chip"><span>لم تصل إليهم</span> <bdi>${done.skipped}</bdi></span></div>` : ""}
+      </details>
+    </div>`;
+}
+
+async function respBroadcastSend() {
+  const c = S._resp.chats;
+  const box = document.getElementById("rc-bc");
+  const text = ((box && box.value) || "").trim();
+  if (!text) return toast("اكتب نص الرسالة");
+  if (!confirm("هل تريد إرسال هذه الرسالة الآن إلى جميع الزبائن المحددين؟ لا يمكن التراجع عنها.")) return;
+  c.bcSending = true; render();
+  const { ok, data } = await api("POST", "/responder/broadcasts", { text, ...(c.tag ? { tag: c.tag } : {}) });
+  c.bcSending = false;
+  if (!ok) { toast(errMsg(data, "تعذّر الإرسال")); return render(); }
+  c.bcResult = data;
+  toast("تم الإرسال ✅");
+  loadRespChats();
 }
 
 function respChatThread() {
@@ -9448,6 +9505,8 @@ async function loadRespChats() {
   c.loading = false;
   c.list = ok ? data.conversations : [];
   c.tags = ok ? data.tags : [];
+  const bc = await api("GET", "/responder/broadcasts" + (c.tag ? "?tag=" + encodeURIComponent(c.tag) : ""));
+  c.bc = bc.ok ? bc.data : null;
   if (!ok) S.error = errMsg(data, "تعذّر تحميل المحادثات");
   render();
 }
@@ -9760,7 +9819,7 @@ function respUseTemplate(key, index) {
 function respInbox() {
   const r = S._resp;
   const label = { SENT: ["success", "تم الرد"], NEEDS_REVIEW: ["warning", "بانتظار ردك"], FAILED: ["danger", "فشل الإرسال"], SKIPPED: ["neutral", "تجاهلناها"] };
-  const reason = { complaint: "شكوى", paused: "المجيب متوقف في هذه المحادثة", handled_by_owner: "رددت عليها بنفسك", ai_unavailable: "الذكاء الاصطناعي غير متاح", ai_requires_plan: "تحتاج إلى خطة فيها ذكاء اصطناعي", ai_quota_exhausted: "انتهت حصة الذكاء الاصطناعي", empty_template: "نص الرد فارغ", no_matching_rule: "لا توجد قاعدة مطابقة", subscription_inactive: "الاشتراك منتهي", basic_plan_required: "لا توجد خطة فعّالة", responder_disabled: "المجيب متوقف من الإعدادات", comment_hidden: "تعليق مخفي", hide_failed: "تعذّر إخفاء التعليق", unsupported_content: "صورة أو صوت أو مرفق", plan_connection_limit: "حساب خارج حد الباقة", private_reply_failed: "تعذّر إرسال الرسالة الخاصة", order_link: "أُرسل رابط الطلب", booking_link: "أُرسل رابط الحجز" };
+  const reason = { complaint: "شكوى", paused: "المجيب متوقف في هذه المحادثة", handled_by_owner: "رددت عليها بنفسك", ai_unavailable: "الذكاء الاصطناعي غير متاح", ai_requires_plan: "تحتاج إلى خطة فيها ذكاء اصطناعي", ai_quota_exhausted: "انتهت حصة الذكاء الاصطناعي", empty_template: "نص الرد فارغ", no_matching_rule: "لا توجد قاعدة مطابقة", subscription_inactive: "الاشتراك منتهي", basic_plan_required: "لا توجد خطة فعّالة", responder_disabled: "المجيب متوقف من الإعدادات", comment_hidden: "تعليق مخفي", hide_failed: "تعذّر إخفاء التعليق", unsupported_content: "صورة أو صوت أو مرفق", plan_connection_limit: "حساب خارج حد الباقة", private_reply_failed: "تعذّر إرسال الرسالة الخاصة", order_link: "أُرسل رابط الطلب", booking_link: "أُرسل رابط الحجز", broadcast: "رسالة جماعية", opted_out: "طلب إيقاف الرسائل الجماعية" };
   return `
     ${errorBanner()}
     ${r.inbox.length === 0 ? uiEmpty("💬", "لم تصل رسائل بعد") : r.inbox.map((i) => {

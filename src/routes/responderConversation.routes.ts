@@ -6,6 +6,7 @@ import { route } from "../lib/asyncRoute";
 import { sendError, sendValidationError } from "../lib/apiError";
 import { requireAuth } from "../middleware/auth";
 import { getActiveResponderEntitlements, getSubscription, sendThroughConnection } from "../services/responder.service";
+import { MAX_BROADCASTS_PER_DAY, previewBroadcast, sendBroadcast } from "../services/responderBroadcast.service";
 import { isPaused, PAUSE_FOREVER, pauseAfterOwnerWrote, replyWindowEnds, settleWaiting } from "../services/responderConversation.service";
 
 /**
@@ -177,4 +178,34 @@ responderConversationRouter.delete("/conversations/:id", requireAuth, route(asyn
     prisma.responderContact.delete({ where: { id: contact.id } }),
   ]);
   res.json({ deleted: true });
+}));
+
+/* ---------------- one message to many customers ---------------- */
+
+const broadcastQuery = z.object({ tag: z.string().trim().max(40).optional() });
+const broadcastSchema = z.object({ text: z.string().trim().min(1).max(1000), tag: z.string().trim().max(40).optional() });
+
+// What was sent before, and how many people a message would reach now (for the chosen tag).
+responderConversationRouter.get("/broadcasts", requireAuth, route(async (req, res) => {
+  const parsed = broadcastQuery.safeParse(req.query);
+  if (!parsed.success) return sendValidationError(res, parsed.error);
+  const [history, preview] = await Promise.all([
+    prisma.responderBroadcast.findMany({ where: { userId: req.user!.id }, orderBy: { createdAt: "desc" }, take: 20 }),
+    previewBroadcast(req.user!.id, parsed.data.tag),
+  ]);
+  res.json({ history, ...preview, perDay: MAX_BROADCASTS_PER_DAY });
+}));
+
+responderConversationRouter.post("/broadcasts", requireAuth, route(async (req, res) => {
+  const parsed = broadcastSchema.safeParse(req.body);
+  if (!parsed.success) return sendValidationError(res, parsed.error);
+  const userId = req.user!.id;
+  if (!(await getActiveResponderEntitlements(userId)).length) return sendError(res, 403, "BASIC_PLAN_REQUIRED", "يجب أن تكون لديك خطة فعّالة لترسل رسالة جماعية");
+  const result = await sendBroadcast(userId, parsed.data.text, parsed.data.tag);
+  if ("error" in result) {
+    if (result.error === "DISABLED") return sendError(res, 403, "FORBIDDEN", "المجيب الآلي متوقف من إعداداتك");
+    if (result.error === "LIMIT") return sendError(res, 429, "BROADCAST_LIMIT", "يمكنك إرسال 3 رسائل جماعية كل 24 ساعة");
+    return sendError(res, 409, "NO_RECIPIENTS", "لا يوجد زبائن يمكن إرسال الرسالة إليهم الآن");
+  }
+  res.status(201).json(result);
 }));

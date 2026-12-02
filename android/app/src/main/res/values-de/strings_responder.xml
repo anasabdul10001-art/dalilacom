@@ -91,4 +91,28 @@
     <string name="responder_links_help" formatted="false">Schreibt ein Kunde in einer Direktnachricht, dass er bestellen oder buchen möchte, sendet der Antwortassistent den Link zu Ihrer Seite bei Dalilacom, und der Kunde schließt dort mit seinem eigenen Konto ab. In der Unterhaltung werden weder Bestellungen noch Zahlungen angenommen. Passt eine Ihrer Regeln zur Nachricht, kommt zuerst deren Antwort und dann der Link.</string>
     <string name="responder_reason_order_link" formatted="false">Bestelllink gesendet</string>
     <string name="responder_reason_booking_link" formatted="false">Buchungslink gesendet</string>
+    <string name="responder_bc_title">Nachricht an mehrere Kunden</string>
+    <string name="responder_bc_help">Die Nachricht geht an alle, die Ihnen geschrieben und nicht um Beendigung gebeten haben. Auf Facebook und Instagram erreicht sie nur Personen, die in den letzten 24 Stunden geschrieben haben; WhatsApp ist nicht enthalten. Am Ende steht, wie man den Empfang beendet.</string>
+    <string name="responder_bc_tag">Wird an Kunden mit dem Tag gesendet: %1$s</string>
+    <string name="responder_bc_hint">Nachricht schreiben...</string>
+    <string name="responder_bc_reaches">Personen, die die Nachricht erreicht: %1$d</string>
+    <string name="responder_bc_send">An alle senden</string>
+    <string name="responder_bc_result">Gesendet %1$d · Fehlgeschlagen %2$d · Nicht erreicht %3$d</string>
+    <string name="responder_bc_confirm">Diese Nachricht jetzt an alle ausgewählten Kunden senden? Das kann nicht rückgängig gemacht werden.</string>
+    <string name="responder_bc_cancel">Abbrechen</string>
+    <string name="responder_bc_done">Gesendet</string>
+    <string name="responder_bc_failed">Senden fehlgeschlagen</string>
+    <string name="responder_reason_broadcast">Sammelnachricht</string>
+    <string name="responder_reason_opted_out">Hat Sammelnachrichten abbestellt</string>
+    <string name="responder_report_title">Erweiterter Bericht</string>
+    <string name="responder_report_messages">Eingegangene Nachrichten: %1$d</string>
+    <string name="responder_report_customers">Kunden in der Liste: %1$d</string>
+    <string name="responder_report_new">Neue Kunden: %1$d</string>
+    <string name="responder_report_optout">Haben Sammelnachrichten abbestellt: %1$d</string>
+    <string name="responder_report_owner">Antworten, die Sie selbst geschrieben haben: %1$d</string>
+    <string name="responder_report_orders">Gesendete Bestelllinks: %1$d</string>
+    <string name="responder_report_booking">Gesendete Buchungslinks: %1$d</string>
+    <string name="responder_report_broadcasts">Gesendete Sammelnachrichten: %1$d</string>
+    <string name="responder_report_ai">KI-Antworten: %1$d</string>
+    <string name="responder_report_by_account">Nachrichten pro Konto</string>
 </resources>

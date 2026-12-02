@@ -91,4 +91,28 @@
     <string name="responder_links_help" formatted="false">عندما يكتب زبون في رسالة مباشرة أنه يريد الطلب أو الحجز، يرسل المجيب رابط صفحتك في دليلكم، ويُكمل الزبون من هناك بحسابه. لا يأخذ المجيب طلبًا ولا دفعًا داخل المحادثة. إذا طابقت الرسالة قاعدة من قواعدك، يصل ردها أولًا ثم الرابط.</string>
     <string name="responder_reason_order_link" formatted="false">أُرسل رابط الطلب</string>
     <string name="responder_reason_booking_link" formatted="false">أُرسل رابط الحجز</string>
+    <string name="responder_bc_title">رسالة إلى عدة زبائن</string>
+    <string name="responder_bc_help">تصل الرسالة إلى من راسلك ولم يطلب التوقف. على فيسبوك وإنستغرام لا تصل إلا إلى من راسلك خلال آخر 24 ساعة، ولا يشمل الإرسال واتساب. تُضاف في آخرها طريقة التوقف عن الاستقبال.</string>
+    <string name="responder_bc_tag">تُرسل لأصحاب الوسم: %1$s</string>
+    <string name="responder_bc_hint">اكتب الرسالة...</string>
+    <string name="responder_bc_reaches">عدد من ستصلهم الرسالة: %1$d</string>
+    <string name="responder_bc_send">إرسال للجميع</string>
+    <string name="responder_bc_result">أُرسلت %1$d · تعذّر الإرسال %2$d · لم تصل إليهم %3$d</string>
+    <string name="responder_bc_confirm">هل تريد إرسال هذه الرسالة الآن إلى جميع الزبائن المحددين؟ لا يمكن التراجع عنها.</string>
+    <string name="responder_bc_cancel">إلغاء</string>
+    <string name="responder_bc_done">تم الإرسال</string>
+    <string name="responder_bc_failed">تعذّر الإرسال</string>
+    <string name="responder_reason_broadcast">رسالة جماعية</string>
+    <string name="responder_reason_opted_out">طلب إيقاف الرسائل الجماعية</string>
+    <string name="responder_report_title">التقرير الموسّع</string>
+    <string name="responder_report_messages">الرسائل الواردة: %1$d</string>
+    <string name="responder_report_customers">زبائن في القائمة: %1$d</string>
+    <string name="responder_report_new">زبائن جدد: %1$d</string>
+    <string name="responder_report_optout">طلبوا إيقاف الرسائل الجماعية: %1$d</string>
+    <string name="responder_report_owner">ردود كتبتها بنفسك: %1$d</string>
+    <string name="responder_report_orders">روابط الطلب المرسلة: %1$d</string>
+    <string name="responder_report_booking">روابط الحجز المرسلة: %1$d</string>
+    <string name="responder_report_broadcasts">رسائل جماعية أُرسلت: %1$d</string>
+    <string name="responder_report_ai">ردود الذكاء الاصطناعي: %1$d</string>
+    <string name="responder_report_by_account">الرسائل حسب الحساب</string>
 </resources>

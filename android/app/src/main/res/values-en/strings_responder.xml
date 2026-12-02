@@ -91,4 +91,28 @@
     <string name="responder_links_help" formatted="false">When a customer writes in a direct message that they want to order or book, the auto-reply sends the link to your page on Dalilacom, and the customer finishes there with their own account. It takes no order and no payment inside the conversation. If the message matches one of your rules, the rule\'s reply arrives first, then the link.</string>
     <string name="responder_reason_order_link" formatted="false">Ordering link sent</string>
     <string name="responder_reason_booking_link" formatted="false">Booking link sent</string>
+    <string name="responder_bc_title">Message to several customers</string>
+    <string name="responder_bc_help">The message goes to everyone who wrote to you and did not ask to stop. On Facebook and Instagram it reaches only those who wrote within the last 24 hours, and WhatsApp is not included. How to stop receiving it is added at the end.</string>
+    <string name="responder_bc_tag">Sent to customers with the tag: %1$s</string>
+    <string name="responder_bc_hint">Write the message...</string>
+    <string name="responder_bc_reaches">People the message will reach: %1$d</string>
+    <string name="responder_bc_send">Send to everyone</string>
+    <string name="responder_bc_result">Sent %1$d · Could not send %2$d · Not reached %3$d</string>
+    <string name="responder_bc_confirm">Send this message now to all the selected customers? This cannot be undone.</string>
+    <string name="responder_bc_cancel">Cancel</string>
+    <string name="responder_bc_done">Sent</string>
+    <string name="responder_bc_failed">Could not send</string>
+    <string name="responder_reason_broadcast">Broadcast</string>
+    <string name="responder_reason_opted_out">Asked to stop broadcasts</string>
+    <string name="responder_report_title">Extended report</string>
+    <string name="responder_report_messages">Messages received: %1$d</string>
+    <string name="responder_report_customers">Customers in the list: %1$d</string>
+    <string name="responder_report_new">New customers: %1$d</string>
+    <string name="responder_report_optout">Asked to stop broadcasts: %1$d</string>
+    <string name="responder_report_owner">Replies you wrote yourself: %1$d</string>
+    <string name="responder_report_orders">Ordering links sent: %1$d</string>
+    <string name="responder_report_booking">Booking links sent: %1$d</string>
+    <string name="responder_report_broadcasts">Broadcasts sent: %1$d</string>
+    <string name="responder_report_ai">AI replies: %1$d</string>
+    <string name="responder_report_by_account">Messages per account</string>
 </resources>

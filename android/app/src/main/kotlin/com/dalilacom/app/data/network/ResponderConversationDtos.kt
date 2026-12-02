@@ -42,6 +42,19 @@ data class ConversationMessageDto(
 data class ConversationListDto(val conversations: List<ConversationDto> = emptyList(), val tags: List<String> = emptyList())
 
 @Serializable
+data class ResponderBroadcastInfoDto(val recipients: Int = 0, val skipped: Int = 0, val perDay: Int = 3)
+
+@Serializable
+data class ResponderBroadcastResultDto(val sent: Int = 0, val failed: Int = 0, val skipped: Int = 0)
+
+// Two bodies, not one with a nullable tag: the server rejects a null tag.
+@Serializable
+data class ResponderBroadcastRequest(val text: String)
+
+@Serializable
+data class ResponderBroadcastTagRequest(val text: String, val tag: String)
+
+@Serializable
 data class StoreFactsRequest(val storeFacts: Boolean) // no default, so false is sent too
 
 @Serializable

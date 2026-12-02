@@ -1,5 +1,6 @@
 import { ChannelConnection, ResponderContact, SocialChannel } from "@prisma/client";
 import { prisma } from "../prisma";
+import { isStopRequest } from "../lib/stopWords";
 
 /**
  * The people who write to the connected accounts: taking a conversation over from the responder, what is known about
@@ -16,6 +17,7 @@ export const META_WINDOW_MS = DAY;
 
 type Connection = ChannelConnection & { channel: SocialChannel };
 
+export { isStopRequest };
 export const isDirect = (conversationRef: string): boolean => !conversationRef.startsWith("comment:");
 export const isPaused = (contact: { pausedUntil: Date | null } | null | undefined, now = Date.now()): boolean =>
   !!contact?.pausedUntil && contact.pausedUntil.getTime() > now;
@@ -25,6 +27,7 @@ export function replyWindowEnds(driver: string, lastCustomerAt: Date | null): Da
   if (driver !== "FACEBOOK" && driver !== "INSTAGRAM" && driver !== "WHATSAPP") return null;
   return new Date((lastCustomerAt?.getTime() ?? 0) + META_WINDOW_MS);
 }
+
 
 /* ---------------- what the customer tells about themselves ---------------- */
 
@@ -61,7 +64,7 @@ export async function noteCustomerMessage(connection: Connection, msg: { convers
   const phone = before?.phone ?? whatsappNumber ?? findPhone(text, !!before?.askedAt);
   const email = before?.email ?? findEmail(text);
   const now = new Date();
-  const seen = { authorName: msg.authorName, phone, email, lastCustomerAt: now, lastMessageAt: now };
+  const seen = { authorName: msg.authorName, phone, email, lastCustomerAt: now, lastMessageAt: now, ...(isStopRequest(text) ? { optedOut: true } : {}) };
   const contact = await prisma.responderContact.upsert({
     where: key,
     create: { userId: connection.userId, connectionId: connection.id, conversationRef: msg.conversationRef, ...seen },

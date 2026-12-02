@@ -3424,6 +3424,20 @@ model AuctionBid {
 
 /// One person writing to one connected account: the owner's conversation with them and what is known about them.
 /// Direct messages only: a comment is public and belongs to its post.
+// One message the owner sent to many customers at once.
+model ResponderBroadcast {
+  id        String   @id @default(uuid())
+  userId    String
+  text      String
+  tag       String? // only customers with this tag
+  sent      Int      @default(0)
+  failed    Int      @default(0)
+  skipped   Int      @default(0) // outside the platform's reply window, opted out, or not allowed on the channel
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
 model ResponderContact {
   id              String    @id @default(uuid())
   userId          String
@@ -3435,6 +3449,7 @@ model ResponderContact {
   email           String?
   note            String    @default("")
   tags            String[]  @default([])
+  optedOut        Boolean   @default(false) // asked not to receive broadcasts
   pausedUntil     DateTime? // the responder stays quiet until then
   pauseSource     String? // OWNER (the button), REPLY (wrote from Dalilacom), PLATFORM (wrote from Messenger or Instagram)
   welcomedAt      DateTime?

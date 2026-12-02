@@ -91,6 +91,8 @@ private fun reasonText(reason: String?): Int? = when (reason) {
     "private_reply_failed" -> R.string.responder_reason_private_failed
     "paused" -> R.string.responder_reason_paused
     "handled_by_owner" -> R.string.responder_reason_handled
+    "broadcast" -> R.string.responder_reason_broadcast
+    "opted_out" -> R.string.responder_reason_opted_out
     "order_link" -> R.string.responder_reason_order_link
     "booking_link" -> R.string.responder_reason_booking_link
     else -> null
@@ -221,6 +223,7 @@ private fun OverviewTab(
             if (stats != null && status.running) {
                 Text(AppStrings.get(R.string.responder_unmatched_count, stats.unmatchedCount), style = MaterialTheme.typography.bodySmall)
                 stats.topRules.forEach { Text(AppStrings.get(R.string.responder_rule_usage, it.name, it.count), style = MaterialTheme.typography.bodySmall) }
+                if (stats.perDay.isNotEmpty()) ReportDetails(stats)
                 if (stats.unmatchedSamples.isNotEmpty()) {
                     Text(AppStrings.get(R.string.responder_unmatched_samples), style = MaterialTheme.typography.labelMedium)
                     stats.unmatchedSamples.forEach { Text("• ${it.message}", style = MaterialTheme.typography.bodySmall, maxLines = 2) }
@@ -651,3 +654,33 @@ private fun InboxTab(inbox: List<InboxItemDto>, busy: Boolean, onSend: (String, 
         }
     }
 }
+
+/** The wider report of the last 30 days: messages per day and per account, the customer list, the links and broadcasts sent. */
+@Composable
+private fun ReportDetails(stats: com.dalilacom.app.data.network.ResponderStatsDto) {
+    var open by remember { mutableStateOf(false) }
+    Text((if (open) "▲ " else "▼ ") + stringResource(R.string.responder_report_title), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, modifier = Modifier.clickable { open = !open }.padding(vertical = 6.dp))
+    if (!open) return
+    val top = (stats.perDay.maxOfOrNull { it.count } ?: 0).coerceAtLeast(1)
+    Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        stats.perDay.forEach { day ->
+            Box(Modifier.weight(1f).height((3 + 41 * day.count / top).dp).background(MaterialTheme.colorScheme.primary.copy(alpha = if (day.count > 0) 1f else 0.18f)))
+        }
+    }
+    listOf(
+        R.string.responder_report_messages to stats.total,
+        R.string.responder_report_customers to stats.customers.total,
+        R.string.responder_report_new to stats.customers.added,
+        R.string.responder_report_optout to stats.customers.optedOut,
+        R.string.responder_report_owner to stats.ownerReplies,
+        R.string.responder_report_orders to stats.links.orders,
+        R.string.responder_report_booking to stats.links.booking,
+        R.string.responder_report_broadcasts to stats.broadcasts.count,
+        R.string.responder_report_ai to stats.aiReplies,
+    ).forEach { (label, n) -> Text(stringResource(label, n), style = MaterialTheme.typography.bodySmall) }
+    if (stats.byAccount.isNotEmpty()) {
+        Text(stringResource(R.string.responder_report_by_account), style = MaterialTheme.typography.bodySmall, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+        stats.byAccount.forEach { Text("${it.name} · ${it.count}", style = MaterialTheme.typography.bodySmall) }
+    }
+}
+

@@ -73,7 +73,22 @@ data class ResponderRuleUsageDto(val id: String? = null, val name: String = "", 
 data class ResponderUnmatchedSampleDto(val message: String = "", val createdAt: String? = null)
 
 @Serializable
-data class ResponderStatsDto(val days: Int = 30, val sent: Int = 0, val needsReview: Int = 0, val failed: Int = 0, val skipped: Int = 0, val topRules: List<ResponderRuleUsageDto> = emptyList(), val unmatchedCount: Int = 0, val unmatchedSamples: List<ResponderUnmatchedSampleDto> = emptyList())
+data class ResponderStatsDto(val days: Int = 30, val sent: Int = 0, val needsReview: Int = 0, val failed: Int = 0, val skipped: Int = 0, val topRules: List<ResponderRuleUsageDto> = emptyList(), val unmatchedCount: Int = 0, val unmatchedSamples: List<ResponderUnmatchedSampleDto> = emptyList(), val total: Int = 0, val perDay: List<ResponderDayCountDto> = emptyList(), val byAccount: List<ResponderAccountCountDto> = emptyList(), val customers: ResponderCustomerStatsDto = ResponderCustomerStatsDto(), val links: ResponderLinkStatsDto = ResponderLinkStatsDto(), val broadcasts: ResponderBroadcastStatsDto = ResponderBroadcastStatsDto(), val ownerReplies: Int = 0, val aiReplies: Int = 0)
+
+@Serializable
+data class ResponderDayCountDto(val date: String = "", val count: Int = 0)
+
+@Serializable
+data class ResponderAccountCountDto(val name: String = "", val channel: String = "", val count: Int = 0)
+
+@Serializable
+data class ResponderCustomerStatsDto(val total: Int = 0, val added: Int = 0, val optedOut: Int = 0)
+
+@Serializable
+data class ResponderLinkStatsDto(val orders: Int = 0, val booking: Int = 0)
+
+@Serializable
+data class ResponderBroadcastStatsDto(val count: Int = 0, val delivered: Int = 0)
 
 @Serializable
 data class ChannelFieldDto(val key: String, val label: String, val secret: Boolean = false)

@@ -65,6 +65,11 @@ class ResponderRepository(private val api: ApiService) {
     suspend fun setStoreFacts(on: Boolean) = call(AppStrings.get(R.string.s_98bd1e1e)) { api.saveResponderStoreFacts(com.dalilacom.app.data.network.StoreFactsRequest(on)) }
     suspend fun setOrderLinks(orders: Boolean, booking: Boolean) = call(AppStrings.get(R.string.s_98bd1e1e)) { api.saveResponderLinks(com.dalilacom.app.data.network.ResponderLinksRequest(orders, booking)) }
     suspend fun conversations(q: String?, tag: String?) = call(AppStrings.get(R.string.responder_chat_load_failed)) { api.getConversations(q, tag) }
+    suspend fun broadcastInfo(tag: String?) = call(AppStrings.get(R.string.responder_chat_load_failed)) { api.getBroadcastInfo(tag) }
+    suspend fun sendBroadcast(text: String, tag: String?) = call(AppStrings.get(R.string.responder_bc_failed)) {
+        if (tag.isNullOrEmpty()) api.sendResponderBroadcast(com.dalilacom.app.data.network.ResponderBroadcastRequest(text))
+        else api.sendBroadcastToTag(com.dalilacom.app.data.network.ResponderBroadcastTagRequest(text, tag))
+    }
     suspend fun conversation(id: String) = call(AppStrings.get(R.string.responder_chat_load_failed)) { api.getConversation(id) }
     suspend fun sendInConversation(id: String, reply: String) = call(AppStrings.get(R.string.s_0c05c599)) { api.sendInConversation(id, SendReplyRequest(reply)) }
     suspend fun pauseConversation(id: String, hours: Int?) = call(AppStrings.get(R.string.s_fd98f999)) { api.pauseConversation(id, com.dalilacom.app.data.network.ConversationPauseRequest(hours)) }

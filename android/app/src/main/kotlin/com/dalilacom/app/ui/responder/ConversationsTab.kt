@@ -96,6 +96,8 @@ internal fun ConversationsTab(state: ResponderUiState, viewModel: ResponderViewM
         OutlinedButton(onClick = { saveFile.launch("dalilacom-customers.csv") }, enabled = !state.isBusy) { Text(stringResource(R.string.responder_chat_export)) }
     }
     Spacer(Modifier.height(8.dp))
+    BroadcastCard(state, viewModel)
+    Spacer(Modifier.height(8.dp))
     if (state.conversations.isEmpty() && !state.conversationsLoading) Text(stringResource(R.string.responder_chat_none), color = MaterialTheme.colorScheme.outline)
     state.conversations.forEach { item ->
         Card(Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable { viewModel.openConversation(item.id) }) {
@@ -199,6 +201,37 @@ private fun ConversationThread(chat: ConversationDto, busy: Boolean, viewModel: 
 }
 
 /** Only for an account with a shop: the AI reads its public shop page when the owner turns this on. */
+/** One message to many customers: those who wrote on a direct conversation and did not ask to stop. */
+@Composable
+private fun BroadcastCard(state: ResponderUiState, viewModel: ResponderViewModel) {
+    val info = state.broadcastInfo ?: return
+    var open by remember { mutableStateOf(false) }
+    var text by remember { mutableStateOf("") }
+    var confirm by remember { mutableStateOf(false) }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth().clickable { open = !open }, verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.responder_bc_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                Text(if (open) "▲" else "▼")
+            }
+            if (open) {
+                Text(stringResource(R.string.responder_bc_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+                if (state.conversationTag.isNotEmpty()) Text(stringResource(R.string.responder_bc_tag, state.conversationTag), style = MaterialTheme.typography.bodySmall)
+                OutlinedTextField(text, { if (it.length <= 1000) text = it }, label = { Text(stringResource(R.string.responder_bc_hint)) }, minLines = 3, modifier = Modifier.fillMaxWidth())
+                Text(stringResource(R.string.responder_bc_reaches, info.recipients), style = MaterialTheme.typography.bodySmall)
+                Button(onClick = { confirm = true }, enabled = !state.isBusy && text.isNotBlank() && info.recipients > 0) { Text(stringResource(R.string.responder_bc_send)) }
+                state.broadcastResult?.let { Text(stringResource(R.string.responder_bc_result, it.sent, it.failed, it.skipped), style = MaterialTheme.typography.bodySmall) }
+            }
+        }
+    }
+    if (confirm) AlertDialog(
+        onDismissRequest = { confirm = false },
+        text = { Text(stringResource(R.string.responder_bc_confirm)) },
+        confirmButton = { TextButton(onClick = { confirm = false; viewModel.sendBroadcast(text.trim()); text = "" }) { Text(stringResource(R.string.responder_bc_send)) } },
+        dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.responder_bc_cancel)) } },
+    )
+}
+
 @Composable
 internal fun StoreFactsCard(on: Boolean, busy: Boolean, onChange: (Boolean) -> Unit) {
     Card(Modifier.fillMaxWidth()) {

@@ -91,4 +91,28 @@
     <string name="responder_links_help" formatted="false">Когда клиент пишет в личном сообщении, что хочет сделать заказ или записаться, автоответчик отправляет ссылку на вашу страницу в Dalilacom, и клиент завершает всё там со своей учётной записью. В переписке не принимаются ни заказы, ни оплата. Если сообщение подходит под одно из ваших правил, сначала придёт ответ по правилу, затем ссылка.</string>
     <string name="responder_reason_order_link" formatted="false">Отправлена ссылка для заказа</string>
     <string name="responder_reason_booking_link" formatted="false">Отправлена ссылка для записи</string>
+    <string name="responder_bc_title">Сообщение нескольким клиентам</string>
+    <string name="responder_bc_help">Сообщение получат все, кто вам писал и не просил остановить рассылку. В Facebook и Instagram оно дойдёт только до тех, кто писал за последние 24 часа; WhatsApp не включён. В конце добавляется, как отказаться от рассылки.</string>
+    <string name="responder_bc_tag">Отправляется клиентам с меткой: %1$s</string>
+    <string name="responder_bc_hint">Напишите сообщение...</string>
+    <string name="responder_bc_reaches">Сколько человек получат сообщение: %1$d</string>
+    <string name="responder_bc_send">Отправить всем</string>
+    <string name="responder_bc_result">Отправлено %1$d · Не удалось %2$d · Не дошло %3$d</string>
+    <string name="responder_bc_confirm">Отправить это сообщение сейчас всем выбранным клиентам? Это нельзя отменить.</string>
+    <string name="responder_bc_cancel">Отмена</string>
+    <string name="responder_bc_done">Отправлено</string>
+    <string name="responder_bc_failed">Не удалось отправить</string>
+    <string name="responder_reason_broadcast">Рассылка</string>
+    <string name="responder_reason_opted_out">Попросил остановить рассылки</string>
+    <string name="responder_report_title">Расширенный отчёт</string>
+    <string name="responder_report_messages">Входящие сообщения: %1$d</string>
+    <string name="responder_report_customers">Клиентов в списке: %1$d</string>
+    <string name="responder_report_new">Новые клиенты: %1$d</string>
+    <string name="responder_report_optout">Отказались от рассылок: %1$d</string>
+    <string name="responder_report_owner">Ответы, написанные вами: %1$d</string>
+    <string name="responder_report_orders">Отправлено ссылок на заказ: %1$d</string>
+    <string name="responder_report_booking">Отправлено ссылок на запись: %1$d</string>
+    <string name="responder_report_broadcasts">Отправлено рассылок: %1$d</string>
+    <string name="responder_report_ai">Ответы ИИ: %1$d</string>
+    <string name="responder_report_by_account">Сообщения по аккаунтам</string>
 </resources>

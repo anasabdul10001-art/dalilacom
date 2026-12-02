@@ -3,6 +3,11 @@ import type { LanguagePack } from "./index";
 /** Deutsch — translation pack of the server texts. Keys are the Arabic source texts. */
 export const pack: LanguagePack = {
   phrases: {
+    "للتوقف عن استقبال هذه الرسائل أرسل كلمة: إيقاف": "Um diese Nachrichten nicht mehr zu erhalten, senden Sie das Wort: Stopp",
+    "تم إيقاف الرسائل الجماعية عنك.": "Sammelnachrichten an Sie wurden beendet.",
+    "يجب أن تكون لديك خطة فعّالة لترسل رسالة جماعية": "Sie benötigen einen aktiven Tarif, um eine Nachricht an viele Kunden zu senden",
+    "يمكنك إرسال 3 رسائل جماعية كل 24 ساعة": "Sie können alle 24 Stunden 3 Sammelnachrichten senden",
+    "لا يوجد زبائن يمكن إرسال الرسالة إليهم الآن": "Es gibt derzeit keine Kunden, die die Nachricht erhalten können",
     "يمكنك اختيار الوقت المناسب وحجز موعدك من هذا الرابط:": "Hier können Sie eine passende Zeit wählen und Ihren Termin buchen:",
     "تحتاج إلى حساب في دليلكم لتأكيد الحجز.": "Zum Bestätigen der Buchung benötigen Sie ein Konto bei Dalilacom.",
     "يمكنك طلب هذا المنتج من متجرنا في دليلكم:": "Dieses Produkt können Sie in unserem Shop bei Dalilacom bestellen:",

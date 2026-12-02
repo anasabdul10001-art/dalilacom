@@ -13,7 +13,7 @@ import { detectCustomerLanguage } from "../lib/customerLanguage";
 import { translateText } from "../i18n";
 import { storeFactsFor } from "./responderStoreFacts.service";
 import { linkOfferFor } from "./responderLinks.service";
-import { AWAY_EVERY_MS, isDirect, isPaused, isWithinHours, noteCustomerMessage, rememberSent, WELCOME_AFTER_SILENCE_MS } from "./responderConversation.service";
+import { AWAY_EVERY_MS, isDirect, isStopRequest, isPaused, isWithinHours, noteCustomerMessage, rememberSent, WELCOME_AFTER_SILENCE_MS } from "./responderConversation.service";
 
 const DAY = 24 * 60 * 60 * 1000;
 export const RESPONDER_LEGACY_PLAN_ID = "00000000-0000-4000-8000-000000000001";
@@ -428,6 +428,17 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
   if (isPaused(person?.contact)) {
     ownerIsThere = person!.contact.pauseSource === "PLATFORM";
     return record({ status: "NEEDS_REVIEW", reason: "paused" });
+  }
+  // "Stop": recorded when the message arrived (noteCustomerMessage); the person is told it is done, and nothing else is sent.
+  if (person && isStopRequest(msg.text)) {
+    const confirmation = await translateText("تم إيقاف الرسائل الجماعية عنك.", detectCustomerLanguage(msg.text) ?? "ar");
+    try {
+      await sendThroughConnection(connection, confirmation, msg.conversationRef);
+      return record({ status: "SENT", reply: confirmation, reason: "opted_out" });
+    } catch (err) {
+      console.warn("The opt-out confirmation could not be sent:", err instanceof Error ? err.message : err);
+      return record({ status: "SKIPPED", reason: "opted_out" });
+    }
   }
   const isComment = msg.conversationRef.startsWith("comment:");
   const driver = drivers[connection.channel.driver];

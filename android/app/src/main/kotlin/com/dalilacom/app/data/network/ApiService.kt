@@ -806,6 +806,15 @@ interface ApiService {
     @GET("responder/conversations")
     suspend fun getConversations(@retrofit2.http.Query("q") q: String?, @retrofit2.http.Query("tag") tag: String?): Response<ConversationListDto>
 
+    @GET("responder/broadcasts")
+    suspend fun getBroadcastInfo(@retrofit2.http.Query("tag") tag: String?): Response<ResponderBroadcastInfoDto>
+
+    @POST("responder/broadcasts")
+    suspend fun sendResponderBroadcast(@Body body: ResponderBroadcastRequest): Response<ResponderBroadcastResultDto>
+
+    @POST("responder/broadcasts")
+    suspend fun sendBroadcastToTag(@Body body: ResponderBroadcastTagRequest): Response<ResponderBroadcastResultDto>
+
     @GET("responder/conversations/export.csv")
     suspend fun exportCustomers(): Response<okhttp3.ResponseBody>
 

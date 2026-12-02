@@ -41,6 +41,8 @@ data class ResponderUiState(
     val conversationQuery: String = "",
     val conversationTag: String = "",
     val conversationsLoading: Boolean = false,
+    val broadcastInfo: com.dalilacom.app.data.network.ResponderBroadcastInfoDto? = null,
+    val broadcastResult: com.dalilacom.app.data.network.ResponderBroadcastResultDto? = null,
     val openConversation: com.dalilacom.app.data.network.ConversationDto? = null,
     val templates: List<com.dalilacom.app.data.network.RuleTemplateGroupDto> = emptyList(),
     val tab: Int = 0,
@@ -100,6 +102,25 @@ class ResponderViewModel(private val repository: ResponderRepository) : ViewMode
                     error = result.exceptionOrNull()?.message ?: it.error,
                 )
             }
+            val info = repository.broadcastInfo(state.conversationTag.ifEmpty { null }).getOrNull()
+            _uiState.update { it.copy(broadcastInfo = info ?: it.broadcastInfo) }
+        }
+    }
+
+    /** One message to many customers (those with the chosen tag, when one is chosen). */
+    fun sendBroadcast(text: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isBusy = true, error = null, info = null) }
+            val result = repository.sendBroadcast(text, _uiState.value.conversationTag.ifEmpty { null })
+            _uiState.update {
+                it.copy(
+                    isBusy = false,
+                    error = result.exceptionOrNull()?.message,
+                    info = if (result.isSuccess) AppStrings.get(R.string.responder_bc_done) else null,
+                    broadcastResult = result.getOrNull() ?: it.broadcastResult,
+                )
+            }
+            if (result.isSuccess) loadConversations()
         }
     }
 

@@ -17,6 +17,7 @@ import { getCatalog } from "../services/plan.service";
 import { RESPONDER_TEMPLATES } from "../data/responderTemplates";
 import { metaOAuthRouter } from "./metaOAuth.routes";
 import { responderConversationRouter } from "./responderConversation.routes";
+import { richStats } from "../services/responderStats.service";
 import { linkAbilities } from "../services/responderLinks.service";
 import { isDirect, isTimezone, pauseAfterOwnerWrote } from "../services/responderConversation.service";
 import { isMetaDriver, META_NOT_OPEN_MESSAGE, META_WHATSAPP_NOT_OPEN_MESSAGE, metaOpenFor } from "../lib/metaAccess";
@@ -245,7 +246,8 @@ responderRouter.get("/stats", requireAuth, route(async (req, res) => {
   ]);
   const count = (status: string) => groups.find((g) => g.status === status)?._count._all ?? 0;
   const rules = await prisma.responderRule.findMany({ where: { id: { in: usage.map((x) => x.matchedRuleId!).filter(Boolean) }, userId: req.user!.id }, select: { id: true, name: true } });
-  res.json({ days: 30, sent: count("SENT"), needsReview: count("NEEDS_REVIEW"), failed: count("FAILED"), skipped: count("SKIPPED"), topRules: usage.map((x) => ({ id: x.matchedRuleId, name: rules.find((r) => r.id === x.matchedRuleId)?.name ?? "Deleted rule", count: x._count._all })), unmatchedCount, unmatchedSamples });
+  const report = await richStats(req.user!.id, since);
+  res.json({ ...report, days: 30, sent: count("SENT"), needsReview: count("NEEDS_REVIEW"), failed: count("FAILED"), skipped: count("SKIPPED"), topRules: usage.map((x) => ({ id: x.matchedRuleId, name: rules.find((r) => r.id === x.matchedRuleId)?.name ?? "Deleted rule", count: x._count._all })), unmatchedCount, unmatchedSamples });
 }));
 
 /* ---------------- channels & connections ---------------- */
