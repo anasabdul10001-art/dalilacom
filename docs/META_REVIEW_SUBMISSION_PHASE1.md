@@ -77,7 +77,7 @@ Paste after replacing the three values in angle brackets. Type the password only
 > follows the browser language, so set the browser to English. Plan names and text typed by people may appear in Arabic.
 >
 > 1. Open https://dalilacom.com/app/ and sign in with the test account <email> and the password given in this field.
-> 2. Open the Responder section. On the "Status" tab, start the free trial. No payment is needed.
+> 2. Open the Responder section. No payment and no trial are needed: an account without a plan uses the limited free plan, which allows one connection per channel type and automatic replies with rules.
 > 3. Open "Channels" and press "Connect with a Facebook account (easiest)". Log in with the test user <test user>, grant the
 >    permissions and choose the test Page <test Page>.
 > 4. The next screen also lists Pages owned by your business portfolio. Press the connect button under the Page name. The connection appears under "My connections".
@@ -130,14 +130,15 @@ The exact list of providers, their countries and any retention period are not co
 - [x] The three Instagram permissions removed from the submission draft (2026-11-28).
 - [ ] A test Page that is owned by a business portfolio, to show business_management.
 - [ ] Comment replies and a portfolio-owned Page tested on the live site (so far only automated tests with a fake Facebook).
-- [ ] The live site works with its database again (`/categories` answered 500 on 2026-11-28).
+- [x] The live site works with its database again (`/categories`, `/geo/countries` and `/health` answered 200 on 2026-12-02).
 - [ ] App icon (`brand-kit/logo/meta-app-icon-1024.png`) saved in App settings, Basic. The category was saved on
       2026-11-28; saving the icon failed twice that day with "Something Went Wrong". The other required fields, the OAuth
       redirect and the Messenger webhook were in place.
 - [ ] `META_APP_ID`, `META_APP_SECRET`, `META_VERIFY_TOKEN` set on the live server (the owner enters them).
 - [ ] `META_PUBLIC_ACCESS=true` on the live server for the whole review, so the reviewer's normal account can connect.
 - [ ] Reviewer account, Facebook test users and a test Page ready.
-- [ ] The whole flow tested on the live site, then recorded.
+- [ ] The whole flow tested on the live site, then recorded. The video script `META_REVIEW_VIDEO_SCRIPT.md` still shows three permissions and must be extended to the seven above (comments, post list, portfolio Pages) before recording.
+- [ ] Plans (2026-12-02): the reviewer account must connect and answer with the free plan, so check that the free plan in the admin allows at least one connection and one rule (the defaults do), and that `META_PUBLIC_ACCESS` is on.
 
 ## Later: Instagram review
 
