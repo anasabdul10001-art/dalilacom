@@ -119,11 +119,26 @@ object OfflineStore {
         File(cacheDir(), cacheKey(request)).takeIf { it.isFile }?.readText()
     }.getOrNull()
 
-    /** A write that may be kept for later: it adds a sale, a purchase or an entry, or is a check-in/out (which carries the time it was pressed); the app ignores the answer's body. */
+    private val queueablePosts = listOf(
+        "/accounting/entries", "/accounting/sales", "/accounting/purchases", "/accounting/products", "/accounting/parties", "/accounting/cash/close",
+        "/hr/me/leave-requests", "/hr/me/advances", "/hr/me/check-in", "/hr/me/check-out",
+    )
+    private val queueablePostPatterns = listOf(
+        Regex("^/accounting/products/[^/]+/(sell|stock)$"),
+        Regex("^/accounting/(sales|purchases)/[^/]+/returns$"),
+        Regex("^/accounting/parties/[^/]+/(payments|charges)$"),
+    )
+
+    /**
+     * A write that may be kept for later: it adds something (a sale, a purchase, an entry, a return, a payment, a stock change, a
+     * request) or says what the cash box opened with, and the app ignores the answer's body. A stock COUNT is left out on purpose:
+     * it sets absolute quantities, so sending it late could undo what happened in between.
+     */
     private fun queueable(request: Request): Boolean {
-        if (request.method != "POST" || request.header("Authorization") == null) return false
+        if (request.header("Authorization") == null) return false
         val path = request.url.encodedPath
-        return path == "/accounting/entries" || path == "/accounting/sales" || path == "/accounting/purchases" || path == "/hr/me/leave-requests" || path == "/hr/me/advances" || path == "/hr/me/check-in" || path == "/hr/me/check-out" || Regex("^/accounting/products/[^/]+/sell$").matches(path)
+        if (request.method == "PUT") return path == "/accounting/cash/opening"
+        return request.method == "POST" && (path in queueablePosts || queueablePostPatterns.any { it.matches(path) })
     }
 
     /** The request can only have failed before it was sent (no network, no address for the server). */
