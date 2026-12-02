@@ -2725,7 +2725,7 @@ function screenHr() {
 function screenAccounting() {
   const tab = siteTab("accounting");
   // the home page is always there (and is all a guest sees); the tools are the other tabs
-  if (tab === "home" || !S.token) return siteShell("accounting", "home", staffJoinCard() + siteLanding("accounting"));
+  if (tab === "home" || !S.token) return siteShell("accounting", "home", siteLanding("accounting") + staffJoinCard());
   if (tab === "staff" && !S._actAs) return siteShell("accounting", tab, staffTab());
   if (tab === "mywork") return siteShell("accounting", tab, staffMyWork());
   if (tab === "deliveries") return siteShell("accounting", tab, staffDeliveries());
