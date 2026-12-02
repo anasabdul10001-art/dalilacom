@@ -4824,15 +4824,36 @@ function storeSlideList(st, home) {
 }
 
 /** A big slide that introduces one section of the app (the paid ones say the first months are free). */
+/** The free days of the auto-responder's launch offer, from the plans (the admin changes them): 0 = no offer. Read once. */
+function responderOfferDays() {
+  if (S._offerDays === undefined) {
+    S._offerDays = 30;
+    api("GET", "/plans/responder-offer").then(({ ok, data }) => { if (ok && typeof data.trialDays === "number") { S._offerDays = data.trialDays; render(); } });
+  }
+  return S._offerDays;
+}
+/** "A month free", "14 days free"... for a number of free days. */
+function freeDaysLabel(days) {
+  if (days === 30) return t("promo.free1m");
+  if (days === 60) return t("promo.free2m");
+  if (days > 0 && days % 30 === 0) return t("promo.freeMonths", { n: days / 30 });
+  return t("promo.freeDays", { n: days });
+}
+/** The badge of a section's tile: the free period of the offer, or nothing when there is none. */
+function promoBadge(key) {
+  if (key === "responder") { const d = responderOfferDays(); return d > 0 ? freeDaysLabel(d) : ""; }
+  return ["accounting", "hr"].includes(key) ? t("promo.free3") : "";
+}
+
 function storePromoSlide(key, on, i) {
   const p = STORE_PROMOS.find((x) => x.key === key);
-  const trial = ["accounting", "hr", "responder"].includes(key);
+  const trial = !!promoBadge(key);
   return `
     <button class="store-slide promo-slide pr-${key} ${on ? "on" : ""}" onclick="storeBannerGo(${i})">
       <span class="bs-orb o1"></span><span class="bs-orb o2"></span>
       <span class="ps-ico" aria-hidden="true">${p.icon}</span>
       <span class="bs-text">
-        ${trial ? `<span class="ps-badge">${esc(t("promo.free3"))}</span>` : ""}
+        ${trial ? `<span class="ps-badge">${esc(promoBadge(key))}</span>` : ""}
         <h1>${esc(t("promo." + key + "T"))}<br><em>${esc(t("promo." + key + "S"))}</em></h1>
         <span class="btn-pill">${esc(t(trial ? "promo.start" : "promo.open"))}</span>
       </span>
@@ -4945,10 +4966,10 @@ const STORE_PROMOS = [
 function storePromoTile(i) {
   const p = STORE_PROMOS[i % STORE_PROMOS.length];
   // the paid sections say right on the tile that the first months are free (the offer: 3 months free for a limited time)
-  const trial = ["accounting", "hr", "responder"].includes(p.key);
+  const trial = !!promoBadge(p.key);
   return `
     <div class="store-slot is-ph ph-${i % 3}" role="button" tabindex="0" onclick="${p.go}">
-      ${trial ? `<span class="ph-badge">${esc(t("promo.free3"))}</span>` : ""}
+      ${trial ? `<span class="ph-badge">${esc(promoBadge(p.key))}</span>` : ""}
       <div class="ph-body">
         <span class="ph-ico" aria-hidden="true">${p.icon}</span>
         <span class="ph-text"><b>${esc(t("promo." + p.key + "T"))}</b><small>${esc(t("promo." + p.key + "S"))}</small></span>
@@ -9247,6 +9268,7 @@ function respOverview() {
     ${respReportDetails(sx)}
     ${(sx.unmatchedSamples || []).length ? `<details><summary>${esc(t("responder.unmatchedSamples"))}</summary>${sx.unmatchedSamples.map((x) => `<p class="muted">${esc(x.message)}</p>`).join("")}</details>` : ""}` : "";
   return `
+    ${respPlanBanner(st)}
     <div class="card">
       <div class="title-line"><strong>حالة الخدمة</strong>${respStatusBadge(st.status)}</div>
       ${stats}
@@ -9302,6 +9324,21 @@ async function respSetMedia(on) {
   if (!ok) { S.error = errMsg(data, "تعذّر الحفظ"); toast(S.error); return render(); }
   S._resp.status.mediaUnderstanding = data.mediaUnderstanding;
   toast("تم الحفظ ✅");
+}
+
+/** An account on the free plan sees what it has and what a paid plan would add; an account on a trial sees when it ends. */
+function respPlanBanner(st) {
+  if (!st.onFreePlan) return "";
+  const l = st.planLimits || {};
+  const no = (v) => v === 0 || v === false;
+  const has = (label, ok) => `<span class="chip ${ok ? "" : "warn"}"><span>${esc(label)}</span></span>`;
+  return `
+    <div class="card">
+      <div class="title-line"><strong>أنت على الباقة المجانية المحدودة</strong><span class="badge neutral">مجانية</span></div>
+      <p class="muted">${l.repliesPerMonth === null || l.repliesPerMonth === undefined ? "" : `<span>ردود آلية بالشهر</span>: <bdi>${l.repliesPerMonth}</bdi> · `}${l.rules === null || l.rules === undefined ? "" : `<span>عدد القواعد</span>: <bdi>${l.rules}</bdi>`}</p>
+      <div class="chips">${has("الذكاء الاصطناعي", false)}${has("رسائل جماعية", !no(l.broadcasts))}${has("نافذة محادثة للموقع", !no(l.widget))}${has("فريق الردود", !no(l.team))}${has("محادثات متعددة الخطوات", !no(l.flows))}${has("ربط البرامج الخارجية", !no(l.integrations))}${has("متابعة الزبائن", !no(l.followUps))}</div>
+      <p class="muted">تظهر سطر «دليلكم» تحت الردود. اختر باقة مدفوعة لتفتح الذكاء الاصطناعي وباقي الميزات.</p>
+    </div>`;
 }
 
 /* ---- the owner's own programs (a Google Sheet, Zapier, Make, their server) that hear about what happens ---- */

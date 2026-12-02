@@ -8,6 +8,7 @@ import { parseMetaWebhook } from "../src/services/channels/meta.driver";
 import { telegramDriver, telegramSecret } from "../src/services/channels/telegram.driver";
 import { UNSUPPORTED_TEXT } from "../src/services/channels/types";
 import { uniqueEmail } from "./helpers";
+import { noFreePlan, restoreFreePlan } from "./planHelpers";
 
 const SECRET = "test-meta-app-secret";
 process.env.META_APP_SECRET = SECRET;
@@ -27,10 +28,12 @@ const fetchStub = vi.fn(async (url: string, init?: any) => {
 });
 
 beforeAll(async () => {
+  await noFreePlan();
   vi.stubGlobal("fetch", fetchStub);
   await prisma.socialChannel.upsert({ where: { key: "facebook" }, update: { driver: "FACEBOOK", isEnabled: true }, create: { key: "facebook", name: "Facebook", driver: "FACEBOOK" } });
 });
 afterAll(async () => {
+  await restoreFreePlan();
   vi.unstubAllGlobals();
   // Unanswered messages feed the weekly and daily reports, which other test files count: leave none behind.
   await prisma.responderInteraction.deleteMany({ where: { userId: { in: created } } });

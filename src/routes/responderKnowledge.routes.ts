@@ -6,6 +6,7 @@ import { sendError, sendValidationError } from "../lib/apiError";
 import { requireAuth } from "../middleware/auth";
 import { fetchPageText, SafeFetchError } from "../lib/safeFetch";
 import { MAX_CHARS, MAX_SOURCES } from "../services/responderKnowledge.service";
+import { PLAN_LIMIT_MESSAGE, responderAccess } from "../services/responderPlan.service";
 
 /** What the owner taught the AI: typed notes, text files, and the pages of their own website. */
 export const responderKnowledgeRouter = Router();
@@ -48,6 +49,8 @@ responderKnowledgeRouter.get("/knowledge", requireAuth, route(async (req, res) =
 
 responderKnowledgeRouter.post("/knowledge", requireAuth, route(async (req, res) => {
   const userId = req.user!.id;
+  const { limits } = await responderAccess(userId);
+  if (limits.knowledge !== null && (await prisma.responderKnowledge.count({ where: { userId } })) >= limits.knowledge) return sendError(res, 403, "PLAN_LIMIT", PLAN_LIMIT_MESSAGE);
   if ((await prisma.responderKnowledge.count({ where: { userId } })) >= MAX_SOURCES) return sendError(res, 409, "LIMIT", "وصلت إلى الحد الأقصى من المصادر");
   if (typeof req.body?.url === "string") {
     const parsed = urlSchema.safeParse(req.body);

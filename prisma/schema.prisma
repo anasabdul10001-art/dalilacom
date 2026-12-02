@@ -359,6 +359,8 @@ model ServicePlan {
   // Null = no limit.
   maxConnections        Int?
   removesBadge          Boolean     @default(false)
+  // Responder plans: what else the plan allows (rules, replies, flows, broadcasts, chat window, team, sources, integrations, media...). Null = nothing limited.
+  limits                Json?
   // A launch offer: a percentage off the price in credits until discountEndsAt (null = until the admin switches it off).
   // When it ends everyone is charged the regular price again at the next renewal, including those who joined during it.
   discountPercent       Int         @default(0)

@@ -251,6 +251,7 @@ fun StoreScreen(
     /** False when the store is a tab of the home page: there is no page behind it to go back to. */
     showBack: Boolean = true,
 ) {
+    androidx.compose.runtime.LaunchedEffect(Unit) { container.responderRepository.offerDays()?.let { com.dalilacom.app.data.network.ResponderOffer.days = it } }
     val vm: StoreViewModel = viewModel(factory = ViewModelFactory(container))
     val ui by vm.ui.collectAsState()
     val context = LocalContext.current
@@ -667,12 +668,13 @@ private fun PromoSlide(key: String, onClick: () -> Unit) {
         "map" -> listOf(Color(0xFF1A5FA8), Color(0xFF3A97E0))
         else -> listOf(Color(0xFFC4552B), Color(0xFFF48050))
     }
-    val trial = key == "accounting" || key == "hr" || key == "responder"
+    val badge = promoBadge(key)
+    val trial = badge != null
     Box(Modifier.fillMaxWidth().height(170.dp).background(Brush.linearGradient(colors)).clickable(onClick = onClick)) {
         Row(Modifier.fillMaxSize().padding(horizontal = 22.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             Text(promo.icon, fontSize = 64.sp)
             Column(Modifier.weight(1f)) {
-                if (trial) Text(stringResource(R.string.promo_free3), color = Color(0xFF3A2A00), fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, modifier = Modifier.background(Color(0xFFFFD54A), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 3.dp))
+                if (badge != null) Text(badge, color = Color(0xFF3A2A00), fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, modifier = Modifier.background(Color(0xFFFFD54A), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 3.dp))
                 Text(stringResource(promo.title), color = Color.White, fontWeight = FontWeight.Black, fontSize = 22.sp, lineHeight = 28.sp)
                 Text(stringResource(promo.sub), color = Color.White.copy(alpha = 0.92f), fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 18.sp)
                 Text(stringResource(if (trial) R.string.promo_start else R.string.promo_open), color = colors[0], fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp).background(Color.White, RoundedCornerShape(4.dp)).padding(horizontal = 20.dp, vertical = 7.dp))
@@ -696,6 +698,23 @@ private fun InviteSlide(onClick: () -> Unit) {
             }
         }
     }
+}
+
+/** "A month free", "14 days free"... for a number of free days. */
+@Composable
+private fun freeDaysText(days: Int): String = when {
+    days == 30 -> stringResource(R.string.promo_free_1m)
+    days == 60 -> stringResource(R.string.promo_free_2m)
+    days > 0 && days % 30 == 0 -> stringResource(R.string.promo_free_months, days / 30)
+    else -> stringResource(R.string.promo_free_days, days)
+}
+
+/** The badge of a section's tile: the free period of the offer, or null when there is none. */
+@Composable
+private fun promoBadge(key: String): String? = when (key) {
+    "responder" -> com.dalilacom.app.data.network.ResponderOffer.days.let { if (it > 0) freeDaysText(it) else null }
+    "accounting", "hr" -> stringResource(R.string.promo_free3)
+    else -> null
 }
 
 private class StorePromo(val key: String, val icon: String, @androidx.annotation.StringRes val title: Int, @androidx.annotation.StringRes val sub: Int)
@@ -727,9 +746,10 @@ private fun PromoTile(i: Int, onClick: () -> Unit) {
                 Text(stringResource(promo.sub), color = Color.White.copy(alpha = 0.9f), fontSize = 10.5.sp, lineHeight = 14.sp)
             }
         }
-        val trial = promo.key == "accounting" || promo.key == "hr" || promo.key == "responder"
-        // the paid sections say on the tile that the first months are free (the offer: 3 months free for a limited time)
-        if (trial) Text(stringResource(R.string.promo_free3), color = Color(0xFFC4552B), fontWeight = FontWeight.ExtraBold, fontSize = 10.5.sp, modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).background(Color.White, RoundedCornerShape(999.dp)).padding(horizontal = 8.dp, vertical = 3.dp))
+        val badge = promoBadge(promo.key)
+        val trial = badge != null
+        // the paid sections say on the tile that the first months are free (the responder's days come from its plans)
+        if (badge != null) Text(badge, color = Color(0xFFC4552B), fontWeight = FontWeight.ExtraBold, fontSize = 10.5.sp, modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).background(Color.White, RoundedCornerShape(999.dp)).padding(horizontal = 8.dp, vertical = 3.dp))
         Text(stringResource(if (trial) R.string.promo_start else R.string.promo_open), color = Color(0xFFC4552B), fontWeight = FontWeight.ExtraBold, fontSize = 10.5.sp, modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp).background(Color.White, RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 2.dp))
     }
 }

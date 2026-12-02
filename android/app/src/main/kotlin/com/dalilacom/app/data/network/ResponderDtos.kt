@@ -29,6 +29,8 @@ data class ResponderStatusDto(
     val autoAssign: Boolean = false,
     val mediaUnderstanding: Boolean = false,
     val storyMentionReply: String? = null,
+    val onFreePlan: Boolean = false,
+    val planLimits: PlanLimitsDto = PlanLimitsDto(),
     val canUnderstandMedia: Boolean = false,
     val followUpEnabled: Boolean = false,
     val followUpHours: Int = 3,
@@ -266,3 +268,20 @@ data class MetaOAuthCompleteRequest(val sessionId: String, val pageId: String, v
 
 @Serializable
 data class MetaConnectionDto(val id: String, val externalAccountId: String? = null)
+
+/** What the account's plan allows (null = no limit; 0 or false = not included). */
+@kotlinx.serialization.Serializable
+data class PlanLimitsDto(
+    val rules: Int? = null,
+    val repliesPerMonth: Int? = null,
+    val flows: Int? = null,
+    val broadcasts: Boolean = true,
+    val widget: Boolean = true,
+    val team: Int? = null,
+    val knowledge: Int? = null,
+    val integrations: Int? = null,
+    val media: Boolean = true,
+    val followUps: Boolean = true,
+    val storyMention: Boolean = true,
+)
+

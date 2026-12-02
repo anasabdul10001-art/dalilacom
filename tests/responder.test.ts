@@ -2,7 +2,8 @@ import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import request from "supertest";
-import { describe, it, expect, vi, beforeEach, afterEach, afterAll } from "vitest";
+import { describe, it, expect, vi, beforeAll, beforeEach, afterEach, afterAll } from "vitest";
+import { noFreePlan, restoreFreePlan } from "./planHelpers";
 import { app } from "../src/server";
 import { prisma } from "../src/prisma";
 import { resetAiProviderState } from "../src/services/ai.service";
@@ -45,7 +46,10 @@ afterEach(() => {
   delete process.env.GROQ_API_KEY;
   resetAiProviderState();
 });
+// these tests are about an account with no plan being left unanswered: the free plan is off for them (it has its own tests)
+beforeAll(async () => { await noFreePlan(); });
 afterAll(async () => {
+  await restoreFreePlan();
   await prisma.$disconnect();
 });
 

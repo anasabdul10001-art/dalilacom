@@ -1,5 +1,6 @@
 import request from "supertest";
-import { describe, it, expect, vi, afterAll } from "vitest";
+import { describe, it, expect, vi, beforeAll, afterAll } from "vitest";
+import { restoreFreePlan, unlimitedFreePlan } from "./planHelpers";
 
 vi.mock("../src/lib/safeFetch", async (original) => ({ ...(await original<typeof import("../src/lib/safeFetch")>()), fetchPageText: vi.fn() }));
 
@@ -10,7 +11,8 @@ import { knowledgeFor, passagesOf } from "../src/services/responderKnowledge.ser
 import { uniqueEmail } from "./helpers";
 
 const created: string[] = [];
-afterAll(async () => { await prisma.responderKnowledge.deleteMany({ where: { userId: { in: created } } }); await prisma.$disconnect(); });
+beforeAll(async () => { await unlimitedFreePlan(); });
+afterAll(async () => { await restoreFreePlan(); await prisma.responderKnowledge.deleteMany({ where: { userId: { in: created } } }); await prisma.$disconnect(); });
 
 async function account() {
   const email = uniqueEmail("know");

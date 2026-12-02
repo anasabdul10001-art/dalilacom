@@ -1,4 +1,5 @@
 import { prisma } from "../prisma";
+import { DEFAULT_FREE_PLAN, type FreeResponderPlan } from "../lib/responderLimits";
 
 // Super-admin-managed settings live in PlatformSetting; these defaults apply until the admin sets them.
 export interface LocalWallet {
@@ -40,6 +41,8 @@ export interface PlatformSettings {
     periodDays: number;
     trialDays: number;
     monthlyAiReplyLimit: number;
+    /** What an account gets with no paid plan and no trial running (the free plan). */
+    free: FreeResponderPlan;
   };
   responderBadge: { enabled: boolean; text: string };
   payment: {
@@ -82,7 +85,7 @@ export interface PlatformSettings {
 export const DEFAULT_SETTINGS: PlatformSettings = {
   creditName: "دليلكم كوين",
   creditsPerUsd: 100,
-  responder: { priceCustomer: 500, priceMerchant: 1000, periodDays: 30, trialDays: 7, monthlyAiReplyLimit: 500 },
+  responder: { priceCustomer: 500, priceMerchant: 1000, periodDays: 30, trialDays: 7, monthlyAiReplyLimit: 500, free: DEFAULT_FREE_PLAN },
   responderBadge: { enabled: true, text: "⚡ بواسطة دليلكم" },
   payment: { usdtTrc20Address: "", localWallets: [], sypPerUsd: 0 },
   broadcasts: { merchantDefaultMonthly: 10, maxRadiusKm: 50, merchantMaxAudience: 2000, pricePerAnnouncement: 0 },
@@ -123,7 +126,7 @@ export async function getSettings(): Promise<PlatformSettings> {
   return {
     creditName: stored.creditName ?? DEFAULT_SETTINGS.creditName,
     creditsPerUsd: stored.creditsPerUsd ?? DEFAULT_SETTINGS.creditsPerUsd,
-    responder: { ...DEFAULT_SETTINGS.responder, ...(stored.responder ?? {}) },
+    responder: { ...DEFAULT_SETTINGS.responder, ...(stored.responder ?? {}), free: { ...DEFAULT_FREE_PLAN, ...(stored.responder?.free ?? {}), limits: { ...DEFAULT_FREE_PLAN.limits, ...(stored.responder?.free?.limits ?? {}) } } },
     responderBadge: { ...DEFAULT_SETTINGS.responderBadge, ...(stored.responderBadge ?? {}) },
     payment: { ...DEFAULT_SETTINGS.payment, ...(stored.payment ?? {}) },
     broadcasts: { ...DEFAULT_SETTINGS.broadcasts, ...(stored.broadcasts ?? {}) },
@@ -142,7 +145,7 @@ export async function saveSettings(patch: Partial<PlatformSettings>) {
   const next: PlatformSettings = {
     creditName: patch.creditName ?? current.creditName,
     creditsPerUsd: patch.creditsPerUsd ?? current.creditsPerUsd,
-    responder: { ...current.responder, ...(patch.responder ?? {}) },
+    responder: { ...current.responder, ...(patch.responder ?? {}), free: { ...current.responder.free, ...(patch.responder?.free ?? {}), limits: { ...current.responder.free.limits, ...(patch.responder?.free?.limits ?? {}) } } },
     responderBadge: { ...current.responderBadge, ...(patch.responderBadge ?? {}) },
     payment: { ...current.payment, ...(patch.payment ?? {}) },
     broadcasts: { ...current.broadcasts, ...(patch.broadcasts ?? {}) },

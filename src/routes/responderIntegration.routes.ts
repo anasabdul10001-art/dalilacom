@@ -6,6 +6,7 @@ import { sendError, sendValidationError } from "../lib/apiError";
 import { parsePublicUrl, SafeFetchError } from "../lib/safeFetch";
 import { requireAuth } from "../middleware/auth";
 import { deliver, EVENTS, MAX_INTEGRATIONS, newSecret, sealSecret, SHEETS_SCRIPT } from "../services/responderIntegration.service";
+import { PLAN_LIMIT_MESSAGE, responderAccess } from "../services/responderPlan.service";
 
 /** The owner's own programs that hear about what happens in the responder (a Google Sheet, Zapier, Make, their server). */
 export const responderIntegrationRouter = Router();
@@ -46,6 +47,8 @@ responderIntegrationRouter.post("/integrations", requireAuth, route(async (req, 
   if (!parsed.success) return sendValidationError(res, parsed.error);
   const bad = checkUrl(parsed.data.url);
   if (bad) return sendError(res, 400, "BAD_REQUEST", bad);
+  const { limits } = await responderAccess(req.user!.id);
+  if (limits.integrations !== null && (await prisma.responderIntegration.count({ where: { userId: req.user!.id } })) >= limits.integrations) return sendError(res, 403, "PLAN_LIMIT", PLAN_LIMIT_MESSAGE);
   if ((await prisma.responderIntegration.count({ where: { userId: req.user!.id } })) >= MAX_INTEGRATIONS) return sendError(res, 409, "LIMIT", "وصلت إلى الحد الأقصى من الربط");
   const secret = newSecret();
   const row = await prisma.responderIntegration.create({ data: { ...parsed.data, userId: req.user!.id, secretEnc: sealSecret(secret) }, select: listing });

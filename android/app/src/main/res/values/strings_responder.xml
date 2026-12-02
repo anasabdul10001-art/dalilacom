@@ -204,4 +204,19 @@
     <string name="responder_auto_story" formatted="false">رد على من يذكرك في قصته على إنستغرام ({name} = اسم الزبون)</string>
     <string name="responder_auto_story_help" formatted="false">يُرسل مرة لكل إشارة، ولا يحتاج إلى ردك. اتركه فارغًا لإلغائه. ويظهر في المحادثة ما يكتبه من يرد على قصتك بعلامة ↩️.</string>
     <string name="responder_reason_story" formatted="false">ذكرك في قصته</string>
+    <string name="responder_free_title" formatted="false">أنت على الباقة المجانية المحدودة</string>
+    <string name="responder_free_replies">ردود آلية بالشهر: %1$d</string>
+    <string name="responder_free_rules">عدد القواعد: %1$d</string>
+    <string name="responder_free_ai" formatted="false">الذكاء الاصطناعي</string>
+    <string name="responder_free_broadcasts" formatted="false">رسائل جماعية</string>
+    <string name="responder_free_widget" formatted="false">نافذة محادثة للموقع</string>
+    <string name="responder_free_team" formatted="false">فريق الردود</string>
+    <string name="responder_free_flows" formatted="false">محادثات متعددة الخطوات</string>
+    <string name="responder_free_integrations" formatted="false">ربط البرامج الخارجية</string>
+    <string name="responder_free_followups" formatted="false">متابعة الزبائن</string>
+    <string name="responder_free_help" formatted="false">تظهر سطر «دليلكم» تحت الردود. اختر باقة مدفوعة لتفتح الذكاء الاصطناعي وباقي الميزات.</string>
+    <string name="promo_free_1m" formatted="false">شهر مجانًا</string>
+    <string name="promo_free_2m" formatted="false">شهران مجانًا</string>
+    <string name="promo_free_months">%1$d أشهر مجانًا</string>
+    <string name="promo_free_days">%1$d يومًا مجانًا</string>
 </resources>

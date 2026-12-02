@@ -5,6 +5,7 @@ import { route } from "../lib/asyncRoute";
 import { widgetRateLimiter } from "../middleware/rateLimit";
 import { decryptJson } from "../services/crypto.service";
 import { handleIncoming } from "../services/responder.service";
+import { responderAccess } from "../services/responderPlan.service";
 import { originMatchesDomain, WEBCHAT_PREFIX } from "../services/channels/webchat.driver";
 
 /**
@@ -27,7 +28,7 @@ async function admit(req: Request, res: Response): Promise<Found | null> {
   const connection = await findConnection(String(req.params.key));
   const creds = connection ? decryptJson<Record<string, string>>(connection.credentialsEnc) : null;
   const origin = req.header("origin");
-  if (!connection || !creds || !originMatchesDomain(origin, creds.domain ?? "")) {
+  if (!connection || !creds || !originMatchesDomain(origin, creds.domain ?? "") || !(await responderAccess(connection.userId)).limits.widget) {
     res.status(403).json({ error: { code: "FORBIDDEN", message: "Not allowed" } });
     return null;
   }

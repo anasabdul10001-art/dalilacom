@@ -848,6 +848,9 @@ interface ApiService {
     @DELETE("responder/knowledge/{id}")
     suspend fun deleteKnowledge(@Path("id") id: String): Response<kotlinx.serialization.json.JsonElement>
 
+    @GET("plans/responder-offer")
+    suspend fun getResponderOffer(): Response<ResponderOfferDto>
+
     @GET("responder/team")
     suspend fun getResponderTeam(): Response<TeamDto>
 

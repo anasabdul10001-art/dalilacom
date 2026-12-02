@@ -204,4 +204,19 @@
     <string name="responder_auto_story" formatted="false">Ответ тому, кто упомянул вас в своей истории в Instagram ({name} = имя клиента)</string>
     <string name="responder_auto_story_help" formatted="false">Отправляется один раз на каждое упоминание и не требует вашего ответа. Оставьте пустым, чтобы отключить. То, что пишут в ответ на вашу историю, появляется в диалоге с пометкой ↩️.</string>
     <string name="responder_reason_story" formatted="false">Упомянул вас в истории</string>
+    <string name="responder_free_title" formatted="false">Вы на ограниченном бесплатном тарифе</string>
+    <string name="responder_free_replies">Автоответов в месяц: %1$d</string>
+    <string name="responder_free_rules">Количество правил: %1$d</string>
+    <string name="responder_free_ai" formatted="false">Искусственный интеллект</string>
+    <string name="responder_free_broadcasts" formatted="false">Массовые рассылки</string>
+    <string name="responder_free_widget" formatted="false">Окно чата для сайта</string>
+    <string name="responder_free_team" formatted="false">Команда ответов</string>
+    <string name="responder_free_flows" formatted="false">Многошаговые диалоги</string>
+    <string name="responder_free_integrations" formatted="false">Подключение внешних программ</string>
+    <string name="responder_free_followups" formatted="false">Напоминания клиентам</string>
+    <string name="responder_free_help" formatted="false">Под ответами показывается строка DALILACOM. Выберите платный тариф, чтобы открыть ИИ и остальные возможности.</string>
+    <string name="promo_free_1m" formatted="false">1 месяц бесплатно</string>
+    <string name="promo_free_2m" formatted="false">2 месяца бесплатно</string>
+    <string name="promo_free_months">%1$d мес. бесплатно</string>
+    <string name="promo_free_days">%1$d дн. бесплатно</string>
 </resources>

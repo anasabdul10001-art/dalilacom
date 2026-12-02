@@ -204,4 +204,19 @@
     <string name="responder_auto_story" formatted="false">Reply to someone who mentions you in their Instagram story ({name} = the customer\'s name)</string>
     <string name="responder_auto_story_help" formatted="false">It is sent once per mention and needs no answer from you. Leave it empty to turn it off. What someone writes in reply to your story appears in the conversation marked with ↩️.</string>
     <string name="responder_reason_story" formatted="false">Mentioned you in a story</string>
+    <string name="responder_free_title" formatted="false">You are on the limited free plan</string>
+    <string name="responder_free_replies">Automatic replies per month: %1$d</string>
+    <string name="responder_free_rules">Number of rules: %1$d</string>
+    <string name="responder_free_ai" formatted="false">Artificial intelligence</string>
+    <string name="responder_free_broadcasts" formatted="false">Broadcast messages</string>
+    <string name="responder_free_widget" formatted="false">Chat window for the website</string>
+    <string name="responder_free_team" formatted="false">Reply team</string>
+    <string name="responder_free_flows" formatted="false">Multi-step conversations</string>
+    <string name="responder_free_integrations" formatted="false">Connecting external programs</string>
+    <string name="responder_free_followups" formatted="false">Customer follow-up</string>
+    <string name="responder_free_help" formatted="false">A DALILACOM line shows under the replies. Choose a paid plan to open the AI and the other features.</string>
+    <string name="promo_free_1m" formatted="false">1 month free</string>
+    <string name="promo_free_2m" formatted="false">2 months free</string>
+    <string name="promo_free_months">%1$d months free</string>
+    <string name="promo_free_days">%1$d days free</string>
 </resources>

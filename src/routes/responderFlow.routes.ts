@@ -5,6 +5,7 @@ import { route } from "../lib/asyncRoute";
 import { sendError, sendValidationError } from "../lib/apiError";
 import { requireAuth } from "../middleware/auth";
 import { MAX_FLOWS, MAX_STEPS } from "../services/responderFlow.service";
+import { PLAN_LIMIT_MESSAGE, responderAccess } from "../services/responderPlan.service";
 
 /** The owner's multi-step conversations, and the requests customers completed through them. */
 export const responderFlowRouter = Router();
@@ -36,6 +37,8 @@ responderFlowRouter.get("/flows", requireAuth, route(async (req, res) => {
 responderFlowRouter.post("/flows", requireAuth, route(async (req, res) => {
   const parsed = flowSchema.safeParse(req.body);
   if (!parsed.success) return sendValidationError(res, parsed.error);
+  const { limits } = await responderAccess(req.user!.id);
+  if (limits.flows !== null && (await prisma.responderFlow.count({ where: { userId: req.user!.id } })) >= limits.flows) return sendError(res, 403, "PLAN_LIMIT", PLAN_LIMIT_MESSAGE);
   if ((await prisma.responderFlow.count({ where: { userId: req.user!.id } })) >= MAX_FLOWS) return sendError(res, 409, "LIMIT", "وصلت إلى الحد الأقصى من المحادثات متعددة الخطوات");
   res.status(201).json(await prisma.responderFlow.create({ data: { ...parsed.data, userId: req.user!.id, channelId: parsed.data.channelId ?? null } }));
 }));

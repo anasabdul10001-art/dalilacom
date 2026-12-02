@@ -6,7 +6,7 @@ import { requireAuth } from "../middleware/auth";
 import { prisma } from "../prisma";
 import { hrInviteRateLimiter } from "../middleware/rateLimit";
 import * as staff from "../services/businessStaff.service";
-import { getActiveResponderEntitlements } from "../services/responder.service";
+import { PLAN_LIMIT_MESSAGE, responderAccess } from "../services/responderPlan.service";
 
 export const businessStaffRouter = Router();
 businessStaffRouter.use(requireAuth);
@@ -29,8 +29,8 @@ businessStaffRouter.post("/driver/:staffId/orders/:orderId/deliver", route(async
 businessStaffRouter.use(route(async (req, res, next) => {
   const active = await prisma.platformSubscription.findFirst({ where: { userId: req.user!.id, status: "ACTIVE", OR: [{ currentPeriodEnd: null }, { currentPeriodEnd: { gt: new Date() } }], plan: { service: "ACCOUNTING" } }, select: { id: true } });
   // an owner who only uses the auto-responder may have staff too (answering its conversations)
-  const responder = active ? null : await getActiveResponderEntitlements(req.user!.id);
-  if (!active && !responder?.length) return sendError(res, 402, "ACCOUNTING_PLAN_REQUIRED", "يعمل موظفو النشاط داخل المحاسبة، وهي تحتاج إلى باقة فعّالة أو فترة تجربة.");
+  const responder = active ? null : await responderAccess(req.user!.id);
+  if (!active && !(responder?.allowed && responder.limits.team !== 0)) return sendError(res, 402, "ACCOUNTING_PLAN_REQUIRED", "يعمل موظفو النشاط داخل المحاسبة، وهي تحتاج إلى باقة فعّالة أو فترة تجربة.");
   next();
 }));
 
@@ -43,6 +43,13 @@ businessStaffRouter.get("/", route(async (req, res) => res.json(await staff.list
 businessStaffRouter.post("/", route(async (req, res) => {
   const parsed = z.object({ name: z.string().trim().min(2).max(80), role: roleEnum, salesRateBp: rate.optional(), fixedPayCents: pay.optional() }).safeParse(req.body);
   if (!parsed.success) return sendValidationError(res, parsed.error);
+  // a reply-team member counts against the plan's team size
+  if (parsed.data.role === "SUPPORT") {
+    const { limits } = await responderAccess(req.user!.id);
+    if (limits.team !== null && (await prisma.businessStaff.count({ where: { ownerId: req.user!.id, role: "SUPPORT", status: { not: "REMOVED" } } })) >= limits.team) {
+      return sendError(res, 403, "PLAN_LIMIT", PLAN_LIMIT_MESSAGE);
+    }
+  }
   res.status(201).json(await staff.createStaff(req.user!.id, parsed.data));
 }));
 businessStaffRouter.patch("/:id", route(async (req, res) => {

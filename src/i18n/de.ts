@@ -3,6 +3,7 @@ import type { LanguagePack } from "./index";
 /** Deutsch — translation pack of the server texts. Keys are the Arabic source texts. */
 export const pack: LanguagePack = {
   phrases: {
+    "هذه الميزة ليست في باقتك الحالية، أو وصلت إلى حدها. اختر باقة أعلى من شاشة الباقات.": "Diese Funktion ist nicht in Ihrem aktuellen Tarif enthalten, oder Sie haben ihr Limit erreicht. Wählen Sie auf dem Tarifbildschirm einen höheren Tarif.",
     "[ذكر في قصة]": "[Erwähnung in einer Story]",
     "الرابط يجب أن يبدأ بـ https": "Der Link muss mit https beginnen",
     "لا يمكن إرسال الأحداث إلى هذا الرابط": "An diesen Link können keine Ereignisse gesendet werden",

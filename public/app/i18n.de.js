@@ -1,5 +1,9 @@
 LANGS.de = { name: "Deutsch", dir: "ltr" };
 DICT.de = {
+  "promo.free1m": "1 Monat gratis",
+  "promo.free2m": "2 Monate gratis",
+  "promo.freeMonths": "{n} Monate gratis",
+  "promo.freeDays": "{n} Tage gratis",
   "staff.role.SUPPORT": "Antwort-Mitarbeiter",
   "staff.roleHelp.SUPPORT": "Beantwortet Ihre Kunden in den Gesprächen der Autoantwort mit dem eigenen Konto, ohne Buchhaltung, Geld oder Einstellungen.",
   "site.accounting.tab.replies": "Kundenantworten",
@@ -2297,6 +2301,17 @@ DICT.de = {
   "auc.sellCtaBtn": "Auktion starten",
 };
 PHRASES.de = {
+  "محادثات متعددة الخطوات": "Mehrstufige Gespräche",
+  "أنت على الباقة المجانية المحدودة": "Sie nutzen den eingeschränkten kostenlosen Tarif",
+  "مجانية": "Kostenlos",
+  "ردود آلية بالشهر": "Automatische Antworten pro Monat",
+  "عدد القواعد": "Anzahl der Regeln",
+  "الذكاء الاصطناعي": "Künstliche Intelligenz",
+  "رسائل جماعية": "Sammelnachrichten",
+  "نافذة محادثة للموقع": "Chatfenster für die Website",
+  "ربط البرامج الخارجية": "Anbindung externer Programme",
+  "متابعة الزبائن": "Nachfassen bei Kunden",
+  "تظهر سطر «دليلكم» تحت الردود. اختر باقة مدفوعة لتفتح الذكاء الاصطناعي وباقي الميزات.": "Unter den Antworten erscheint eine DALILACOM-Zeile. Wählen Sie einen kostenpflichtigen Tarif, um die KI und die weiteren Funktionen freizuschalten.",
   "رد على من يذكرك في قصته على إنستغرام ({name} = اسم الزبون)": "Antwort an jemanden, der Sie in seiner Instagram-Story erwähnt ({name} = Name des Kunden)",
   "مثال: شكرًا لك {name} على الإشارة إلينا!": "Beispiel: Danke {name} für die Erwähnung!",
   "يُرسل مرة لكل إشارة، ولا يحتاج إلى ردك. اتركه فارغًا لإلغائه. ويظهر في المحادثة ما يكتبه من يرد على قصتك بعلامة ↩️.": "Sie wird einmal pro Erwähnung gesendet und braucht keine Antwort von Ihnen. Leer lassen zum Ausschalten. Was jemand als Antwort auf Ihre Story schreibt, erscheint im Gespräch mit dem Zeichen ↩️.",

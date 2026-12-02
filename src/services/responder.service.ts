@@ -15,6 +15,7 @@ import { storeFactsFor } from "./responderStoreFacts.service";
 import { linkOfferFor } from "./responderLinks.service";
 import { scheduleFollowUp } from "./responderFollowUp.service";
 import { advanceFlow } from "./responderFlow.service";
+import { activeEntitlements, repliesThisMonth, responderAccess } from "./responderPlan.service";
 import { routeToTeam } from "./responderTeam.service";
 import { emitIntegrationEvent } from "./responderIntegration.service";
 import { understandMedia } from "./responderMedia.service";
@@ -31,23 +32,7 @@ export function isRunning(status: ResponderStatus) {
 }
 
 /** Mark expired plan periods and return the account's currently valid responder plans. */
-export async function getActiveResponderEntitlements(userId: string) {
-  const now = new Date();
-  await prisma.responderEntitlement.updateMany({
-    where: {
-      userId,
-      OR: [
-        { status: "TRIAL", OR: [{ trialEndsAt: null }, { trialEndsAt: { lte: now } }] },
-        { status: "ACTIVE", OR: [{ periodEnd: null }, { periodEnd: { lte: now } }] },
-      ],
-    },
-    data: { status: "EXPIRED" },
-  });
-  return prisma.responderEntitlement.findMany({
-    where: { userId, OR: [{ status: "TRIAL", trialEndsAt: { gt: now } }, { status: "ACTIVE", periodEnd: { gt: now } }] },
-    include: { plan: true },
-  });
-}
+export const getActiveResponderEntitlements = activeEntitlements;
 
 /** How many connections of one kind the account's plans answer on. Null = no limit (or no active plan: nothing is answered then anyway). */
 export function connectionLimit(entitlements: { plan: { maxConnections: number | null } }[]): number | null {
@@ -424,8 +409,8 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
   const person = isDirect(msg.conversationRef) ? await noteCustomerMessage(connection, msg) : null;
   const sub = await getSubscription(userId);
   if (!sub.enabled) return record({ status: "SKIPPED", reason: "responder_disabled" });
-  const entitlements = await getActiveResponderEntitlements(userId);
-  if (!entitlements.length) {
+  const access = await responderAccess(userId);
+  if (!access.allowed) {
     const now = new Date();
     const notice = await prisma.responderSubscription.updateMany({
       where: { userId, OR: [{ basicPlanNoticeAt: null }, { basicPlanNoticeAt: { lte: new Date(now.getTime() - 30 * DAY) } }] },
@@ -434,7 +419,11 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
     if (notice.count) await tell(userId, "المجيب الآلي يحتاج خطة فعّالة", "اختر خطة للمجيب الآلي ليعود للرد على الرسائل. قنواتك وقواعدك محفوظة.", { reason: "basic_plan_required" });
     return record({ status: "SKIPPED", reason: "basic_plan_required" });
   }
-  if (!(await withinConnectionLimit(connection, connectionLimit(entitlements)))) {
+  // The free plan answers a limited number of times a month; past it a person answers (the owner is told, like for anything waiting)
+  if (access.free && access.limits.repliesPerMonth !== null && (await repliesThisMonth(userId)) >= access.limits.repliesPerMonth) {
+    return record({ status: "NEEDS_REVIEW", reason: "plan_replies_limit" });
+  }
+  if (!(await withinConnectionLimit(connection, access.maxConnections))) {
     return record({ status: "SKIPPED", reason: "plan_connection_limit" });
   }
   // The owner took this conversation over: nothing automatic goes into it.
@@ -503,14 +492,13 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
     await sayOnce(() => prisma.responderContact.updateMany({ where: { id: person.contact.id, askedAt: null }, data: { askedAt: new Date() } }), sub.contactQuestion);
   };
 
-  const aiEntitlements = entitlements.filter((entitlement) => entitlement.plan.includesAi);
-  const hasAiPlan = aiEntitlements.length > 0;
-  const aiLimit = hasAiPlan ? Math.max(...aiEntitlements.map((entitlement) => entitlement.plan.aiReplyLimit || 0)) : 0;
+  const hasAiPlan = access.hasAi;
+  const aiLimit = access.aiLimit;
   // A picture or a voice note: when the owner lets the AI look and listen (and the quota is not used up) it becomes text and is
   // answered like a message; otherwise a person looks at it or listens to it.
   // An Instagram story that mentions the account has no text: the owner's thank-you (if there is one) goes out and nothing waits for a person.
   if (msg.story === "mention") {
-    const thanks = sub.storyMentionReply?.trim();
+    const thanks = access.limits.storyMention ? sub.storyMentionReply?.trim() : "";
     base.message = msg.text;
     if (!thanks || !isDirect(msg.conversationRef)) return record({ status: "SKIPPED", reason: "story_mention" });
     const text = thanks.replaceAll("{name}", msg.authorName);
@@ -521,7 +509,7 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
   let languageText: string | null = null; // what the reply language is read from, when the message was not typed
   if (msg.unsupported) {
     const quotaLeft = aiLimit > 0 && (!sub.aiPeriodStart || Date.now() - sub.aiPeriodStart.getTime() > 30 * DAY || sub.aiRepliesUsed < aiLimit);
-    const heard = sub.mediaUnderstanding && hasAiPlan && quotaLeft && msg.media && isDirect(msg.conversationRef)
+    const heard = sub.mediaUnderstanding && access.limits.media && hasAiPlan && quotaLeft && msg.media && isDirect(msg.conversationRef)
       ? await understandMedia(drivers[connection.channel.driver], driverContext(connection), msg.media).catch((err) => { console.warn("Reading a picture or voice note failed:", err instanceof Error ? err.message : err); return null; })
       : null;
     if (!heard) return record({ status: "NEEDS_REVIEW", reason: "unsupported_content" });
@@ -531,7 +519,7 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
     msg = { ...msg, text: heard.text, unsupported: false };
   }
   const settings = await getSettings();
-  const badgeText = settings.responderBadge.enabled && !entitlements.some((entitlement) => entitlement.plan.removesBadge)
+  const badgeText = settings.responderBadge.enabled && !access.removesBadge
     ? settings.responderBadge.text.trim()
     : "";
   const customerLanguage = await replyLanguage(userId, connection.id, languageText === null ? msg : { ...msg, text: languageText });
@@ -543,7 +531,7 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
   };
 
   // A multi-step conversation: one being filled in goes on, or a flow of the owner's starts with this message (not on a complaint).
-  if (person && !isComment) {
+  if (person && !isComment && access.limits.flows !== 0) {
     const step = await advanceFlow(connection, msg, person.contact, { allowStart: !looksLikeComplaint(msg.text) })
       .catch((err) => { console.warn("A multi-step conversation failed:", err instanceof Error ? err.message : err); return null; });
     if (step) {
@@ -697,7 +685,7 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
   }
   if (!linkReason) await sendLinkToo();
   await askForContact();
-  if (person) await scheduleFollowUp(sub, person.contact.id).catch((err) => console.warn("Scheduling a follow-up failed:", err instanceof Error ? err.message : err));
+  if (person && access.limits.followUps) await scheduleFollowUp(sub, person.contact.id).catch((err) => console.warn("Scheduling a follow-up failed:", err instanceof Error ? err.message : err));
   return record({ status: "SENT", intent: replyIntent, reply, ...(linkReason ? { reason: linkReason } : {}), ...matchTracking });
 }
 

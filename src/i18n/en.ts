@@ -9,6 +9,7 @@ import type { LanguagePack } from "./index";
  */
 export const en: LanguagePack = {
   phrases: {
+    "هذه الميزة ليست في باقتك الحالية، أو وصلت إلى حدها. اختر باقة أعلى من شاشة الباقات.": "This feature is not in your current plan, or you reached its limit. Choose a higher plan from the plans screen.",
     "[ذكر في قصة]": "[mention in a story]",
     "الرابط يجب أن يبدأ بـ https": "The link must start with https",
     "لا يمكن إرسال الأحداث إلى هذا الرابط": "Events cannot be sent to this link",

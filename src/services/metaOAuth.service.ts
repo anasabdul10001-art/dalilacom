@@ -3,7 +3,7 @@ import { ChannelDriver } from "@prisma/client";
 import { prisma } from "../prisma";
 import { decryptJson, encryptJson } from "./crypto.service";
 import { drivers } from "./channels";
-import { connectionLimit, getActiveResponderEntitlements } from "./responder.service";
+import { responderAccess } from "./responderPlan.service";
 
 /**
  * "Log in with Facebook" for connecting a merchant's Page to the auto-responder (sections 7/23).
@@ -345,7 +345,7 @@ export async function connectFromSession(opts: {
     credentials = { pageId: page.id, pageAccessToken: page.pageAccessToken };
   }
 
-  const limit = connectionLimit(await getActiveResponderEntitlements(opts.userId));
+  const limit = (await responderAccess(opts.userId)).maxConnections;
   if (limit !== null && (await prisma.channelConnection.count({ where: { userId: opts.userId, channel: { driver: opts.driver } } })) >= limit) {
     throw new MetaOAuthError("PLAN_CONNECTION_LIMIT", "وصلت إلى حد باقتك من الحسابات المربوطة من هذا النوع. احذف حساباً أو اختر باقة أكبر", 409);
   }

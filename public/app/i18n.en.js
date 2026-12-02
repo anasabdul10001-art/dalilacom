@@ -2,6 +2,10 @@
 // PHRASES / PATTERNS / WORDS (the gettext-style table for everything else). See docs/I18N.md.
 LANGS.en = { name: "English", dir: "ltr" };
 DICT.en = {
+  "promo.free1m": "1 month free",
+  "promo.free2m": "2 months free",
+  "promo.freeMonths": "{n} months free",
+  "promo.freeDays": "{n} days free",
   "staff.role.SUPPORT": "Reply staff",
   "staff.roleHelp.SUPPORT": "Answers your customers in the auto-responder conversations from their own account, without accounting, money or settings.",
   "site.accounting.tab.replies": "Customer replies",
@@ -1189,6 +1193,17 @@ DICT.en = {
 // To add a language, copy this file (e.g. i18n.de.js), translate the values, keep the keys, and load it in index.html.
 // PHRASES = whole texts; PATTERNS = texts with numbers or names inside (regex -> replacement or function).
 PHRASES.en = {
+  "محادثات متعددة الخطوات": "Multi-step conversations",
+  "أنت على الباقة المجانية المحدودة": "You are on the limited free plan",
+  "مجانية": "Free",
+  "ردود آلية بالشهر": "Automatic replies per month",
+  "عدد القواعد": "Number of rules",
+  "الذكاء الاصطناعي": "Artificial intelligence",
+  "رسائل جماعية": "Broadcast messages",
+  "نافذة محادثة للموقع": "Chat window for the website",
+  "ربط البرامج الخارجية": "Connecting external programs",
+  "متابعة الزبائن": "Customer follow-up",
+  "تظهر سطر «دليلكم» تحت الردود. اختر باقة مدفوعة لتفتح الذكاء الاصطناعي وباقي الميزات.": "A DALILACOM line shows under the replies. Choose a paid plan to open the AI and the other features.",
   "رد على من يذكرك في قصته على إنستغرام ({name} = اسم الزبون)": "Reply to someone who mentions you in their Instagram story ({name} = the customer's name)",
   "مثال: شكرًا لك {name} على الإشارة إلينا!": "Example: Thank you {name} for the mention!",
   "يُرسل مرة لكل إشارة، ولا يحتاج إلى ردك. اتركه فارغًا لإلغائه. ويظهر في المحادثة ما يكتبه من يرد على قصتك بعلامة ↩️.": "It is sent once per mention and needs no answer from you. Leave it empty to turn it off. What someone writes in reply to your story appears in the conversation marked with ↩️.",

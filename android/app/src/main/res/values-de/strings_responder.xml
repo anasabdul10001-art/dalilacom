@@ -204,4 +204,19 @@
     <string name="responder_auto_story" formatted="false">Antwort an jemanden, der Sie in seiner Instagram-Story erwähnt ({name} = Name des Kunden)</string>
     <string name="responder_auto_story_help" formatted="false">Sie wird einmal pro Erwähnung gesendet und braucht keine Antwort von Ihnen. Leer lassen zum Ausschalten. Was jemand als Antwort auf Ihre Story schreibt, erscheint im Gespräch mit dem Zeichen ↩️.</string>
     <string name="responder_reason_story" formatted="false">Hat Sie in einer Story erwähnt</string>
+    <string name="responder_free_title" formatted="false">Sie nutzen den eingeschränkten kostenlosen Tarif</string>
+    <string name="responder_free_replies">Automatische Antworten pro Monat: %1$d</string>
+    <string name="responder_free_rules">Anzahl der Regeln: %1$d</string>
+    <string name="responder_free_ai" formatted="false">Künstliche Intelligenz</string>
+    <string name="responder_free_broadcasts" formatted="false">Sammelnachrichten</string>
+    <string name="responder_free_widget" formatted="false">Chatfenster für die Website</string>
+    <string name="responder_free_team" formatted="false">Antwort-Team</string>
+    <string name="responder_free_flows" formatted="false">Mehrstufige Gespräche</string>
+    <string name="responder_free_integrations" formatted="false">Anbindung externer Programme</string>
+    <string name="responder_free_followups" formatted="false">Nachfassen bei Kunden</string>
+    <string name="responder_free_help" formatted="false">Unter den Antworten erscheint eine DALILACOM-Zeile. Wählen Sie einen kostenpflichtigen Tarif, um die KI und die weiteren Funktionen freizuschalten.</string>
+    <string name="promo_free_1m" formatted="false">1 Monat gratis</string>
+    <string name="promo_free_2m" formatted="false">2 Monate gratis</string>
+    <string name="promo_free_months">%1$d Monate gratis</string>
+    <string name="promo_free_days">%1$d Tage gratis</string>
 </resources>

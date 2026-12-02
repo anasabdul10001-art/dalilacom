@@ -210,6 +210,10 @@ private fun OverviewTab(
         Text(AppStrings.get(R.string.s_8c818f60))
         return
     }
+    if (status.onFreePlan) {
+        PlanBanner(status.planLimits)
+        Spacer(Modifier.height(12.dp))
+    }
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             Text(AppStrings.get(R.string.intro_responder_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
@@ -707,6 +711,36 @@ private fun ReportDetails(stats: com.dalilacom.app.data.network.ResponderStatsDt
     if (stats.byAccount.isNotEmpty()) {
         Text(stringResource(R.string.responder_report_by_account), style = MaterialTheme.typography.bodySmall, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
         stats.byAccount.forEach { Text("${it.name} · ${it.count}", style = MaterialTheme.typography.bodySmall) }
+    }
+}
+
+/** An account on the free plan sees what it has and what a paid plan would add. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun PlanBanner(limits: com.dalilacom.app.data.network.PlanLimitsDto) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(R.string.responder_free_title), style = MaterialTheme.typography.titleSmall)
+            val numbers = listOfNotNull(
+                limits.repliesPerMonth?.let { stringResource(R.string.responder_free_replies, it) },
+                limits.rules?.let { stringResource(R.string.responder_free_rules, it) },
+            )
+            if (numbers.isNotEmpty()) Text(numbers.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(
+                    R.string.responder_free_ai to false,
+                    R.string.responder_free_broadcasts to limits.broadcasts,
+                    R.string.responder_free_widget to limits.widget,
+                    R.string.responder_free_team to ((limits.team ?: 1) > 0),
+                    R.string.responder_free_flows to ((limits.flows ?: 1) > 0),
+                    R.string.responder_free_integrations to ((limits.integrations ?: 1) > 0),
+                    R.string.responder_free_followups to limits.followUps,
+                ).forEach { (label, included) ->
+                    com.dalilacom.app.ui.common.StatusChip(stringResource(label), if (included) "ok" else "warn")
+                }
+            }
+            Text(stringResource(R.string.responder_free_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+        }
     }
 }
 

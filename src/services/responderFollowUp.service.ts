@@ -3,7 +3,8 @@ import { prisma } from "../prisma";
 import { translateText } from "../i18n";
 import { detectCustomerLanguage } from "../lib/customerLanguage";
 import { isPaused, isWithinHours, replyWindowEnds } from "./responderConversation.service";
-import { getActiveResponderEntitlements, getSubscription, sendThroughConnection } from "./responder.service";
+import { getSubscription, sendThroughConnection } from "./responder.service";
+import { responderAccess } from "./responderPlan.service";
 
 /**
  * A follow-up: a customer who got an answer and then went quiet hears from the responder once, after the hours the owner chose.
@@ -44,7 +45,8 @@ export async function sendFollowUp(contactId: string, now = new Date()): Promise
   if (!contact || contact.optedOut || isPaused(contact, now.getTime()) || !contact.connection.isActive) return "dropped";
   const sub = await getSubscription(contact.userId);
   if (!sub.enabled || !sub.followUpEnabled) return "dropped";
-  if (!(await getActiveResponderEntitlements(contact.userId)).length) return "dropped";
+  const access = await responderAccess(contact.userId);
+  if (!access.allowed || !access.limits.followUps) return "dropped";
   if (contact.connection.channel.driver === "WEBCHAT") return "dropped"; // the visitor may have left; a message waiting for their return is not a follow-up
   const windowEnds = replyWindowEnds(contact.connection.channel.driver, contact.lastCustomerAt);
   if (windowEnds && windowEnds.getTime() <= now.getTime()) return "dropped";

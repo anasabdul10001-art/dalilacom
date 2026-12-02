@@ -1,4 +1,5 @@
 import { route } from "../lib/asyncRoute";
+import { Prisma } from "@prisma/client";
 import { Router } from "express";
 import { z } from "zod";
 import { prisma } from "../prisma";
@@ -42,11 +43,25 @@ async function countryFor(req: { headers: Record<string, unknown>; query: Record
 }
 
 // Public: the whole pricing page in one call (sections 24/60).
+// The free days of the auto-responder's launch offer: the longest trial among its active plans (0 = no offer). Public: the store shows it.
+planRouter.get("/responder-offer", route(async (_req, res) => {
+  const top = await prisma.servicePlan.aggregate({ where: { service: "RESPONDER_BASIC", isActive: true }, _max: { trialDays: true } });
+  res.json({ trialDays: top._max.trialDays ?? 0 });
+}));
+
 planRouter.get("/catalog", route(async (req, res) => {
   res.json(await getCatalog(await countryFor(req as never), resolveLanguage(req)));
 }));
 
 /* ---------------- admin: plans, specifications, country prices, tax rates ---------------- */
+
+const count = z.number().int().min(0).max(1_000_000).nullable();
+const responderLimitsSchema = z.object({
+  rules: count, repliesPerMonth: count, flows: count, broadcasts: z.boolean(), widget: z.boolean(), team: count,
+  knowledge: count, integrations: count, media: z.boolean(), followUps: z.boolean(), storyMention: z.boolean(),
+});
+/** A null of a Json column is written as "no value". */
+const withLimits = <T extends { limits?: unknown }>(data: T) => ({ ...data, ...(data.limits === null ? { limits: Prisma.DbNull } : {}) }) as any;
 
 const planBody = {
   service: z.nativeEnum(ServiceKind),
@@ -63,6 +78,7 @@ const planBody = {
   includesAi: z.boolean().optional(),
   aiReplyLimit: z.number().int().nonnegative().max(1000000).optional(),
   removesBadge: z.boolean().optional(),
+  limits: responderLimitsSchema.nullable().optional(),
   maxConnections: z.number().int().positive().max(1000).nullable().optional(),
   discountPercent: z.number().int().min(0).max(100).default(0),
   discountEndsAt: z.string().datetime().nullable().optional().transform((v) => (v ? new Date(v) : null)),
@@ -77,7 +93,7 @@ planRouter.get("/admin", requireAuth, requireRole(Role.ADMIN), route(async (_req
 planRouter.post("/", requireAuth, requireRole(Role.ADMIN), route(async (req, res) => {
   const parsed = z.object(planBody).safeParse(req.body);
   if (!parsed.success) return sendValidationError(res, parsed.error);
-  res.status(201).json(await prisma.servicePlan.create({ data: parsed.data }));
+  res.status(201).json(await prisma.servicePlan.create({ data: withLimits(parsed.data) }));
 }));
 
 const updatePlanBody = z.object({
@@ -94,6 +110,7 @@ const updatePlanBody = z.object({
   includesAi: z.boolean().optional(),
   aiReplyLimit: z.number().int().nonnegative().max(1000000).optional(),
   removesBadge: z.boolean().optional(),
+  limits: responderLimitsSchema.nullable().optional(),
   maxConnections: z.number().int().positive().max(1000).nullable().optional(),
   discountPercent: z.number().int().min(0).max(100).optional(),
   discountEndsAt: z.string().datetime().nullable().optional().transform((v) => (v === undefined ? undefined : v ? new Date(v) : null)),
@@ -106,7 +123,7 @@ planRouter.patch("/:id", requireAuth, requireRole(Role.ADMIN), route(async (req,
   if (!parsed.success) return sendValidationError(res, parsed.error);
   const existing = await prisma.servicePlan.findUnique({ where: { id: req.params.id } });
   if (!existing) return sendError(res, 404, "NOT_FOUND", "الباقة غير موجودة");
-  res.json(await prisma.servicePlan.update({ where: { id: existing.id }, data: parsed.data }));
+  res.json(await prisma.servicePlan.update({ where: { id: existing.id }, data: withLimits(parsed.data) }));
 }));
 
 planRouter.delete("/:id", requireAuth, requireRole(Role.ADMIN), route(async (req, res) => {

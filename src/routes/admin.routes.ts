@@ -36,6 +36,7 @@ import { createMarketer, decideMarketerRequest, listMarketerRequests, listMarket
 import { approveSuggestion, listSuggestions, mergeSuggestion, rejectSuggestion } from "../services/categorySuggestion.service";
 import { extendTrials } from "../services/trialExtend.service";
 import { grantResponderEntitlement, RESPONDER_LEGACY_PLAN_ID, RESPONDER_SERVICES } from "../services/responder.service";
+import { createSuggestedPlans } from "../services/responderPlan.service";
 
 export const adminRouter = Router();
 adminRouter.use(requireAuth, requireRole(Role.ADMIN));
@@ -216,6 +217,17 @@ const settingsSchema = z.object({
       periodDays: z.number().int().positive(),
       trialDays: z.number().int().nonnegative(),
       monthlyAiReplyLimit: z.number().int().nonnegative(),
+      // the free plan: what an account gets with no paid plan and no trial running
+      free: z.object({
+        enabled: z.boolean(),
+        maxConnections: z.number().int().positive().max(1000).nullable(),
+        limits: z.object({
+          rules: z.number().int().min(0).max(1_000_000).nullable(), repliesPerMonth: z.number().int().min(0).max(1_000_000).nullable(),
+          flows: z.number().int().min(0).max(1_000_000).nullable(), broadcasts: z.boolean(), widget: z.boolean(),
+          team: z.number().int().min(0).max(1_000_000).nullable(), knowledge: z.number().int().min(0).max(1_000_000).nullable(),
+          integrations: z.number().int().min(0).max(1_000_000).nullable(), media: z.boolean(), followUps: z.boolean(), storyMention: z.boolean(),
+        }).partial(),
+      }).partial(),
     })
     .partial()
     .optional(),
@@ -753,6 +765,11 @@ adminRouter.get("/responder/subscriptions", route(async (_req, res) => {
       take: 200,
     }),
   );
+}));
+
+// Writes the suggested launch plans (monthly and yearly) the first time; plans that already exist are left as the admin made them.
+adminRouter.post("/responder/suggested-plans", route(async (_req, res) => {
+  res.status(201).json(await createSuggestedPlans());
 }));
 
 adminRouter.get("/responder/grant-plans", route(async (_req, res) => {

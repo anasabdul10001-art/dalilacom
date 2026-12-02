@@ -22,6 +22,7 @@ import { responderKnowledgeRouter } from "./responderKnowledge.routes";
 import { responderIntegrationRouter } from "./responderIntegration.routes";
 import { richStats } from "../services/responderStats.service";
 import { transcriptionAvailable, visionAvailable } from "../services/ai.service";
+import { PLAN_LIMIT_MESSAGE, responderAccess } from "../services/responderPlan.service";
 import { linkAbilities } from "../services/responderLinks.service";
 import { isDirect, isTimezone, pauseAfterOwnerWrote } from "../services/responderConversation.service";
 import { isMetaDriver, META_NOT_OPEN_MESSAGE, META_WHATSAPP_NOT_OPEN_MESSAGE, metaOpenFor } from "../lib/metaAccess";
@@ -96,7 +97,8 @@ responderRouter.get("/status", requireAuth, route(async (req, res) => {
     getSettings(),
     prisma.wallet.findUnique({ where: { userId: req.user!.id } }),
   ]);
-  const entitlements = await getActiveResponderEntitlements(req.user!.id);
+  const access = await responderAccess(req.user!.id);
+  const entitlements = access.entitlements;
   // the shop switch is offered only to an account that has a shop of its own
   const shop = await prisma.merchantProfile.findUnique({ where: { userId: req.user!.id }, select: { approvalStatus: true } });
   // the ordering and booking switches are offered only to an account that can take an order or a booking right now
@@ -106,9 +108,12 @@ responderRouter.get("/status", requireAuth, route(async (req, res) => {
   const price = req.user!.role === "MERCHANT" ? settings.responder.priceMerchant : settings.responder.priceCustomer;
   res.json({
     status: sub.status,
-    running: sub.enabled && entitlements.length > 0,
+    running: sub.enabled && access.allowed,
     enabled: sub.enabled,
     hasActivePlan: entitlements.length > 0,
+    // no paid plan and no trial: the free plan answers, within its limits
+    onFreePlan: access.free && access.allowed,
+    planLimits: access.limits,
     activePlans: entitlements.map(({ plan, status, source, trialEndsAt, periodEnd }) => ({ id: plan.id, name: plan.name, includesAi: plan.includesAi, aiReplyLimit: plan.aiReplyLimit, status, source, trialEndsAt, periodEnd })),
     trialAvailable: !sub.trialUsed && settings.responder.trialDays > 0,
     trialDays: settings.responder.trialDays,
@@ -121,11 +126,11 @@ responderRouter.get("/status", requireAuth, route(async (req, res) => {
     aiRepliesUsed: sub.aiRepliesUsed,
     // The quota that really applies is the plan's own, not the global default.
     aiReplyLimit: Math.max(0, ...entitlements.filter((e) => e.plan.includesAi).map((e) => e.plan.aiReplyLimit)),
-    maxConnections: connectionLimit(entitlements),
+    maxConnections: access.maxConnections,
     hideWords: sub.hideWords,
     hasShop: shop?.approvalStatus === "APPROVED",
     // the switch is offered to an account with an AI plan, when the server has a provider that can see or hear
-    canUnderstandMedia: entitlements.some((e) => e.plan.includesAi) && (visionAvailable() || transcriptionAvailable()),
+    canUnderstandMedia: access.hasAi && access.limits.media && (visionAvailable() || transcriptionAvailable()),
     canLinkOrders: can.orders,
     canLinkBooking: can.booking,
     ...conversationSettings(sub),
@@ -251,6 +256,13 @@ responderRouter.patch("/profile", requireAuth, route(async (req, res) => {
   const parsed = profileSchema.safeParse(req.body);
   if (!parsed.success) return sendValidationError(res, parsed.error);
   await getSubscription(req.user!.id);
+  // switches of features the plan does not include stay off (turning one off is always allowed)
+  {
+    const { limits } = await responderAccess(req.user!.id);
+    if ((parsed.data.followUpEnabled && !limits.followUps) || (parsed.data.mediaUnderstanding && !limits.media) || (parsed.data.storyMentionReply?.trim() && !limits.storyMention)) {
+      return sendError(res, 403, "PLAN_LIMIT", PLAN_LIMIT_MESSAGE);
+    }
+  }
   const merged = { ...parsed.data };
   const current = await prisma.responderSubscription.findUniqueOrThrow({ where: { userId: req.user!.id } });
   const mode = merged.fallbackMode ?? current.fallbackMode;
@@ -330,7 +342,9 @@ responderRouter.post("/connections", requireAuth, route(async (req, res) => {
   if (channel.driver === "WHATSAPP" && (await whatsappBlockedFor(req.user!.id))) return sendError(res, 403, "WHATSAPP_NOT_AVAILABLE", WHATSAPP_RESTRICTED_MESSAGE);
   if (isMetaDriver(channel.driver) && !metaOpenFor(req.user!.role)) return sendError(res, 403, "META_NOT_OPEN", channel.driver === "WHATSAPP" ? META_WHATSAPP_NOT_OPEN_MESSAGE : META_NOT_OPEN_MESSAGE);
 
-  const limit = connectionLimit(await getActiveResponderEntitlements(req.user!.id));
+  const access = await responderAccess(req.user!.id);
+  if (channel.driver === "WEBCHAT" && !access.limits.widget) return sendError(res, 403, "PLAN_LIMIT", PLAN_LIMIT_MESSAGE);
+  const limit = access.maxConnections;
   if (limit !== null && (await prisma.channelConnection.count({ where: { userId: req.user!.id, channel: { driver: channel.driver } } })) >= limit) {
     return sendError(res, 409, "PLAN_CONNECTION_LIMIT", "وصلت إلى حد باقتك من الحسابات المربوطة من هذا النوع. احذف حساباً أو اختر باقة أكبر", { limit });
   }
@@ -470,6 +484,10 @@ responderRouter.get("/rules", requireAuth, route(async (req, res) => {
 responderRouter.post("/rules", requireAuth, route(async (req, res) => {
   const parsed = ruleSchema.safeParse(req.body);
   if (!parsed.success) return sendValidationError(res, parsed.error);
+  {
+    const { limits } = await responderAccess(req.user!.id);
+    if (limits.rules !== null && (await prisma.responderRule.count({ where: { userId: req.user!.id } })) >= limits.rules) return sendError(res, 403, "PLAN_LIMIT", PLAN_LIMIT_MESSAGE);
+  }
   if (parsed.data.mode === "FIXED" && !parsed.data.replyTemplate.trim() && !parsed.data.privateReply.trim()) {
     return sendError(res, 400, "BAD_REQUEST", "اكتب نص الرد الثابت");
   }
@@ -536,7 +554,7 @@ responderRouter.post("/inbox/:id/send", requireAuth, route(async (req, res) => {
   }
   const sub = await getSubscription(req.user!.id);
   if (!sub.enabled) return sendError(res, 403, "FORBIDDEN", "المجيب الآلي متوقف من إعداداتك");
-  if (!(await getActiveResponderEntitlements(req.user!.id)).length) return sendError(res, 403, "BASIC_PLAN_REQUIRED", "يجب أن تكون لديك خطة فعّالة لترد على الرسائل");
+  if (!(await responderAccess(req.user!.id)).allowed) return sendError(res, 403, "BASIC_PLAN_REQUIRED", "يجب أن تكون لديك خطة فعّالة لترد على الرسائل");
 
   try {
     await sendThroughConnection(item.connection, parsed.data.reply, item.conversationRef);

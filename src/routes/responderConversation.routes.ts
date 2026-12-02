@@ -5,7 +5,8 @@ import { prisma } from "../prisma";
 import { route } from "../lib/asyncRoute";
 import { sendError, sendValidationError } from "../lib/apiError";
 import { requireAuth } from "../middleware/auth";
-import { getActiveResponderEntitlements, getSubscription, sendThroughConnection } from "../services/responder.service";
+import { getSubscription, sendThroughConnection } from "../services/responder.service";
+import { PLAN_LIMIT_MESSAGE, responderAccess } from "../services/responderPlan.service";
 import { assignConversation, staffNames, supportStaff } from "../services/responderTeam.service";
 import { MAX_BROADCASTS_PER_DAY, previewBroadcast, sendBroadcast } from "../services/responderBroadcast.service";
 import { isPaused, PAUSE_FOREVER, pauseAfterOwnerWrote, replyWindowEnds, settleWaiting } from "../services/responderConversation.service";
@@ -132,7 +133,7 @@ responderConversationRouter.post("/conversations/:id/send", requireAuth, route(a
   if (!contact) return notFound(res);
   const sub = await getSubscription(userId);
   if (!sub.enabled) return sendError(res, 403, "FORBIDDEN", "المجيب الآلي متوقف من إعداداتك");
-  if (!(await getActiveResponderEntitlements(userId)).length) return sendError(res, 403, "BASIC_PLAN_REQUIRED", "يجب أن تكون لديك خطة فعّالة لترد على الرسائل");
+  if (!(await responderAccess(userId)).allowed) return sendError(res, 403, "BASIC_PLAN_REQUIRED", "يجب أن تكون لديك خطة فعّالة لترد على الرسائل");
   if (!view(contact).canReply) return sendError(res, 409, "REPLY_WINDOW_CLOSED", "مرّ أكثر من 24 ساعة على آخر رسالة من هذا الزبون، ولا تسمح المنصة بالإرسال قبل أن يكتب من جديد");
   try {
     await sendThroughConnection(contact.connection, parsed.data.reply, contact.conversationRef);
@@ -211,7 +212,9 @@ responderConversationRouter.post("/broadcasts", requireAuth, route(async (req, r
   const parsed = broadcastSchema.safeParse(req.body);
   if (!parsed.success) return sendValidationError(res, parsed.error);
   const userId = req.user!.id;
-  if (!(await getActiveResponderEntitlements(userId)).length) return sendError(res, 403, "BASIC_PLAN_REQUIRED", "يجب أن تكون لديك خطة فعّالة لترسل رسالة جماعية");
+  const access = await responderAccess(userId);
+  if (!access.allowed) return sendError(res, 403, "BASIC_PLAN_REQUIRED", "يجب أن تكون لديك خطة فعّالة لترسل رسالة جماعية");
+  if (!access.limits.broadcasts) return sendError(res, 403, "PLAN_LIMIT", PLAN_LIMIT_MESSAGE);
   const result = await sendBroadcast(userId, parsed.data.text, parsed.data.tag);
   if ("error" in result) {
     if (result.error === "DISABLED") return sendError(res, 403, "FORBIDDEN", "المجيب الآلي متوقف من إعداداتك");

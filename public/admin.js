@@ -1827,7 +1827,16 @@ function planCardHtml(p) {
       <div><label>عدد ردود الذكاء بالشهر</label><input placeholder="مثال: 1000" id="pl-ailimit-${p.id}" value="${p.aiReplyLimit || 0}" /></div>
       <div style="flex:0 0 auto"><label>بدون سطر دليلكم تحت الرد</label><input type="checkbox" id="pl-nobadge-${p.id}" style="width:auto" ${p.removesBadge ? 'checked' : ''} /></div>
       <div><label>عدد الحسابات المربوطة من كل نوع (فارغ = بلا حد)</label><input placeholder="مثال: 1" id="pl-maxconn-${p.id}" value="${p.maxConnections ?? ''}" /></div>
-    </div>` : ''}
+    </div>
+    ${(() => {
+      const l = p.limits || {};
+      const v = (k) => (l[k] === null || l[k] === undefined ? '' : l[k]);
+      const c = (k) => (l[k] === undefined || l[k] ? 'checked' : '');
+      const num = (k, label) => `<div><label>${label}</label><input type="number" min="0" id="pl-lim-${k}-${p.id}" value="${v(k)}" placeholder="بلا حد" /></div>`;
+      const box = (k, label) => `<label style="display:inline-block;margin-left:12px"><input type="checkbox" id="pl-lim-${k}-${p.id}" ${c(k)} /> ${label}</label>`;
+      return `<div class="row">${num('rules', 'عدد القواعد')}${num('repliesPerMonth', 'ردود آلية بالشهر')}${num('flows', 'محادثات متعددة الخطوات (0 = غير متاحة)')}${num('team', 'موظفو الردود (0 = غير متاحين)')}${num('knowledge', 'مصادر تعليم الذكاء (0 = غير متاحة)')}${num('integrations', 'روابط الربط الخارجي (0 = غير متاحة)')}</div>
+      <div class="row">${box('broadcasts', 'رسائل جماعية')}${box('widget', 'نافذة محادثة للموقع')}${box('media', 'صور وصوت بالذكاء')}${box('followUps', 'متابعة الزبائن')}${box('storyMention', 'شكر من يذكرك بقصة')}</div>`;
+    })()}` : ''}
     <div class="row">
       <div><label>السعر (بالعملة)</label><input placeholder="مثال: 9.99" id="pl-price-${p.id}" value="${money(p.priceCents)}" /></div>
       <div><label>العملة</label><input placeholder="مثال: EUR" id="pl-currency-${p.id}" maxlength="3" value="${escHtml(p.currency)}" /></div>
@@ -1981,6 +1990,12 @@ async function savePlanFull(id) {
     const rawMax = get('maxconn').value.trim();
     body.maxConnections = rawMax === '' ? null : parseNonNegInt(rawMax, 'عدد الحسابات المربوطة');
     if (rawMax !== '' && !body.maxConnections) { alert('عدد الحسابات المربوطة يا فارغ يا 1 وما فوق'); return; }
+    // what else the plan allows (an empty number = no limit)
+    const lim = (k) => { const raw = get('lim-' + k).value.trim(); return raw === '' ? null : Math.max(0, Math.round(Number(raw)) || 0); };
+    body.limits = {
+      rules: lim('rules'), repliesPerMonth: lim('repliesPerMonth'), flows: lim('flows'), team: lim('team'), knowledge: lim('knowledge'), integrations: lim('integrations'),
+      broadcasts: get('lim-broadcasts').checked, widget: get('lim-widget').checked, media: get('lim-media').checked, followUps: get('lim-followUps').checked, storyMention: get('lim-storyMention').checked,
+    };
   }
   const saved = await api('PATCH', '/plans/' + id, body);
   if (!saved.ok) { alert(errText(saved.data, 'تعذّر الحفظ')); return; }
@@ -2080,6 +2095,22 @@ async function loadResponderAdmin() {
   document.getElementById('rs-period').value = data.responder.periodDays;
   document.getElementById('rs-trial').value = data.responder.trialDays;
   document.getElementById('rs-ai-limit').value = data.responder.monthlyAiReplyLimit;
+  const free = data.responder.free || {};
+  const fl = free.limits || {};
+  const blank = (v) => (v === null || v === undefined ? '' : v);
+  document.getElementById('rs-free-enabled').checked = free.enabled !== false;
+  document.getElementById('rs-free-conn').value = blank(free.maxConnections);
+  document.getElementById('rs-free-rules').value = blank(fl.rules);
+  document.getElementById('rs-free-replies').value = blank(fl.repliesPerMonth);
+  document.getElementById('rs-free-flows').value = blank(fl.flows);
+  document.getElementById('rs-free-team').value = blank(fl.team);
+  document.getElementById('rs-free-knowledge').value = blank(fl.knowledge);
+  document.getElementById('rs-free-integrations').value = blank(fl.integrations);
+  document.getElementById('rs-free-broadcasts').checked = !!fl.broadcasts;
+  document.getElementById('rs-free-widget').checked = !!fl.widget;
+  document.getElementById('rs-free-media').checked = !!fl.media;
+  document.getElementById('rs-free-followups').checked = !!fl.followUps;
+  document.getElementById('rs-free-story').checked = !!fl.storyMention;
   document.getElementById('rs-badge-enabled').checked = data.responderBadge.enabled;
   document.getElementById('rs-badge-text').value = data.responderBadge.text;
   document.getElementById('rs-usdt').value = data.payment.usdtTrc20Address;
@@ -2105,6 +2136,20 @@ async function grantResponderPlan() {
   msg.textContent = ok ? `✅ تم منح ${data.plan.name} للحساب ${data.user.email}` : '❌ ' + errText(data, 'تعذّر منح الخطة');
   if (ok) loadSubs();
 }
+/** A number box where empty means "no limit". */
+function optInt(id) {
+  const raw = document.getElementById(id).value.trim();
+  return raw === '' ? null : Math.max(0, Math.round(Number(raw)) || 0);
+}
+
+async function createSuggestedResponderPlans() {
+  if (!confirm('ستُنشأ باقات المجيب المقترحة (3 شهرية و3 سنوية) إن لم تكن موجودة، وما هو موجود لا يُعدَّل سعره. متابعة؟')) return;
+  const { ok, data } = await api('POST', '/admin/responder/suggested-plans');
+  const msg = document.getElementById('rs-plans-msg');
+  msg.textContent = ok ? `✅ أُنشئ ${data.created.length} وموجود ${data.existing.length}. راجع الأسعار من قسم الباقات.` : '❌ ' + errText(data, 'تعذّر الإنشاء');
+  if (ok && typeof loadPlans === 'function') loadPlans();
+}
+
 async function saveResponderSettings() {
   const num = (id) => Number(document.getElementById(id).value);
   const wallets = document.getElementById('rs-wallets').value.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
@@ -2114,7 +2159,19 @@ async function saveResponderSettings() {
   const { ok, data } = await api('PUT', '/admin/settings', {
     creditName: document.getElementById('rs-credit-name').value.trim(),
     creditsPerUsd: num('rs-credits-usd'),
-    responder: { priceCustomer: num('rs-price-customer'), priceMerchant: num('rs-price-merchant'), periodDays: num('rs-period'), trialDays: num('rs-trial'), monthlyAiReplyLimit: num('rs-ai-limit') },
+    responder: {
+      priceCustomer: num('rs-price-customer'), priceMerchant: num('rs-price-merchant'), periodDays: num('rs-period'), trialDays: num('rs-trial'), monthlyAiReplyLimit: num('rs-ai-limit'),
+      free: {
+        enabled: document.getElementById('rs-free-enabled').checked,
+        maxConnections: optInt('rs-free-conn'),
+        limits: {
+          rules: optInt('rs-free-rules'), repliesPerMonth: optInt('rs-free-replies'), flows: optInt('rs-free-flows'), team: optInt('rs-free-team'),
+          knowledge: optInt('rs-free-knowledge'), integrations: optInt('rs-free-integrations'),
+          broadcasts: document.getElementById('rs-free-broadcasts').checked, widget: document.getElementById('rs-free-widget').checked,
+          media: document.getElementById('rs-free-media').checked, followUps: document.getElementById('rs-free-followups').checked, storyMention: document.getElementById('rs-free-story').checked,
+        },
+      },
+    },
     responderBadge: { enabled: document.getElementById('rs-badge-enabled').checked, text: document.getElementById('rs-badge-text').value.trim() },
     payment: { usdtTrc20Address: document.getElementById('rs-usdt').value.trim(), localWallets: wallets, sypPerUsd: num('rs-syp') || 0 },
   });

@@ -576,6 +576,30 @@
           <div><label>مدة التجربة (يوم، 0 = بدون)</label><input placeholder="مثال: 7" id="rs-trial" /></div>
           <div><label>حد ردود AI شهريًا</label><input placeholder="مثال: 500" id="rs-ai-limit" /></div>
         </div>
+        <h3 style="margin-top:18px">الباقة المجانية (لمن ليس عنده باقة ولا تجربة جارية)</h3>
+        <p class="muted" style="margin:0 0 6px">بعد انتهاء التجربة أو الاشتراك يرجع الحساب إلى هذه الباقة: لا يُحذف شيء ولا يتوقف المجيب، بل يتقيّد بهذه الحدود. اترك الخانة فارغة = بلا حد، و0 = غير متاحة.</p>
+        <label><input id="rs-free-enabled" type="checkbox" checked /> الباقة المجانية مفعّلة (إن أُطفئت لا يردّ المجيب على حساب بلا باقة)</label>
+        <div class="row">
+          <div><label>الحسابات المربوطة من كل نوع</label><input id="rs-free-conn" type="number" min="1" /></div>
+          <div><label>عدد القواعد</label><input id="rs-free-rules" type="number" min="0" /></div>
+          <div><label>ردود آلية بالشهر</label><input id="rs-free-replies" type="number" min="0" /></div>
+          <div><label>محادثات متعددة الخطوات</label><input id="rs-free-flows" type="number" min="0" /></div>
+        </div>
+        <div class="row">
+          <div><label>موظفو الردود</label><input id="rs-free-team" type="number" min="0" /></div>
+          <div><label>مصادر تعليم الذكاء</label><input id="rs-free-knowledge" type="number" min="0" /></div>
+          <div><label>روابط الربط الخارجي</label><input id="rs-free-integrations" type="number" min="0" /></div>
+        </div>
+        <div class="row">
+          <label><input id="rs-free-broadcasts" type="checkbox" /> رسائل جماعية</label>
+          <label><input id="rs-free-widget" type="checkbox" /> نافذة محادثة للموقع</label>
+          <label><input id="rs-free-media" type="checkbox" /> صور وصوت بالذكاء</label>
+          <label><input id="rs-free-followups" type="checkbox" /> متابعة الزبائن</label>
+          <label><input id="rs-free-story" type="checkbox" /> شكر من يذكرك بقصة</label>
+        </div>
+        <p class="muted" style="margin:6px 0 0">مدة التجربة والأسعار وحدود كل باقة مدفوعة تُضبط من قسم «الباقات» (حقل أيام التجربة وحدود المجيب). والتجربة التي تظهر في المتجر ("X يوم مجانًا") تُقرأ من أطول تجربة بين باقات المجيب الفعّالة.</p>
+        <button class="secondary" style="margin-top:8px" onclick="createSuggestedResponderPlans()">إنشاء باقات المجيب المقترحة (الأساسية والذكية والأعمال، شهري وسنوي)</button>
+        <span id="rs-plans-msg" class="muted" style="margin-right:10px"></span>
         <h3 style="margin-top:18px">حسابات الدفع</h3>
         <label>عنوان محفظة USDT (شبكة TRC20 — التحقق تلقائي من البلوكتشين)</label>
         <input id="rs-usdt" placeholder="T..." />
