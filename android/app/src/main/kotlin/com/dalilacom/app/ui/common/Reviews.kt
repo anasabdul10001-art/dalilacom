@@ -97,7 +97,7 @@ fun ReviewActionView(canReview: Boolean, hasMine: Boolean, onClick: () -> Unit) 
         return
     }
     AppOutlinedButton(onClick = onClick, shape = RoundedCornerShape(6.dp), modifier = Modifier.padding(vertical = 6.dp)) {
-        Text("✍️  " + stringResource(if (hasMine) R.string.rv_edit else R.string.rv_write))
+        Text(stringResource(if (hasMine) R.string.rv_edit else R.string.rv_write))
     }
 }
 

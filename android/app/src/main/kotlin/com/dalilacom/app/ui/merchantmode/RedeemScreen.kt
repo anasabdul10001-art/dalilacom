@@ -96,7 +96,7 @@ fun RedeemScreen(factory: ViewModelFactory, onExportReceipt: (String) -> Unit, o
                     AppButton(onClick = viewModel::verify, modifier = Modifier.fillMaxWidth()) { Text(AppStrings.get(R.string.s_fe79250b)) }
                 }
                 Spacer(Modifier.height(12.dp))
-                com.dalilacom.app.ui.common.AppOutlinedButton(onClick = onOpenHistory, modifier = Modifier.fillMaxWidth()) { Text("🧾 " + androidx.compose.ui.res.stringResource(R.string.dh_title_shop)) }
+                com.dalilacom.app.ui.common.AppOutlinedButton(onClick = onOpenHistory, modifier = Modifier.fillMaxWidth()) { Text(androidx.compose.ui.res.stringResource(R.string.dh_title_shop)) }
             }
 
             RedeemPhase.VERIFIED -> {

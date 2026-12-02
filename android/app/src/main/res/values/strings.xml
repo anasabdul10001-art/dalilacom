@@ -55,12 +55,12 @@
     <string name="location_show_results">اعرض الأماكن القريبة</string>
     <string name="login_pill">دخول</string>
     <string name="filter_all">الكل</string>
-    <string name="filter_open_now">🕒 مفتوح الآن</string>
-    <string name="filter_discounts">🏷️ بها حسم</string>
-    <string name="filter_sections">☰ الأقسام</string>
+    <string name="filter_open_now">مفتوح الآن</string>
+    <string name="filter_discounts">بها حسم</string>
+    <string name="filter_sections">الأقسام</string>
     <string name="radius_any">أي مسافة</string>
     <string name="radius_km">%1$d كم</string>
-    <string name="area_search">🔍 ابحث في هذه المنطقة</string>
+    <string name="area_search">ابحث في هذه المنطقة</string>
     <string name="area_clear">✕ مسح حدود المنطقة</string>
     <string name="fab_my_location">موقعي</string>
     <string name="fab_language">اللغة</string>
@@ -130,7 +130,7 @@
     <string name="dur_hm">%1$d س %2$d د</string>
 
     <string name="profile_title">حسابي</string>
-    <string name="profile_edit">✏️ تعديل ملفي الشخصي</string>
+    <string name="profile_edit">تعديل ملفي الشخصي</string>
     <string name="profile_merchant_mode">إدارة متجري</string>
     <string name="profile_register_merchant">أضف نشاطك على الخريطة</string>
     <string name="profile_start_selling_sub">المتجر الإلكتروني خيار مستقل؛ أضف منتجاتك واختر الباقة المناسبة.</string>
@@ -167,11 +167,11 @@
     <string name="merchant_store_registration_pending">وصل طلب فتح متجرك، وهو قيد المراجعة.</string>
     <string name="merchant_store_registration_approved">✅ حساب متجرك جاهز. اختر الباقة وأضف منتجاتك.</string>
     <string name="merchant_map_registration_approved">✅ تم تسجيل نشاطك، وأصبح ظاهرًا على الخريطة.</string>
-    <string name="profile_favorites">♥ أماكني المحفوظة</string>
+    <string name="profile_favorites">أماكني المحفوظة</string>
     <string name="profile_responder">المجيب الآلي</string>
     <string name="profile_wallet">محفظتي</string>
     <string name="profile_logout">تسجيل الخروج</string>
-    <string name="verify_title">✉️ بريدك غير موثّق</string>
+    <string name="verify_title">بريدك غير موثّق</string>
     <string name="verify_sub">وثّق بريدك لتحمي حسابك وتتمكن من استرجاع كلمة السر.</string>
     <string name="verify_resend">إعادة إرسال رابط التوثيق</string>
     <string name="verify_sent">أرسلنا رابط التوثيق إلى بريدك ✅</string>
@@ -211,7 +211,7 @@
 
     <string name="push_channel_name">إشعارات دليلكم</string>
     <string name="push_channel_description">الطلبات والحسوم وانتهاء العضوية</string>
-    <string name="profile_notifications">🔔 الإشعارات</string>
+    <string name="profile_notifications">الإشعارات</string>
     <string name="notifications_title">الإشعارات</string>
     <string name="notifications_mark_all">اعتبرها كلها مقروءة</string>
     <string name="notifications_failed">تعذّر تحميل الإشعارات، جرّب بعد قليل</string>
@@ -230,7 +230,7 @@
 
     <string name="pricing_title">الباقات والأسعار</string>
     <string name="pricing_sub">كل خدمات دليلكم بأسعارها — والسعر الذي تراه هو سعر بلدك.</string>
-    <string name="pricing_link">💳 الباقات والأسعار</string>
+    <string name="pricing_link">الباقات والأسعار</string>
     <string name="service_membership">عضوية الزبون (بطاقة الحسم)</string>
     <string name="service_merchant">باقات النشاط</string>
     <string name="service_responder_customer">المجيب الآلي — للزبائن</string>
@@ -248,13 +248,13 @@
     <string name="pricing_subscribe">اشترك</string>
     <string name="pricing_empty">لا توجد باقات متاحة حاليًا</string>
     <string name="pricing_subscribed">تم الاشتراك ✅</string>
-    <string name="intro_card_title">أهلًا بك في بطاقة دليلكم 👋</string>
+    <string name="intro_card_title">أهلًا بك في بطاقة دليلكم</string>
     <string name="intro_card_body">بطاقة رقمية تمنحك حسومات عند المتاجر المشاركة، بمجرد أن تعرض رمزك على صاحب النشاط.</string>
     <string name="intro_trial">جرّب الخدمة مجانًا لمدة %1$d يوم. بعدها %2$s %3$s.</string>
     <string name="intro_no_trial">الاشتراك %1$s %2$s.</string>
     <string name="intro_after_continue">تبدأ باستخدام الخدمة مجانًا، وعند انتهاء المدة تجدّد من الخطط المتاحة.</string>
     <string name="intro_continue">متابعة</string>
-    <string name="intro_responder_title">أهلًا بك في المجيب الآلي 👋</string>
+    <string name="intro_responder_title">أهلًا بك في المجيب الآلي</string>
     <string name="intro_responder_body">رد ذكي على رسائل زبائنك على قنواتك، حتى وأنت مشغول.</string>
     <string name="responder_plans_title">خطط المجيب الآلي</string>
     <string name="responder_no_active_plan">ليس لديك خطة فعّالة حاليًا. اختر خطة من الخيارات التالية ليبدأ المجيب بالعمل.</string>
@@ -303,11 +303,11 @@
     <string name="profile_delete_confirm">احذف نهائيًا</string>
     <string name="profile_delete_cancel">تراجع</string>
     <string name="profile_delete_failed">تعذّر حذف الحساب</string>
-    <string name="profile_account_settings">⚙️ إعدادات الحساب</string>
+    <string name="profile_account_settings">إعدادات الحساب</string>
     <string name="account_title">إعدادات الحساب</string>
     <string name="account_email">البريد الإلكتروني</string>
     <string name="account_email_verified">✅ مؤكَّد</string>
-    <string name="account_email_unverified">⚠️ غير مؤكَّد</string>
+    <string name="account_email_unverified">غير مؤكَّد</string>
     <string name="account_email_soon">سيتوفر تغيير البريد الإلكتروني قريبًا.</string>
     <string name="account_password">كلمة السر</string>
     <string name="account_pw_current">كلمة السر الحالية</string>
@@ -338,7 +338,7 @@
     <string name="account_make_default">اجعله الأساسي</string>
     <string name="account_delete">حذف</string>
     <string name="account_deleted">تم الحذف ✅</string>
-    <string name="account_add_address">➕ إضافة عنوان</string>
+    <string name="account_add_address">إضافة عنوان</string>
     <string name="account_street">الشارع</string>
     <string name="account_building">رقم البناء</string>
     <string name="account_postal">الرمز البريدي</string>
@@ -357,8 +357,8 @@
     <string name="review_place">مكان محدد</string>
     <string name="fmt_review_radius">ضمن %1$s كم من المحل</string>
     <string name="fmt_review_reach">الجمهور: %1$s — نحو %2$d شخص</string>
-    <string name="review_has_product">🛍️ مرفق منتج</string>
-    <string name="review_has_offer">🏷️ مرفق عرض</string>
+    <string name="review_has_product">مرفق منتج</string>
+    <string name="review_has_offer">مرفق عرض</string>
     <string name="review_ai_ok">سليم</string>
     <string name="review_ai_review">يحتاج انتباهك</string>
     <string name="review_ai_none">لم يُفحص آليًا</string>
@@ -483,14 +483,14 @@
     <string name="conn_delete_title">حذف القناة؟</string>
     <string name="conn_delete_body">ستُحذف محادثاتها المسجّلة ويتوقف الرد عليها.</string>
     <string name="open_post">فتح المنشور</string>
-    <string name="fmt_posts_selected">📌 %1$d منشور محدد</string>
+    <string name="fmt_posts_selected">%1$d منشور محدد</string>
     <string name="fmt_keywords">الكلمات: %1$s</string>
-    <string name="fmt_limited_posts">📌 محصورة بـ %1$d منشور</string>
+    <string name="fmt_limited_posts">محصورة بـ %1$d منشور</string>
     <string name="fmt_fixed_reply">رد ثابت: %1$s</string>
     <string name="fmt_reply">الرد: %1$s</string>
     <string name="fmt_transfer_to">حوّل إلى الحساب: %1$s</string>
     <string name="list_separator">، </string>
-    <string name="profile_store">🛍️ المتجر</string>
+    <string name="profile_store">المتجر</string>
     <string name="store_add">أضف للسلة</string>
     <string name="store_added">أُضيف</string>
     <string name="store_all">الكل</string>
@@ -586,7 +586,7 @@
     <string name="shop_all_products">كل المنتجات</string>
     <string name="shop_best_in_shop">الأكثر مبيعًا في المتجر</string>
     <string name="unit_km_short">كم</string>
-    <string name="profile_my_ads">📢 إعلاناتي</string>
+    <string name="profile_my_ads">إعلاناتي</string>
     <string name="ads_tag">إعلان</string>
     <string name="ads_here">أعلن هنا</string>
     <string name="ads_pitch">هل لديك متجر؟ اعرض منتجك أمام آلاف الزبائن هنا — ابتداءً من %1$d %2$s لـ %3$d يوم</string>
@@ -631,7 +631,7 @@
     <string name="wiz_analyzing_sub">نجهّز لك الاسم والوصف، ثوانٍ فقط</string>
     <string name="wiz_review_title">راجع المعلومات</string>
     <string name="wiz_review_sub">جهّزنا لك هذه المعلومات من الصورة. صحّح أي شيء غير مضبوط، وضع السعر.</string>
-    <string name="wiz_no_ai">لم نتمكن من التعرف على الصورة تلقائيًا الآن. املأ المعلومات بنفسك، ويمكنك التحدث بالميكروفون 🎤</string>
+    <string name="wiz_no_ai">لم نتمكن من التعرف على الصورة تلقائيًا الآن. املأ المعلومات بنفسك، ويمكنك التحدث بالميكروفون</string>
     <string name="wiz_ai_miss">لم نتمكن من كتابة المعلومات من هذه الصورة. املأها بنفسك أو جرّب صورة أوضح.</string>
     <string name="wiz_name">اسم المنتج</string>
     <string name="wiz_name_ph">مثلًا: سماعات لاسلكية</string>
@@ -675,7 +675,7 @@
     <string name="rv_cancel">إلغاء</string>
     <string name="rv_send">أرسل</string>
     <string name="rv_failed">تعذّر إرسال التقييم</string>
-    <string name="rv_thanks">شكرًا لتقييمك ⭐</string>
+    <string name="rv_thanks">شكرًا لتقييمك</string>
     <string name="rv_need_account_follow">سجّل دخولك أولًا لتتابع المتجر</string>
     <string name="rv_rate_title">قيّم تجربتك</string>
     <string name="rv_rate_shop">قيّم المتجر</string>
@@ -772,7 +772,7 @@
     <string name="disc_all_used">استنفد هذا الزبون كل الحسومات المتاحة لديك.</string>
     <string name="scan_fab_desc">امسح كود العضو</string>
     <string name="tab_deals">تخفيضات</string>
-    <string name="deals_intro_title">بطاقتك مجانية الآن 🎁</string>
+    <string name="deals_intro_title">بطاقتك مجانية الآن</string>
     <string name="deals_intro_text">استخدمها وزُر المحلات التي عليها تخفيضات حولك. في كل مرة تدفع ببطاقتك توفّر من مصاريفك.</string>
     <string name="deals_ok">هيا نشاهد التخفيضات</string>
     <string name="deals_never">لا تظهر هذه الرسالة مرة أخرى</string>
@@ -783,7 +783,7 @@
     <string name="deals_locate">حدّد موقعي</string>
     <string name="disc_section_ph">اكتب اسم القسم، مثلًا: أحذية رياضية</string>
     <string name="disc_or_type">أو اكتب الرقم هنا</string>
-    <string name="disc_pick_date">📅 اختر من التقويم</string>
+    <string name="disc_pick_date">اختر من التقويم</string>
     <string name="disc_times_left">تبقّى لك %1$d مرة</string>
     <string name="disc_places_left">تبقّى %1$d من %2$d مكان</string>
     <string name="disc_places_left_short">تبقّى %1$d مكان</string>
@@ -1029,7 +1029,7 @@
     <string name="ads_ph1s">محلات مدينتك وعروضها في مكان واحد</string>
     <string name="ads_ph2t">منتجك هنا</string>
     <string name="ads_ph2s">ابدأ إعلانك بخطوات بسيطة</string>
-    <string name="ads_ph_cta">📢 أعلن الآن</string>
+    <string name="ads_ph_cta">أعلن الآن</string>
     <string name="ads_invite_t">مساحة البانر الكبير</string>
     <string name="ads_invite_s">أعلن بصورتك وكلماتك على أول المتجر</string>
     <string name="ads_pitch_generic">أعلن بمنتجك أو ببانر كبير في صفحة المتجر ودع الناس يرونه فور فتحها</string>

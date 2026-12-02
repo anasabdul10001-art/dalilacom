@@ -8,7 +8,7 @@
     <string name="s_02cdc94a" formatted="false">Підключити Instagram</string>
     <string name="s_04230bfd" formatted="false">Опис бізнесу</string>
     <string name="s_04c5e56f" formatted="false">Вкажіть місцезнаходження вашого магазину на мапі</string>
-    <string name="s_064be38d" formatted="false">📄 Експорт квитанції (PDF)</string>
+    <string name="s_064be38d" formatted="false">Експорт квитанції (PDF)</string>
     <string name="s_06a4e0cc" formatted="false">Не вдалося завантажити гаманець</string>
     <string name="s_073f5f4b" formatted="false">Телефон (необовʼязково)</string>
     <string name="s_0a2bc37f" formatted="false">Запит на поповнення отримано — очікується підтвердження адміністратора</string>
@@ -70,7 +70,7 @@
     <string name="s_47352f90" formatted="false">Додайте перший товар</string>
     <string name="s_47428e01" formatted="false">Напишіть вашу відповідь</string>
     <string name="s_48e7fe4b" formatted="false">Введіть номер членства та 6-значний код</string>
-    <string name="s_4a3ccec5" formatted="false">🕒 Години роботи</string>
+    <string name="s_4a3ccec5" formatted="false">Години роботи</string>
     <string name="s_4b028e52" formatted="false">Чекає на вашу відповідь</string>
     <string name="s_4b860f78" formatted="false">Пароль (не менше 8 символів)</string>
     <string name="s_4d977cf7" formatted="false">ID переказу (txid)</string>
@@ -124,7 +124,7 @@
     <string name="s_7ef9f7a4" formatted="false">Додано до кошика ✓</string>
     <string name="s_7f9255f4" formatted="false">Додати правило</string>
     <string name="s_7feb59f4" formatted="false">Dalilacom</string>
-    <string name="s_8008e7e0" formatted="false">📍 Дані та місцезнаходження магазину</string>
+    <string name="s_8008e7e0" formatted="false">Дані та місцезнаходження магазину</string>
     <string name="s_8522fb76" formatted="false">Номер членства</string>
     <string name="s_8562adb5" formatted="false">Не вдалося увійти</string>
     <string name="s_860f094a" formatted="false">Не вдалося оформити замовлення</string>
@@ -132,7 +132,7 @@
     <string name="s_8970aed0" formatted="false">Зчитаний код недійсний</string>
     <string name="s_89a4c18a" formatted="false">Активно</string>
     <string name="s_8a3cd750" formatted="false">Почати підготовку</string>
-    <string name="s_8a942763" formatted="false">📷 Додати фото</string>
+    <string name="s_8a942763" formatted="false">Додати фото</string>
     <string name="s_8aed060f" formatted="false">Очікує</string>
     <string name="s_8bf6ddd2" formatted="false">Підписатися</string>
     <string name="s_8c6117b6" formatted="false">Увійти</string>
@@ -203,7 +203,7 @@
     <string name="s_bdb567d9" formatted="false">Не вдалося скасувати замовлення</string>
     <string name="s_beb6f577" formatted="false">Код недійсний або минув</string>
     <string name="s_c03965c6" formatted="false">Використовуйте це для магазину, клініки, офісу чи будь-якого місця, яке люди мають знаходити на мапі. Оберіть його тип і додайте адресу. Відкриття інтернет-магазину — окрема можливість.</string>
-    <string name="s_c2cbfa91" formatted="false">📄 Експорт накладної (PDF)</string>
+    <string name="s_c2cbfa91" formatted="false">Експорт накладної (PDF)</string>
     <string name="s_c31663d5" formatted="false">Мій гаманець</string>
     <string name="s_c33c7465" formatted="false">У вас поки немає правил</string>
     <string name="s_c4973dca" formatted="false">Не вдалося додати знижку</string>
@@ -268,15 +268,15 @@
     <string name="s_ef8d4234" formatted="false">✅ Фото збережено</string>
     <string name="s_f008af11" formatted="false">Незабаром</string>
     <string name="s_f1b27ce2" formatted="false">Спершу ввімкніть хоча б один день</string>
-    <string name="s_f353c2e2" formatted="false">Відскануйте код 📷</string>
+    <string name="s_f353c2e2" formatted="false">Відскануйте код</string>
     <string name="s_f542f592" formatted="false">На скарги ніколи не відповідають автоматично — вони зʼявляються тут, щоб ви відповіли.</string>
     <string name="s_f5f6d8c4" formatted="false">Не вдалося підключити канал</string>
     <string name="s_f6b288e4" formatted="false">Знижка для учасників Dalilacom</string>
     <string name="s_f79140d3" formatted="false">Відправлено</string>
     <string name="s_f835f24d" formatted="false">Введіть назву магазину</string>
     <string name="s_f85fd2a4" formatted="false">Поповнити гаманець</string>
-    <string name="s_f90416a9" formatted="false">📷 Змінити фото</string>
-    <string name="s_f90ad780" formatted="false">Ви поки не зберегли жодного місця — торкніться ♡ біля будь-якого магазину на мапі.</string>
+    <string name="s_f90416a9" formatted="false">Змінити фото</string>
+    <string name="s_f90ad780" formatted="false">Ви поки не зберегли жодного місця — торкніться біля будь-якого магазину на мапі.</string>
     <string name="s_f96a754e" formatted="false">Баланс</string>
     <string name="s_faa866bc" formatted="false">Запасна відповідь, якщо ШІ недоступний (необовʼязково)</string>
     <string name="s_fd85c447" formatted="false">Активовано</string>
@@ -288,10 +288,10 @@
     <string name="fit_auto_31d9b741" formatted="false">Syriatel Cash</string>
     <string name="fit_auto_d79941c7" formatted="false">MTN Cash</string>
     <string name="fit_auto_098683e9" formatted="false">Sham Cash</string>
-    <string name="fit_auto_13595e7a" formatted="false">💳 Доступні способи оплати</string>
+    <string name="fit_auto_13595e7a" formatted="false">Доступні способи оплати</string>
     <string name="fit_auto_5b0421bf" formatted="false">Оплата здійснюється напряму тренерові поза застосунком.</string>
     <string name="fit_auto_7a73da43" formatted="false">Власник рахунку: %1$s</string>
-    <string name="fit_auto_27503bf2" formatted="false">🎯 Місячні тренувальні пакети</string>
+    <string name="fit_auto_27503bf2" formatted="false">Місячні тренувальні пакети</string>
     <string name="fit_auto_4a0b14c3" formatted="false"> міс. ·</string>
     <string name="fit_auto_8e0d8542" formatted="false">Вашу заявку на участь надіслано тренерові</string>
     <string name="fit_auto_aa2fb742" formatted="false">Не вдалося надіслати заявку</string>
@@ -332,7 +332,7 @@
     <string name="fit_auto_ed87a68b" formatted="false">План харчування</string>
     <string name="fit_auto_49215294" formatted="false">Початок: %1$s</string>
     <string name="fit_auto_bf43e2f7" formatted="false">Завершення: %1$s</string>
-    <string name="fit_auto_6b100af3" formatted="false">📄 Зберегти план у PDF</string>
+    <string name="fit_auto_6b100af3" formatted="false">Зберегти план у PDF</string>
     <string name="fit_auto_4eb10593" formatted="false">Змінити план</string>
     <string name="fit_auto_df38da5b" formatted="false"> кг ·</string>
     <string name="fit_auto_943bdb85" formatted="false">Вага в кілограмах</string>
@@ -355,8 +355,8 @@
     <string name="fit_auto_817bd7c2" formatted="false">До 12 фото</string>
     <string name="fit_auto_77aa4468" formatted="false">Сертифікати та досягнення</string>
     <string name="fit_auto_712ba737" formatted="false">Відвідувачі бачать ці фото. Dalilacom не перевіряв сертифікати.</string>
-    <string name="fit_auto_1b963ebd" formatted="false">📷 Додати фото сертифіката або досягнення</string>
-    <string name="fit_auto_4b431162" formatted="false">📜 Фото №</string>
+    <string name="fit_auto_1b963ebd" formatted="false">Додати фото сертифіката або досягнення</string>
+    <string name="fit_auto_4b431162" formatted="false">Фото №</string>
     <string name="fit_auto_3b9854e1" formatted="false">Видалити</string>
     <string name="fit_auto_1a8b3258" formatted="false">Способи оплати та отримання плати</string>
     <string name="fit_auto_6cbcb21f" formatted="false">Додайте свої платіжні дані, щоб підопічні могли вам платити. Відвідувачі побачать їх на сторінці тренера; оплата відбувається поза застосунком.</string>
@@ -371,8 +371,8 @@
     <string name="fit_auto_ae92351c" formatted="false">Тривалість у місяцях</string>
     <string name="fit_auto_fa59c355" formatted="false">Ціна</string>
     <string name="fit_auto_72908aa4" formatted="false">Додати пакет</string>
-    <string name="fit_auto_c2ed8d0d" formatted="false">📋  Плани підопічних</string>
-    <string name="fit_auto_d141a0e3" formatted="false">🏋️  Мої плани фітнесу та харчування</string>
+    <string name="fit_auto_c2ed8d0d" formatted="false">Плани підопічних</string>
+    <string name="fit_auto_d141a0e3" formatted="false">Мої плани фітнесу та харчування</string>
     <string name="fit_auto_b6b55b3a" formatted="false">Назва пакета</string>
     <string name="s_89f995b3" formatted="false">Не вдалося звʼязатися із сервісом</string>
     <string name="s_f03c2218" formatted="false">Не вдалося почати онлайн-оплату</string>
@@ -384,7 +384,7 @@
     <string name="s_9338c391" formatted="false">Не вдалося підтвердити переказ</string>
     <string name="s_9179029e" formatted="false">Не вдалося зберегти способи оплати</string>
     <string name="s_7b9c60b6" formatted="false">Збережено</string>
-    <string name="s_11bc7d18">💳 Спосіб оплати · %1$s</string>
+    <string name="s_11bc7d18">Спосіб оплати · %1$s</string>
     <string name="s_20f44d7f" formatted="false">Bank Al Sham</string>
     <string name="s_66c40d1d" formatted="false">Після переказу надішліть номер операції зі сторінки замовлення. Власник магазину підтвердить отримання після перевірки свого рахунку.</string>
     <string name="s_cc3ae185">Товарів на місяць: %1$s · %2$s</string>
@@ -482,7 +482,7 @@
     <string name="sec_resp_s2" formatted="false">Напишіть правила або ввімкніть ШІ</string>
     <string name="sec_resp_s3" formatted="false">Запустіть і стежте за вхідними</string>
     <string name="tab_hr" formatted="false">Кадри</string>
-    <string name="profile_my_cart" formatted="false">🛒 Мій кошик</string>
+    <string name="profile_my_cart" formatted="false">Мій кошик</string>
     <string name="sec_hr_open" formatted="false">Відкрити «Кадри»</string>
     <string name="sec_hr_kicker" formatted="false">Кадри (HR)</string>
     <string name="sec_hr_title" formatted="false">Керуйте персоналом в одному місці</string>
@@ -572,7 +572,7 @@
     <string name="site_accounting_tab_invoices" formatted="false">Накладні</string>
     <string name="site_accounting_tab_stock" formatted="false">Склад</string>
     <string name="site_art_chat1" formatted="false">Скільки коштує цей товар?</string>
-    <string name="site_art_chat2" formatted="false">$25, доставка безкоштовна 🚚</string>
+    <string name="site_art_chat2" formatted="false">$25, доставка безкоштовна</string>
     <string name="site_art_chat3" formatted="false">Де ви знаходитесь?</string>
     <string name="site_art_chat4" formatted="false">У Дамаску, відкрито з 9 до 9 ✅</string>
     <string name="site_art_kw1" formatted="false">Ціни</string>
@@ -620,11 +620,11 @@
     <string name="site_accounting_slide2_d" formatted="false">ШІ зчитує суму та постачальника, а ви перевіряєте й підтверджуєте одним дотиком.</string>
     <string name="site_accounting_slide3_t" formatted="false">Склад під контролем</string>
     <string name="site_accounting_slide3_d" formatted="false">Стежте за кількістю, шукайте за штрихкодом і помічайте товар, що закінчується.</string>
-    <string name="site_accounting_st1_n" formatted="false">📊</string>
+    <string name="site_accounting_st1_n" formatted="false"></string>
     <string name="site_accounting_st1_l" formatted="false">Ваш чистий прибуток у реальному часі</string>
-    <string name="site_accounting_st2_n" formatted="false">🧾</string>
+    <string name="site_accounting_st2_n" formatted="false"></string>
     <string name="site_accounting_st2_l" formatted="false">Накладні за фото</string>
-    <string name="site_accounting_st3_n" formatted="false">📦</string>
+    <string name="site_accounting_st3_n" formatted="false"></string>
     <string name="site_accounting_st3_l" formatted="false">Склад за штрихкодом</string>
     <string name="site_accounting_s1_d" formatted="false">Почніть із пробного періоду або тарифу — і відкриється панель бухгалтерії.</string>
     <string name="site_accounting_s2_d" formatted="false">Записуйте операції й додавайте товари або фотографуйте накладні.</string>
@@ -643,11 +643,11 @@
     <string name="site_hr_slide2_d" formatted="false">Щомісячні розрахункові листки, де пропуски та внески за авансами утримуються автоматично.</string>
     <string name="site_hr_slide3_t" formatted="false">Відпустки й аванси без паперів</string>
     <string name="site_hr_slide3_d" formatted="false">Заявки та погодження за ланцюжком (керівник, потім кадри), а залишок рахується за вас.</string>
-    <string name="site_hr_st1_n" formatted="false">🕒</string>
+    <string name="site_hr_st1_n" formatted="false"></string>
     <string name="site_hr_st1_l" formatted="false">Працівники відмічаються з телефонів</string>
-    <string name="site_hr_st2_n" formatted="false">💵</string>
+    <string name="site_hr_st2_n" formatted="false"></string>
     <string name="site_hr_st2_l" formatted="false">Зарплата рахується за вас щомісяця</string>
-    <string name="site_hr_st3_n" formatted="false">🔒</string>
+    <string name="site_hr_st3_n" formatted="false"></string>
     <string name="site_hr_st3_l" formatted="false">Дані кожної компанії зберігаються окремо й захищені</string>
     <string name="site_hr_s1_d" formatted="false">Зареєструйте компанію та оберіть її валюту.</string>
     <string name="site_hr_s2_d" formatted="false">Додайте відділи та працівників і задайте їхні права.</string>

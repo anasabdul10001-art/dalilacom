@@ -202,7 +202,7 @@
     <string name="responder_media_switch" formatted="false">Let the AI look at pictures and listen to voice notes</string>
     <string name="responder_media_help" formatted="false">When a customer sends a picture or a voice note in a direct message, the AI describes the picture or writes the voice note out as text, and then answers it. The file is sent to the AI provider for the moment of reading and is not kept; we keep only the resulting text, which you see in the conversation. One AI reply is counted from your quota. If it cannot be read, the message stays waiting for you.</string>
     <string name="responder_auto_story" formatted="false">Reply to someone who mentions you in their Instagram story ({name} = the customer\'s name)</string>
-    <string name="responder_auto_story_help" formatted="false">It is sent once per mention and needs no answer from you. Leave it empty to turn it off. What someone writes in reply to your story appears in the conversation marked with ↩️.</string>
+    <string name="responder_auto_story_help" formatted="false">It is sent once per mention and needs no answer from you. Leave it empty to turn it off. What someone writes in reply to your story appears in the conversation marked with ↩.</string>
     <string name="responder_reason_story" formatted="false">Mentioned you in a story</string>
     <string name="responder_free_title" formatted="false">You are on the limited free plan</string>
     <string name="responder_free_replies">Automatic replies per month: %1$d</string>

@@ -2643,16 +2643,19 @@ const siteButtons = (list) => list.map((b) => `<button class="btn ${b.outline ? 
 /** The moving pictures of the slides: small scenes made of HTML and CSS (they replay each time their slide comes round). */
 function siteArt(kind, i) {
   const x = (k) => esc(t("site.art." + k));
+  // every slide is a photo that shows what its text says, with a small label from the product laid over it
+  const photo = (file, inner = "") => `<div class="art art-photo"><img src="/app/img/${file}_photo.jpg" alt="" loading="lazy" decoding="async">${inner}</div>`;
+  const chip = (cls, html) => `<span class="ph-chip ${cls}">${html}</span>`;
   switch (SITES[kind].art[i]) {
-    case "chat": return `<div class="art art-chat"><div class="bub in" style="--d:.2s">${x("chat1")}</div><div class="bub out" style="--d:1.5s">${x("chat2")}</div><div class="bub in" style="--d:2.9s">${x("chat3")}</div><div class="bub out" style="--d:4.2s">${x("chat4")}</div></div>`;
-    case "orbit": return `<div class="art art-orbit"><i class="ring"></i><div class="core">🤖</div><span class="sat s1">f</span><span class="sat s2">◎</span><span class="sat s3">✈</span></div>`;
-    case "ai": return `<div class="art art-ai"><div class="ai-card"><span class="ai-spark">✨</span><div class="ai-line l1"></div><div class="ai-line l2"></div><div class="ai-line l3"></div></div><div class="ai-chips"><em style="--d:.3s">${x("kw1")}</em><em style="--d:.9s">${x("kw2")}</em><em style="--d:1.5s">${x("kw3")}</em></div></div>`;
-    case "bars": return `<div class="art art-bars"><div class="bars-chart">${[55, 35, 75, 45, 90, 60].map((h, n) => `<span class="${n % 2 ? "exp" : ""}" style="--h:${h}%;--d:${n * 0.15}s"></span>`).join("")}</div><div class="bars-legend"><b>${x("net")}</b><span>+ 1,250</span></div></div>`;
-    case "receipt": return `<div class="art art-receipt"><div class="rc"><b>${x("invoice")}</b><i></i><i></i><i class="s"></i><i></i><div class="rc-total"><span>${x("total")}</span><b>86.40</b></div><span class="scan"></span><span class="rc-ok">✓</span></div></div>`;
-    case "stock": return `<div class="art art-stock">${[["item1", 82, ""], ["item2", 46, ""], ["item3", 12, "low"]].map(([n, w, c], k) => `<div class="stk ${c}" style="--d:${k * 0.2}s"><span>${x(n)}</span><div><i style="--w:${w}%"></i></div>${c ? `<em>${x("low")}</em>` : ""}</div>`).join("")}</div>`;
-    case "team": return `<div class="art art-team">${["👩‍💼", "👨‍💼", "🧑‍💻", "👩‍🔧", "👨‍🏭"].map((c, n) => `<span style="--d:${n * 0.18}s">${c}<i></i></span>`).join("")}<div class="team-note">✓ ${x("present")} 5/5</div></div>`;
-    case "payslip": return `<div class="art art-pay"><div class="pay"><b>${x("payslip")}</b><div class="pay-row"><span></span><span></span></div><div class="pay-row"><span></span><span></span></div><div class="pay-row m"><span></span><span></span></div><div class="pay-net"><span>${x("netpay")}</span><b>1,840</b></div></div></div>`;
-    default: return `<div class="art art-cal"><div class="cal-grid">${Array.from({ length: 28 }, (_, n) => `<span class="${[9, 10, 11, 17].includes(n) ? "lv" : [3, 4].includes(n) ? "off" : ""}" style="--d:${n * 0.03}s"></span>`).join("")}</div><div class="cal-note">🏖️ ${x("leave")}</div></div>`;
+    case "chat": return photo("responder_night", chip("tl", x("chat1")) + chip("br pri", x("chat2")));
+    case "orbit": return photo("responder_devices");
+    case "ai": return photo("responder_owner", `<div class="ph-row">${chip("", x("kw1"))}${chip("", x("kw2"))}${chip("", x("kw3"))}</div>`);
+    case "bars": return photo("accounting_exec", chip("tl good", x("net") + " + 1,250"));
+    case "receipt": return photo("accounting_scan", chip("tl", x("invoice") + " 86.40") + '<span class="ph-scan"></span>');
+    case "stock": return photo("accounting_stock", chip("tl low", x("item3") + " · " + x("low")));
+    case "team": return photo("hr_team", chip("tl good", "✓ " + x("present") + " 5/5"));
+    case "payslip": return photo("hr_payroll", chip("tl good", x("netpay") + " 1,840"));
+    default: return photo("hr_leave", chip("tl good", x("leave") + " ✓"));
   }
 }
 /** A site's home page: the moving slides, a few figures, what it offers, how it works, common questions, and the button again. */

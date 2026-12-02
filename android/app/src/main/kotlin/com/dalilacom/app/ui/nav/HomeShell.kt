@@ -372,7 +372,7 @@ private fun DealsIntro(onDismiss: () -> Unit, onNever: () -> Unit) {
                 modifier = Modifier.padding(28.dp).fillMaxWidth().clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { },
             ) {
                 Column(Modifier.padding(horizontal = 22.dp, vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("🎁", style = MaterialTheme.typography.displaySmall)
+                    com.dalilacom.app.ui.common.SymbolIcon("🎁", 28.dp, tint = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.height(6.dp))
                     // the texts come from the language chosen in the app (a dialog is a window of its own and may not carry it)
                     Text(com.dalilacom.app.ui.i18n.AppStrings.get(R.string.deals_intro_title), style = MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)

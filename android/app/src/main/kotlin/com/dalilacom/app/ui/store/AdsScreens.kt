@@ -383,7 +383,7 @@ fun MyAdsScreen(container: AppContainer, onBack: () -> Unit, onBook: () -> Unit)
     Column(Modifier.fillMaxSize()) {
         AppTextButton(onClick = onBack, modifier = Modifier.padding(start = 8.dp, top = 8.dp)) { Text("‹  " + stringResource(R.string.store_back)) }
         Text(stringResource(R.string.profile_my_ads), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 16.dp))
-        AppButton(onClick = onBook, shape = RoundedCornerShape(4.dp), modifier = Modifier.padding(16.dp).fillMaxWidth()) { Text("📢  " + stringResource(R.string.ads_book_cta)) }
+        AppButton(onClick = onBook, shape = RoundedCornerShape(4.dp), modifier = Modifier.padding(16.dp).fillMaxWidth()) { Text(stringResource(R.string.ads_book_cta)) }
         if (ui.loading) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }; return@Column }
         ui.message?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp)) }
         ui.pictureFor?.let { (kind, _) ->
@@ -408,7 +408,7 @@ fun MyAdsScreen(container: AppContainer, onBack: () -> Unit, onBook: () -> Unit)
                         }
                         Text(b.requestedStart.take(10) + " · ${b.credits} · ${b.phone}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         b.rejectionReason?.let { Text(it, fontSize = 12.sp) }
-                        if (b.status == "PENDING" || b.status == "CONTACTED") AppOutlinedButton(onClick = { vm.askPicture("banner", b.id) }, shape = RoundedCornerShape(4.dp)) { Text("🖼️  " + stringResource(if (b.hasImage) R.string.ads_img_change else R.string.ads_img_add)) }
+                        if (b.status == "PENDING" || b.status == "CONTACTED") AppOutlinedButton(onClick = { vm.askPicture("banner", b.id) }, shape = RoundedCornerShape(4.dp)) { Text(stringResource(if (b.hasImage) R.string.ads_img_change else R.string.ads_img_add)) }
                         if (b.hasImage) Text("✓ " + stringResource(R.string.ads_img_sent), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (b.status == "PENDING") AppOutlinedButton(onClick = { vm.cancelBanner(b.id) }, shape = RoundedCornerShape(4.dp)) { Text(stringResource(R.string.ads_cancel)) }
                     }
@@ -426,9 +426,9 @@ fun MyAdsScreen(container: AppContainer, onBack: () -> Unit, onBook: () -> Unit)
                             Text(adStateLabel(ad.state), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (ad.state == "LIVE") androidx.compose.ui.graphics.Color(0xFF1E8A3A) else MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Text(stringResource(R.string.ads_days_n, ad.days) + " · " + ad.startsAt.take(10) + " → " + ad.endsAt.take(10) + " · ${ad.credits}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text("👁 ${ad.impressions}   👆 ${ad.clicks}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("${ad.impressions}   👆 ${ad.clicks}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         ad.rejectionReason?.let { Text(it, fontSize = 12.sp) }
-                        if (ad.state == "PENDING") AppOutlinedButton(onClick = { vm.askPicture("space", ad.id) }, shape = RoundedCornerShape(4.dp)) { Text("🖼️  " + stringResource(if (ad.hasImage) R.string.ads_img_change else R.string.ads_img_add)) }
+                        if (ad.state == "PENDING") AppOutlinedButton(onClick = { vm.askPicture("space", ad.id) }, shape = RoundedCornerShape(4.dp)) { Text(stringResource(if (ad.hasImage) R.string.ads_img_change else R.string.ads_img_add)) }
                         if (ad.hasImage) Text("✓ " + stringResource(R.string.ads_img_sent), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (ad.state == "PENDING") AppOutlinedButton(onClick = { vm.cancel(ad.id) }, shape = RoundedCornerShape(4.dp)) { Text(stringResource(R.string.ads_cancel)) }
                     }

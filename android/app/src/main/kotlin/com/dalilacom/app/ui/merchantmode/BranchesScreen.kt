@@ -101,7 +101,7 @@ fun BranchesScreen(container: AppContainer, onBack: () -> Unit) {
             branches.forEach { b ->
                 Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                     Column(Modifier.padding(12.dp)) {
-                        Text("🏬 ${b.name}", style = MaterialTheme.typography.titleMedium)
+                        Text("${b.name}", style = MaterialTheme.typography.titleMedium)
                         val sub = listOfNotNull(b.city, b.address, b.phone).filter { it.isNotBlank() }.joinToString(" • ")
                         if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Row {

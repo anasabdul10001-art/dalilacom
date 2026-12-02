@@ -114,7 +114,7 @@ fun DealsScreen(container: AppContainer, onMap: () -> Unit, onMerchant: (String)
                         Text(AppStrings.get(R.string.deals_hero_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                         Text(AppStrings.get(R.string.deals_hero_sub), style = MaterialTheme.typography.bodyMedium)
                     }
-                    Text("🎁", style = MaterialTheme.typography.headlineLarge)
+                    com.dalilacom.app.ui.common.SymbolIcon("🎁", 28.dp, tint = MaterialTheme.colorScheme.primary)
                 }
             }
         }
@@ -160,14 +160,14 @@ fun DealsScreen(container: AppContainer, onMap: () -> Unit, onMerchant: (String)
                     Box(Modifier.size(64.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.secondaryContainer), contentAlignment = Alignment.Center) {
                         val image = row.product?.imageUrl ?: row.merchant.avatarUrl
                         if (!image.isNullOrBlank()) AsyncImage(model = if (image.startsWith("/")) absoluteUrl(image) else image, contentDescription = row.title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                        else Text(if (row.product == null) "🏪" else "🛍️", style = MaterialTheme.typography.headlineSmall)
+                        else com.dalilacom.app.ui.common.SymbolIcon(if (row.product == null) "🏪" else "🛍️", 28.dp, tint = MaterialTheme.colorScheme.primary)
                     }
                     Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                         Text(row.merchant.businessName, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                         Text(row.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Text(row.subtitle, style = MaterialTheme.typography.bodySmall, maxLines = 2)
                         row.product?.let { StorePrice(it) }
-                        Text(row.distance?.let { "📍 ${AppStrings.get(R.string.unit_km, it)}" } ?: row.merchant.address.orEmpty(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(row.distance?.let { "${AppStrings.get(R.string.unit_km, it)}" } ?: row.merchant.address.orEmpty(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.primary) { Text("-${row.percent}%", Modifier.padding(horizontal = 9.dp, vertical = 7.dp), color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold) }
                 }

@@ -88,7 +88,7 @@ fun OrderDetailScreen(container: AppContainer, orderId: String, onBack: () -> Un
                 com.dalilacom.app.ui.common.OrderDeliveryInfo(order)
                 order.shippingName?.let { name ->
                     Row(modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("🚚 $name")
+                        Text("$name")
                         Text(if (order.shippingCents > 0) formatCents(order.shippingCents) else stringResource(R.string.ship_free))
                     }
                 }
@@ -126,11 +126,11 @@ fun OrderDetailScreen(container: AppContainer, orderId: String, onBack: () -> Un
                     Spacer(Modifier.height(16.dp))
                     Text(stringResource(R.string.rv_rate_title), style = MaterialTheme.typography.titleMedium)
                     AppOutlinedButton(onClick = { viewModel.openReview("shop", order.merchant.id, order.merchant.businessName) }, modifier = Modifier.fillMaxWidth()) {
-                        Text("🏪  " + stringResource(R.string.rv_rate_shop) + if (rated.shop) " ✓" else "")
+                        Text(stringResource(R.string.rv_rate_shop) + if (rated.shop) " ✓" else "")
                     }
                     order.items.forEach { item ->
                         AppOutlinedButton(onClick = { viewModel.openReview("product", item.productId, item.productName) }, modifier = Modifier.fillMaxWidth()) {
-                            Text("📦  ${item.productName}" + if (item.productId in rated.products) " ✓" else "", maxLines = 1)
+                            Text("${item.productName}" + if (item.productId in rated.products) " ✓" else "", maxLines = 1)
                         }
                     }
                 }
@@ -141,7 +141,7 @@ fun OrderDetailScreen(container: AppContainer, orderId: String, onBack: () -> Un
                     val cr = order.customerRating
                     Text(if (cr != null && cr.ratingCount > 0) "${com.dalilacom.app.ui.common.starsText(cr.rating)}  ${"%.1f".format(java.util.Locale.US, cr.rating)} (${cr.ratingCount})" else stringResource(R.string.rv_customer_none), style = MaterialTheme.typography.bodySmall)
                     AppOutlinedButton(onClick = { viewModel.openReview("customer", customer.id, customer.fullName) }, modifier = Modifier.fillMaxWidth()) {
-                        Text("⭐  " + stringResource(if (order.ratedCustomer) R.string.rv_edit else R.string.rv_rate_customer))
+                        Text(stringResource(if (order.ratedCustomer) R.string.rv_edit else R.string.rv_rate_customer))
                     }
                 }
 

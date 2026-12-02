@@ -26,7 +26,7 @@ fun PaymentLine(order: OrderDto) {
         "MTN" -> AppStrings.get(R.string.fit_auto_d79941c7)
         else -> stringResource(R.string.pay_cod)
     }
-    Text("💳 $method · " + stringResource(status), style = MaterialTheme.typography.bodySmall)
+    Text("$method · " + stringResource(status), style = MaterialTheme.typography.bodySmall)
 }
 
 /** The shop's button once the order is on its way: the cash was handed over. */
@@ -34,5 +34,5 @@ fun PaymentLine(order: OrderDto) {
 fun ConfirmCashButton(order: OrderDto, onConfirm: () -> Unit) {
     val payment = order.payment ?: return
     if (payment.method != "COD" || payment.status != "PENDING" || order.status !in listOf("SHIPPED", "DELIVERED")) return
-    AppOutlinedButton(onClick = onConfirm) { Text("💵 " + stringResource(R.string.pay_confirm_cash)) }
+    AppOutlinedButton(onClick = onConfirm) { Text(stringResource(R.string.pay_confirm_cash)) }
 }

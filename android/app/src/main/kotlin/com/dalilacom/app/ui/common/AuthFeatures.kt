@@ -30,7 +30,7 @@ fun AuthFeatures(modifier: Modifier = Modifier) {
             Text(stringResource(R.string.auth_feat_title), style = MaterialTheme.typography.titleSmall)
             rows.forEach { (icon, title, sub) ->
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
-                    Text(stringResource(icon), fontSize = 22.sp)
+                    SymbolIcon(stringResource(icon), 24.dp, tint = MaterialTheme.colorScheme.primary)
                     Column {
                         Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
                         Text(stringResource(sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -202,7 +202,7 @@
     <string name="responder_media_switch" formatted="false">Разрешить ИИ смотреть фото и слушать голосовые сообщения</string>
     <string name="responder_media_help" formatted="false">Когда клиент присылает в личные сообщения фото или голосовое сообщение, ИИ описывает фото или записывает голосовое сообщение текстом, а затем отвечает. Файл передаётся поставщику ИИ на момент чтения и не сохраняется; мы сохраняем только полученный текст, который вы видите в диалоге. Из вашей квоты списывается один ответ ИИ. Если прочитать не удалось, сообщение остаётся ждать вас.</string>
     <string name="responder_auto_story" formatted="false">Ответ тому, кто упомянул вас в своей истории в Instagram ({name} = имя клиента)</string>
-    <string name="responder_auto_story_help" formatted="false">Отправляется один раз на каждое упоминание и не требует вашего ответа. Оставьте пустым, чтобы отключить. То, что пишут в ответ на вашу историю, появляется в диалоге с пометкой ↩️.</string>
+    <string name="responder_auto_story_help" formatted="false">Отправляется один раз на каждое упоминание и не требует вашего ответа. Оставьте пустым, чтобы отключить. То, что пишут в ответ на вашу историю, появляется в диалоге с пометкой ↩.</string>
     <string name="responder_reason_story" formatted="false">Упомянул вас в истории</string>
     <string name="responder_free_title" formatted="false">Вы на ограниченном бесплатном тарифе</string>
     <string name="responder_free_replies">Автоответов в месяц: %1$d</string>

@@ -8,7 +8,7 @@
     <string name="s_02cdc94a" formatted="false">Connect Instagram</string>
     <string name="s_04230bfd" formatted="false">Business description</string>
     <string name="s_04c5e56f" formatted="false">Set your shop\'s location on the map</string>
-    <string name="s_064be38d" formatted="false">📄 Export receipt (PDF)</string>
+    <string name="s_064be38d" formatted="false">Export receipt (PDF)</string>
     <string name="s_06a4e0cc" formatted="false">Couldn\'t load the wallet</string>
     <string name="s_073f5f4b" formatted="false">Phone (optional)</string>
     <string name="s_0a2bc37f" formatted="false">Top-up request received — waiting for admin confirmation</string>
@@ -70,7 +70,7 @@
     <string name="s_47352f90" formatted="false">Add your first product</string>
     <string name="s_47428e01" formatted="false">Write your reply</string>
     <string name="s_48e7fe4b" formatted="false">Enter the membership number and the 6-digit code</string>
-    <string name="s_4a3ccec5" formatted="false">🕒 Opening hours</string>
+    <string name="s_4a3ccec5" formatted="false">Opening hours</string>
     <string name="s_4b028e52" formatted="false">Waiting for your reply</string>
     <string name="s_4b860f78" formatted="false">Password (at least 8 characters)</string>
     <string name="s_4d977cf7" formatted="false">Transaction ID (txid)</string>
@@ -124,7 +124,7 @@
     <string name="s_7ef9f7a4" formatted="false">Added to the cart ✓</string>
     <string name="s_7f9255f4" formatted="false">Add rule</string>
     <string name="s_7feb59f4" formatted="false">Dalilacom</string>
-    <string name="s_8008e7e0" formatted="false">📍 Shop details &amp; location</string>
+    <string name="s_8008e7e0" formatted="false">Shop details &amp; location</string>
     <string name="s_8522fb76" formatted="false">Membership number</string>
     <string name="s_8562adb5" formatted="false">Couldn\'t sign in</string>
     <string name="s_860f094a" formatted="false">Couldn\'t place the order</string>
@@ -132,7 +132,7 @@
     <string name="s_8970aed0" formatted="false">The scanned code isn\'t valid</string>
     <string name="s_89a4c18a" formatted="false">Active</string>
     <string name="s_8a3cd750" formatted="false">Start preparing</string>
-    <string name="s_8a942763" formatted="false">📷 Add a photo</string>
+    <string name="s_8a942763" formatted="false">Add a photo</string>
     <string name="s_8aed060f" formatted="false">Pending</string>
     <string name="s_8bf6ddd2" formatted="false">Subscribe</string>
     <string name="s_8c6117b6" formatted="false">Sign in</string>
@@ -203,7 +203,7 @@
     <string name="s_bdb567d9" formatted="false">Couldn\'t cancel the order</string>
     <string name="s_beb6f577" formatted="false">The code is invalid or expired</string>
     <string name="s_c03965c6" formatted="false">Use this for a shop, clinic, office or any place people should find on the map. Choose its type and add its address. Opening an online shop is a separate option.</string>
-    <string name="s_c2cbfa91" formatted="false">📄 Export invoice (PDF)</string>
+    <string name="s_c2cbfa91" formatted="false">Export invoice (PDF)</string>
     <string name="s_c31663d5" formatted="false">My wallet</string>
     <string name="s_c33c7465" formatted="false">You have no rules yet</string>
     <string name="s_c4973dca" formatted="false">Couldn\'t add the discount</string>
@@ -268,15 +268,15 @@
     <string name="s_ef8d4234" formatted="false">✅ Photo saved</string>
     <string name="s_f008af11" formatted="false">Coming soon</string>
     <string name="s_f1b27ce2" formatted="false">Turn on at least one day first</string>
-    <string name="s_f353c2e2" formatted="false">Scan the code 📷</string>
+    <string name="s_f353c2e2" formatted="false">Scan the code</string>
     <string name="s_f542f592" formatted="false">Complaints are never answered automatically — they show up here for you to reply.</string>
     <string name="s_f5f6d8c4" formatted="false">Couldn\'t connect the channel</string>
     <string name="s_f6b288e4" formatted="false">Dalilacom member discount</string>
     <string name="s_f79140d3" formatted="false">Shipped</string>
     <string name="s_f835f24d" formatted="false">Enter the shop name</string>
     <string name="s_f85fd2a4" formatted="false">Top up wallet</string>
-    <string name="s_f90416a9" formatted="false">📷 Change photo</string>
-    <string name="s_f90ad780" formatted="false">You haven\'t saved any place yet — tap ♡ on any shop on the map.</string>
+    <string name="s_f90416a9" formatted="false">Change photo</string>
+    <string name="s_f90ad780" formatted="false">You haven\'t saved any place yet — tap on any shop on the map.</string>
     <string name="s_f96a754e" formatted="false">Balance</string>
     <string name="s_faa866bc" formatted="false">Fallback reply if the AI isn\'t available (optional)</string>
     <string name="s_fd85c447" formatted="false">Activated</string>
@@ -288,10 +288,10 @@
     <string name="fit_auto_31d9b741" formatted="false">Syriatel Cash</string>
     <string name="fit_auto_d79941c7" formatted="false">MTN Cash</string>
     <string name="fit_auto_098683e9" formatted="false">Sham Cash</string>
-    <string name="fit_auto_13595e7a" formatted="false">💳 Available payment methods</string>
+    <string name="fit_auto_13595e7a" formatted="false">Available payment methods</string>
     <string name="fit_auto_5b0421bf" formatted="false">Payment is made directly to the coach outside the app.</string>
     <string name="fit_auto_7a73da43" formatted="false">Account holder: %1$s</string>
-    <string name="fit_auto_27503bf2" formatted="false">🎯 Monthly training packages</string>
+    <string name="fit_auto_27503bf2" formatted="false">Monthly training packages</string>
     <string name="fit_auto_4a0b14c3" formatted="false"> month · </string>
     <string name="fit_auto_8e0d8542" formatted="false">Your request to join was sent to the coach</string>
     <string name="fit_auto_aa2fb742" formatted="false">Couldn\'t send the request</string>
@@ -332,7 +332,7 @@
     <string name="fit_auto_ed87a68b" formatted="false">Nutrition plan</string>
     <string name="fit_auto_49215294" formatted="false">Starts: %1$s</string>
     <string name="fit_auto_bf43e2f7" formatted="false">Ends: %1$s</string>
-    <string name="fit_auto_6b100af3" formatted="false">📄 Save plan as PDF</string>
+    <string name="fit_auto_6b100af3" formatted="false">Save plan as PDF</string>
     <string name="fit_auto_4eb10593" formatted="false">Edit plan</string>
     <string name="fit_auto_df38da5b" formatted="false"> kg · </string>
     <string name="fit_auto_943bdb85" formatted="false">Weight in kilograms</string>
@@ -355,8 +355,8 @@
     <string name="fit_auto_817bd7c2" formatted="false">Up to 12 photos</string>
     <string name="fit_auto_77aa4468" formatted="false">Certificates and achievements</string>
     <string name="fit_auto_712ba737" formatted="false">Visitors can see these photos. Dalilacom has not verified the certificates.</string>
-    <string name="fit_auto_1b963ebd" formatted="false">📷 Add a certificate or achievement photo</string>
-    <string name="fit_auto_4b431162" formatted="false">📜 Photo number </string>
+    <string name="fit_auto_1b963ebd" formatted="false">Add a certificate or achievement photo</string>
+    <string name="fit_auto_4b431162" formatted="false">Photo number</string>
     <string name="fit_auto_3b9854e1" formatted="false">Delete</string>
     <string name="fit_auto_1a8b3258" formatted="false">Payment methods and receiving fees</string>
     <string name="fit_auto_6cbcb21f" formatted="false">Add your payment details so trainees can pay you. Visitors will see them on your coach page; payment happens outside the app.</string>
@@ -371,8 +371,8 @@
     <string name="fit_auto_ae92351c" formatted="false">Duration in months</string>
     <string name="fit_auto_fa59c355" formatted="false">Price</string>
     <string name="fit_auto_72908aa4" formatted="false">Add package</string>
-    <string name="fit_auto_c2ed8d0d" formatted="false">📋  Trainee plans</string>
-    <string name="fit_auto_d141a0e3" formatted="false">🏋️  My fitness and nutrition plans</string>
+    <string name="fit_auto_c2ed8d0d" formatted="false">Trainee plans</string>
+    <string name="fit_auto_d141a0e3" formatted="false">My fitness and nutrition plans</string>
     <string name="fit_auto_b6b55b3a" formatted="false">Package name</string>
     <string name="s_89f995b3" formatted="false">We couldn\'t reach the service</string>
     <string name="s_f03c2218" formatted="false">Could not start the online payment</string>
@@ -384,7 +384,7 @@
     <string name="s_9338c391" formatted="false">Could not confirm the transfer</string>
     <string name="s_9179029e" formatted="false">Could not save the payment methods</string>
     <string name="s_7b9c60b6" formatted="false">Saved</string>
-    <string name="s_11bc7d18">💳 Payment method · %1$s</string>
+    <string name="s_11bc7d18">Payment method · %1$s</string>
     <string name="s_20f44d7f" formatted="false">Bank Al Sham</string>
     <string name="s_66c40d1d" formatted="false">After the transfer, send the transaction number from the order page. The store owner confirms receipt after checking their account.</string>
     <string name="s_cc3ae185">%1$s products each month · %2$s</string>
@@ -482,7 +482,7 @@
     <string name="sec_resp_s2" formatted="false">Write your rules or turn on AI</string>
     <string name="sec_resp_s3" formatted="false">Let it run and follow the inbox</string>
     <string name="tab_hr" formatted="false">HR</string>
-    <string name="profile_my_cart" formatted="false">🛒 My cart</string>
+    <string name="profile_my_cart" formatted="false">My cart</string>
     <string name="sec_hr_open" formatted="false">Open HR</string>
     <string name="sec_hr_kicker" formatted="false">Human resources (HR)</string>
     <string name="sec_hr_title" formatted="false">Manage your staff in one place</string>
@@ -572,7 +572,7 @@
     <string name="site_accounting_tab_invoices" formatted="false">Invoices</string>
     <string name="site_accounting_tab_stock" formatted="false">Stock</string>
     <string name="site_art_chat1" formatted="false">How much is this product?</string>
-    <string name="site_art_chat2" formatted="false">It is $25 and delivery is free 🚚</string>
+    <string name="site_art_chat2" formatted="false">It is $25 and delivery is free</string>
     <string name="site_art_chat3" formatted="false">Where are you located?</string>
     <string name="site_art_chat4" formatted="false">In Damascus, open 9 to 9 ✅</string>
     <string name="site_art_kw1" formatted="false">Prices</string>
@@ -620,11 +620,11 @@
     <string name="site_accounting_slide2_d" formatted="false">AI reads the amount and the supplier, and you review and confirm in one tap.</string>
     <string name="site_accounting_slide3_t" formatted="false">Your stock under control</string>
     <string name="site_accounting_slide3_d" formatted="false">Follow quantities, search by barcode and notice any product that is running low.</string>
-    <string name="site_accounting_st1_n" formatted="false">📊</string>
+    <string name="site_accounting_st1_n" formatted="false"></string>
     <string name="site_accounting_st1_l" formatted="false">Your net profit, live</string>
-    <string name="site_accounting_st2_n" formatted="false">🧾</string>
+    <string name="site_accounting_st2_n" formatted="false"></string>
     <string name="site_accounting_st2_l" formatted="false">Invoices from a photo</string>
-    <string name="site_accounting_st3_n" formatted="false">📦</string>
+    <string name="site_accounting_st3_n" formatted="false"></string>
     <string name="site_accounting_st3_l" formatted="false">Stock by barcode</string>
     <string name="site_accounting_s1_d" formatted="false">Start with a trial or a plan and the accounting dashboard opens.</string>
     <string name="site_accounting_s2_d" formatted="false">Record your entries and add your products, or photograph invoices.</string>
@@ -643,11 +643,11 @@
     <string name="site_hr_slide2_d" formatted="false">Monthly payslips, with absences and advance installments deducted automatically.</string>
     <string name="site_hr_slide3_t" formatted="false">Leave and advances without paper</string>
     <string name="site_hr_slide3_d" formatted="false">Requests and approvals in a chain (manager then HR), with the balance worked out for you.</string>
-    <string name="site_hr_st1_n" formatted="false">🕒</string>
+    <string name="site_hr_st1_n" formatted="false"></string>
     <string name="site_hr_st1_l" formatted="false">Staff clock in from their phones</string>
-    <string name="site_hr_st2_n" formatted="false">💵</string>
+    <string name="site_hr_st2_n" formatted="false"></string>
     <string name="site_hr_st2_l" formatted="false">Pay is worked out for you each month</string>
-    <string name="site_hr_st3_n" formatted="false">🔒</string>
+    <string name="site_hr_st3_n" formatted="false"></string>
     <string name="site_hr_st3_l" formatted="false">Each company\'s data is kept apart and protected</string>
     <string name="site_hr_s1_d" formatted="false">Register your company and choose its currency.</string>
     <string name="site_hr_s2_d" formatted="false">Add your departments and employees and set their permissions.</string>

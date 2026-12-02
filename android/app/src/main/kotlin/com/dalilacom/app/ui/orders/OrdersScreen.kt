@@ -52,7 +52,7 @@ fun OrdersScreen(factory: ViewModelFactory, onOrderClick: (String) -> Unit, won:
             Card(modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).clickable { onOpenProduct(w.product.id) }) {
                 Column(Modifier.padding(16.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("🎉 " + w.product.name, style = MaterialTheme.typography.titleMedium)
+                        Text(w.product.name, style = MaterialTheme.typography.titleMedium)
                         Text(formatCents(w.currentBidCents), style = MaterialTheme.typography.bodyMedium)
                     }
                     Text(androidx.compose.ui.res.stringResource(R.string.auc_won_list), style = MaterialTheme.typography.bodySmall)

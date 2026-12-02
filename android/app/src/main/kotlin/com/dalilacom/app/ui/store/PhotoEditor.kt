@@ -127,7 +127,7 @@ fun PhotoEditDialog(editor: PhotoEditor, onOpenPlans: () -> Unit = {}) {
                     }
                 }
                 if (q != null) Text(
-                    "✨ " + when {
+                    when {
                         (q.subscription?.left ?: 0) > 0 -> stringResource(R.string.ai_sub_left, q.subscription!!.left, q.subscription.uses, q.subscription.endDate.take(10))
                         q.freeLeft > 0 -> stringResource(R.string.ai_free_left, q.freeLeft, q.freePerMonth)
                         q.creditsPerUse > 0 -> stringResource(R.string.ai_paid_per, q.creditsPerUse, q.balance)
@@ -137,10 +137,10 @@ fun PhotoEditDialog(editor: PhotoEditor, onOpenPlans: () -> Unit = {}) {
                 )
                 if (aiOff) Text(stringResource(R.string.ai_unavailable), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 s.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-                AppOutlinedButton(onClick = { editor.run("clean") }, enabled = !s.busy, modifier = Modifier.fillMaxWidth()) { Text("🧼  " + stringResource(R.string.ai_clean)) }
-                AppOutlinedButton(onClick = { editor.run("white_bg") }, enabled = !s.busy && !aiOff, modifier = Modifier.fillMaxWidth()) { Text("✂️  " + stringResource(R.string.ai_white_bg)) }
-                AppOutlinedButton(onClick = { editor.run("studio") }, enabled = !s.busy && !aiOff, modifier = Modifier.fillMaxWidth()) { Text("💡  " + stringResource(R.string.ai_studio)) }
-                Text("🎨  " + stringResource(R.string.ai_recolor), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                AppOutlinedButton(onClick = { editor.run("clean") }, enabled = !s.busy, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.ai_clean)) }
+                AppOutlinedButton(onClick = { editor.run("white_bg") }, enabled = !s.busy && !aiOff, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.ai_white_bg)) }
+                AppOutlinedButton(onClick = { editor.run("studio") }, enabled = !s.busy && !aiOff, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.ai_studio)) }
+                Text(stringResource(R.string.ai_recolor), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     COLORS.forEach { (name, argb) ->
                         Surface(
@@ -149,7 +149,7 @@ fun PhotoEditDialog(editor: PhotoEditor, onOpenPlans: () -> Unit = {}) {
                         ) {}
                     }
                 }
-                AppTextButton(onClick = { editor.close(); onOpenPlans() }, modifier = Modifier.fillMaxWidth()) { Text("📦  " + stringResource(R.string.ai_plans_title)) }
+                AppTextButton(onClick = { editor.close(); onOpenPlans() }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.ai_plans_title)) }
                 if (canUndo) AppOutlinedButton(onClick = { editor.undo() }, enabled = !s.busy, modifier = Modifier.fillMaxWidth()) { Text("↩️  " + stringResource(R.string.ai_undo)) }
             }
         },

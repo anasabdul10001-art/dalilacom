@@ -51,12 +51,12 @@
     <string name="location_show_results">Show nearby places</string>
     <string name="login_pill">Sign in</string>
     <string name="filter_all">All</string>
-    <string name="filter_open_now">🕒 Open now</string>
-    <string name="filter_discounts">🏷️ Has discount</string>
-    <string name="filter_sections">☰ Categories</string>
+    <string name="filter_open_now">Open now</string>
+    <string name="filter_discounts">Has discount</string>
+    <string name="filter_sections">Categories</string>
     <string name="radius_any">Any distance</string>
     <string name="radius_km">%1$d km</string>
-    <string name="area_search">🔍 Search this area</string>
+    <string name="area_search">Search this area</string>
     <string name="area_clear">✕ Clear area</string>
     <string name="fab_my_location">My location</string>
     <string name="fab_language">Language</string>
@@ -126,7 +126,7 @@
     <string name="dur_hm">%1$d h %2$d min</string>
 
     <string name="profile_title">My account</string>
-    <string name="profile_edit">✏️ Edit my profile</string>
+    <string name="profile_edit">Edit my profile</string>
     <string name="profile_merchant_mode">Manage my shop</string>
     <string name="profile_register_merchant">Add your business to the map</string>
     <string name="profile_start_selling_sub">The online shop is separate. Add products and choose a plan.</string>
@@ -163,11 +163,11 @@
     <string name="merchant_store_registration_pending">Your shop request is under review.</string>
     <string name="merchant_store_registration_approved">✅ Your shop account is ready. Choose a plan and add products.</string>
     <string name="merchant_map_registration_approved">✅ Your business was added to the map.</string>
-    <string name="profile_favorites">♥ Saved places</string>
+    <string name="profile_favorites">Saved places</string>
     <string name="profile_responder">Auto-responder</string>
     <string name="profile_wallet">My wallet</string>
     <string name="profile_logout">Sign out</string>
-    <string name="verify_title">✉️ Email not verified</string>
+    <string name="verify_title">Email not verified</string>
     <string name="verify_sub">Verify your email to protect your account and recover your password.</string>
     <string name="verify_resend">Resend verification link</string>
     <string name="verify_sent">We sent the verification link to your email ✅</string>
@@ -207,7 +207,7 @@
 
     <string name="push_channel_name">Dalilacom notifications</string>
     <string name="push_channel_description">Orders, discounts and membership expiry</string>
-    <string name="profile_notifications">🔔 Notifications</string>
+    <string name="profile_notifications">Notifications</string>
     <string name="notifications_title">Notifications</string>
     <string name="notifications_mark_all">Mark all as read</string>
     <string name="notifications_failed">Couldn\'t load notifications, try again shortly</string>
@@ -226,7 +226,7 @@
 
     <string name="pricing_title">Plans &amp; pricing</string>
     <string name="pricing_sub">Every Dalilacom service and its price — the price you see is the one for your country.</string>
-    <string name="pricing_link">💳 Plans &amp; pricing</string>
+    <string name="pricing_link">Plans &amp; pricing</string>
     <string name="service_membership">Customer membership (discount card)</string>
     <string name="service_merchant">Business plans</string>
     <string name="service_responder_customer">Auto-responder — customers</string>
@@ -244,13 +244,13 @@
     <string name="pricing_subscribe">Subscribe</string>
     <string name="pricing_empty">No plans available right now</string>
     <string name="pricing_subscribed">Subscribed ✅</string>
-    <string name="intro_card_title">Welcome to the Dalilacom card 👋</string>
+    <string name="intro_card_title">Welcome to the Dalilacom card</string>
     <string name="intro_card_body">A digital card that gives you discounts at participating shops — just show your code to the business.</string>
     <string name="intro_trial">Try the service free for %1$d days. After that %2$s %3$s.</string>
     <string name="intro_no_trial">Subscription: %1$s %2$s.</string>
     <string name="intro_after_continue">You start using the service for free, and when the period ends you renew from the available plans.</string>
     <string name="intro_continue">Continue</string>
-    <string name="intro_responder_title">Welcome to the auto-responder 👋</string>
+    <string name="intro_responder_title">Welcome to the auto-responder</string>
     <string name="intro_responder_body">Smart replies to messages from your customers on your channels, even when you are busy.</string>
     <string name="responder_plans_title">Auto-responder plans</string>
     <string name="responder_no_active_plan">You don\'t have an active plan. Choose one below to start the auto-responder.</string>
@@ -299,11 +299,11 @@
     <string name="profile_delete_confirm">Delete permanently</string>
     <string name="profile_delete_cancel">Cancel</string>
     <string name="profile_delete_failed">Could not delete the account</string>
-    <string name="profile_account_settings">⚙️ Account settings</string>
+    <string name="profile_account_settings">Account settings</string>
     <string name="account_title">Account settings</string>
     <string name="account_email">Email</string>
     <string name="account_email_verified">✅ Verified</string>
-    <string name="account_email_unverified">⚠️ Not verified</string>
+    <string name="account_email_unverified">Not verified</string>
     <string name="account_email_soon">Changing the email will be available soon.</string>
     <string name="account_password">Password</string>
     <string name="account_pw_current">Current password</string>
@@ -334,7 +334,7 @@
     <string name="account_make_default">Make default</string>
     <string name="account_delete">Delete</string>
     <string name="account_deleted">Deleted ✅</string>
-    <string name="account_add_address">➕ Add an address</string>
+    <string name="account_add_address">Add an address</string>
     <string name="account_street">Street</string>
     <string name="account_building">Building number</string>
     <string name="account_postal">Postal code</string>
@@ -353,8 +353,8 @@
     <string name="review_place">A chosen place</string>
     <string name="fmt_review_radius">Within %1$s km of the shop</string>
     <string name="fmt_review_reach">Audience: %1$s — about %2$d people</string>
-    <string name="review_has_product">🛍️ A product is attached</string>
-    <string name="review_has_offer">🏷️ An offer is attached</string>
+    <string name="review_has_product">A product is attached</string>
+    <string name="review_has_offer">An offer is attached</string>
     <string name="review_ai_ok">Fine</string>
     <string name="review_ai_review">Needs your attention</string>
     <string name="review_ai_none">Not screened automatically</string>
@@ -479,14 +479,14 @@
     <string name="conn_delete_title">Delete this channel?</string>
     <string name="conn_delete_body">Its recorded conversations will be deleted and replies will stop.</string>
     <string name="open_post">Open the post</string>
-    <string name="fmt_posts_selected">📌 %1$d posts selected</string>
+    <string name="fmt_posts_selected">%1$d posts selected</string>
     <string name="fmt_keywords">Keywords: %1$s</string>
-    <string name="fmt_limited_posts">📌 limited to %1$d posts</string>
+    <string name="fmt_limited_posts">limited to %1$d posts</string>
     <string name="fmt_fixed_reply">Fixed reply: %1$s</string>
     <string name="fmt_reply">Reply: %1$s</string>
     <string name="fmt_transfer_to">Transfer to account: %1$s</string>
     <string name="list_separator">, </string>
-    <string name="profile_store">🛍️ Store</string>
+    <string name="profile_store">Store</string>
     <string name="store_add">Add to cart</string>
     <string name="store_added">Added</string>
     <string name="store_all">All</string>
@@ -582,7 +582,7 @@
     <string name="shop_all_products">All products</string>
     <string name="shop_best_in_shop">Best sellers in this shop</string>
     <string name="unit_km_short">km</string>
-    <string name="profile_my_ads">📢 My ads</string>
+    <string name="profile_my_ads">My ads</string>
     <string name="ads_tag">Ad</string>
     <string name="ads_here">Advertise here</string>
     <string name="ads_pitch">Have a shop? Show your product to thousands of shoppers here — from %1$d %2$s for %3$d day(s)</string>
@@ -627,7 +627,7 @@
     <string name="wiz_analyzing_sub">Preparing the name and description, just a moment</string>
     <string name="wiz_review_title">Check the details</string>
     <string name="wiz_review_sub">We prepared this from the photo. Fix anything that is wrong and set the price.</string>
-    <string name="wiz_no_ai">We could not recognise the photo automatically right now. Fill it in yourself — you can speak with the microphone 🎤</string>
+    <string name="wiz_no_ai">We could not recognise the photo automatically right now. Fill it in yourself — you can speak with the microphone</string>
     <string name="wiz_ai_miss">We could not write the details from this photo. Fill them in or try a clearer photo.</string>
     <string name="wiz_name">Product name</string>
     <string name="wiz_name_ph">For example: wireless headphones</string>
@@ -671,7 +671,7 @@
     <string name="rv_cancel">Cancel</string>
     <string name="rv_send">Send</string>
     <string name="rv_failed">Could not send the review</string>
-    <string name="rv_thanks">Thanks for your rating ⭐</string>
+    <string name="rv_thanks">Thanks for your rating</string>
     <string name="rv_need_account_follow">Sign in first to follow the shop</string>
     <string name="rv_rate_title">Rate your experience</string>
     <string name="rv_rate_shop">Rate the shop</string>
@@ -768,7 +768,7 @@
     <string name="disc_all_used">This customer has used all your available discounts.</string>
     <string name="scan_fab_desc">Scan member code</string>
     <string name="tab_deals">Deals</string>
-    <string name="deals_intro_title">Your card is free right now 🎁</string>
+    <string name="deals_intro_title">Your card is free right now</string>
     <string name="deals_intro_text">Use it and visit the shops with discounts around you. Every time you pay with your card you save money.</string>
     <string name="deals_ok">Show me the deals</string>
     <string name="deals_never">Do not show this message again</string>
@@ -779,7 +779,7 @@
     <string name="deals_locate">Find my location</string>
     <string name="disc_section_ph">Type the section name, for example: Sports shoes</string>
     <string name="disc_or_type">Or type the number here</string>
-    <string name="disc_pick_date">📅 Pick from the calendar</string>
+    <string name="disc_pick_date">Pick from the calendar</string>
     <string name="disc_times_left">%1$d left for you</string>
     <string name="disc_places_left">%1$d of %2$d places left</string>
     <string name="disc_places_left_short">%1$d places left</string>
@@ -1025,7 +1025,7 @@
     <string name="ads_ph1s">All the shops and offers of your city in one place</string>
     <string name="ads_ph2t">Your product here</string>
     <string name="ads_ph2s">Start your ad in a few simple steps</string>
-    <string name="ads_ph_cta">📢 Advertise now</string>
+    <string name="ads_ph_cta">Advertise now</string>
     <string name="ads_invite_t">The big banner space</string>
     <string name="ads_invite_s">Advertise with your picture and words at the top of the store</string>
     <string name="ads_pitch_generic">Advertise a product or a big banner on the store page and let people see it first</string>

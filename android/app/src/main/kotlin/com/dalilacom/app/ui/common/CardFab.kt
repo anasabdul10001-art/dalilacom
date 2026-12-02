@@ -112,8 +112,8 @@ fun BoxScope.FloatingButtons(
                     Icon(Icons.Filled.LocalOffer, contentDescription = stringResource(R.string.fab_discount))
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                    DropdownMenuItem(text = { Text("➕  " + stringResource(R.string.fab_add_discount)) }, onClick = { menuOpen = false; onAddDiscount() })
-                    DropdownMenuItem(text = { Text("🎟️  " + stringResource(R.string.fab_give_discount)) }, onClick = { menuOpen = false; onGiveDiscount() })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.fab_add_discount)) }, onClick = { menuOpen = false; onAddDiscount() })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.fab_give_discount)) }, onClick = { menuOpen = false; onGiveDiscount() })
                 }
             }
             if (tipVisible && !menuOpen && !tipsOff && tips.isNotEmpty()) {

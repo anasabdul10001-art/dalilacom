@@ -422,7 +422,7 @@ fun DiscoverScreen(
                     contentPadding = PaddingValues(horizontal = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    item { MapChip("🕌 " + stringResource(R.string.lm_chip), state.landmarksOn) { viewModel.toggleLandmarks() } }
+                    item { MapChip(stringResource(R.string.lm_chip), state.landmarksOn) { viewModel.toggleLandmarks() } }
                     item { MapChip(stringResource(R.string.filter_all), state.selectedCategoryId == null && (dealsMode || !state.discountsOnly) && !state.openNow) { viewModel.resetFilters(keepDiscounts = dealsMode) } }
                     item { MapChip(stringResource(R.string.filter_open_now), state.openNow) { viewModel.onOpenNowChange(!state.openNow) } }
                     if (!dealsMode) item { MapChip(stringResource(R.string.filter_discounts), state.discountsOnly) { viewModel.onDiscountsOnlyChange(!state.discountsOnly) } }
@@ -436,7 +436,7 @@ fun DiscoverScreen(
                 }
                 if (route == null && dealsMode && state.userLocation == null && state.searchCenter == null) {
                     Spacer(Modifier.height(8.dp))
-                    Row(Modifier.padding(horizontal = 12.dp)) { MapChip("📍 " + stringResource(R.string.deals_locate), false) { requestLocation() } }
+                    Row(Modifier.padding(horizontal = 12.dp)) { MapChip(stringResource(R.string.deals_locate), false) { requestLocation() } }
                 }
                 if (route == null && (state.userLocation != null || state.searchCenter != null)) {
                     Spacer(Modifier.height(8.dp))
@@ -642,7 +642,7 @@ private fun SearchPill(
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
             trailingIcon = {
                 Row {
-                    IconButton(onClick = onOpenLocation) { Text("📍", fontSize = 17.sp) }
+                    IconButton(onClick = onOpenLocation) { com.dalilacom.app.ui.common.SymbolIcon("📍", 28.dp, tint = MaterialTheme.colorScheme.primary) }
                     if (query.isNotEmpty()) IconButton(onClick = { onQueryChange("") }) { Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.search_clear)) }
                 }
             },
@@ -695,7 +695,7 @@ private fun SuggestionsPanel(
                     modifier = Modifier.fillMaxWidth().clickable(onClick = action).padding(horizontal = 14.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(icon)
+                    com.dalilacom.app.ui.common.SymbolIcon(icon, 20.dp, tint = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(10.dp))
                     Text(label, style = MaterialTheme.typography.bodyMedium)
                 }
@@ -832,7 +832,7 @@ private fun MerchantCard(
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(merchant.businessName, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    val subtitle = listOfNotNull(categoryName ?: merchant.category?.name, merchant.branchName?.let { "🏬 $it" }, merchant.address).joinToString(" • ")
+                    val subtitle = listOfNotNull(categoryName ?: merchant.category?.name, merchant.branchName?.let { "$it" }, merchant.address).joinToString(" • ")
                     if (subtitle.isNotBlank()) {
                         Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
@@ -865,7 +865,7 @@ private fun MerchantCard(
                         Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.primaryContainer) {
                             val clock = com.dalilacom.app.ui.common.countdownText(discount.endDate)
                             Text(
-                                "🏷️ ${discount.title} −${discount.percent}%" + (discount.peopleLeft?.let { " · " + stringResource(R.string.disc_places_left_short, it) } ?: "") + (clock?.let { " · ⏳ $it" } ?: ""),
+                                "${discount.title} −${discount.percent}%" + (discount.peopleLeft?.let { " · " + stringResource(R.string.disc_places_left_short, it) } ?: "") + (clock?.let { " · ⏳ $it" } ?: ""),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
@@ -933,7 +933,7 @@ private fun RouteOption(icon: String, label: String, data: RouteDto?, loading: B
         color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.08f) else MaterialTheme.colorScheme.surface,
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(icon, style = MaterialTheme.typography.titleLarge)
+            com.dalilacom.app.ui.common.SymbolIcon(icon, 24.dp, tint = MaterialTheme.colorScheme.primary)
             Text(label, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             if (data != null) {
                 Column(horizontalAlignment = Alignment.End) {
@@ -999,9 +999,9 @@ private fun NavBottomBar(nav: NavUi, onRecenter: () -> Unit, onVoice: () -> Unit
                 Text(stringResource(R.string.nav_eta, eta), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
                 Text("${formatDuration(nav.remainingSeconds)} · ${formatDistance(nav.remainingMeters)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (!nav.follow) MapChip("🎯", false, onRecenter)
+            if (!nav.follow) MapChip("◎", false, onRecenter)
             Spacer(Modifier.width(8.dp))
-            MapChip(if (nav.voice) "🔊" else "🔇", false, onVoice)
+            MapChip(if (nav.voice) "))" else "×", false, onVoice)
             Spacer(Modifier.width(8.dp))
             Surface(onClick = onEnd, shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.error, contentColor = Color.White) {
                 Text(stringResource(R.string.nav_end), fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
@@ -1079,7 +1079,7 @@ private fun BrowseOverlay(
                         modifier = Modifier.fillMaxWidth().heightIn(min = 104.dp),
                     ) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(node.icon ?: "📍", fontSize = androidx.compose.ui.unit.TextUnit(28f, androidx.compose.ui.unit.TextUnitType.Sp))
+                            com.dalilacom.app.ui.common.SymbolIcon(node.icon ?: "📍", 28.dp, tint = MaterialTheme.colorScheme.primary)
                             Text(node.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                             Text(
                                 (if (node.merchantCount > 0) stringResource(R.string.browse_count, node.merchantCount) else stringResource(R.string.browse_soon)) + if (hasChildren) " ›" else "",
@@ -1106,16 +1106,16 @@ private fun LandmarkDialog(place: com.dalilacom.app.data.network.LandmarkDto, on
                 val sector = when (place.sector) { "PUBLIC" -> " · " + stringResource(R.string.lm_public); "PRIVATE" -> " · " + stringResource(R.string.lm_private); else -> "" }
                 Text(place.kind.name + sector, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 place.description?.takeIf { it.isNotBlank() }?.let { Text(it) }
-                place.address?.takeIf { it.isNotBlank() }?.let { Text("📍 $it") }
-                if (place.claimable) AppTextButton(onClick = onClaim) { Text("🏥 " + stringResource(R.string.lm_claim_btn)) }
+                place.address?.takeIf { it.isNotBlank() }?.let { Text("$it") }
+                if (place.claimable) AppTextButton(onClick = onClaim) { Text(stringResource(R.string.lm_claim_btn)) }
                 place.phone?.takeIf { it.isNotBlank() }?.let { phone ->
-                    Text("📞 $phone", color = MaterialTheme.colorScheme.primary, modifier = Modifier.clickable {
+                    Text("$phone", color = MaterialTheme.colorScheme.primary, modifier = Modifier.clickable {
                         runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_DIAL, android.net.Uri.parse("tel:" + phone.filter { it.isDigit() || it == '+' }))) }
                     })
                 }
             }
         },
-        confirmButton = { AppTextButton(onClick = onDirections) { Text("🧭 " + stringResource(R.string.lm_directions)) } },
+        confirmButton = { AppTextButton(onClick = onDirections) { Text(stringResource(R.string.lm_directions)) } },
         dismissButton = { AppTextButton(onClick = onClose) { Text(stringResource(R.string.browse_close)) } },
     )
 }

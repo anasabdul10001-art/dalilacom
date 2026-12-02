@@ -98,7 +98,7 @@ fun ProductEditScreen(
             if (state.isNew) {
                 Text(stringResource(R.string.auc_sell), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(0 to stringResource(R.string.auc_fixed), 72 to "🔨 " + stringResource(R.string.auc_auction)).forEach { (hours, label) ->
+                    listOf(0 to stringResource(R.string.auc_fixed), 72 to stringResource(R.string.auc_auction)).forEach { (hours, label) ->
                         val on = (state.auctionHours > 0) == (hours > 0)
                         androidx.compose.material3.FilterChip(selected = on, onClick = { viewModel.onAuctionHours(if (hours == 0) 0 else if (state.auctionHours > 0) state.auctionHours else 72) }, label = { Text(label) })
                     }
@@ -151,7 +151,7 @@ fun ProductEditScreen(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
                 if (state.images.size < 6) {
-                    com.dalilacom.app.ui.common.AppOutlinedButton(onClick = picker.openGallery, enabled = !state.uploadingPhoto) { Text("🖼️  " + androidx.compose.ui.res.stringResource(R.string.wiz_pick_photo)) }
+                    com.dalilacom.app.ui.common.AppOutlinedButton(onClick = picker.openGallery, enabled = !state.uploadingPhoto) { Text(androidx.compose.ui.res.stringResource(R.string.wiz_pick_photo)) }
                 }
                 if (state.uploadingPhoto) CircularProgressIndicator(Modifier.size(24.dp))
             }

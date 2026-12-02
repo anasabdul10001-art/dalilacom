@@ -142,7 +142,7 @@ private fun MerchantOrderRow(order: OrderDto, onAdvance: (String, String?, Strin
             order.user?.let { Text(it.fullName, style = MaterialTheme.typography.bodySmall) }
             order.customerRating?.takeIf { it.ratingCount > 0 }?.let { Text("${com.dalilacom.app.ui.common.starsText(it.rating)}  ${"%.1f".format(java.util.Locale.US, it.rating)} (${it.ratingCount})", color = androidx.compose.ui.graphics.Color(0xFFF0A30A), style = MaterialTheme.typography.bodySmall) }
             if (order.status == "DELIVERED" && order.user != null) {
-                AppOutlinedButton(onClick = onRateCustomer) { Text("⭐  " + androidx.compose.ui.res.stringResource(if (order.ratedCustomer) R.string.rv_edit else R.string.rv_rate_customer)) }
+                AppOutlinedButton(onClick = onRateCustomer) { Text(androidx.compose.ui.res.stringResource(if (order.ratedCustomer) R.string.rv_edit else R.string.rv_rate_customer)) }
             }
             Text(formatCents(order.totalCents), style = MaterialTheme.typography.bodyMedium)
             com.dalilacom.app.ui.common.OrderDeliveryInfo(order)

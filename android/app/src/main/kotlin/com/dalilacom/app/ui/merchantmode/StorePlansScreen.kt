@@ -50,7 +50,7 @@ fun StorePlansScreen(container: AppContainer, onBack: () -> Unit, onOpenStore: (
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("🛍️ " + stringResource(R.string.sp_title), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(R.string.sp_title), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
             AppTextButton(onClick = onBack) { Text(stringResource(R.string.disc_back)) }
         }
         val d = data

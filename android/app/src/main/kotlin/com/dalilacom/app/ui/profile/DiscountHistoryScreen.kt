@@ -70,7 +70,7 @@ fun DiscountHistoryScreen(container: AppContainer, shop: Boolean, onBack: () -> 
             AppTextButton(onClick = onBack) { Text(AppStrings.get(R.string.back)) }
         }
         Text(
-            "🧾 " + stringResource(if (shop) R.string.dh_title_shop else R.string.dh_title_mine),
+            stringResource(if (shop) R.string.dh_title_shop else R.string.dh_title_mine),
             style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(horizontal = 20.dp),
         )
@@ -102,7 +102,7 @@ fun DiscountHistoryScreen(container: AppContainer, shop: Boolean, onBack: () -> 
                         AppOutlinedButton(
                             onClick = { scope.launch { DocumentPrinter.export(context, container.tokenStore, "/invoices/discount/" + x.transactionRef, AppStrings.get(R.string.s_153612e1)) } },
                             shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth(),
-                        ) { Text("📄 " + stringResource(R.string.dh_receipt)) }
+                        ) { Text(stringResource(R.string.dh_receipt)) }
                     }
                 }
             }

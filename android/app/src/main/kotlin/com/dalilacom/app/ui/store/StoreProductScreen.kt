@@ -263,7 +263,7 @@ fun StoreProductScreen(
                     StoreStars(product)
                     if (product.soldCount > 0) Text(stringResource(R.string.store_sold, product.soldCount), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
                     Box(Modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Color(0x14FA6338), RoundedCornerShape(6.dp)).padding(12.dp)) { StorePrice(product, big = true) }
-                    if (product.memberDiscountEnabled) Text("⭐ " + stringResource(R.string.store_member_price), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                    if (product.memberDiscountEnabled) Text(stringResource(R.string.store_member_price), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                     product.description?.let { Text(it, style = MaterialTheme.typography.bodyLarge, lineHeight = 24.sp) }
                     if (product.specs.isNotEmpty() || product.condition != null) {
                         Surface(shape = RoundedCornerShape(8.dp), border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
@@ -292,7 +292,7 @@ fun StoreProductScreen(
                     if (product.shipping.isNotEmpty()) {
                         Surface(shape = RoundedCornerShape(8.dp), border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
                             Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
-                                Text("🚚 " + stringResource(R.string.ship_title), fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.ship_title), fontWeight = FontWeight.Bold)
                                 product.shipping.forEach { m ->
                                     Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
                                         Text(m.name, Modifier.weight(1f))
@@ -315,7 +315,7 @@ fun StoreProductScreen(
                             Text("${ui.quantity}", modifier = Modifier.padding(horizontal = 18.dp), fontWeight = FontWeight.Bold)
                             AppOutlinedButton(onClick = { vm.change(1) }) { Text("+") }
                         }
-                        AppButton(onClick = { vm.add(false) }, enabled = !ui.adding, shape = RoundedCornerShape(4.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onSurface, contentColor = MaterialTheme.colorScheme.surface), modifier = Modifier.fillMaxWidth()) { Text("🛒  " + stringResource(R.string.store_add)) }
+                        AppButton(onClick = { vm.add(false) }, enabled = !ui.adding, shape = RoundedCornerShape(4.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onSurface, contentColor = MaterialTheme.colorScheme.surface), modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.store_add)) }
                         AppOutlinedButton(onClick = { vm.add(true) }, enabled = !ui.adding, shape = RoundedCornerShape(4.dp), modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.store_buy_now)) }
                         if (ui.added) Text(stringResource(R.string.store_added_to_cart) + " ✓", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                     }
@@ -353,15 +353,15 @@ private fun AuctionPanel(ui: StoreProductUi, product: StoreProductDto, vm: Store
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                AppButton(onClick = vm::bid, enabled = !ui.bidding, shape = RoundedCornerShape(4.dp), modifier = Modifier.fillMaxWidth()) { Text("🔨  " + stringResource(R.string.auc_bid_btn)) }
+                AppButton(onClick = vm::bid, enabled = !ui.bidding, shape = RoundedCornerShape(4.dp), modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.auc_bid_btn)) }
                 if (ui.placed) Text(stringResource(R.string.auc_placed) + " ✓", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                 Text(stringResource(R.string.auc_rule), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
             }
             a.youWon && a.status == "WON" && !ui.purchased -> {
-                Text("🎉 " + stringResource(R.string.auc_won), fontWeight = FontWeight.ExtraBold, color = androidx.compose.ui.graphics.Color(0xFF2E7D32))
+                Text(stringResource(R.string.auc_won), fontWeight = FontWeight.ExtraBold, color = androidx.compose.ui.graphics.Color(0xFF2E7D32))
                 a.claimDeadline?.let { d -> Text(stringResource(R.string.auc_won_sub, runCatching { java.time.Instant.parse(d).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString() }.getOrDefault("")), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp) }
                 if (product.shipping.isNotEmpty()) {
-                    Text("🚚 " + stringResource(R.string.auc_shipping), fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.auc_shipping), fontWeight = FontWeight.Bold)
                     product.shipping.forEach { m ->
                         Row(Modifier.fillMaxWidth().clickable { vm.pickShip(m.id) }, verticalAlignment = Alignment.CenterVertically) {
                             androidx.compose.material3.RadioButton(selected = ui.shipPick == m.id, onClick = { vm.pickShip(m.id) })
@@ -370,7 +370,7 @@ private fun AuctionPanel(ui: StoreProductUi, product: StoreProductDto, vm: Store
                         }
                     }
                 }
-                Text("💳 " + stringResource(R.string.auc_payment), fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.auc_payment), fontWeight = FontWeight.Bold)
                 val labels = mapOf("COD" to AppStrings.get(R.string.pay_cod), "BANK_ALSHAM" to AppStrings.get(R.string.s_20f44d7f), "SYRIATEL" to AppStrings.get(R.string.fit_auto_31d9b741), "MTN" to AppStrings.get(R.string.fit_auto_d79941c7))
                 a.paymentMethods.ifEmpty { listOf("COD") }.forEach { m ->
                     Row(Modifier.fillMaxWidth().clickable { vm.pickPay(m) }, verticalAlignment = Alignment.CenterVertically) {

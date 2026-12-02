@@ -82,7 +82,7 @@ fun CatalogScreen(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
             ) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("🏪  ${AppStrings.get(R.string.merchant_manage_tab)}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    Text("${AppStrings.get(R.string.merchant_manage_tab)}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                     Text(stringResource(R.string.merchant_manage_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
                     Text(stringResource(R.string.merchant_manage_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -96,7 +96,7 @@ fun CatalogScreen(
                         Text(stringResource(R.string.sp_closed_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Text(stringResource(R.string.sp_closed_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(10.dp))
-                        AppButton(onClick = onOpenStore, modifier = Modifier.fillMaxWidth()) { Text("🛍️  ${stringResource(R.string.sp_choose_btn)}") }
+                        AppButton(onClick = onOpenStore, modifier = Modifier.fillMaxWidth()) { Text("${stringResource(R.string.sp_choose_btn)}") }
                     }
                 }
             }
@@ -136,7 +136,7 @@ fun CatalogScreen(
             state.products.isEmpty() -> item {
                 Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("🛍️", style = MaterialTheme.typography.displaySmall)
+                        com.dalilacom.app.ui.common.SymbolIcon("🛍️", 28.dp, tint = MaterialTheme.colorScheme.primary)
                         Text(stringResource(R.string.merchant_manage_empty_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Text(stringResource(R.string.merchant_manage_empty_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -168,7 +168,7 @@ fun CatalogScreen(
         }
         item {
             AppOutlinedButton(onClick = { showPricing = !showPricing }, modifier = Modifier.fillMaxWidth()) {
-                Text("💰  ${stringResource(R.string.merchant_manage_pricing)}  ${if (showPricing) "⌃" else "⌄"}")
+                Text("${stringResource(R.string.merchant_manage_pricing)}  ${if (showPricing) "⌃" else "⌄"}")
             }
         }
         if (showPricing) item {
@@ -193,7 +193,7 @@ private fun ActionTile(emoji: String, title: String, subtitle: String, modifier:
         colors = CardDefaults.cardColors(containerColor = if (prominent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh),
     ) {
         Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
-            Text(emoji, style = MaterialTheme.typography.headlineSmall)
+            com.dalilacom.app.ui.common.SymbolIcon(emoji, 28.dp, tint = MaterialTheme.colorScheme.primary)
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = if (prominent) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(subtitle, style = MaterialTheme.typography.labelSmall, color = if (prominent) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.82f) else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -217,7 +217,7 @@ private fun CatalogProductRow(product: ProductDto, shopMoney: String?, onClick: 
                     contentDescription = product.name,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
-                ) else Text("🛍️", style = MaterialTheme.typography.headlineMedium)
+                ) else com.dalilacom.app.ui.common.SymbolIcon("🛍️", 28.dp, tint = MaterialTheme.colorScheme.primary)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(product.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -226,11 +226,11 @@ private fun CatalogProductRow(product: ProductDto, shopMoney: String?, onClick: 
                     ProductStateChip(product.isActive)
                     when (product.moderation) {
                         "PENDING" -> Text("⏳ " + stringResource(R.string.rev_pending), modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
-                        "REJECTED" -> Text("⚠️ " + stringResource(R.string.rev_rejected, product.moderationNote.orEmpty()), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        "REJECTED" -> Text(stringResource(R.string.rev_rejected, product.moderationNote.orEmpty()), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
-            Text("✏️", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            com.dalilacom.app.ui.common.SymbolIcon("✏️", 28.dp, tint = MaterialTheme.colorScheme.primary)
         }
     }
 }

@@ -283,15 +283,15 @@ fun ProductWizardScreen(container: AppContainer, startAuction: Boolean = false, 
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(20.dp))
-                AppButton(onClick = vm::reset, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("📷  " + stringResource(R.string.wiz_another)) }
+                AppButton(onClick = vm::reset, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.wiz_another)) }
                 Spacer(Modifier.height(10.dp))
                 if (ui.moderation == "APPROVED") {
                     AppOutlinedButton(onClick = { ui.createdId?.let(onOpenProduct) }, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.wiz_view_it)) }
                     Spacer(Modifier.height(10.dp))
                 }
-                AppOutlinedButton(onClick = onBackToShop, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("🏪  " + stringResource(R.string.wiz_back_to_shop)) }
+                AppOutlinedButton(onClick = onBackToShop, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.wiz_back_to_shop)) }
                 Spacer(Modifier.height(10.dp))
-                AppTextButton(onClick = onBackToAccount, modifier = Modifier.fillMaxWidth()) { Text("👤  " + stringResource(R.string.wiz_back_to_account)) }
+                AppTextButton(onClick = onBackToAccount, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.wiz_back_to_account)) }
             }
             else -> FormStep(ui, vm, ::listen, onOpenShipping)
         }
@@ -387,7 +387,7 @@ private fun FormStep(ui: WizardUi, vm: ProductWizardViewModel, listen: (String) 
             OutlinedTextField(value = ui.description, onValueChange = vm::setDescription, placeholder = { Hint(stringResource(R.string.wiz_desc_ph)) }, minLines = 3, shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f))
             MicButton { listen("description") }
         }
-        AppTextButton(onClick = vm::autoDescription) { Text("✨  " + stringResource(R.string.wiz_auto_desc)) }
+        AppTextButton(onClick = vm::autoDescription) { Text(stringResource(R.string.wiz_auto_desc)) }
 
         FieldLabel(stringResource(R.string.wiz_specs))
         ui.specs.forEachIndexed { i, x ->
@@ -401,7 +401,7 @@ private fun FormStep(ui: WizardUi, vm: ProductWizardViewModel, listen: (String) 
 
         FieldLabel(stringResource(R.string.auc_sell))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(0 to stringResource(R.string.auc_fixed), 72 to "🔨 " + stringResource(R.string.auc_auction)).forEach { (hours, label) ->
+            listOf(0 to stringResource(R.string.auc_fixed), 72 to stringResource(R.string.auc_auction)).forEach { (hours, label) ->
                 val on = (ui.auctionHours > 0) == (hours > 0)
                 Surface(onClick = { vm.setAuction(if (hours == 0) 0 else if (ui.auctionHours > 0) ui.auctionHours else 72) }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp), border = BorderStroke(2.dp, if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant), color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface, contentColor = if (on) Color.White else MaterialTheme.colorScheme.onSurface) {
                     Box(Modifier.padding(vertical = 13.dp), contentAlignment = Alignment.Center) { Text(label, fontWeight = FontWeight.ExtraBold) }
@@ -423,7 +423,7 @@ private fun FormStep(ui: WizardUi, vm: ProductWizardViewModel, listen: (String) 
 
         FieldLabel(stringResource(if (ui.auctionHours > 0) R.string.auc_start_price else R.string.wiz_price))
         OutlinedTextField(value = ui.price, onValueChange = vm::setPrice, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), textStyle = androidx.compose.ui.text.TextStyle(fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center), placeholder = { Hint("0.00", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center) }, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth())
-        if (ui.hintMin != null && ui.hintMax != null) Text("💡 " + stringResource(R.string.wiz_price_hint, formatCents(ui.hintMin), formatCents(ui.hintMax)), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+        if (ui.hintMin != null && ui.hintMax != null) Text(stringResource(R.string.wiz_price_hint, formatCents(ui.hintMin), formatCents(ui.hintMax)), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
 
         if (ui.auctionHours == 0) {
             FieldLabel(stringResource(R.string.wiz_stock))
@@ -431,9 +431,9 @@ private fun FormStep(ui: WizardUi, vm: ProductWizardViewModel, listen: (String) 
         }
 
         ui.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        if (ui.needShipping) AppOutlinedButton(onClick = onOpenShipping, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("🚚  " + stringResource(R.string.ship_add_methods)) }
+        if (ui.needShipping) AppOutlinedButton(onClick = onOpenShipping, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.ship_add_methods)) }
         AppButton(onClick = vm::publish, enabled = !ui.busy, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
-            Text("✅  " + stringResource(if (ui.busy) R.string.wiz_publishing else R.string.wiz_publish), fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(if (ui.busy) R.string.wiz_publishing else R.string.wiz_publish), fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
         }
         Spacer(Modifier.height(24.dp))
     }

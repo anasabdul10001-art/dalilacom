@@ -142,7 +142,7 @@ fun MerchantRegisterScreen(factory: ViewModelFactory, onRegistered: () -> Unit, 
     )
         if (guess.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
-            Text("✨ " + stringResource(R.string.mr_guess_title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(R.string.mr_guess_title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(guess, key = { it.id }) { g ->
                     FilterChip(

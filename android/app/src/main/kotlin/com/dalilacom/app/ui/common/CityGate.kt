@@ -134,7 +134,7 @@ fun CityGate(container: AppContainer, signedInKey: Boolean) {
     val guess = detected
     AlertDialog(
         onDismissRequest = {},
-        title = { Text("📍  " + stringResource(R.string.city_title)) },
+        title = { Text(stringResource(R.string.city_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(stringResource(R.string.city_sub), style = MaterialTheme.typography.bodyMedium)
@@ -166,7 +166,7 @@ fun CityGate(container: AppContainer, signedInKey: Boolean) {
                         if (searching) Text(stringResource(R.string.city_searching), style = MaterialTheme.typography.bodySmall)
                         else if (results.isNotEmpty()) results.forEach { r ->
                             AppTextButton(onClick = { pick(r) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-                                Text("📍 " + r.name + (r.detail?.let { " ($it)" } ?: ""), modifier = Modifier.fillMaxWidth())
+                                Text(r.name + (r.detail?.let { " ($it)" } ?: ""), modifier = Modifier.fillMaxWidth())
                             }
                         } else if (searched) Text(stringResource(R.string.city_none), style = MaterialTheme.typography.bodySmall)
                     }

@@ -188,7 +188,7 @@ private fun IntentCard(icon: String, title: String, subtitle: String, selected: 
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(icon, fontSize = 26.sp)
+            com.dalilacom.app.ui.common.SymbolIcon(icon, 28.dp, tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)

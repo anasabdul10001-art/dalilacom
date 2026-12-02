@@ -293,7 +293,7 @@ if (role == "CUSTOMER") {
                         android.widget.Toast.makeText(context, context.getString(if (ok) R.string.loc_done else R.string.loc_failed), android.widget.Toast.LENGTH_SHORT).show()
                     }
                 },
-            ) { Text("📍  " + stringResource(R.string.loc_set)) }
+            ) { Text(stringResource(R.string.loc_set)) }
             val s = saved; val p = picked
             if (s != null && p != null && kotlin.math.abs(s.first - p.first) < 0.006 && kotlin.math.abs(s.second - p.second) < 0.006) {
                 Text("✓ " + stringResource(R.string.loc_saved), color = Color(0xFF1E8E3E), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 4.dp))
@@ -397,7 +397,7 @@ private fun ProfileTile(icon: String, label: String, onClick: () -> Unit, modifi
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp)).clickable(onClick = onClick).padding(vertical = 14.dp, horizontal = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Box(Modifier.size(40.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) { Text(icon, fontSize = 20.sp) }
+        Box(Modifier.size(40.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) { com.dalilacom.app.ui.common.SymbolIcon(icon, 22.dp, tint = MaterialTheme.colorScheme.primary) }
         Text(label, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1)
     }
 }
@@ -411,7 +411,7 @@ private fun ProfileSection(icon: String, title: String, sub: String, expanded: B
             Box(
                 Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(if (expanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center,
-            ) { Text(icon, fontSize = 21.sp) }
+            ) { com.dalilacom.app.ui.common.SymbolIcon(icon, 22.dp, tint = if (expanded) androidx.compose.ui.graphics.Color.White else MaterialTheme.colorScheme.primary) }
             Column(Modifier.weight(1f)) {
                 Text(title, fontWeight = FontWeight.Bold)
                 Text(sub, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -429,7 +429,7 @@ private fun ProfileRow(icon: String, label: String, sub: String? = null, onClick
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(icon, fontSize = 19.sp, modifier = Modifier.width(30.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        com.dalilacom.app.ui.common.SymbolIcon(icon, 22.dp, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.width(30.dp))
         Column(Modifier.weight(1f)) {
             Text(plainLabel(label), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
             if (sub != null) Text(sub, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)

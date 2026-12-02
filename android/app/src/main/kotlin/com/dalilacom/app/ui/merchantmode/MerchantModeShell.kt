@@ -115,7 +115,7 @@ fun MerchantModeShell(rootNavController: NavHostController, container: AppContai
     if (me == null) {
         // a business account with no shop registered (for example made so by the admin): the form is the way forward
         androidx.compose.foundation.layout.Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            androidx.compose.material3.Text("🏪", style = MaterialTheme.typography.displayMedium)
+            com.dalilacom.app.ui.common.SymbolIcon("🏪", 44.dp, tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(12.dp))
             androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.shop_none_title), style = MaterialTheme.typography.headlineSmall, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             Spacer(Modifier.height(8.dp))
@@ -221,7 +221,7 @@ private fun MerchantHome(
         } else if (steps.complete) {
             Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f), modifier = Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("🎉", style = MaterialTheme.typography.headlineMedium)
+                    com.dalilacom.app.ui.common.SymbolIcon("🎉", 28.dp, tint = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.padding(horizontal = 6.dp))
                     Column {
                         Text(androidx.compose.ui.res.stringResource(R.string.ms_all_done), style = MaterialTheme.typography.titleMedium)
@@ -294,7 +294,7 @@ private fun MerchantHome(
                     ) {
                         Row(Modifier.padding(horizontal = 12.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                             Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f), modifier = Modifier.size(36.dp)) {
-                                Box(contentAlignment = Alignment.Center) { Text(icon, style = MaterialTheme.typography.titleMedium) }
+                                Box(contentAlignment = Alignment.Center) { com.dalilacom.app.ui.common.SymbolIcon(icon, 22.dp, tint = MaterialTheme.colorScheme.primary) }
                             }
                             Spacer(Modifier.padding(horizontal = 5.dp))
                             Text(androidx.compose.ui.res.stringResource(label), style = MaterialTheme.typography.labelLarge, maxLines = 2)
@@ -381,7 +381,7 @@ private fun ChecklistItem(done: Boolean, label: String, onClick: (() -> Unit)?) 
     Row(
         modifier = Modifier.fillMaxWidth().let { if (!done && onClick != null) it.clickable(onClick = onClick) else it }.padding(vertical = 7.dp),
     ) {
-        Text(if (done) "✅" else "⬜")
+        com.dalilacom.app.ui.common.SymbolIcon(if (done) "✅" else "🔲", 22.dp, tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.padding(horizontal = 5.dp))
         Text(
             label,
@@ -396,7 +396,7 @@ private fun ChecklistItem(done: Boolean, label: String, onClick: (() -> Unit)?) 
 @Composable
 private fun PendingApproval(refused: Boolean, reason: String?, onRefresh: () -> Unit, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        androidx.compose.material3.Text(if (refused) "⛔" else "⏳", style = MaterialTheme.typography.displayMedium)
+        com.dalilacom.app.ui.common.SymbolIcon(if (refused) "⛔" else "⏳", 44.dp, tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(12.dp))
         androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(if (refused) R.string.shop_refused_title else R.string.shop_pending_title), style = MaterialTheme.typography.headlineSmall, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         Spacer(Modifier.height(8.dp))

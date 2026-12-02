@@ -205,7 +205,7 @@ fun MerchantDetailScreen(
                     item { Box(Modifier.padding(horizontal = 10.dp)) { ActionRow(context, merchant, onDirections) } }
                     if (merchant.appointmentBookingEnabled) item {
                         AppButton(onClick = { onBookAppointment(merchant.id) }, modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
-                            Text("📅  " + stringResource(R.string.appointment_book))
+                            Text(stringResource(R.string.appointment_book))
                         }
                     }
                     // tabs
@@ -234,15 +234,15 @@ fun MerchantDetailScreen(
                         "about" -> item {
                             ShopCard {
                                 merchant.fitnessProfile?.let { fp ->
-                                    SectionTitle("🏋️ " + stringResource(R.string.fitness_profile))
+                                    SectionTitle(stringResource(R.string.fitness_profile))
                                     if (fp.displayName != null && fp.displayName != merchant.businessName) Text(merchant.businessName, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     fp.headline?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                                     fp.yearsExperience?.let { Text(stringResource(R.string.fitness_years_value, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                                     if (fp.specialties.isNotEmpty()) { SectionTitle(stringResource(R.string.fitness_specialties)); Text(fp.specialties.joinToString(" · "), style = MaterialTheme.typography.bodyMedium) }
-                                    if (fp.achievements.isNotEmpty()) { SectionTitle(stringResource(R.string.fitness_achievements)); fp.achievements.forEach { Text("🏆  $it", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 4.dp)) } }
+                                    if (fp.achievements.isNotEmpty()) { SectionTitle(stringResource(R.string.fitness_achievements)); fp.achievements.forEach { Text("$it", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 4.dp)) } }
                                     if (fp.certifications.isNotEmpty()) {
                                         SectionTitle(stringResource(R.string.fitness_certifications))
-                                        fp.certifications.forEach { Text("📜  $it", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 4.dp)) }
+                                        fp.certifications.forEach { Text("$it", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 4.dp)) }
                                         Text(stringResource(R.string.fitness_unverified), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     fp.certificationPhotoIds.forEach { photoId ->
@@ -282,7 +282,7 @@ fun MerchantDetailScreen(
                                     HorizontalDivider(Modifier.padding(vertical = 10.dp))
                                 }
                                 if (merchant.isFitnessProvider && merchant.discounts.isNotEmpty()) {
-                                    SectionTitle("🏷️ " + stringResource(R.string.fitness_current_offers))
+                                    SectionTitle(stringResource(R.string.fitness_current_offers))
                                     merchant.discounts.forEach { offer ->
                                         Text("${offer.percent}% · ${offer.title}", style = MaterialTheme.typography.titleSmall)
                                         offer.description?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -291,17 +291,17 @@ fun MerchantDetailScreen(
                                     HorizontalDivider(Modifier.padding(vertical = 10.dp))
                                 }
                                 merchant.bio?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant); Spacer(Modifier.height(10.dp)) }
-                                merchant.address?.let { Text("📍 $it", style = MaterialTheme.typography.bodyMedium) }
-                                merchant.phone?.takeIf { it.isNotBlank() }?.let { Spacer(Modifier.height(6.dp)); Text("📞 $it", style = MaterialTheme.typography.bodyMedium) }
+                                merchant.address?.let { Text("$it", style = MaterialTheme.typography.bodyMedium) }
+                                merchant.phone?.takeIf { it.isNotBlank() }?.let { Spacer(Modifier.height(6.dp)); Text("$it", style = MaterialTheme.typography.bodyMedium) }
                                 if (merchant.branches.isNotEmpty()) {
-                                    SectionTitle("🏬 " + stringResource(R.string.br_shop_branches, merchant.branches.size + (if (merchant.latitude != null) 1 else 0)))
+                                    SectionTitle(stringResource(R.string.br_shop_branches, merchant.branches.size + (if (merchant.latitude != null) 1 else 0)))
                                     merchant.branches.forEach { b ->
                                         val where = listOfNotNull(b.city, b.address).filter { it.isNotBlank() }.joinToString(" - ")
                                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 6.dp)) {
                                             Column(Modifier.weight(1f)) {
                                                 Text(b.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
                                                 if (where.isNotBlank()) Text(where, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                                b.phone?.takeIf { it.isNotBlank() }?.let { Text("📞 $it", style = MaterialTheme.typography.bodySmall) }
+                                                b.phone?.takeIf { it.isNotBlank() }?.let { Text("$it", style = MaterialTheme.typography.bodySmall) }
                                             }
                                             val ctx = androidx.compose.ui.platform.LocalContext.current
                                             AppOutlinedButton(onClick = {
@@ -323,7 +323,7 @@ fun MerchantDetailScreen(
                                 visibleOffers.forEach { discount ->
                                     Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
                                         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
-                                            Text("🏷️ ${discount.title} — ${discount.percent}%", color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                                            Text("${discount.title} — ${discount.percent}%", color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
                                             Text(com.dalilacom.app.ui.merchantmode.discountScopeText(discount.scope, discount.section, discount.productNames), color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.bodySmall)
                                             discount.endDate?.let { Text(stringResource(R.string.disc_until, it.take(10)), color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.bodySmall) }
                                             com.dalilacom.app.ui.common.countdownText(discount.endDate)?.let { Text("⏳ " + stringResource(R.string.cd_ends_in) + " " + it, color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.ExtraBold) }

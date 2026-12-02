@@ -75,7 +75,7 @@ fun CartScreen(factory: ViewModelFactory, onCheckoutSuccess: () -> Unit) {
                     val shop = state.items.firstOrNull { it.product.merchant.id == group.merchantId }?.product?.merchant?.businessName.orEmpty()
                     Card(modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
                         Column(Modifier.padding(12.dp)) {
-                            Text("🚚 " + stringResource(R.string.ship_choose_for, shop), style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(R.string.ship_choose_for, shop), style = MaterialTheme.typography.titleSmall)
                             group.methods.forEach { m ->
                                 Row(
                                     Modifier.fillMaxWidth().clickable { viewModel.pick(group.merchantId, m.id) }.padding(vertical = 2.dp),

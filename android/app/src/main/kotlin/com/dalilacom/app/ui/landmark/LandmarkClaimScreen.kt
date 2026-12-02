@@ -107,9 +107,9 @@ fun LandmarkClaimScreen(container: AppContainer, landmarkId: String, onBack: () 
                 Text("⏳ " + stringResource(R.string.lm_pending))
                 AppOutlinedButton(onClick = { scope.launch { container.landmarkRepository.withdraw(claim!!.id).onSuccess { claim = null }.onFailure { error = it.message } } }) { Text(stringResource(R.string.lm_withdraw)) }
             }
-            claim?.status == "APPROVED" -> Text("✅ " + stringResource(R.string.lm_approved))
+            claim?.status == "APPROVED" -> Text(stringResource(R.string.lm_approved))
             claim?.status == "NEEDS_INFO" -> {
-                Text("❓ " + stringResource(R.string.lm_needs_info))
+                Text(stringResource(R.string.lm_needs_info))
                 Text(claim?.message.orEmpty(), style = MaterialTheme.typography.titleSmall)
                 AppOutlinedButton(onClick = { picker.launch("image/*") }) { Text(stringResource(R.string.lm_add_photos) + if (photos.isNotEmpty()) " (${photos.size})" else "") }
                 OutlinedTextField(note, { note = it }, label = { Text(stringResource(R.string.lm_note)) }, modifier = Modifier.fillMaxWidth(), placeholder = { Hint(stringResource(R.string.ph_note)) })

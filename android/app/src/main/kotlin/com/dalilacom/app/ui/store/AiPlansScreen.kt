@@ -76,7 +76,7 @@ fun AiPlansScreen(container: AppContainer, onBack: () -> Unit, onWallet: () -> U
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("✨ " + stringResource(R.string.ai_plans_title), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(R.string.ai_plans_title), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
             AppTextButton(onClick = onBack) { Text(stringResource(R.string.disc_back)) }
         }
         Text(stringResource(R.string.ai_plans_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

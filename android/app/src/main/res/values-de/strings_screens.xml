@@ -8,7 +8,7 @@
     <string name="s_02cdc94a" formatted="false">Instagram verbinden</string>
     <string name="s_04230bfd" formatted="false">Beschreibung des Betriebs</string>
     <string name="s_04c5e56f" formatted="false">Legen Sie den Standort Ihres Shops auf der Karte fest</string>
-    <string name="s_064be38d" formatted="false">📄 Beleg exportieren (PDF)</string>
+    <string name="s_064be38d" formatted="false">Beleg exportieren (PDF)</string>
     <string name="s_06a4e0cc" formatted="false">Die Wallet konnte nicht geladen werden</string>
     <string name="s_073f5f4b" formatted="false">Telefon (optional)</string>
     <string name="s_0a2bc37f" formatted="false">Aufladeanfrage erhalten – wartet auf die Bestätigung des Admins</string>
@@ -70,7 +70,7 @@
     <string name="s_47352f90" formatted="false">Fügen Sie Ihr erstes Produkt hinzu</string>
     <string name="s_47428e01" formatted="false">Schreiben Sie Ihre Antwort</string>
     <string name="s_48e7fe4b" formatted="false">Geben Sie die Mitgliedsnummer und den 6-stelligen Code ein</string>
-    <string name="s_4a3ccec5" formatted="false">🕒 Öffnungszeiten</string>
+    <string name="s_4a3ccec5" formatted="false">Öffnungszeiten</string>
     <string name="s_4b028e52" formatted="false">Wartet auf Ihre Antwort</string>
     <string name="s_4b860f78" formatted="false">Passwort (mindestens 8 Zeichen)</string>
     <string name="s_4d977cf7" formatted="false">Transaktions-ID (txid)</string>
@@ -124,7 +124,7 @@
     <string name="s_7ef9f7a4" formatted="false">In den Warenkorb gelegt ✓</string>
     <string name="s_7f9255f4" formatted="false">Regel hinzufügen</string>
     <string name="s_7feb59f4" formatted="false">Dalilacom</string>
-    <string name="s_8008e7e0" formatted="false">📍 Shop-Angaben und Standort</string>
+    <string name="s_8008e7e0" formatted="false">Shop-Angaben und Standort</string>
     <string name="s_8522fb76" formatted="false">Mitgliedsnummer</string>
     <string name="s_8562adb5" formatted="false">Anmeldung nicht möglich</string>
     <string name="s_860f094a" formatted="false">Die Bestellung konnte nicht aufgegeben werden</string>
@@ -132,7 +132,7 @@
     <string name="s_8970aed0" formatted="false">Der gescannte Code ist ungültig</string>
     <string name="s_89a4c18a" formatted="false">Aktiv</string>
     <string name="s_8a3cd750" formatted="false">Mit der Vorbereitung beginnen</string>
-    <string name="s_8a942763" formatted="false">📷 Foto hinzufügen</string>
+    <string name="s_8a942763" formatted="false">Foto hinzufügen</string>
     <string name="s_8aed060f" formatted="false">Ausstehend</string>
     <string name="s_8bf6ddd2" formatted="false">Abonnieren</string>
     <string name="s_8c6117b6" formatted="false">Anmelden</string>
@@ -203,7 +203,7 @@
     <string name="s_bdb567d9" formatted="false">Die Bestellung konnte nicht storniert werden</string>
     <string name="s_beb6f577" formatted="false">Der Code ist ungültig oder abgelaufen</string>
     <string name="s_c03965c6" formatted="false">Your account becomes a business account after admin approval, then your shop appears on the map</string>
-    <string name="s_c2cbfa91" formatted="false">📄 Rechnung exportieren (PDF)</string>
+    <string name="s_c2cbfa91" formatted="false">Rechnung exportieren (PDF)</string>
     <string name="s_c31663d5" formatted="false">Meine Wallet</string>
     <string name="s_c33c7465" formatted="false">Sie haben noch keine Regeln</string>
     <string name="s_c4973dca" formatted="false">Der Rabatt konnte nicht hinzugefügt werden</string>
@@ -268,15 +268,15 @@
     <string name="s_ef8d4234" formatted="false">✅ Foto gespeichert</string>
     <string name="s_f008af11" formatted="false">Demnächst</string>
     <string name="s_f1b27ce2" formatted="false">Schalten Sie zuerst mindestens einen Tag ein</string>
-    <string name="s_f353c2e2" formatted="false">Code scannen 📷</string>
+    <string name="s_f353c2e2" formatted="false">Code scannen</string>
     <string name="s_f542f592" formatted="false">Beschwerden werden nie automatisch beantwortet – sie erscheinen hier, damit Sie antworten.</string>
     <string name="s_f5f6d8c4" formatted="false">Der Kanal konnte nicht verbunden werden</string>
     <string name="s_f6b288e4" formatted="false">Dalilacom-Mitgliederrabatt</string>
     <string name="s_f79140d3" formatted="false">Versendet</string>
     <string name="s_f835f24d" formatted="false">Geben Sie den Shop-Namen ein</string>
     <string name="s_f85fd2a4" formatted="false">Wallet aufladen</string>
-    <string name="s_f90416a9" formatted="false">📷 Foto ändern</string>
-    <string name="s_f90ad780" formatted="false">Sie haben noch keinen Ort gespeichert – tippen Sie bei einem Shop auf der Karte auf ♡.</string>
+    <string name="s_f90416a9" formatted="false">Foto ändern</string>
+    <string name="s_f90ad780" formatted="false">Sie haben noch keinen Ort gespeichert – tippen Sie bei einem Shop auf der Karte auf.</string>
     <string name="s_f96a754e" formatted="false">Saldo</string>
     <string name="s_faa866bc" formatted="false">Ersatzantwort, falls die KI nicht verfügbar ist (optional)</string>
     <string name="s_fd85c447" formatted="false">Aktiviert</string>
@@ -612,10 +612,10 @@
     <string name="fit_auto_31d9b741">Syriatel Cash</string>
     <string name="fit_auto_d79941c7">MTN Cash</string>
     <string name="fit_auto_098683e9">Sham Cash</string>
-    <string name="fit_auto_13595e7a">💳 Verfügbare Zahlungsmethoden</string>
+    <string name="fit_auto_13595e7a">Verfügbare Zahlungsmethoden</string>
     <string name="fit_auto_5b0421bf">Die Zahlung erfolgt direkt an den Trainer außerhalb der App.</string>
     <string name="fit_auto_7a73da43">Kontoinhaber: %1$s</string>
-    <string name="fit_auto_27503bf2">🎯 Monatliche Trainingspakete</string>
+    <string name="fit_auto_27503bf2">Monatliche Trainingspakete</string>
     <string name="fit_auto_4a0b14c3"> Monat ·</string>
     <string name="fit_auto_8e0d8542">Ihre Teilnahmeanfrage wurde an den Trainer gesendet</string>
     <string name="fit_auto_aa2fb742">Die Anfrage konnte nicht gesendet werden</string>
@@ -656,7 +656,7 @@
     <string name="fit_auto_ed87a68b">Ernährungsplan</string>
     <string name="fit_auto_49215294">Beginn: %1$s</string>
     <string name="fit_auto_bf43e2f7">Ende: %1$s</string>
-    <string name="fit_auto_6b100af3">📄 Plan als PDF speichern</string>
+    <string name="fit_auto_6b100af3">Plan als PDF speichern</string>
     <string name="fit_auto_4eb10593">Plan bearbeiten</string>
     <string name="fit_auto_df38da5b"> kg ·</string>
     <string name="fit_auto_943bdb85">Gewicht in Kilogramm</string>
@@ -679,8 +679,8 @@
     <string name="fit_auto_817bd7c2">Bis zu 12 Fotos</string>
     <string name="fit_auto_77aa4468">Zertifikate und Erfolge</string>
     <string name="fit_auto_712ba737">Besucher sehen diese Fotos. Dalilacom hat die Zertifikate nicht geprüft.</string>
-    <string name="fit_auto_1b963ebd">📷 Foto eines Zertifikats oder Erfolgs hinzufügen</string>
-    <string name="fit_auto_4b431162">📜 Foto Nr.</string>
+    <string name="fit_auto_1b963ebd">Foto eines Zertifikats oder Erfolgs hinzufügen</string>
+    <string name="fit_auto_4b431162">Foto Nr.</string>
     <string name="fit_auto_3b9854e1">Löschen</string>
     <string name="fit_auto_1a8b3258">Zahlungsmethoden und Entgegennahme von Gebühren</string>
     <string name="fit_auto_6cbcb21f">Fügen Sie Ihre Zahlungsangaben hinzu, damit Trainierende Sie bezahlen können. Besucher sehen sie auf Ihrer Trainerseite; die Zahlung erfolgt außerhalb der App.</string>
@@ -695,8 +695,8 @@
     <string name="fit_auto_ae92351c">Dauer in Monaten</string>
     <string name="fit_auto_fa59c355">Preis</string>
     <string name="fit_auto_72908aa4">Paket hinzufügen</string>
-    <string name="fit_auto_c2ed8d0d">📋  Pläne der Trainierenden</string>
-    <string name="fit_auto_d141a0e3">🏋️  Meine Fitness- und Ernährungspläne</string>
+    <string name="fit_auto_c2ed8d0d">Pläne der Trainierenden</string>
+    <string name="fit_auto_d141a0e3">Meine Fitness- und Ernährungspläne</string>
     <string name="fit_auto_b6b55b3a">Name des Pakets</string>
     <string name="s_89f995b3">Wir konnten den Dienst nicht erreichen</string>
     <string name="s_f03c2218">Die Online-Zahlung konnte nicht gestartet werden</string>
@@ -708,7 +708,7 @@
     <string name="s_9338c391">Die Überweisung konnte nicht bestätigt werden</string>
     <string name="s_9179029e">Die Zahlungsmethoden konnten nicht gespeichert werden</string>
     <string name="s_7b9c60b6">Gespeichert</string>
-    <string name="s_11bc7d18">💳 Zahlungsmethode · %1$s</string>
+    <string name="s_11bc7d18">Zahlungsmethode · %1$s</string>
     <string name="s_20f44d7f">Bank Al Sham</string>
     <string name="s_66c40d1d">Senden Sie nach der Überweisung die Transaktionsnummer von der Bestellseite. Der Shop-Inhaber bestätigt den Eingang, nachdem er sein Konto geprüft hat.</string>
     <string name="s_cc3ae185">%1$s Produkte pro Monat · %2$s</string>
@@ -764,7 +764,7 @@
     <string name="sec_resp_s2">Regeln schreiben oder KI einschalten</string>
     <string name="sec_resp_s3">Laufen lassen und den Posteingang verfolgen</string>
     <string name="tab_hr">Personal</string>
-    <string name="profile_my_cart">🛒 Mein Warenkorb</string>
+    <string name="profile_my_cart">Mein Warenkorb</string>
     <string name="sec_hr_open">Personalwesen öffnen</string>
     <string name="sec_hr_kicker">Personalwesen (HR)</string>
     <string name="sec_hr_title">Verwalten Sie Ihr Personal an einem Ort</string>
@@ -854,7 +854,7 @@
     <string name="site_accounting_tab_invoices">Rechnungen</string>
     <string name="site_accounting_tab_stock">Bestand</string>
     <string name="site_art_chat1">Wie viel kostet dieses Produkt?</string>
-    <string name="site_art_chat2">$25, und die Lieferung ist kostenlos 🚚</string>
+    <string name="site_art_chat2">$25, und die Lieferung ist kostenlos</string>
     <string name="site_art_chat3">Wo befinden Sie sich?</string>
     <string name="site_art_chat4">In Damaskus, geöffnet von 9 bis 21 Uhr ✅</string>
     <string name="site_art_kw1">Preise</string>
@@ -975,12 +975,12 @@
     <string name="s_9aba83cd">In diesem Shop sind noch keine Artikel veröffentlicht</string>
     <string name="site_responder_st1_n">24/7</string>
     <string name="site_responder_st3_n">100%</string>
-    <string name="site_accounting_st1_n">📊</string>
-    <string name="site_accounting_st2_n">🧾</string>
-    <string name="site_accounting_st3_n">📦</string>
-    <string name="site_hr_st1_n">🕒</string>
-    <string name="site_hr_st2_n">💵</string>
-    <string name="site_hr_st3_n">🔒</string>
+    <string name="site_accounting_st1_n"></string>
+    <string name="site_accounting_st2_n"></string>
+    <string name="site_accounting_st3_n"></string>
+    <string name="site_hr_st1_n"></string>
+    <string name="site_hr_st2_n"></string>
+    <string name="site_hr_st3_n"></string>
     <string name="barcode_scan_camera">Barcodes mit der Kamera scannen</string>
     <string name="barcode_reader_field">Oder Barcode-Scanner benutzen bzw. Nummer eingeben</string>
     <string name="barcode_camera_hint">Halten Sie die Produkte nacheinander vor die Kamera. Für ein zweites Stück desselben Produkts kurz wegnehmen und erneut zeigen.</string>

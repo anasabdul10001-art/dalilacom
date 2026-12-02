@@ -51,12 +51,12 @@
     <string name="location_show_results">Показать места поблизости</string>
     <string name="login_pill">Войти</string>
     <string name="filter_all">Все</string>
-    <string name="filter_open_now">🕒 Открыто сейчас</string>
-    <string name="filter_discounts">🏷️ Со скидкой</string>
-    <string name="filter_sections">☰ Категории</string>
+    <string name="filter_open_now">Открыто сейчас</string>
+    <string name="filter_discounts">Со скидкой</string>
+    <string name="filter_sections">Категории</string>
     <string name="radius_any">Любое расстояние</string>
     <string name="radius_km">%1$d км</string>
-    <string name="area_search">🔍 Искать в этой области</string>
+    <string name="area_search">Искать в этой области</string>
     <string name="area_clear">✕ Сбросить область</string>
     <string name="fab_my_location">Моё местоположение</string>
     <string name="fab_language">Язык</string>
@@ -126,7 +126,7 @@
     <string name="dur_hm">%1$d ч %2$d мин</string>
 
     <string name="profile_title">Мой аккаунт</string>
-    <string name="profile_edit">✏️ Изменить мой профиль</string>
+    <string name="profile_edit">Изменить мой профиль</string>
     <string name="profile_merchant_mode">Управление моим магазином</string>
     <string name="profile_register_merchant">Добавьте свой бизнес на карту</string>
     <string name="profile_start_selling_sub">Интернет-магазин — это отдельно. Добавьте товары и выберите тариф.</string>
@@ -163,11 +163,11 @@
     <string name="merchant_store_registration_pending">Заявка на ваш магазин на рассмотрении.</string>
     <string name="merchant_store_registration_approved">✅ Аккаунт вашего магазина готов. Выберите тариф и добавьте товары.</string>
     <string name="merchant_map_registration_approved">✅ Ваш бизнес добавлен на карту.</string>
-    <string name="profile_favorites">♥ Сохранённые места</string>
+    <string name="profile_favorites">Сохранённые места</string>
     <string name="profile_responder">Автоответчик</string>
     <string name="profile_wallet">Мой кошелёк</string>
     <string name="profile_logout">Выйти</string>
-    <string name="verify_title">✉️ Эл. почта не подтверждена</string>
+    <string name="verify_title">Эл. почта не подтверждена</string>
     <string name="verify_sub">Подтвердите эл. почту, чтобы защитить аккаунт и иметь возможность восстановить пароль.</string>
     <string name="verify_resend">Отправить ссылку подтверждения ещё раз</string>
     <string name="verify_sent">Мы отправили ссылку подтверждения на вашу эл. почту ✅</string>
@@ -207,7 +207,7 @@
 
     <string name="push_channel_name">Уведомления Dalilacom</string>
     <string name="push_channel_description">Заказы, скидки и окончание членства</string>
-    <string name="profile_notifications">🔔 Уведомления</string>
+    <string name="profile_notifications">Уведомления</string>
     <string name="notifications_title">Уведомления</string>
     <string name="notifications_mark_all">Отметить все как прочитанные</string>
     <string name="notifications_failed">Не удалось загрузить уведомления, попробуйте чуть позже</string>
@@ -226,7 +226,7 @@
 
     <string name="pricing_title">Тарифы и цены</string>
     <string name="pricing_sub">Все услуги Dalilacom и их цены — вы видите цену для вашей страны.</string>
-    <string name="pricing_link">💳 Тарифы и цены</string>
+    <string name="pricing_link">Тарифы и цены</string>
     <string name="service_membership">Членство клиента (карта скидок)</string>
     <string name="service_merchant">Тарифы для бизнеса</string>
     <string name="service_responder_customer">Автоответчик — для клиентов</string>
@@ -244,13 +244,13 @@
     <string name="pricing_subscribe">Подписаться</string>
     <string name="pricing_empty">Сейчас нет доступных тарифов</string>
     <string name="pricing_subscribed">Подписка оформлена ✅</string>
-    <string name="intro_card_title">Добро пожаловать в карту Dalilacom 👋</string>
+    <string name="intro_card_title">Добро пожаловать в карту Dalilacom</string>
     <string name="intro_card_body">Цифровая карта, дающая скидки в магазинах-участниках — просто покажите свой код бизнесу.</string>
     <string name="intro_trial">Пользуйтесь услугой бесплатно %1$d дн. Затем %2$s %3$s.</string>
     <string name="intro_no_trial">Подписка: %1$s %2$s.</string>
     <string name="intro_after_continue">Вы начинаете пользоваться услугой бесплатно, а когда период закончится, продлеваете её по доступным тарифам.</string>
     <string name="intro_continue">Продолжить</string>
-    <string name="intro_responder_title">Добро пожаловать в автоответчик 👋</string>
+    <string name="intro_responder_title">Добро пожаловать в автоответчик</string>
     <string name="intro_responder_body">Умные ответы на сообщения ваших клиентов в ваших каналах, даже когда вы заняты.</string>
     <string name="responder_plans_title">Тарифы автоответчика</string>
     <string name="responder_no_active_plan">У вас нет активного тарифа. Выберите один ниже, чтобы запустить автоответчик.</string>
@@ -299,11 +299,11 @@
     <string name="profile_delete_confirm">Удалить навсегда</string>
     <string name="profile_delete_cancel">Отмена</string>
     <string name="profile_delete_failed">Не удалось удалить аккаунт</string>
-    <string name="profile_account_settings">⚙️ Настройки аккаунта</string>
+    <string name="profile_account_settings">Настройки аккаунта</string>
     <string name="account_title">Настройки аккаунта</string>
     <string name="account_email">Эл. почта</string>
     <string name="account_email_verified">✅ Подтверждена</string>
-    <string name="account_email_unverified">⚠️ Не подтверждена</string>
+    <string name="account_email_unverified">Не подтверждена</string>
     <string name="account_email_soon">Смена эл. почты скоро станет доступна.</string>
     <string name="account_password">Пароль</string>
     <string name="account_pw_current">Текущий пароль</string>
@@ -334,7 +334,7 @@
     <string name="account_make_default">Сделать основным</string>
     <string name="account_delete">Удалить</string>
     <string name="account_deleted">Удалено ✅</string>
-    <string name="account_add_address">➕ Добавить адрес</string>
+    <string name="account_add_address">Добавить адрес</string>
     <string name="account_street">Улица</string>
     <string name="account_building">Номер дома</string>
     <string name="account_postal">Почтовый индекс</string>
@@ -353,8 +353,8 @@
     <string name="review_place">Выбранное место</string>
     <string name="fmt_review_radius">В радиусе %1$s км от магазина</string>
     <string name="fmt_review_reach">Аудитория: %1$s — около %2$d человек</string>
-    <string name="review_has_product">🛍️ Прикреплён товар</string>
-    <string name="review_has_offer">🏷️ Прикреплено предложение</string>
+    <string name="review_has_product">Прикреплён товар</string>
+    <string name="review_has_offer">Прикреплено предложение</string>
     <string name="review_ai_ok">В порядке</string>
     <string name="review_ai_review">Требует вашего внимания</string>
     <string name="review_ai_none">Автоматически не проверено</string>
@@ -479,14 +479,14 @@
     <string name="conn_delete_title">Удалить этот канал?</string>
     <string name="conn_delete_body">Записанные в нём диалоги будут удалены, а ответы прекратятся.</string>
     <string name="open_post">Открыть публикацию</string>
-    <string name="fmt_posts_selected">📌 Выбрано публикаций: %1$d</string>
+    <string name="fmt_posts_selected">Выбрано публикаций: %1$d</string>
     <string name="fmt_keywords">Ключевые слова: %1$s</string>
-    <string name="fmt_limited_posts">📌 ограничено публикациями: %1$d</string>
+    <string name="fmt_limited_posts">ограничено публикациями: %1$d</string>
     <string name="fmt_fixed_reply">Фиксированный ответ: %1$s</string>
     <string name="fmt_reply">Ответ: %1$s</string>
     <string name="fmt_transfer_to">Перевод на счёт: %1$s</string>
     <string name="list_separator">, </string>
-    <string name="profile_store">🛍️ Магазин</string>
+    <string name="profile_store">Магазин</string>
     <string name="store_add">В корзину</string>
     <string name="store_added">Добавлено</string>
     <string name="store_all">Все</string>
@@ -582,7 +582,7 @@
     <string name="shop_all_products">Все товары</string>
     <string name="shop_best_in_shop">Хиты продаж этого магазина</string>
     <string name="unit_km_short">км</string>
-    <string name="profile_my_ads">📢 Моя реклама</string>
+    <string name="profile_my_ads">Моя реклама</string>
     <string name="ads_tag">Реклама</string>
     <string name="ads_here">Реклама здесь</string>
     <string name="ads_pitch">Есть магазин? Покажите свой товар тысячам покупателей — от %1$d %2$s за %3$d дн.</string>
@@ -627,7 +627,7 @@
     <string name="wiz_analyzing_sub">Готовим название и описание, один момент</string>
     <string name="wiz_review_title">Проверьте данные</string>
     <string name="wiz_review_sub">Мы подготовили это по фото. Исправьте всё неверное и укажите цену.</string>
-    <string name="wiz_no_ai">Сейчас не удалось автоматически распознать фото. Заполните сами — можно говорить в микрофон 🎤</string>
+    <string name="wiz_no_ai">Сейчас не удалось автоматически распознать фото. Заполните сами — можно говорить в микрофон</string>
     <string name="wiz_ai_miss">Не удалось написать данные по этому фото. Заполните их или попробуйте более чёткое фото.</string>
     <string name="wiz_name">Название товара</string>
     <string name="wiz_name_ph">Например: беспроводные наушники</string>
@@ -671,7 +671,7 @@
     <string name="rv_cancel">Отмена</string>
     <string name="rv_send">Отправить</string>
     <string name="rv_failed">Не удалось отправить отзыв</string>
-    <string name="rv_thanks">Спасибо за оценку ⭐</string>
+    <string name="rv_thanks">Спасибо за оценку</string>
     <string name="rv_need_account_follow">Сначала войдите, чтобы подписаться на магазин</string>
     <string name="rv_rate_title">Оцените ваш опыт</string>
     <string name="rv_rate_shop">Оценить магазин</string>
@@ -768,7 +768,7 @@
     <string name="disc_all_used">Этот клиент использовал все доступные вам скидки.</string>
     <string name="scan_fab_desc">Сканировать код участника</string>
     <string name="tab_deals">Скидки</string>
-    <string name="deals_intro_title">Ваша карта сейчас бесплатна 🎁</string>
+    <string name="deals_intro_title">Ваша карта сейчас бесплатна</string>
     <string name="deals_intro_text">Пользуйтесь ею и заходите в магазины со скидками рядом с вами. Каждый раз, когда вы платите картой, вы экономите.</string>
     <string name="deals_ok">Показать скидки</string>
     <string name="deals_never">Больше не показывать это сообщение</string>
@@ -779,7 +779,7 @@
     <string name="deals_locate">Найти моё местоположение</string>
     <string name="disc_section_ph">Введите название раздела, например: Спортивная обувь</string>
     <string name="disc_or_type">Или введите номер здесь</string>
-    <string name="disc_pick_date">📅 Выбрать в календаре</string>
+    <string name="disc_pick_date">Выбрать в календаре</string>
     <string name="disc_times_left">Осталось для вас: %1$d</string>
     <string name="disc_places_left">Осталось мест: %1$d из %2$d</string>
     <string name="disc_places_left_short">Осталось мест: %1$d</string>
@@ -1025,7 +1025,7 @@
     <string name="ads_ph1s">Все магазины и предложения вашего города в одном месте</string>
     <string name="ads_ph2t">Ваш товар здесь</string>
     <string name="ads_ph2s">Запустите рекламу за несколько простых шагов</string>
-    <string name="ads_ph_cta">📢 Рекламировать сейчас</string>
+    <string name="ads_ph_cta">Рекламировать сейчас</string>
     <string name="ads_invite_t">Место большого баннера</string>
     <string name="ads_invite_s">Рекламируйте себя картинкой и словами вверху магазина</string>
     <string name="ads_pitch_generic">Рекламируйте товар или большой баннер на странице магазина и покажите его первым</string>

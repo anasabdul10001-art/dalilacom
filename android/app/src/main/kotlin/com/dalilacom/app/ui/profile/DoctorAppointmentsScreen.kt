@@ -81,7 +81,7 @@ fun DoctorAppointmentsScreen(
         if (doctorId != null) {
             schedule?.let { result ->
                 Text(result.doctor.name, style = MaterialTheme.typography.titleLarge)
-                result.doctor.address?.let { Text("📍 $it") }
+                result.doctor.address?.let { Text("$it") }
                 Text(stringResource(R.string.appointment_duration, result.slotMinutes), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(stringResource(R.string.appointment_kind), style = MaterialTheme.typography.titleMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

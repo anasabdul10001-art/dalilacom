@@ -132,7 +132,7 @@ fun ReviewScreen(factory: ViewModelFactory, onBack: () -> Unit) {
                 state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp)) }
             }
             if (state.items.isEmpty()) item {
-                Text("✅  " + AppStrings.get(R.string.review_empty), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 24.dp))
+                Text(AppStrings.get(R.string.review_empty), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 24.dp))
             }
             items(state.items, key = { it.id }) { item ->
                 val shop = item.sender?.merchantProfile?.businessName ?: item.sender?.email ?: "—"
@@ -163,7 +163,7 @@ fun ReviewScreen(factory: ViewModelFactory, onBack: () -> Unit) {
                             Text(item.body, style = MaterialTheme.typography.bodyLarge, lineHeight = 26.sp, modifier = Modifier.padding(14.dp))
                         }
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            ReviewChip("🎯  " + AppStrings.get(R.string.fmt_review_reach, where, item.targeted))
+                            ReviewChip(AppStrings.get(R.string.fmt_review_reach, where, item.targeted))
                             if (item.productId != null) ReviewChip(AppStrings.get(R.string.review_has_product))
                             if (item.discountId != null) ReviewChip(AppStrings.get(R.string.review_has_offer))
                         }
