@@ -453,7 +453,7 @@
     <string name="sec_start" formatted="false">Get started</string>
     <string name="sec_login" formatted="false">Sign in to start</string>
     <string name="sec_register" formatted="false">Create an account</string>
-    <string name="sec_acc_kicker" formatted="false">🧮 Accounting</string>
+    <string name="sec_acc_kicker" formatted="false">Accounting</string>
     <string name="sec_acc_title" formatted="false">Your shop\'s books in one place</string>
     <string name="sec_acc_sub" formatted="false">Record your income and expenses, keep track of your stock and see your profit, with no accounting knowledge needed.</string>
     <string name="sec_acc_f1t" formatted="false">Income and expenses</string>
@@ -467,7 +467,7 @@
     <string name="sec_acc_s1" formatted="false">Pick a plan or start the trial</string>
     <string name="sec_acc_s2" formatted="false">Add your products and entries</string>
     <string name="sec_acc_s3" formatted="false">Follow your profit and export reports</string>
-    <string name="sec_resp_kicker" formatted="false">🤖 Auto-responder</string>
+    <string name="sec_resp_kicker" formatted="false">Auto-responder</string>
     <string name="sec_resp_title" formatted="false">Answer your customers even while you sleep</string>
     <string name="sec_resp_sub" formatted="false">Connect your Telegram bot and the auto-responder answers messages for your shop. Facebook and Instagram are coming soon.</string>
     <string name="sec_resp_f1t" formatted="false">Messages and comments</string>
@@ -484,7 +484,7 @@
     <string name="tab_hr" formatted="false">HR</string>
     <string name="profile_my_cart" formatted="false">🛒 My cart</string>
     <string name="sec_hr_open" formatted="false">Open HR</string>
-    <string name="sec_hr_kicker" formatted="false">👥 Human resources (HR)</string>
+    <string name="sec_hr_kicker" formatted="false">Human resources (HR)</string>
     <string name="sec_hr_title" formatted="false">Manage your staff in one place</string>
     <string name="sec_hr_sub" formatted="false">Attendance, leave, payroll and salary advances for your company\'s employees, simply and with ready reports.</string>
     <string name="sec_hr_f1t" formatted="false">Attendance</string>

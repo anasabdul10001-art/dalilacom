@@ -735,7 +735,7 @@
     <string name="sec_start">Loslegen</string>
     <string name="sec_login">Zum Starten anmelden</string>
     <string name="sec_register">Konto erstellen</string>
-    <string name="sec_acc_kicker">🧮 Buchhaltung</string>
+    <string name="sec_acc_kicker">Buchhaltung</string>
     <string name="sec_acc_title">Die Bücher Ihres Shops an einem Ort</string>
     <string name="sec_acc_sub">Erfassen Sie Einnahmen und Ausgaben, behalten Sie Ihren Bestand im Blick und sehen Sie Ihren Gewinn, ganz ohne Buchhaltungskenntnisse.</string>
     <string name="sec_acc_f1t">Einnahmen und Ausgaben</string>
@@ -749,7 +749,7 @@
     <string name="sec_acc_s1">Tarif wählen oder Testphase starten</string>
     <string name="sec_acc_s2">Produkte und Einträge hinzufügen</string>
     <string name="sec_acc_s3">Gewinn verfolgen und Berichte exportieren</string>
-    <string name="sec_resp_kicker">🤖 Autoresponder</string>
+    <string name="sec_resp_kicker">Autoresponder</string>
     <string name="sec_resp_title">Antworten Sie Ihren Kunden, auch wenn Sie schlafen</string>
     <string name="sec_resp_sub">Verbinden Sie Ihren Telegram-Bot, und der Autoresponder beantwortet Nachrichten für Ihren Shop. Facebook und Instagram folgen bald.</string>
     <string name="sec_resp_f1t">Nachrichten und Kommentare</string>
@@ -766,7 +766,7 @@
     <string name="tab_hr">Personal</string>
     <string name="profile_my_cart">🛒 Mein Warenkorb</string>
     <string name="sec_hr_open">Personalwesen öffnen</string>
-    <string name="sec_hr_kicker">👥 Personalwesen (HR)</string>
+    <string name="sec_hr_kicker">Personalwesen (HR)</string>
     <string name="sec_hr_title">Verwalten Sie Ihr Personal an einem Ort</string>
     <string name="sec_hr_sub">Anwesenheit, Urlaub, Lohnabrechnung und Gehaltsvorschüsse für die Mitarbeiter Ihres Unternehmens, einfach und mit fertigen Berichten.</string>
     <string name="sec_hr_f1t">Anwesenheit</string>

@@ -149,7 +149,7 @@ fun SectionSite(
     Column(Modifier.fillMaxSize()) {
         if (onBack != null) AppTextButton(onClick = onBack) { Text("‹ " + stringResource(R.string.sec_back)) }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.size(40.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) { Text(kind.icon, fontSize = 21.sp) }
+            Box(Modifier.size(40.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) { SymbolIcon(kind.icon, 22.dp, tint = Color.White) }
             Text(stringResource(kind.kicker), fontWeight = FontWeight.ExtraBold, fontSize = 19.sp)
         }
         if (hasApp) {
@@ -182,7 +182,7 @@ private fun SiteHome(kind: SiteKind, signedIn: Boolean, onLogin: () -> Unit, onR
             Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)).border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f), RoundedCornerShape(20.dp)).padding(14.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("🎁", fontSize = 28.sp)
+            SymbolIcon("🎁", 30.dp, tint = MaterialTheme.colorScheme.primary)
             Column {
                 Text(
                     if (offerDays > 0) stringResource(R.string.site_offerDays, com.dalilacom.app.ui.store.freeDaysText(offerDays)) else stringResource(R.string.site_offerTitle),
@@ -204,7 +204,7 @@ private fun SiteHome(kind: SiteKind, signedIn: Boolean, onLogin: () -> Unit, onR
         Text(stringResource(R.string.site_featuresTitle), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
         for (i in 0..3) Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
             Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
-                Box(Modifier.size(46.dp).clip(RoundedCornerShape(15.dp)).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) { Text(kind.featureIcons[i], fontSize = 23.sp) }
+                Box(Modifier.size(46.dp).clip(RoundedCornerShape(15.dp)).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) { SymbolIcon(kind.featureIcons[i], 24.dp, tint = MaterialTheme.colorScheme.primary) }
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(stringResource(kind.featureT[i]), fontWeight = FontWeight.Bold)
                     Text(stringResource(kind.featureD[i]), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, lineHeight = 20.sp)
@@ -215,7 +215,7 @@ private fun SiteHome(kind: SiteKind, signedIn: Boolean, onLogin: () -> Unit, onR
             Text(stringResource(R.string.site_detailsTitle), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
             for (i in kind.detailT.indices) Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
                 Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
-                    Box(Modifier.size(46.dp).clip(RoundedCornerShape(15.dp)).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) { Text(kind.featureIcons[i], fontSize = 23.sp) }
+                    Box(Modifier.size(46.dp).clip(RoundedCornerShape(15.dp)).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) { SymbolIcon(kind.featureIcons[i], 24.dp, tint = MaterialTheme.colorScheme.primary) }
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(stringResource(kind.detailT[i]), fontWeight = FontWeight.Bold)
                         for (line in kind.detailB[i]) Text("• " + stringResource(line), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, lineHeight = 20.sp)
@@ -373,7 +373,7 @@ private fun SiteArt(name: String) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 listOf("👩‍💼", "👨‍💼", "🧑‍💻", "👩‍🔧", "👨‍🏭").forEachIndexed { i, e ->
                     val a = appear(i * 180)
-                    Box(Modifier.size(52.dp).graphicsLayer { alpha = a; scaleX = 0.4f + 0.6f * a; scaleY = 0.4f + 0.6f * a }.clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) { Text(e, fontSize = 24.sp) }
+                    Box(Modifier.size(52.dp).graphicsLayer { alpha = a; scaleX = 0.4f + 0.6f * a; scaleY = 0.4f + 0.6f * a }.clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) { SymbolIcon(e, 26.dp, tint = Color(0xFF8A5A44)) }
                 }
             }
             Text("✓ " + stringResource(R.string.site_art_present) + " 5/5", fontWeight = FontWeight.ExtraBold, color = Color(0xFF1E7E34), modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(Color.White).padding(horizontal = 18.dp, vertical = 7.dp))

@@ -453,7 +453,7 @@
     <string name="sec_start" formatted="false">ابدأ الآن</string>
     <string name="sec_login" formatted="false">سجّل دخولك للبدء</string>
     <string name="sec_register" formatted="false">إنشاء حساب</string>
-    <string name="sec_acc_kicker" formatted="false">🧮 المحاسب</string>
+    <string name="sec_acc_kicker" formatted="false">المحاسب</string>
     <string name="sec_acc_title" formatted="false">حسابات محلك في مكان واحد</string>
     <string name="sec_acc_sub" formatted="false">سجّل دخلك ومصاريفك، وتابع بضاعتك، وشاهد أرباحك دون الحاجة إلى أي خبرة في المحاسبة.</string>
     <string name="sec_acc_f1t" formatted="false">الدخل والمصاريف</string>
@@ -467,7 +467,7 @@
     <string name="sec_acc_s1" formatted="false">اشترك في باقة أو ابدأ التجربة</string>
     <string name="sec_acc_s2" formatted="false">أدخل منتجاتك وحركاتك</string>
     <string name="sec_acc_s3" formatted="false">تابع أرباحك وصدّر تقاريرك</string>
-    <string name="sec_resp_kicker" formatted="false">🤖 المجيب الآلي</string>
+    <string name="sec_resp_kicker" formatted="false">المجيب الآلي</string>
     <string name="sec_resp_title" formatted="false">ردّ على زبائنك حتى وأنت نائم</string>
     <string name="sec_resp_sub" formatted="false">اربط بوت تيليغرام ليردّ المجيب الآلي نيابةً عن محلك على الرسائل. فيسبوك وانستغرام قريباً.</string>
     <string name="sec_resp_f1t" formatted="false">رسائل وتعليقات</string>
@@ -484,7 +484,7 @@
     <string name="tab_hr" formatted="false">HR</string>
     <string name="profile_my_cart" formatted="false">🛒 سلتي</string>
     <string name="sec_hr_open" formatted="false">افتح الموارد البشرية</string>
-    <string name="sec_hr_kicker" formatted="false">👥 الموارد البشرية (HR)</string>
+    <string name="sec_hr_kicker" formatted="false">الموارد البشرية (HR)</string>
     <string name="sec_hr_title" formatted="false">أدِر موظفينك من مكان واحد</string>
     <string name="sec_hr_sub" formatted="false">حضور وإجازات ورواتب وسلف لموظفي شركتك، ببساطة ومع تقارير جاهزة.</string>
     <string name="sec_hr_f1t" formatted="false">الحضور والانصراف</string>

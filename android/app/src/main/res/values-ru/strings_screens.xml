@@ -453,7 +453,7 @@
     <string name="sec_start" formatted="false">Начать</string>
     <string name="sec_login" formatted="false">Войдите, чтобы начать</string>
     <string name="sec_register" formatted="false">Создать аккаунт</string>
-    <string name="sec_acc_kicker" formatted="false">🧮 Бухгалтерия</string>
+    <string name="sec_acc_kicker" formatted="false">Бухгалтерия</string>
     <string name="sec_acc_title" formatted="false">Учёт вашего магазина в одном месте</string>
     <string name="sec_acc_sub" formatted="false">Записывайте доходы и расходы, следите за складом и видьте прибыль, не имея бухгалтерских знаний.</string>
     <string name="sec_acc_f1t" formatted="false">Доходы и расходы</string>
@@ -467,7 +467,7 @@
     <string name="sec_acc_s1" formatted="false">Выберите тариф или начните пробный период</string>
     <string name="sec_acc_s2" formatted="false">Добавьте товары и записи</string>
     <string name="sec_acc_s3" formatted="false">Следите за прибылью и экспортируйте отчёты</string>
-    <string name="sec_resp_kicker" formatted="false">🤖 Автоответчик</string>
+    <string name="sec_resp_kicker" formatted="false">Автоответчик</string>
     <string name="sec_resp_title" formatted="false">Отвечайте клиентам, даже когда спите</string>
     <string name="sec_resp_sub" formatted="false">Подключите своего Telegram-бота, и автоответчик будет отвечать на сообщения вашего магазина. Facebook и Instagram скоро появятся.</string>
     <string name="sec_resp_f1t" formatted="false">Сообщения и комментарии</string>
@@ -484,7 +484,7 @@
     <string name="tab_hr" formatted="false">Кадры</string>
     <string name="profile_my_cart" formatted="false">🛒 Моя корзина</string>
     <string name="sec_hr_open" formatted="false">Открыть «Кадры»</string>
-    <string name="sec_hr_kicker" formatted="false">👥 Кадры (HR)</string>
+    <string name="sec_hr_kicker" formatted="false">Кадры (HR)</string>
     <string name="sec_hr_title" formatted="false">Управляйте персоналом в одном месте</string>
     <string name="sec_hr_sub" formatted="false">Посещаемость, отпуска, зарплата и авансы для сотрудников вашей компании — просто и с готовыми отчётами.</string>
     <string name="sec_hr_f1t" formatted="false">Посещаемость</string>

@@ -453,7 +453,7 @@
     <string name="sec_start" formatted="false">Почати</string>
     <string name="sec_login" formatted="false">Увійдіть, щоб почати</string>
     <string name="sec_register" formatted="false">Створити акаунт</string>
-    <string name="sec_acc_kicker" formatted="false">🧮 Бухгалтерія</string>
+    <string name="sec_acc_kicker" formatted="false">Бухгалтерія</string>
     <string name="sec_acc_title" formatted="false">Облік вашого магазину в одному місці</string>
     <string name="sec_acc_sub" formatted="false">Записуйте доходи й витрати, стежте за складом і бачте прибуток, не маючи бухгалтерських знань.</string>
     <string name="sec_acc_f1t" formatted="false">Доходи та витрати</string>
@@ -467,7 +467,7 @@
     <string name="sec_acc_s1" formatted="false">Оберіть тариф або почніть пробний період</string>
     <string name="sec_acc_s2" formatted="false">Додайте товари й записи</string>
     <string name="sec_acc_s3" formatted="false">Стежте за прибутком і експортуйте звіти</string>
-    <string name="sec_resp_kicker" formatted="false">🤖 Автовідповідач</string>
+    <string name="sec_resp_kicker" formatted="false">Автовідповідач</string>
     <string name="sec_resp_title" formatted="false">Відповідайте клієнтам, навіть коли спите</string>
     <string name="sec_resp_sub" formatted="false">Підключіть свого Telegram-бота, і автовідповідач відповідатиме на повідомлення вашого магазину. Facebook та Instagram скоро зʼявляться.</string>
     <string name="sec_resp_f1t" formatted="false">Повідомлення та коментарі</string>
@@ -484,7 +484,7 @@
     <string name="tab_hr" formatted="false">Кадри</string>
     <string name="profile_my_cart" formatted="false">🛒 Мій кошик</string>
     <string name="sec_hr_open" formatted="false">Відкрити «Кадри»</string>
-    <string name="sec_hr_kicker" formatted="false">👥 Кадри (HR)</string>
+    <string name="sec_hr_kicker" formatted="false">Кадри (HR)</string>
     <string name="sec_hr_title" formatted="false">Керуйте персоналом в одному місці</string>
     <string name="sec_hr_sub" formatted="false">Відвідуваність, відпустки, зарплата та аванси для працівників вашої компанії — просто й з готовими звітами.</string>
     <string name="sec_hr_f1t" formatted="false">Відвідуваність</string>

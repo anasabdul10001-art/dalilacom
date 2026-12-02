@@ -11,6 +11,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -92,15 +96,21 @@ fun StatusChip(text: String, toneName: String = "neutral") {
 /** A figure with its label and a coloured edge: income, expenses, net, payroll... */
 @Composable
 fun MetricTile(label: String, value: String, toneName: String = "net", modifier: Modifier = Modifier) {
-    Row(
-        modifier.clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surface).border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp)),
-        verticalAlignment = Alignment.CenterVertically,
+    // the same minimum height for every tile; the coloured edge is drawn along the whole height; the figure stays on one line
+    val edge = tone(toneName)
+    Column(
+        modifier.heightIn(min = 84.dp).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
+            .drawBehind {
+                val w = 4.dp.toPx()
+                drawRect(edge, topLeft = androidx.compose.ui.geometry.Offset(if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) size.width - w else 0f, 0f), size = androidx.compose.ui.geometry.Size(w, size.height))
+            }
+            .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
     ) {
-        Box(Modifier.width(4.dp).height(64.dp).background(tone(toneName)))
-        Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Text(value, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-        }
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        // a figure is always read left to right (the minus sign and the currency stay where they belong inside right-to-left screens)
+        Text("‪" + value + "‬", fontSize = if (value.length > 11) 15.sp else 18.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
     }
 }
 
@@ -135,7 +145,7 @@ fun FoldSection(title: String, content: @Composable () -> Unit) {
 @Composable
 fun EmptyHint(icon: String, text: String) {
     Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(icon, fontSize = 38.sp)
+        SymbolIcon(icon, 44.dp, tint = MaterialTheme.colorScheme.primary)
         Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
     }
 }
