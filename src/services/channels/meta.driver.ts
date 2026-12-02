@@ -46,6 +46,26 @@ function splitRef(ref: string): { type: string; id: string } {
   return { type: ref.slice(0, split), id: ref.slice(split + 1) };
 }
 
+/**
+ * A Messenger/Instagram message event carries only the sender's id, not a name. This asks Meta for it so {name} in a
+ * reply is the customer's real name. Any failure (permission, deleted profile, timeout) returns null and the caller keeps
+ * the generic label — a missing name must never block the answer.
+ */
+export async function fetchMetaSenderName(credentials: Record<string, string>, conversationRef: string, kind: "facebook" | "instagram"): Promise<string | null> {
+  const { type, id } = splitRef(conversationRef);
+  if (type !== "dm" || !id || !credentials.pageAccessToken) return null;
+  try {
+    const profile = await graph<{ name?: string; first_name?: string; last_name?: string; username?: string }>(
+      `${id}?fields=${kind === "facebook" ? "name,first_name,last_name" : "name,username"}`,
+      credentials.pageAccessToken,
+    );
+    const name = (profile.name || [profile.first_name, profile.last_name].filter(Boolean).join(" ") || profile.username || "").trim();
+    return name ? name.slice(0, 80) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Replies to a comment, or sends a DM, depending on what the conversationRef points at. */
 async function replyViaMeta(kind: "facebook" | "instagram", text: string, ref: string, ctx: DriverContext, buttons: string[] = []) {
   const token = ctx.credentials.pageAccessToken;

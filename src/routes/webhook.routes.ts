@@ -4,7 +4,7 @@ import { prisma } from "../prisma";
 import { sendError } from "../lib/apiError";
 import { decryptJson } from "../services/crypto.service";
 import { drivers } from "../services/channels";
-import { parseMetaEchoes, parseMetaWebhook, verifyMetaSignature } from "../services/channels/meta.driver";
+import { fetchMetaSenderName, parseMetaEchoes, parseMetaWebhook, verifyMetaSignature } from "../services/channels/meta.driver";
 import { noteOwnerEcho } from "../services/responderConversation.service";
 import { metaAppId } from "../services/metaOAuth.service";
 import { parseWhatsappWebhook } from "../services/channels/whatsapp.driver";
@@ -54,7 +54,15 @@ webhookRouter.post("/meta", route(async (req, res) => {
         },
         include: { channel: true },
       });
-      if (connection) await handleIncoming(connection, event.message);
+      if (connection) {
+        // A direct message arrives without the sender's name: ask Meta once so {name} is the real name.
+        const generic = event.message.authorName === "Messenger user" || event.message.authorName === "Instagram user";
+        if (generic && !whatsapp) {
+          const name = await fetchMetaSenderName(decryptJson(connection.credentialsEnc), event.message.conversationRef, connection.channel.driver === "INSTAGRAM" ? "instagram" : "facebook");
+          if (name) event.message.authorName = name;
+        }
+        await handleIncoming(connection, event.message);
+      }
     } catch (err) {
       // One bad event must not make Meta retry (and re-send) the whole batch.
       console.error("Meta webhook event failed:", err instanceof Error ? err.message : err);
