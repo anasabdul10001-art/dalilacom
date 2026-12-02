@@ -5,7 +5,7 @@ Permissions shown (all seven of the submission): `pages_show_list`, `pages_manag
 `pages_read_engagement`, `pages_read_user_content`, `pages_manage_engagement`, `business_management`.
 (`public_profile` is granted automatically and needs no scene.) Instagram permissions are not part of this submission.
 
-Rehearsed on the live site on 2026-12-02 without recording: connect, message reply, comment reply and private reply all worked. The wording of the
+Rehearsed on the live site on 2026-12-02 without recording: connect, message reply, comment reply, private reply and comment hiding all worked (the hidden comment stays visible to its author and is missing from the Page's comment list in Business Suite). The wording of the
 Facebook dialog and the "Pages owned by your business portfolio" screen has not been seen in English yet: look at them once before recording.
 
 ## Before recording (about 15 minutes)
@@ -36,7 +36,7 @@ Facebook dialog and the "Pages owned by your business portfolio" screen has not 
 | 2:40 | Switch to the customer (other account): open the Page chat and send `price` | "A customer writes to the Page on Messenger." |
 | 3:00 | Show the automatic reply arriving in the customer's Messenger | "The reply is sent in the same Messenger conversation (pages_messaging)." |
 | 3:15 | Still as the customer: comment `price` under the chosen post, show the reply under the comment, then the private message in Messenger | "A person comments on a post. We read the comment (pages_read_user_content) and answer under it (pages_manage_engagement), and send the one private reply (pages_messaging)." |
-| 3:50 | As the customer, comment `spamword` under the same post, reload and show the comment is hidden from the customer's view or marked hidden in the Page's view | "A comment with a listed word is hidden." |
+| 3:50 | As the customer, comment `spamword` under the same post. The customer still sees their own comment (Facebook shows a hidden comment to its author), so **switch to the merchant**: Meta Business Suite, Inbox, Facebook comments, open the post. The `spamword` comment is missing from the list while the other comments are there | "A comment with a listed word is hidden from the Page's comments (pages_manage_engagement)." |
 | 4:05 | Back on dalilacom.com, tab **Inbox** | "The merchant sees every conversation in the Inbox: the messages, the comment and the replies sent." |
 | 4:20 | Tab **Channels**, press **Delete** on the connection, confirm | "The merchant can disconnect any time; the Page is unsubscribed (pages_manage_metadata) and its conversations are deleted." |
 | 4:35 | Open dalilacom.com/privacy.html and /data-deletion.html for 3 seconds each | "Privacy policy and data deletion instructions." |
