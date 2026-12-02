@@ -72,6 +72,7 @@ object ApiClient {
             .addInterceptor(logging)
             .build()
 
+        OfflineStore.client = client
         val contentType = "application/json".toMediaType()
         return Retrofit.Builder()
             .baseUrl(BASE_URL)

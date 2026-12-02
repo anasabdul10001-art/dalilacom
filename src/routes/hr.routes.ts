@@ -37,7 +37,7 @@ hrDeviceRouter.post("/punches", route(async (req, res) => {
 }));
 
 export const hrRouter = Router();
-hrRouter.use(requireAuth);
+hrRouter.use(requireAuth, route(onceByRequestId));
 
 const currencyCode = z.string().regex(/^[A-Za-z]{3}$/);
 // the amount columns are 32-bit: the largest single salary or advance is 2,147,483,647 minor units (a company's total is wider)
@@ -57,7 +57,7 @@ hrRouter.post("/me/accept", hrInviteRateLimiter, route(async (req, res) => {
 
 // ---- "my job": the account's own employee record (every action is for the signed-in employee, never for a person named in the request)
 const me = Router();
-hrRouter.use("/me", route(async (req, res, next) => requireHrEmployment(req, res, next)), route(onceByRequestId), me);
+hrRouter.use("/me", route(async (req, res, next) => requireHrEmployment(req, res, next)), me);
 
 const isoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}/);
 const leaveRequestSchema = z.object({ leaveTypeId: z.string().uuid(), startDate: isoDay, endDate: isoDay, reason: z.string().trim().max(300).optional() });

@@ -3,4 +3,6 @@
     <string name="offline_saved">Збережено на телефоні. Буде надіслано автоматично, коли з’явиться зв’язок.</string>
     <string name="offline_pending">Змін, збережених на телефоні й очікуючих зв’язку: %d.</string>
     <string name="hr_job_inPending">Прихід збережено на телефоні й чекає на надсилання.</string>
+    <string name="offline_refused">Змін, відхилених сервером під час надсилання після появи зв’язку й не збережених: %d.</string>
+    <string name="offline_dismiss">Приховати</string>
 </resources>

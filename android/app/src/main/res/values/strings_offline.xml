@@ -3,4 +3,6 @@
     <string name="offline_saved">تم الحفظ على الجهاز، وسيُرسل تلقائيًا عند عودة الاتصال.</string>
     <string name="offline_pending">%d عمليات محفوظة على الجهاز وتنتظر الاتصال لإرسالها.</string>
     <string name="hr_job_inPending">تم تسجيل الحضور على الجهاز وبانتظار الإرسال.</string>
+    <string name="offline_refused">%d عمليات رفضها الخادم عند إرسالها بعد عودة الاتصال، ولم تُحفظ:</string>
+    <string name="offline_dismiss">إخفاء</string>
 </resources>

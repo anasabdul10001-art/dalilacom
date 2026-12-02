@@ -3,4 +3,6 @@
     <string name="offline_saved">Saved on the phone. It will be sent automatically when the connection is back.</string>
     <string name="offline_pending">%d changes are saved on the phone and waiting for a connection to be sent.</string>
     <string name="hr_job_inPending">Check-in saved on the phone and waiting to be sent.</string>
+    <string name="offline_refused">%d changes were refused by the server when they were sent after the connection came back, and were not saved:</string>
+    <string name="offline_dismiss">Dismiss</string>
 </resources>
