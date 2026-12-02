@@ -12,6 +12,12 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.OkHttpClient
@@ -119,6 +125,68 @@ object OfflineStore {
         File(cacheDir(), cacheKey(request)).takeIf { it.isFile }?.readText()
     }.getOrNull()
 
+    // ---- search with no connection: the words are looked for in what the phone already has
+    private val searchParams = listOf("q", "query", "search", "term")
+    private fun searchTerm(request: Request): String? = searchParams.firstNotNullOfOrNull { request.url.queryParameter(it)?.trim()?.takeIf { v -> v.isNotEmpty() } }
+    private fun withoutSearch(request: Request): Request {
+        val url = request.url.newBuilder().apply { searchParams.forEach { removeAllQueryParameters(it) } }.build()
+        return request.newBuilder().url(url).build()
+    }
+    private fun poolFile(request: Request) = File(cacheDir(), "pool-" + sha(request.header("Authorization").orEmpty() + "|" + request.header("X-Business-Owner").orEmpty() + "|" + request.header("Accept-Language").orEmpty() + "|" + request.url.encodedPath))
+
+    /** Letters of a word without accents or case, so a search finds it whichever way it was typed. */
+    private fun fold(text: String): String = java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD)
+        .replace(Regex("[\\p{Mn}\u0640]"), "").replace(Regex("[\u0622\u0623\u0625]"), "ا").replace('ى', 'ي').replace('ة', 'ه').lowercase()
+
+    private fun textOf(e: JsonElement, out: StringBuilder) {
+        when (e) {
+            is JsonPrimitive -> if (e !is JsonNull) out.append(e.content).append(' ')
+            is JsonArray -> e.forEach { textOf(it, out) }
+            is JsonObject -> e.values.forEach { textOf(it, out) }
+        }
+    }
+    private fun matches(item: JsonElement, words: List<String>): Boolean {
+        val sb = StringBuilder(); textOf(item, sb)
+        val text = fold(sb.toString())
+        return words.all { text.contains(it) }
+    }
+    private fun filterShape(shape: JsonElement, arrays: Map<String, List<JsonElement>>, term: String): JsonElement {
+        val words = fold(term).split(Regex("\\s+")).filter { it.isNotEmpty() }
+        fun pick(name: String) = JsonArray((arrays[name] ?: emptyList()).filter { matches(it, words) })
+        return if (shape is JsonArray) pick("$") else buildJsonObject { (shape as JsonObject).forEach { (k, v) -> put(k, if (v is JsonArray) pick(k) else v) } }
+    }
+    private fun arraysOf(root: JsonElement): Map<String, List<JsonElement>> = when (root) {
+        is JsonArray -> mapOf("$" to root.toList())
+        is JsonObject -> root.filterValues { it is JsonArray }.mapValues { (it.value as JsonArray).toList() }
+        else -> emptyMap()
+    }
+
+    /** Remember what a search brought, so a later search offline can look through everything seen before (up to 2000 items per list). */
+    private fun poolSearch(request: Request, body: String) {
+        if (root == null) return
+        runCatching {
+            val now = json.parseToJsonElement(body)
+            val shape: JsonElement = if (now is JsonObject) buildJsonObject { now.forEach { (k, v) -> put(k, if (v is JsonArray) JsonArray(emptyList()) else v) } } else JsonArray(emptyList())
+            val file = poolFile(request)
+            val before = runCatching { arraysOf(json.parseToJsonElement(file.readText())) }.getOrDefault(emptyMap())
+            val merged = (arraysOf(now).keys + before.keys).associateWith { name ->
+                (arraysOf(now)[name].orEmpty() + before[name].orEmpty()).distinctBy { it.toString() }.take(2000)
+            }
+            val packed = if (shape is JsonArray) JsonArray(merged["$"].orEmpty()) else buildJsonObject { (shape as JsonObject).forEach { (k, v) -> put(k, if (v is JsonArray) JsonArray(merged[k].orEmpty()) else v) } }
+            file.writeText(packed.toString())
+        }
+    }
+
+    /** The answer to a search made with no connection: from the same list saved without the words, else from everything searches brought before. */
+    private fun searchOffline(request: Request): String? {
+        val term = searchTerm(request) ?: return null
+        return runCatching {
+            val base = load(withoutSearch(request))?.let { json.parseToJsonElement(it) }
+                ?: poolFile(request).takeIf { it.isFile }?.let { json.parseToJsonElement(it.readText()) } ?: return null
+            filterShape(base, arraysOf(base), term).toString()
+        }.getOrNull()
+    }
+
     private val queueablePosts = listOf(
         "/accounting/entries", "/accounting/sales", "/accounting/purchases", "/accounting/products", "/accounting/parties", "/accounting/cash/close",
         "/hr/me/leave-requests", "/hr/me/advances", "/hr/me/check-in", "/hr/me/check-out",
@@ -221,11 +289,12 @@ object OfflineStore {
             if (response.isSuccessful && cacheable(request) && response.body?.contentType()?.subtype == "json") {
                 val text = response.peekBody(1_600_000).string()
                 save(request, text)
+                if (searchTerm(request) != null) poolSearch(request, text)
             }
             response
         } catch (e: IOException) {
             if (cacheable(request)) {
-                val saved = load(request)
+                val saved = load(request) ?: searchOffline(request)
                 if (saved != null) {
                     return@Interceptor Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(200).message("OK (saved on the phone)")
                         .header(OFFLINE_HEADER, "1")
