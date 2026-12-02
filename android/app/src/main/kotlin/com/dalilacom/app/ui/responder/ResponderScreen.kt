@@ -176,6 +176,10 @@ fun ResponderScreen(
                         }
                         KnowledgeSection(state, viewModel)
                         Spacer(Modifier.height(16.dp))
+                        if (it.canUnderstandMedia || it.mediaUnderstanding) {
+                            MediaCard(it, state.isBusy, viewModel::setMediaUnderstanding)
+                            Spacer(Modifier.height(16.dp))
+                        }
                         TeamSection(state, viewModel)
                         Spacer(Modifier.height(16.dp))
                         IntegrationsSection(state, viewModel)

@@ -13,6 +13,7 @@
 | فريق الردود (موظف يرى المحادثات) | الخصوصية 1 والشروط |
 | نافذة المحادثة على موقع صاحب النشاط | الخصوصية 1 و5 |
 | ربط البرامج الخارجية (إرسال بيانات الزبائن) | الخصوصية 1 والشروط |
+| قراءة الصور والاستماع للرسائل الصوتية بالذكاء الاصطناعي | الخصوصية 3 |
 
 ---
 
@@ -32,6 +33,8 @@
 ## البند 3، إضافة بعد فقرة رد المجيب الذكي
 
 وإذا أضاف صاحب النشاط ملاحظات أو نص ملف أو رابط صفحة من موقعه ليتعلم منها الذكاء الاصطناعي، فنحفظ ذلك لديه (ونقرأ الصفحة من خوادمنا عند إضافتها وعند تحديثها بطلبه)، ولا نرسل إلى مزوّد الذكاء إلا المقاطع القصيرة التي تناسب سؤال الزبون في ذلك الرد، وتعامَل على أنها معلومات صاحب النشاط التي يجوز ذكرها.
+
+وإذا فعّل صاحب النشاط خيار «الصور والرسائل الصوتية»، فعندما يرسل الزبون صورة أو رسالة صوتية على الخاص نجلب الملف من المنصة لحظة القراءة ونرسله إلى مزوّد الذكاء الاصطناعي ليصفه أو يكتبه نصًا، ثم نحذف الملف ولا نحفظه، ونحفظ لدى صاحب النشاط النص الناتج فقط. ويبقى هذا الخيار مطفيًا ما لم يفعّله صاحب النشاط.
 
 ## البند 5، إضافة
 
@@ -78,6 +81,8 @@
 ## Section 3, add after the paragraph about the AI reply
 
 If the merchant adds notes, the text of a file or the link of a page of their website for the AI to learn from, we keep it for them (and we read the page from our servers when it is added and when the merchant asks to refresh it), and we send the AI provider only the short passages that fit the customer's question in that reply, treated as the merchant's information it may state.
+
+If the merchant switches on "Pictures and voice notes", when a customer sends a picture or a voice note in a direct message we fetch the file from the platform for the moment of reading and send it to the AI provider to describe it or write it out as text; then we drop the file and keep for the merchant only the resulting text. This option stays off unless the merchant turns it on.
 
 ## Section 5, add
 

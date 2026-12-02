@@ -16,3 +16,6 @@ data class AssignRequest(val staffId: String?)
 
 @Serializable
 data class AutoAssignRequest(val autoAssign: Boolean)
+
+@Serializable
+data class MediaUnderstandingRequest(val mediaUnderstanding: Boolean)

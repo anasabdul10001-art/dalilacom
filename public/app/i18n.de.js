@@ -2297,6 +2297,9 @@ DICT.de = {
   "auc.sellCtaBtn": "Auktion starten",
 };
 PHRASES.de = {
+  "الصور والرسائل الصوتية": "Bilder und Sprachnachrichten",
+  "اسمح للذكاء الاصطناعي بقراءة الصور والاستماع إلى الرسائل الصوتية": "Der KI erlauben, Bilder anzusehen und Sprachnachrichten anzuhören",
+  "عندما يرسل زبون صورة أو رسالة صوتية على الخاص، يصف الذكاء الاصطناعي الصورة أو يكتب الرسالة نصًا، ثم يرد عليها. يُرسَل الملف إلى مزوّد الذكاء الاصطناعي لحظة القراءة ولا نحفظه، ونحفظ النص الناتج فقط ويظهر لك في المحادثة. يُحسب رد ذكي واحد من حصتك. إن تعذّرت القراءة تبقى الرسالة بانتظارك.": "Wenn ein Kunde in einer Direktnachricht ein Bild oder eine Sprachnachricht sendet, beschreibt die KI das Bild oder schreibt die Sprachnachricht als Text aus und antwortet dann darauf. Die Datei wird für den Moment des Lesens an den KI-Anbieter gesendet und nicht gespeichert; wir speichern nur den entstandenen Text, den Sie im Gespräch sehen. Eine KI-Antwort wird von Ihrem Kontingent abgezogen. Kann sie nicht gelesen werden, wartet die Nachricht auf Sie.",
   "ربط برامجك": "Verbinden Sie Ihre Programme",
   "يرسل المجيب إلى رابط تحدده (جدول غوغل، أو برنامج وسيط، أو خادمك) رسالة عند كل حدث تختاره، موقّعة بسر خاص بالربط. تحتوي الرسالة على ما تراه أنت في محادثاتك فقط. أنت المسؤول عن حماية بيانات الزبائن عند وصولها إلى برنامجك.": "Die Autoantwort sendet bei jedem gewählten Ereignis eine Nachricht an einen Link Ihrer Wahl (eine Google-Tabelle, ein Vermittlungsprogramm oder Ihren Server), signiert mit einem Geheimnis dieser Verbindung. Die Nachricht enthält nur, was Sie in Ihren Gesprächen sehen. Sie sind für den Schutz der Kundendaten verantwortlich, sobald sie Ihr Programm erreichen.",
   "سر التوقيع (يظهر الآن فقط، احفظه)": "Signaturgeheimnis (wird nur jetzt angezeigt, bewahren Sie es auf)",

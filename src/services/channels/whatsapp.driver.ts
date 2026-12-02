@@ -1,4 +1,5 @@
-import { ChannelDriverImpl, DriverContext, IncomingMessage, UNSUPPORTED_TEXT } from "./types";
+import { ChannelDriverImpl, DriverContext, IncomingMessage, MediaRef, UNSUPPORTED_TEXT } from "./types";
+import { downloadCapped, isMetaMediaUrl, MAX_AUDIO_BYTES, MAX_IMAGE_BYTES } from "../../lib/mediaDownload";
 
 /**
  * WhatsApp through Meta's official Cloud API only (no unofficial phone linking: it gets numbers banned).
@@ -40,6 +41,16 @@ function recipientOf(conversationRef: string): Record<string, string> {
 const BUTTON_BODY_LIMIT = 1024;
 
 export const whatsappDriver: ChannelDriverImpl = {
+  /** A picture or voice note: the media id gives a short-lived address, fetched with the business's own token. */
+  async fetchMedia(media, ctx) {
+    const token = ctx.credentials.accessToken;
+    const info = await graph<{ url?: string; mime_type?: string; file_size?: number }>(encodeURIComponent(media.ref), token).catch(() => null);
+    const max = media.kind === "image" ? MAX_IMAGE_BYTES : MAX_AUDIO_BYTES;
+    if (!info?.url || !isMetaMediaUrl(info.url) || (info.file_size ?? 0) > max) return null;
+    const data = await downloadCapped(info.url, max, { authorization: `Bearer ${token}` });
+    return data ? { data, mime: info.mime_type ?? media.mime } : null;
+  },
+
   validateCredentials(creds) {
     if (!/^\d{5,}$/.test(creds.phoneNumberId ?? "")) return "phoneNumberId غير صالح (أرقام فقط)";
     if (!/^\d{5,}$/.test(creds.wabaId ?? "")) return "wabaId غير صالح (أرقام فقط)";
@@ -97,6 +108,12 @@ export const whatsappDriver: ChannelDriverImpl = {
 /** Message types that carry something a person has to look at. Anything else without text (reactions, system notices) is ignored. */
 const ATTACHMENT_TYPES = new Set(["image", "audio", "video", "document", "sticker", "location", "contacts", "order", "unsupported"]);
 
+/** The picture or voice note of a WhatsApp message (its media id), if it is one. */
+function whatsappMedia(m: any): MediaRef | undefined {
+  const part = m.type === "image" ? m.image : m.type === "audio" ? m.audio : null;
+  return part?.id ? { kind: m.type, ref: String(part.id), mime: part.mime_type } : undefined;
+}
+
 /** Flattens a WhatsApp webhook delivery into the customer messages in it. Delivery reports ("statuses") are ignored. */
 export function parseWhatsappWebhook(body: any): { accountId: string; message: IncomingMessage }[] {
   const events: { accountId: string; message: IncomingMessage }[] = [];
@@ -123,6 +140,7 @@ export function parseWhatsappWebhook(body: any): { accountId: string; message: I
             text: text || UNSUPPORTED_TEXT,
             externalId: String(m.id),
             ...(unsupported ? { unsupported: true } : {}),
+            ...(unsupported && whatsappMedia(m) ? { media: whatsappMedia(m) } : {}),
           },
         });
       }

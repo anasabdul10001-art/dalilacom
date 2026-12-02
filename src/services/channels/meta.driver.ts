@@ -1,5 +1,6 @@
 import crypto from "crypto";
-import { ChannelDriverImpl, DriverContext, IncomingMessage, PostSummary, UNSUPPORTED_TEXT } from "./types";
+import { MediaRef, ChannelDriverImpl, DriverContext, IncomingMessage, PostSummary, UNSUPPORTED_TEXT } from "./types";
+import { downloadCapped, isMetaMediaUrl, MAX_AUDIO_BYTES, MAX_IMAGE_BYTES } from "../../lib/mediaDownload";
 
 // WhatsApp still goes through Meta's review before it can read or send anything, so that channel stays
 // in the catalogue but cannot be connected — it fails loudly instead of pretending to work.
@@ -90,12 +91,20 @@ async function unsubscribePage(pageId: string, token: string) {
   await graph(`${pageId}/subscribed_apps`, token, { method: "DELETE" }).catch(() => undefined);
 }
 
+/** A picture or voice note a customer sent in Messenger or Instagram: the address comes in the signed delivery, and must be one of Meta's own hosts. */
+async function fetchMetaMedia(media: MediaRef): Promise<{ data: Buffer; mime?: string } | null> {
+  if (!isMetaMediaUrl(media.ref)) return null;
+  const data = await downloadCapped(media.ref, media.kind === "image" ? MAX_IMAGE_BYTES : MAX_AUDIO_BYTES);
+  return data ? { data, mime: media.mime } : null;
+}
+
 export const facebookDriver: ChannelDriverImpl = {
   validateCredentials: validateMetaCredentials(false),
   parseIncoming: () => null, // Meta posts to the single app-level /hooks/meta endpoint, parsed by parseMetaWebhook()
   sendReply: (text, ref, ctx, buttons) => replyViaMeta("facebook", text, ref, ctx, buttons),
   sendPrivateReply: privateReplyViaMeta,
   hideComment: (ref, ctx) => hideViaMeta("facebook", ref, ctx),
+  fetchMedia: fetchMetaMedia,
 
   async register(ctx) {
     const { pageId, pageAccessToken } = ctx.credentials;
@@ -153,6 +162,7 @@ export const instagramDriver: ChannelDriverImpl = {
   sendReply: (text, ref, ctx, buttons) => replyViaMeta("instagram", text, ref, ctx, buttons),
   sendPrivateReply: privateReplyViaMeta,
   hideComment: (ref, ctx) => hideViaMeta("instagram", ref, ctx),
+  fetchMedia: fetchMetaMedia,
 
   async register(ctx) {
     const { pageId, instagramAccountId, pageAccessToken } = ctx.credentials;
@@ -265,6 +275,7 @@ export function parseMetaWebhook(body: any): MetaEvent[] {
       const text: string | undefined = m.message?.text || m.postback?.title;
       const unsupported = !text && Array.isArray(m.message?.attachments) && m.message.attachments.length > 0;
       if (!text && !unsupported) continue;
+      const attached = unsupported ? (m.message.attachments as any[]).find((a) => (a?.type === "image" || a?.type === "audio") && typeof a?.payload?.url === "string") : undefined;
       const mid = m.message?.mid ?? m.postback?.mid;
       events.push({
         accountId,
@@ -274,6 +285,7 @@ export function parseMetaWebhook(body: any): MetaEvent[] {
           text: text || UNSUPPORTED_TEXT,
           externalId: mid ? String(mid) : undefined,
           ...(unsupported ? { unsupported: true } : {}),
+          ...(attached ? { media: { kind: attached.type, ref: attached.payload.url } } : {}),
         },
       });
     }

@@ -1,9 +1,21 @@
 import crypto from "crypto";
-import { ChannelDriverImpl, DriverContext, TEST_MODE, UNSUPPORTED_TEXT } from "./types";
+import { ChannelDriverImpl, DriverContext, MediaRef, TEST_MODE, UNSUPPORTED_TEXT } from "./types";
+import { downloadCapped, MAX_AUDIO_BYTES, MAX_IMAGE_BYTES } from "../../lib/mediaDownload";
 
 // Telegram Bot API — works immediately with a bot token from @BotFather, no platform approval needed.
 export function telegramSecret(hookToken: string): string {
   return crypto.createHash("sha256").update(`tg:${hookToken}`).digest("hex").slice(0, 32);
+}
+
+/** A picture (the largest size that is small enough) or a voice note of a Telegram message. */
+function telegramMedia(msg: any): MediaRef | undefined {
+  if (Array.isArray(msg.photo) && msg.photo.length) {
+    const fits = [...msg.photo].reverse().find((p: any) => !p.file_size || p.file_size <= MAX_IMAGE_BYTES);
+    return fits?.file_id ? { kind: "image", ref: String(fits.file_id) } : undefined;
+  }
+  const audio = msg.voice ?? msg.audio;
+  if (audio?.file_id && (!audio.duration || audio.duration <= 180)) return { kind: "audio", ref: String(audio.file_id), mime: audio.mime_type };
+  return undefined;
 }
 
 export const telegramDriver: ChannelDriverImpl = {
@@ -17,6 +29,7 @@ export const telegramDriver: ChannelDriverImpl = {
     if (!msg?.chat?.id) return null;
     const unsupported = !msg.text && Boolean(msg.photo || msg.voice || msg.audio || msg.video || msg.document || msg.sticker);
     if (!msg.text && !unsupported) return null;
+    const media = unsupported ? telegramMedia(msg) : undefined;
     const from = msg.from ?? {};
     const name = [from.first_name, from.last_name].filter(Boolean).join(" ") || from.username || "Telegram user";
     return {
@@ -26,7 +39,18 @@ export const telegramDriver: ChannelDriverImpl = {
       // Message numbers are per chat: together they name one message, so a redelivery is not answered twice.
       ...(msg.message_id ? { externalId: `${msg.chat.id}:${msg.message_id}` } : {}),
       ...(unsupported ? { unsupported: true } : {}),
+      ...(media ? { media } : {}),
     };
+  },
+
+  async fetchMedia(media, ctx) {
+    const token = ctx.credentials.botToken;
+    const max = media.kind === "image" ? MAX_IMAGE_BYTES : MAX_AUDIO_BYTES;
+    const info = await fetch(`https://api.telegram.org/bot${token}/getFile?file_id=${encodeURIComponent(media.ref)}`, { signal: AbortSignal.timeout(10_000) }).then((r) => r.json()).catch(() => null) as any;
+    const path: string | undefined = info?.result?.file_path;
+    if (!path || (info.result.file_size ?? 0) > max) return null;
+    const data = await downloadCapped(`https://api.telegram.org/file/bot${token}/${path}`, max);
+    return data ? { data, mime: media.mime } : null;
   },
 
   async sendReply(text, conversationRef, ctx, buttons = []) {

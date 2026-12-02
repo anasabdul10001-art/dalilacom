@@ -198,4 +198,7 @@
     <string name="responder_integ_test_ok" formatted="false">Тестовое сообщение дошло</string>
     <string name="responder_integ_test_fail" formatted="false">Тестовое сообщение не дошло</string>
     <string name="responder_integ_failed" formatted="false">Не удалось отправить сообщение. Проверьте ссылку.</string>
+    <string name="responder_media_title" formatted="false">Фото и голосовые сообщения</string>
+    <string name="responder_media_switch" formatted="false">Разрешить ИИ смотреть фото и слушать голосовые сообщения</string>
+    <string name="responder_media_help" formatted="false">Когда клиент присылает в личные сообщения фото или голосовое сообщение, ИИ описывает фото или записывает голосовое сообщение текстом, а затем отвечает. Файл передаётся поставщику ИИ на момент чтения и не сохраняется; мы сохраняем только полученный текст, который вы видите в диалоге. Из вашей квоты списывается один ответ ИИ. Если прочитать не удалось, сообщение остаётся ждать вас.</string>
 </resources>

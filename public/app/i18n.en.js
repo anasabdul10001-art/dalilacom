@@ -1189,6 +1189,9 @@ DICT.en = {
 // To add a language, copy this file (e.g. i18n.de.js), translate the values, keep the keys, and load it in index.html.
 // PHRASES = whole texts; PATTERNS = texts with numbers or names inside (regex -> replacement or function).
 PHRASES.en = {
+  "الصور والرسائل الصوتية": "Pictures and voice notes",
+  "اسمح للذكاء الاصطناعي بقراءة الصور والاستماع إلى الرسائل الصوتية": "Let the AI look at pictures and listen to voice notes",
+  "عندما يرسل زبون صورة أو رسالة صوتية على الخاص، يصف الذكاء الاصطناعي الصورة أو يكتب الرسالة نصًا، ثم يرد عليها. يُرسَل الملف إلى مزوّد الذكاء الاصطناعي لحظة القراءة ولا نحفظه، ونحفظ النص الناتج فقط ويظهر لك في المحادثة. يُحسب رد ذكي واحد من حصتك. إن تعذّرت القراءة تبقى الرسالة بانتظارك.": "When a customer sends a picture or a voice note in a direct message, the AI describes the picture or writes the voice note out as text, and then answers it. The file is sent to the AI provider for the moment of reading and is not kept; we keep only the resulting text, which you see in the conversation. One AI reply is counted from your quota. If it cannot be read, the message stays waiting for you.",
   "ربط برامجك": "Connect your programs",
   "يرسل المجيب إلى رابط تحدده (جدول غوغل، أو برنامج وسيط، أو خادمك) رسالة عند كل حدث تختاره، موقّعة بسر خاص بالربط. تحتوي الرسالة على ما تراه أنت في محادثاتك فقط. أنت المسؤول عن حماية بيانات الزبائن عند وصولها إلى برنامجك.": "The auto-reply sends a message to a link you choose (a Google Sheet, an intermediary program, or your server) at every event you pick, signed with a secret of this connection. The message holds only what you see in your conversations. You are responsible for protecting the customers' data once it reaches your program.",
   "سر التوقيع (يظهر الآن فقط، احفظه)": "Signing secret (shown now only, keep it)",

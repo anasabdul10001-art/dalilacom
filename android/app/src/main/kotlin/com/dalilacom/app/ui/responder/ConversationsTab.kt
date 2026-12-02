@@ -256,6 +256,21 @@ internal fun StoreFactsCard(on: Boolean, busy: Boolean, onChange: (Boolean) -> U
     }
 }
 
+/** The AI looks at pictures and listens to voice notes customers send; only the resulting text is kept. */
+@Composable
+internal fun MediaCard(status: ResponderStatusDto, busy: Boolean, onChange: (Boolean) -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.responder_media_title), style = MaterialTheme.typography.titleSmall)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.responder_media_switch), Modifier.weight(1f))
+                Switch(checked = status.mediaUnderstanding, onCheckedChange = onChange, enabled = !busy)
+            }
+            Text(stringResource(R.string.responder_media_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+        }
+    }
+}
+
 /** A direct message asking to order or book gets the link of the owner's Dalilacom page. */
 @Composable
 internal fun OrderLinksCard(status: ResponderStatusDto, busy: Boolean, onChange: (Boolean, Boolean) -> Unit) {

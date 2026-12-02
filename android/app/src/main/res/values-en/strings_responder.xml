@@ -198,4 +198,7 @@
     <string name="responder_integ_test_ok" formatted="false">The test message arrived</string>
     <string name="responder_integ_test_fail" formatted="false">The test message did not arrive</string>
     <string name="responder_integ_failed" formatted="false">The message could not be sent. Check the link.</string>
+    <string name="responder_media_title" formatted="false">Pictures and voice notes</string>
+    <string name="responder_media_switch" formatted="false">Let the AI look at pictures and listen to voice notes</string>
+    <string name="responder_media_help" formatted="false">When a customer sends a picture or a voice note in a direct message, the AI describes the picture or writes the voice note out as text, and then answers it. The file is sent to the AI provider for the moment of reading and is not kept; we keep only the resulting text, which you see in the conversation. One AI reply is counted from your quota. If it cannot be read, the message stays waiting for you.</string>
 </resources>

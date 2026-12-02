@@ -127,6 +127,8 @@ class ResponderViewModel(private val repository: ResponderRepository, private va
 
     fun removeTeamMember(id: String) = act(null) { repository.removeStaff(id).also { loadTeam() } }
 
+    fun setMediaUnderstanding(on: Boolean) = act(AppStrings.get(R.string.s_14737605)) { repository.setMediaUnderstanding(on).also { if (it.isSuccess) refresh() } }
+
     fun setAutoAssign(on: Boolean) = act(AppStrings.get(R.string.s_14737605)) { repository.setAutoAssign(on).also { if (it.isSuccess) refresh() } }
 
     fun setTab(tab: Int) {

@@ -198,4 +198,7 @@
     <string name="responder_integ_test_ok" formatted="false">Die Testnachricht ist angekommen</string>
     <string name="responder_integ_test_fail" formatted="false">Die Testnachricht ist nicht angekommen</string>
     <string name="responder_integ_failed" formatted="false">Die Nachricht konnte nicht gesendet werden. Prüfen Sie den Link.</string>
+    <string name="responder_media_title" formatted="false">Bilder und Sprachnachrichten</string>
+    <string name="responder_media_switch" formatted="false">Der KI erlauben, Bilder anzusehen und Sprachnachrichten anzuhören</string>
+    <string name="responder_media_help" formatted="false">Wenn ein Kunde in einer Direktnachricht ein Bild oder eine Sprachnachricht sendet, beschreibt die KI das Bild oder schreibt die Sprachnachricht als Text aus und antwortet dann darauf. Die Datei wird für den Moment des Lesens an den KI-Anbieter gesendet und nicht gespeichert; wir speichern nur den entstandenen Text, den Sie im Gespräch sehen. Eine KI-Antwort wird von Ihrem Kontingent abgezogen. Kann sie nicht gelesen werden, wartet die Nachricht auf Sie.</string>
 </resources>

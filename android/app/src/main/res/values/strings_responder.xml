@@ -198,4 +198,7 @@
     <string name="responder_integ_test_ok" formatted="false">وصلت الرسالة التجريبية</string>
     <string name="responder_integ_test_fail" formatted="false">لم تصل الرسالة التجريبية</string>
     <string name="responder_integ_failed" formatted="false">تعذّر إرسال الرسالة. تأكد من الرابط.</string>
+    <string name="responder_media_title" formatted="false">الصور والرسائل الصوتية</string>
+    <string name="responder_media_switch" formatted="false">اسمح للذكاء الاصطناعي بقراءة الصور والاستماع إلى الرسائل الصوتية</string>
+    <string name="responder_media_help" formatted="false">عندما يرسل زبون صورة أو رسالة صوتية على الخاص، يصف الذكاء الاصطناعي الصورة أو يكتب الرسالة نصًا، ثم يرد عليها. يُرسَل الملف إلى مزوّد الذكاء الاصطناعي لحظة القراءة ولا نحفظه، ونحفظ النص الناتج فقط ويظهر لك في المحادثة. يُحسب رد ذكي واحد من حصتك. إن تعذّرت القراءة تبقى الرسالة بانتظارك.</string>
 </resources>

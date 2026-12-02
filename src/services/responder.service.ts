@@ -17,6 +17,7 @@ import { scheduleFollowUp } from "./responderFollowUp.service";
 import { advanceFlow } from "./responderFlow.service";
 import { routeToTeam } from "./responderTeam.service";
 import { emitIntegrationEvent } from "./responderIntegration.service";
+import { understandMedia } from "./responderMedia.service";
 import { knowledgeFor } from "./responderKnowledge.service";
 import { AWAY_EVERY_MS, isDirect, isStopRequest, isPaused, isWithinHours, noteCustomerMessage, rememberSent, WELCOME_AFTER_SILENCE_MS } from "./responderConversation.service";
 
@@ -502,16 +503,28 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
     await sayOnce(() => prisma.responderContact.updateMany({ where: { id: person.contact.id, askedAt: null }, data: { askedAt: new Date() } }), sub.contactQuestion);
   };
 
-  // Nothing to match or to give the AI: a person looks at the picture or listens to the voice note.
-  if (msg.unsupported) return record({ status: "NEEDS_REVIEW", reason: "unsupported_content" });
   const aiEntitlements = entitlements.filter((entitlement) => entitlement.plan.includesAi);
   const hasAiPlan = aiEntitlements.length > 0;
   const aiLimit = hasAiPlan ? Math.max(...aiEntitlements.map((entitlement) => entitlement.plan.aiReplyLimit || 0)) : 0;
+  // A picture or a voice note: when the owner lets the AI look and listen (and the quota is not used up) it becomes text and is
+  // answered like a message; otherwise a person looks at it or listens to it.
+  let languageText: string | null = null; // what the reply language is read from, when the message was not typed
+  if (msg.unsupported) {
+    const quotaLeft = aiLimit > 0 && (!sub.aiPeriodStart || Date.now() - sub.aiPeriodStart.getTime() > 30 * DAY || sub.aiRepliesUsed < aiLimit);
+    const heard = sub.mediaUnderstanding && hasAiPlan && quotaLeft && msg.media && isDirect(msg.conversationRef)
+      ? await understandMedia(drivers[connection.channel.driver], driverContext(connection), msg.media).catch((err) => { console.warn("Reading a picture or voice note failed:", err instanceof Error ? err.message : err); return null; })
+      : null;
+    if (!heard) return record({ status: "NEEDS_REVIEW", reason: "unsupported_content" });
+    base.message = heard.label;
+    // a voice note is in the customer's language; a picture says nothing about it (the earlier messages do)
+    languageText = heard.kind === "audio" ? heard.text : "";
+    msg = { ...msg, text: heard.text, unsupported: false };
+  }
   const settings = await getSettings();
   const badgeText = settings.responderBadge.enabled && !entitlements.some((entitlement) => entitlement.plan.removesBadge)
     ? settings.responderBadge.text.trim()
     : "";
-  const customerLanguage = await replyLanguage(userId, connection.id, msg);
+  const customerLanguage = await replyLanguage(userId, connection.id, languageText === null ? msg : { ...msg, text: languageText });
   const withBadge = (text: string) => {
     if (!badgeText) return text;
     const candidate = `${text.trimEnd()}\n${translateText(badgeText, customerLanguage)}`;

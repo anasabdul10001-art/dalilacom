@@ -855,6 +855,9 @@ interface ApiService {
     suspend fun assignConversation(@Path("id") id: String, @Body body: AssignRequest): Response<kotlinx.serialization.json.JsonElement>
 
     @PATCH("responder/profile")
+    suspend fun saveResponderMedia(@Body body: MediaUnderstandingRequest): Response<kotlinx.serialization.json.JsonElement>
+
+    @PATCH("responder/profile")
     suspend fun saveResponderAutoAssign(@Body body: AutoAssignRequest): Response<kotlinx.serialization.json.JsonElement>
 
     @GET("responder/integrations")

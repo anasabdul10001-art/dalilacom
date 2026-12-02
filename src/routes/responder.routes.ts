@@ -21,6 +21,7 @@ import { responderFlowRouter } from "./responderFlow.routes";
 import { responderKnowledgeRouter } from "./responderKnowledge.routes";
 import { responderIntegrationRouter } from "./responderIntegration.routes";
 import { richStats } from "../services/responderStats.service";
+import { transcriptionAvailable, visionAvailable } from "../services/ai.service";
 import { linkAbilities } from "../services/responderLinks.service";
 import { isDirect, isTimezone, pauseAfterOwnerWrote } from "../services/responderConversation.service";
 import { isMetaDriver, META_NOT_OPEN_MESSAGE, META_WHATSAPP_NOT_OPEN_MESSAGE, metaOpenFor } from "../lib/metaAccess";
@@ -73,6 +74,7 @@ const conversationSettings = (sub: ResponderSubscription) => ({
   awayMessage: sub.awayMessage,
   contactQuestion: sub.contactQuestion,
   autoAssign: sub.autoAssign,
+  mediaUnderstanding: sub.mediaUnderstanding,
   followUpEnabled: sub.followUpEnabled,
   followUpHours: sub.followUpHours,
   followUpMessage: sub.followUpMessage,
@@ -121,6 +123,8 @@ responderRouter.get("/status", requireAuth, route(async (req, res) => {
     maxConnections: connectionLimit(entitlements),
     hideWords: sub.hideWords,
     hasShop: shop?.approvalStatus === "APPROVED",
+    // the switch is offered to an account with an AI plan, when the server has a provider that can see or hear
+    canUnderstandMedia: entitlements.some((e) => e.plan.includesAi) && (visionAvailable() || transcriptionAvailable()),
     canLinkOrders: can.orders,
     canLinkBooking: can.booking,
     ...conversationSettings(sub),
@@ -226,6 +230,7 @@ const profileSchema = z.object({
   awayMessage: z.string().trim().max(900).optional(),
   contactQuestion: z.string().trim().max(900).optional(),
   autoAssign: z.boolean().optional(),
+  mediaUnderstanding: z.boolean().optional(),
   followUpEnabled: z.boolean().optional(),
   followUpHours: z.number().int().min(1).max(23).optional(),
   followUpMessage: z.string().trim().max(900).optional(),

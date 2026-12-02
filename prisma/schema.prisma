@@ -1756,6 +1756,8 @@ model ResponderSubscription {
   timezone            String? // IANA name the working hours are written in
   contactQuestion     String? // asked once after an answer, while the customer's phone number is unknown
   // A customer who does not answer within followUpHours hears from the responder once (inside the platform's 24 hour window).
+  // The AI looks at pictures and listens to voice notes customers send (the file is not kept, only the text it becomes). Off unless the owner turns it on.
+  mediaUnderstanding  Boolean         @default(false)
   autoAssign          Boolean         @default(false) // a conversation that needs a person goes to the staff member with the fewest open ones
   followUpEnabled     Boolean         @default(false)
   followUpHours       Int             @default(3)

@@ -9,6 +9,15 @@ export interface IncomingMessage {
   externalId?: string;
   /** A picture, voice note, sticker... with no text: it waits for a person instead of being answered by rules. */
   unsupported?: boolean;
+  /** The picture or voice note itself, when the driver can fetch it (only used if the owner lets the AI look at and listen to them). */
+  media?: MediaRef;
+}
+
+export interface MediaRef {
+  kind: "image" | "audio";
+  /** What the driver needs to fetch it: a file id, an address or a media id. */
+  ref: string;
+  mime?: string;
 }
 
 /** What [text] holds for a message that has no text of its own. */
@@ -39,6 +48,8 @@ export interface ChannelDriverImpl {
   listPosts?(ctx: DriverContext): Promise<PostSummary[]>;
   /** Called when a connection is deleted: stops the platform from sending this account's events to us. Best effort. */
   unregister?(ctx: DriverContext): Promise<void>;
+  /** The bytes of a picture or voice note this driver reported in [IncomingMessage.media]; null when it cannot be had. */
+  fetchMedia?(media: MediaRef, ctx: DriverContext): Promise<{ data: Buffer; mime?: string } | null>;
   /** What the connected account says about itself (about, address, hours, recent posts): the only facts an AI reply may use. */
   describe?(ctx: DriverContext): Promise<string>;
 }

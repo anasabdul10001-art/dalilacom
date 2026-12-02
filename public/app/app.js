@@ -9279,10 +9279,29 @@ function respOverview() {
     </div>
     ${st.hasShop ? respStoreCard(st) : ""}
     ${respKnowledgeCard()}
+    ${respMediaCard(st)}
     ${respTeamCard(st)}
     ${respIntegrationsCard()}
     ${respLinksCard(st)}
     ${respAutoCard(st)}`;
+}
+
+/** The AI looking at pictures and listening to voice notes: offered to an account with an AI plan (a switch already on stays, so it can be turned off). */
+function respMediaCard(st) {
+  if (!st.canUnderstandMedia && !st.mediaUnderstanding) return "";
+  return `
+    <div class="card">
+      <div class="section-title" style="margin-top:0">الصور والرسائل الصوتية</div>
+      <label class="resp-switch"><input type="checkbox" ${st.mediaUnderstanding ? "checked" : ""} onchange="respSetMedia(this.checked)" /> <span>اسمح للذكاء الاصطناعي بقراءة الصور والاستماع إلى الرسائل الصوتية</span></label>
+      <p class="muted">عندما يرسل زبون صورة أو رسالة صوتية على الخاص، يصف الذكاء الاصطناعي الصورة أو يكتب الرسالة نصًا، ثم يرد عليها. يُرسَل الملف إلى مزوّد الذكاء الاصطناعي لحظة القراءة ولا نحفظه، ونحفظ النص الناتج فقط ويظهر لك في المحادثة. يُحسب رد ذكي واحد من حصتك. إن تعذّرت القراءة تبقى الرسالة بانتظارك.</p>
+    </div>`;
+}
+
+async function respSetMedia(on) {
+  const { ok, data } = await api("PATCH", "/responder/profile", { mediaUnderstanding: on });
+  if (!ok) { S.error = errMsg(data, "تعذّر الحفظ"); toast(S.error); return render(); }
+  S._resp.status.mediaUnderstanding = data.mediaUnderstanding;
+  toast("تم الحفظ ✅");
 }
 
 /* ---- the owner's own programs (a Google Sheet, Zapier, Make, their server) that hear about what happens ---- */
