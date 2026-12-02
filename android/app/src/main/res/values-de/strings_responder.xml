@@ -122,4 +122,29 @@
     <string name="responder_auto_follow_text" formatted="false">Text zum Nachfassen ({name} = Name des Kunden)</string>
     <string name="responder_auto_follow_help" formatted="false">Sie wird nur einmal gesendet, an Kunden, die seit Ihrer Antwort nicht geschrieben haben, während der Arbeitszeiten und innerhalb von 24 Stunden nach deren letzter Nachricht auf Facebook und Instagram. Leer lassen für eine fertige Frage in der Sprache des Kunden.</string>
     <string name="responder_reason_follow_up" formatted="false">Nachfassen</string>
+    <string name="responder_flow_title" formatted="false">Mehrstufige Gespräche</string>
+    <string name="responder_flow_help" formatted="false">Fragen, die die Autoantwort dem Kunden nacheinander stellt; die Antworten werden zusammen gespeichert und erreichen Sie, wenn sie vollständig sind. Beispiel: Produktbestellung oder Buchung. Der Kunde schreibt „abbrechen“, um auszusteigen.</string>
+    <string name="responder_flow_kind_text" formatted="false">Freitext</string>
+    <string name="responder_flow_kind_name" formatted="false">Name</string>
+    <string name="responder_flow_kind_phone" formatted="false">Telefonnummer</string>
+    <string name="responder_flow_kind_email" formatted="false">E-Mail</string>
+    <string name="responder_flow_kind_choice" formatted="false">Auswahl aus einer Liste</string>
+    <string name="responder_flow_new" formatted="false">Neues Gespräch</string>
+    <string name="responder_flow_stopped" formatted="false">Angehalten</string>
+    <string name="responder_flow_turn_on" formatted="false">Einschalten</string>
+    <string name="responder_flow_turn_off" formatted="false">Anhalten</string>
+    <string name="responder_flow_name" formatted="false">Name des Gesprächs</string>
+    <string name="responder_flow_keys" formatted="false">Wörter, die es starten (durch Kommas trennen)</string>
+    <string name="responder_flow_steps" formatted="false">Schritte</string>
+    <string name="responder_flow_question" formatted="false">Frage</string>
+    <string name="responder_flow_kind" formatted="false">Art der Antwort</string>
+    <string name="responder_flow_options" formatted="false">Auswahlmöglichkeiten (durch Kommas trennen)</string>
+    <string name="responder_flow_add_step" formatted="false">Schritt hinzufügen</string>
+    <string name="responder_flow_remove_step" formatted="false">Schritt löschen</string>
+    <string name="responder_flow_done" formatted="false">Nachricht am Ende (optional)</string>
+    <string name="responder_flow_save" formatted="false">Gespräch speichern</string>
+    <string name="responder_flow_requests" formatted="false">Abgeschlossene Anfragen</string>
+    <string name="responder_flow_invalid" formatted="false">Geben Sie den Namen des Gesprächs, ein Startwort und eine Frage für jeden Schritt an (bei einer Auswahl mindestens zwei Möglichkeiten)</string>
+    <string name="responder_reason_flow" formatted="false">Mehrstufiges Gespräch</string>
+    <string name="responder_reason_flow_done" formatted="false">Mehrstufiges Gespräch abgeschlossen</string>
 </resources>

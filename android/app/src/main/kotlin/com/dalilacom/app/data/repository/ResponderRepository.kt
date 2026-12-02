@@ -70,6 +70,11 @@ class ResponderRepository(private val api: ApiService) {
         if (tag.isNullOrEmpty()) api.sendResponderBroadcast(com.dalilacom.app.data.network.ResponderBroadcastRequest(text))
         else api.sendBroadcastToTag(com.dalilacom.app.data.network.ResponderBroadcastTagRequest(text, tag))
     }
+    suspend fun flows() = call(AppStrings.get(R.string.responder_chat_load_failed)) { api.getFlows() }
+    suspend fun flowRequests() = call(AppStrings.get(R.string.responder_chat_load_failed)) { api.getFlowRequests() }
+    suspend fun saveFlow(id: String?, body: com.dalilacom.app.data.network.FlowSaveRequest) = call(AppStrings.get(R.string.s_98bd1e1e)) { if (id == null) api.createFlow(body) else api.updateFlow(id, body) }
+    suspend fun toggleFlow(id: String, on: Boolean) = call(AppStrings.get(R.string.s_98bd1e1e)) { api.toggleFlow(id, com.dalilacom.app.data.network.FlowActiveRequest(on)) }
+    suspend fun deleteFlow(id: String) = call(AppStrings.get(R.string.s_47228890)) { api.deleteFlow(id) }
     suspend fun conversation(id: String) = call(AppStrings.get(R.string.responder_chat_load_failed)) { api.getConversation(id) }
     suspend fun sendInConversation(id: String, reply: String) = call(AppStrings.get(R.string.s_0c05c599)) { api.sendInConversation(id, SendReplyRequest(reply)) }
     suspend fun pauseConversation(id: String, hours: Int?) = call(AppStrings.get(R.string.s_fd98f999)) { api.pauseConversation(id, com.dalilacom.app.data.network.ConversationPauseRequest(hours)) }

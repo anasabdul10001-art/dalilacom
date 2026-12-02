@@ -3,6 +3,12 @@ import type { LanguagePack } from "./index";
 /** Deutsch — translation pack of the server texts. Keys are the Arabic source texts. */
 export const pack: LanguagePack = {
   phrases: {
+    "حدث خطأ في هذه المحادثة. اكتب رسالتك من جديد.": "In diesem Gespräch ist ein Fehler aufgetreten. Bitte schreiben Sie Ihre Nachricht erneut.",
+    "تم إلغاء الطلب.": "Die Anfrage wurde abgebrochen.",
+    "لم أفهم إجابتك. حاول مرة أخرى.": "Ich habe Ihre Antwort nicht verstanden. Bitte versuchen Sie es noch einmal.",
+    "شكرًا لك، استلمنا طلبك وسنتواصل معك قريبًا.": "Vielen Dank, wir haben Ihre Anfrage erhalten und melden uns bald bei Ihnen.",
+    "اكتب خيارين على الأقل": "Geben Sie mindestens zwei Auswahlmöglichkeiten an",
+    "وصلت إلى الحد الأقصى من المحادثات متعددة الخطوات": "Sie haben die maximale Anzahl mehrstufiger Gespräche erreicht",
     "هل ما زلت بحاجة إلى مساعدة؟ يسعدنا الرد على أي سؤال.": "Brauchen Sie noch Hilfe? Wir beantworten gern jede Frage.",
     "للتوقف عن استقبال هذه الرسائل أرسل كلمة: إيقاف": "Um diese Nachrichten nicht mehr zu erhalten, senden Sie das Wort: Stopp",
     "تم إيقاف الرسائل الجماعية عنك.": "Sammelnachrichten an Sie wurden beendet.",

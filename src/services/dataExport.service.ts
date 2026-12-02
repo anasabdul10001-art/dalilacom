@@ -69,7 +69,7 @@ export async function exportPersonalData(userId: string) {
 async function exportResponderData(userId: string) {
   const channelName = { connection: { select: { accountName: true, channel: { select: { name: true } } } } } as const;
   const where = { userId };
-  const [settings, plans, connections, rules, messages, customers] = await Promise.all([
+  const [settings, plans, connections, rules, messages, customers, flows, flowRuns, broadcasts] = await Promise.all([
     prisma.responderSubscription.findUnique({ where }),
     prisma.responderEntitlement.findMany({ where, select: { status: true, source: true, trialEndsAt: true, periodEnd: true, createdAt: true, plan: { select: { name: true } } }, orderBy: { createdAt: "asc" } }),
     prisma.channelConnection.findMany({ where, select: { accountName: true, externalAccountId: true, isActive: true, createdAt: true, channel: { select: { name: true } } }, orderBy: { createdAt: "asc" } }),
@@ -81,9 +81,12 @@ async function exportResponderData(userId: string) {
     }),
     prisma.responderContact.findMany({
       where,
-      select: { conversationRef: true, authorName: true, name: true, phone: true, email: true, note: true, tags: true, pausedUntil: true, lastCustomerAt: true, lastMessageAt: true, createdAt: true, ...channelName },
+      select: { conversationRef: true, authorName: true, name: true, phone: true, email: true, note: true, tags: true, optedOut: true, pausedUntil: true, lastCustomerAt: true, lastMessageAt: true, createdAt: true, ...channelName },
       orderBy: { createdAt: "asc" },
     }),
+    prisma.responderFlow.findMany({ where, orderBy: { createdAt: "asc" } }),
+    prisma.responderFlowRun.findMany({ where, select: { authorName: true, answers: true, status: true, startedAt: true, finishedAt: true, flow: { select: { name: true } } }, orderBy: { startedAt: "asc" } }),
+    prisma.responderBroadcast.findMany({ where, select: { text: true, tag: true, sent: true, failed: true, skipped: true, createdAt: true }, orderBy: { createdAt: "asc" } }),
   ]);
   const withoutOwner = <T extends { userId: string }>({ userId: _owner, ...row }: T) => row;
   if (!settings && !connections.length && !rules.length && !messages.length) return null;
@@ -96,5 +99,8 @@ async function exportResponderData(userId: string) {
     rules: rules.map(withoutOwner),
     messages: messages.map(flat),
     customers: customers.map(flat),
+    flows: flows.map(withoutOwner),
+    flowRuns: flowRuns.map(({ flow, ...rest }) => ({ flow: flow.name, ...rest })),
+    broadcasts,
   };
 }

@@ -122,4 +122,29 @@
     <string name="responder_auto_follow_text" formatted="false">Follow-up text ({name} = the customer\'s name)</string>
     <string name="responder_auto_follow_help" formatted="false">It is sent only once, to someone who has not written since your reply, during working hours, and within 24 hours of their last message on Facebook and Instagram. Leave it empty for a ready question in the customer\'s language.</string>
     <string name="responder_reason_follow_up" formatted="false">Follow-up</string>
+    <string name="responder_flow_title" formatted="false">Multi-step conversations</string>
+    <string name="responder_flow_help" formatted="false">Questions the auto-reply asks the customer one after the other; the answers are kept together and reach you when complete. Example: ordering a product or booking. The customer writes "cancel" to leave it.</string>
+    <string name="responder_flow_kind_text" formatted="false">Free text</string>
+    <string name="responder_flow_kind_name" formatted="false">Name</string>
+    <string name="responder_flow_kind_phone" formatted="false">Phone number</string>
+    <string name="responder_flow_kind_email" formatted="false">Email</string>
+    <string name="responder_flow_kind_choice" formatted="false">Choice from a list</string>
+    <string name="responder_flow_new" formatted="false">New conversation</string>
+    <string name="responder_flow_stopped" formatted="false">Stopped</string>
+    <string name="responder_flow_turn_on" formatted="false">Turn on</string>
+    <string name="responder_flow_turn_off" formatted="false">Stop</string>
+    <string name="responder_flow_name" formatted="false">Conversation name</string>
+    <string name="responder_flow_keys" formatted="false">Words that start it (separate with commas)</string>
+    <string name="responder_flow_steps" formatted="false">Steps</string>
+    <string name="responder_flow_question" formatted="false">Question</string>
+    <string name="responder_flow_kind" formatted="false">Type of answer</string>
+    <string name="responder_flow_options" formatted="false">Choices (separate with commas)</string>
+    <string name="responder_flow_add_step" formatted="false">Add a step</string>
+    <string name="responder_flow_remove_step" formatted="false">Delete the step</string>
+    <string name="responder_flow_done" formatted="false">Message at the end (optional)</string>
+    <string name="responder_flow_save" formatted="false">Save the conversation</string>
+    <string name="responder_flow_requests" formatted="false">Completed requests</string>
+    <string name="responder_flow_invalid" formatted="false">Write the conversation\'s name, a word that starts it and a question for every step (and two choices at least for a choice)</string>
+    <string name="responder_reason_flow" formatted="false">Multi-step conversation</string>
+    <string name="responder_reason_flow_done" formatted="false">Multi-step conversation completed</string>
 </resources>

@@ -122,4 +122,29 @@
     <string name="responder_auto_follow_text" formatted="false">Текст напоминания ({name} = имя клиента)</string>
     <string name="responder_auto_follow_help" formatted="false">Отправляется только один раз тому, кто не писал после вашего ответа, в рабочие часы и в течение 24 часов после его последнего сообщения в Facebook и Instagram. Оставьте пустым, чтобы отправлялся готовый вопрос на языке клиента.</string>
     <string name="responder_reason_follow_up" formatted="false">Напоминание</string>
+    <string name="responder_flow_title" formatted="false">Многошаговые диалоги</string>
+    <string name="responder_flow_help" formatted="false">Вопросы, которые автоответчик задаёт клиенту один за другим; ответы сохраняются вместе и приходят вам, когда диалог завершён. Пример: заказ товара или запись. Чтобы выйти, клиент пишет «отмена».</string>
+    <string name="responder_flow_kind_text" formatted="false">Свободный текст</string>
+    <string name="responder_flow_kind_name" formatted="false">Имя</string>
+    <string name="responder_flow_kind_phone" formatted="false">Номер телефона</string>
+    <string name="responder_flow_kind_email" formatted="false">Эл. почта</string>
+    <string name="responder_flow_kind_choice" formatted="false">Выбор из списка</string>
+    <string name="responder_flow_new" formatted="false">Новый диалог</string>
+    <string name="responder_flow_stopped" formatted="false">Остановлен</string>
+    <string name="responder_flow_turn_on" formatted="false">Включить</string>
+    <string name="responder_flow_turn_off" formatted="false">Остановить</string>
+    <string name="responder_flow_name" formatted="false">Название диалога</string>
+    <string name="responder_flow_keys" formatted="false">Слова, которые его запускают (через запятую)</string>
+    <string name="responder_flow_steps" formatted="false">Шаги</string>
+    <string name="responder_flow_question" formatted="false">Вопрос</string>
+    <string name="responder_flow_kind" formatted="false">Тип ответа</string>
+    <string name="responder_flow_options" formatted="false">Варианты (через запятую)</string>
+    <string name="responder_flow_add_step" formatted="false">Добавить шаг</string>
+    <string name="responder_flow_remove_step" formatted="false">Удалить шаг</string>
+    <string name="responder_flow_done" formatted="false">Сообщение в конце (необязательно)</string>
+    <string name="responder_flow_save" formatted="false">Сохранить диалог</string>
+    <string name="responder_flow_requests" formatted="false">Завершённые запросы</string>
+    <string name="responder_flow_invalid" formatted="false">Укажите название диалога, слово для запуска и вопрос для каждого шага (для выбора не менее двух вариантов)</string>
+    <string name="responder_reason_flow" formatted="false">Многошаговый диалог</string>
+    <string name="responder_reason_flow_done" formatted="false">Многошаговый диалог завершён</string>
 </resources>

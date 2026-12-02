@@ -9681,14 +9681,124 @@ async function respToggleConn(id, isActive) {
   loadResponder();
 }
 
+/* ---- multi-step conversations: questions asked one after the other, the answers kept together ---- */
+
+const FLOW_KINDS = [["TEXT", "نص حر"], ["NAME", "الاسم"], ["PHONE", "رقم الهاتف"], ["EMAIL", "البريد الإلكتروني"], ["CHOICE", "اختيار من قائمة"]];
+
+async function loadRespFlows() {
+  const [fl, done] = await Promise.all([api("GET", "/responder/flows"), api("GET", "/responder/flow-requests")]);
+  const keep = (S._resp.flows && S._resp.flows.draft) || null;
+  S._resp.flows = { loading: false, list: fl.ok ? fl.data : [], done: done.ok ? done.data : [], draft: keep };
+  render();
+}
+
+function respFlowsCard() {
+  const f = S._resp.flows;
+  if (!f || f.loading) return "";
+  if (f.draft) return respFlowForm(f.draft);
+  return `
+    <div class="card">
+      <div class="section-title" style="margin-top:0">المحادثات متعددة الخطوات</div>
+      <p class="muted">أسئلة متتابعة يطرحها المجيب على الزبون، وتُحفظ إجاباته معًا وتصلك عند اكتمالها. مثال: طلب منتج أو حجز. يكتب الزبون «إلغاء» للخروج منها.</p>
+      ${f.list.map((x) => `
+        <div class="item"><div class="item-main">
+          <div class="item-title"><bdi>${esc(x.name)}</bdi>${x.isActive ? "" : ` <span class="badge neutral">متوقفة</span>`}</div>
+          <div class="item-sub"><bdi>${x.keywords.map(esc).join("، ")}</bdi></div>
+          ${(x.steps || []).map((st) => `<p class="muted" style="margin:2px 0">• <bdi>${esc(st.question)}</bdi></p>`).join("")}
+          <button class="btn small outline" style="width:auto" onclick="respFlowEdit('${x.id}')">تعديل</button>
+          <button class="btn small outline" style="width:auto" onclick="respFlowToggle('${x.id}', ${x.isActive ? "false" : "true"})">${x.isActive ? "إيقاف" : "تفعيل"}</button>
+          <button class="btn small outline" style="width:auto" onclick="respFlowDelete('${x.id}')">حذف</button>
+        </div></div>`).join("")}
+      <button class="btn small" style="width:auto" onclick="respFlowNew()">محادثة جديدة</button>
+      ${f.done.length ? `<details style="margin-top:10px"><summary><strong>الطلبات المكتملة</strong></summary>
+        ${f.done.map((x) => `<div class="item"><div class="item-main">
+          <div class="item-title"><bdi>${esc(x.authorName)}</bdi> · <bdi>${esc(x.flow)}</bdi></div>
+          <div class="item-sub"><bdi>${esc(respWhen(x.finishedAt))}</bdi></div>
+          ${(x.answers || []).map((a) => `<p class="muted" style="margin:2px 0"><bdi>${esc(a.question)}</bdi>: <bdi>${esc(a.answer)}</bdi></p>`).join("")}
+        </div></div>`).join("")}</details>` : ""}
+    </div>`;
+}
+
+function respFlowForm(d) {
+  return `
+    <div class="card">
+      <div class="section-title" style="margin-top:0">المحادثات متعددة الخطوات</div>
+      <div class="field"><label>اسم المحادثة</label><input id="fl-name" maxlength="80" value="${esc(d.name)}" /></div>
+      <div class="field"><label>الكلمات التي تبدؤها (افصل بينها بفاصلة)</label><input id="fl-keys" value="${esc(d.keys)}" /></div>
+      <div class="section-title">الخطوات</div>
+      ${d.steps.map((st, i) => `
+        <div class="card" style="margin-top:8px">
+          <div class="field"><label>السؤال</label><input id="fl-q-${i}" maxlength="500" value="${esc(st.question)}" /></div>
+          <div class="field"><label>نوع الإجابة</label><select id="fl-k-${i}" onchange="respFlowSync(); render()">${FLOW_KINDS.map(([k, label]) => `<option value="${k}" ${st.kind === k ? "selected" : ""}>${esc(label)}</option>`).join("")}</select></div>
+          ${st.kind === "CHOICE" ? `<div class="field"><label>الخيارات (افصل بينها بفاصلة)</label><input id="fl-o-${i}" value="${esc(st.options)}" /></div>` : ""}
+          ${d.steps.length > 1 ? `<button class="btn small outline" style="width:auto" onclick="respFlowRemoveStep(${i})">حذف الخطوة</button>` : ""}
+        </div>`).join("")}
+      ${d.steps.length < 8 ? `<button class="btn small outline" style="width:auto;margin-top:8px" onclick="respFlowAddStep()">إضافة خطوة</button>` : ""}
+      <div class="field"><label>الرسالة عند الانتهاء (اختياري)</label><textarea id="fl-done" rows="2" maxlength="900">${esc(d.done)}</textarea></div>
+      <button class="btn small" style="width:auto" onclick="respFlowSave()">حفظ المحادثة</button>
+      <button class="btn small outline" style="width:auto" onclick="respFlowCancel()">إلغاء</button>
+    </div>`;
+}
+
+/** Copies what is typed into the draft, so adding or removing a step does not lose it. */
+function respFlowSync() {
+  const d = S._resp.flows && S._resp.flows.draft;
+  if (!d) return;
+  const val = (id) => { const el = document.getElementById(id); return el ? el.value : null; };
+  d.name = val("fl-name") ?? d.name; d.keys = val("fl-keys") ?? d.keys; d.done = val("fl-done") ?? d.done;
+  d.steps.forEach((st, i) => { st.question = val("fl-q-" + i) ?? st.question; st.kind = val("fl-k-" + i) ?? st.kind; st.options = val("fl-o-" + i) ?? st.options; });
+}
+const respFlowBlank = () => ({ name: "", keys: "", done: "", steps: [{ question: "", kind: "TEXT", options: "" }] });
+function respFlowNew() { S._resp.flows.draft = respFlowBlank(); render(); }
+function respFlowCancel() { S._resp.flows.draft = null; S.error = null; render(); }
+function respFlowAddStep() { respFlowSync(); S._resp.flows.draft.steps.push({ question: "", kind: "TEXT", options: "" }); render(); }
+function respFlowRemoveStep(i) { respFlowSync(); S._resp.flows.draft.steps.splice(i, 1); render(); }
+function respFlowEdit(id) {
+  const x = S._resp.flows.list.find((f) => f.id === id);
+  if (!x) return;
+  S._resp.flows.draft = { id: x.id, name: x.name, keys: x.keywords.join("، "), done: x.doneMessage || "", steps: (x.steps || []).map((st) => ({ question: st.question, kind: st.kind, options: (st.options || []).join("، ") })) };
+  render();
+}
+
+async function respFlowSave() {
+  respFlowSync();
+  const d = S._resp.flows.draft;
+  const split = (text) => (text || "").split(/[,،]/).map((v) => v.trim()).filter(Boolean);
+  const steps = d.steps.map((st) => ({ question: st.question.trim(), kind: st.kind, options: st.kind === "CHOICE" ? split(st.options) : [] }));
+  const keywords = split(d.keys);
+  if (!d.name.trim() || !keywords.length || steps.some((st) => !st.question)) { S.error = "اكتب اسم المحادثة وكلمة تبدؤها وسؤالًا لكل خطوة"; return render(); }
+  const body = { name: d.name.trim(), keywords, steps, doneMessage: d.done.trim() };
+  const { ok, data } = await api(d.id ? "PATCH" : "POST", d.id ? "/responder/flows/" + d.id : "/responder/flows", body);
+  if (!ok) { S.error = errMsg(data, "تعذّر الحفظ"); return render(); }
+  S.error = null;
+  toast("تم الحفظ ✅");
+  S._resp.flows.draft = null;
+  loadRespFlows();
+}
+
+async function respFlowToggle(id, on) {
+  const { ok, data } = await api("PATCH", "/responder/flows/" + id, { isActive: on });
+  if (!ok) { S.error = errMsg(data, "تعذّر الحفظ"); return render(); }
+  loadRespFlows();
+}
+
+async function respFlowDelete(id) {
+  if (!confirm("هل تريد حذف هذه المحادثة؟")) return;
+  const { ok, data } = await api("DELETE", "/responder/flows/" + id);
+  if (!ok) { S.error = errMsg(data, "تعذّر الحذف"); return render(); }
+  loadRespFlows();
+}
+
 function respRules() {
   const r = S._resp;
   const d = r.ruleDraft || {};
+  if (!r.flows) { r.flows = { loading: true }; loadRespFlows(); }
   const socialConns = (r.connections || []).filter((c) => c.supportsPosts);
   const posts = r.posts || [];
   const picked = r.selectedPosts || [];
   return `
     ${errorBanner()}
+    ${respFlowsCard()}
     ${r.rules.map((x) => `
       <div class="card">
         <div class="title-line"><strong>${esc(x.name)}</strong><span class="badge neutral">${esc(t("responder.priority", { n: Number(x.priority || 0) }))}</span><span class="badge ${x.mode === "AI" ? "info" : "neutral"}">${x.mode === "AI" ? "ذكاء اصطناعي" : "رد ثابت"}</span></div>
@@ -9828,7 +9938,7 @@ function respUseTemplate(key, index) {
 function respInbox() {
   const r = S._resp;
   const label = { SENT: ["success", "تم الرد"], NEEDS_REVIEW: ["warning", "بانتظار ردك"], FAILED: ["danger", "فشل الإرسال"], SKIPPED: ["neutral", "تجاهلناها"] };
-  const reason = { complaint: "شكوى", paused: "المجيب متوقف في هذه المحادثة", handled_by_owner: "رددت عليها بنفسك", ai_unavailable: "الذكاء الاصطناعي غير متاح", ai_requires_plan: "تحتاج إلى خطة فيها ذكاء اصطناعي", ai_quota_exhausted: "انتهت حصة الذكاء الاصطناعي", empty_template: "نص الرد فارغ", no_matching_rule: "لا توجد قاعدة مطابقة", subscription_inactive: "الاشتراك منتهي", basic_plan_required: "لا توجد خطة فعّالة", responder_disabled: "المجيب متوقف من الإعدادات", comment_hidden: "تعليق مخفي", hide_failed: "تعذّر إخفاء التعليق", unsupported_content: "صورة أو صوت أو مرفق", plan_connection_limit: "حساب خارج حد الباقة", private_reply_failed: "تعذّر إرسال الرسالة الخاصة", order_link: "أُرسل رابط الطلب", booking_link: "أُرسل رابط الحجز", follow_up: "متابعة", broadcast: "رسالة جماعية", opted_out: "طلب إيقاف الرسائل الجماعية" };
+  const reason = { complaint: "شكوى", paused: "المجيب متوقف في هذه المحادثة", handled_by_owner: "رددت عليها بنفسك", ai_unavailable: "الذكاء الاصطناعي غير متاح", ai_requires_plan: "تحتاج إلى خطة فيها ذكاء اصطناعي", ai_quota_exhausted: "انتهت حصة الذكاء الاصطناعي", empty_template: "نص الرد فارغ", no_matching_rule: "لا توجد قاعدة مطابقة", subscription_inactive: "الاشتراك منتهي", basic_plan_required: "لا توجد خطة فعّالة", responder_disabled: "المجيب متوقف من الإعدادات", comment_hidden: "تعليق مخفي", hide_failed: "تعذّر إخفاء التعليق", unsupported_content: "صورة أو صوت أو مرفق", plan_connection_limit: "حساب خارج حد الباقة", private_reply_failed: "تعذّر إرسال الرسالة الخاصة", order_link: "أُرسل رابط الطلب", booking_link: "أُرسل رابط الحجز", flow: "محادثة متعددة الخطوات", flow_done: "اكتملت محادثة متعددة الخطوات", follow_up: "متابعة", broadcast: "رسالة جماعية", opted_out: "طلب إيقاف الرسائل الجماعية" };
   return `
     ${errorBanner()}
     ${r.inbox.length === 0 ? uiEmpty("💬", "لم تصل رسائل بعد") : r.inbox.map((i) => {

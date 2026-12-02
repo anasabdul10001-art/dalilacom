@@ -122,4 +122,29 @@
     <string name="responder_auto_follow_text" formatted="false">Текст нагадування ({name} = ім\'я клієнта)</string>
     <string name="responder_auto_follow_help" formatted="false">Надсилається лише один раз тому, хто не писав після вашої відповіді, у робочі години та протягом 24 годин після його останнього повідомлення у Facebook та Instagram. Залиште порожнім, щоб надсилалося готове запитання мовою клієнта.</string>
     <string name="responder_reason_follow_up" formatted="false">Нагадування</string>
+    <string name="responder_flow_title" formatted="false">Багатокрокові діалоги</string>
+    <string name="responder_flow_help" formatted="false">Запитання, які автовідповідач ставить клієнту одне за одним; відповіді зберігаються разом і надходять вам, коли діалог завершено. Приклад: замовлення товару або запис. Щоб вийти, клієнт пише «скасувати».</string>
+    <string name="responder_flow_kind_text" formatted="false">Вільний текст</string>
+    <string name="responder_flow_kind_name" formatted="false">Ім\'я</string>
+    <string name="responder_flow_kind_phone" formatted="false">Номер телефону</string>
+    <string name="responder_flow_kind_email" formatted="false">Ел. пошта</string>
+    <string name="responder_flow_kind_choice" formatted="false">Вибір зі списку</string>
+    <string name="responder_flow_new" formatted="false">Новий діалог</string>
+    <string name="responder_flow_stopped" formatted="false">Зупинено</string>
+    <string name="responder_flow_turn_on" formatted="false">Увімкнути</string>
+    <string name="responder_flow_turn_off" formatted="false">Зупинити</string>
+    <string name="responder_flow_name" formatted="false">Назва діалогу</string>
+    <string name="responder_flow_keys" formatted="false">Слова, які його запускають (через кому)</string>
+    <string name="responder_flow_steps" formatted="false">Кроки</string>
+    <string name="responder_flow_question" formatted="false">Запитання</string>
+    <string name="responder_flow_kind" formatted="false">Тип відповіді</string>
+    <string name="responder_flow_options" formatted="false">Варіанти (через кому)</string>
+    <string name="responder_flow_add_step" formatted="false">Додати крок</string>
+    <string name="responder_flow_remove_step" formatted="false">Видалити крок</string>
+    <string name="responder_flow_done" formatted="false">Повідомлення наприкінці (необов\'язково)</string>
+    <string name="responder_flow_save" formatted="false">Зберегти діалог</string>
+    <string name="responder_flow_requests" formatted="false">Завершені запити</string>
+    <string name="responder_flow_invalid" formatted="false">Вкажіть назву діалогу, слово для запуску та запитання для кожного кроку (для вибору щонайменше два варіанти)</string>
+    <string name="responder_reason_flow" formatted="false">Багатокроковий діалог</string>
+    <string name="responder_reason_flow_done" formatted="false">Багатокроковий діалог завершено</string>
 </resources>

@@ -91,6 +91,8 @@ private fun reasonText(reason: String?): Int? = when (reason) {
     "private_reply_failed" -> R.string.responder_reason_private_failed
     "paused" -> R.string.responder_reason_paused
     "handled_by_owner" -> R.string.responder_reason_handled
+    "flow" -> R.string.responder_reason_flow
+    "flow_done" -> R.string.responder_reason_flow_done
     "follow_up" -> R.string.responder_reason_follow_up
     "broadcast" -> R.string.responder_reason_broadcast
     "opted_out" -> R.string.responder_reason_opted_out
@@ -468,6 +470,9 @@ private fun RulesTab(state: ResponderUiState, viewModel: ResponderViewModel) {
         editingId = null; name = ""; keywords = ""; template = ""; instructions = ""; priority = "0"; appliesTo = "ALL"; privateReply = ""; buttons = ""; variants = ""; mode = "FIXED"
     }
     val separator = stringResource(R.string.list_separator)
+
+    FlowsSection(state, viewModel)
+    Spacer(Modifier.height(16.dp))
 
     if (editingId == null && state.templates.isNotEmpty()) {
         var groupKey by remember { mutableStateOf<String?>(null) }

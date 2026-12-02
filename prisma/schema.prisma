@@ -3443,6 +3443,45 @@ model ResponderBroadcast {
   @@index([userId, createdAt])
 }
 
+// A conversation with several steps the owner wrote: questions asked one after the other, the answers kept together.
+model ResponderFlow {
+  id          String   @id @default(uuid())
+  userId      String
+  name        String
+  keywords    String[]
+  steps       Json // [{ question, kind: TEXT | NAME | PHONE | EMAIL | CHOICE, options: [] }]
+  doneMessage String   @default("")
+  channelId   String? // null = every connected channel
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  runs ResponderFlowRun[]
+
+  @@index([userId])
+}
+
+// One customer going through a flow. Answers are kept as [{ question, answer }].
+model ResponderFlowRun {
+  id              String    @id @default(uuid())
+  userId          String
+  flowId          String
+  connectionId    String
+  conversationRef String
+  authorName      String
+  stepIndex       Int       @default(0)
+  attempts        Int       @default(0) // tries at the current step
+  answers         Json      @default("[]")
+  status          String    @default("ACTIVE") // ACTIVE, DONE, CANCELLED
+  startedAt       DateTime  @default(now())
+  updatedAt       DateTime  @default(now())
+  finishedAt      DateTime?
+
+  flow ResponderFlow @relation(fields: [flowId], references: [id], onDelete: Cascade)
+
+  @@index([connectionId, conversationRef, status])
+  @@index([userId, finishedAt])
+}
+
 model ResponderContact {
   id              String    @id @default(uuid())
   userId          String

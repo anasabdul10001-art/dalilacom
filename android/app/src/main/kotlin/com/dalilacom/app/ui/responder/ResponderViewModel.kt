@@ -41,6 +41,8 @@ data class ResponderUiState(
     val conversationQuery: String = "",
     val conversationTag: String = "",
     val conversationsLoading: Boolean = false,
+    val flows: List<com.dalilacom.app.data.network.ResponderFlowDto> = emptyList(),
+    val flowRequests: List<com.dalilacom.app.data.network.FlowRequestDto> = emptyList(),
     val broadcastInfo: com.dalilacom.app.data.network.ResponderBroadcastInfoDto? = null,
     val broadcastResult: com.dalilacom.app.data.network.ResponderBroadcastResultDto? = null,
     val openConversation: com.dalilacom.app.data.network.ConversationDto? = null,
@@ -202,6 +204,8 @@ class ResponderViewModel(private val repository: ResponderRepository) : ViewMode
             val metaStatus = repository.metaStatus().getOrNull()
             val stats = repository.stats().getOrNull()
             val templates = repository.templates().getOrNull().orEmpty()
+            val flows = repository.flows().getOrNull().orEmpty()
+            val flowRequests = repository.flowRequests().getOrNull().orEmpty()
             _uiState.update {
                 it.copy(
                     isLoading = false,
@@ -214,6 +218,8 @@ class ResponderViewModel(private val repository: ResponderRepository) : ViewMode
                     rules = rules,
                     inbox = inbox,
                     templates = templates,
+                    flows = flows,
+                    flowRequests = flowRequests,
                     metaStatus = metaStatus ?: it.metaStatus,
                 )
             }
@@ -324,6 +330,19 @@ class ResponderViewModel(private val repository: ResponderRepository) : ViewMode
     fun togglePost(id: String) = _uiState.update {
         it.copy(selectedPostIds = if (id in it.selectedPostIds) it.selectedPostIds - id else it.selectedPostIds + id)
     }
+
+    private suspend fun reloadFlows() {
+        val flows = repository.flows().getOrNull()
+        val requests = repository.flowRequests().getOrNull()
+        _uiState.update { it.copy(flows = flows ?: it.flows, flowRequests = requests ?: it.flowRequests) }
+    }
+
+    fun saveFlow(id: String?, body: com.dalilacom.app.data.network.FlowSaveRequest, onDone: () -> Unit) =
+        act(AppStrings.get(R.string.s_14737605)) { repository.saveFlow(id, body).also { if (it.isSuccess) { reloadFlows(); onDone() } } }
+
+    fun toggleFlow(id: String, on: Boolean) = act(null) { repository.toggleFlow(id, on).also { reloadFlows() } }
+
+    fun deleteFlow(id: String) = act(AppStrings.get(R.string.s_d3f3e653)) { repository.deleteFlow(id).also { reloadFlows() } }
 
     fun deleteRule(id: String) = act(AppStrings.get(R.string.s_d3f3e653)) { repository.deleteRule(id) }
 

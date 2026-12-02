@@ -122,4 +122,29 @@
     <string name="responder_auto_follow_text" formatted="false">نص المتابعة ({name} = اسم الزبون)</string>
     <string name="responder_auto_follow_help" formatted="false">تُرسل مرة واحدة فقط لمن لم يكتب بعد ردّك، وفي ساعات الدوام، وضمن 24 ساعة من آخر رسالة له على فيسبوك وإنستغرام. اتركه فارغًا لسؤال جاهز بلغة الزبون.</string>
     <string name="responder_reason_follow_up" formatted="false">متابعة</string>
+    <string name="responder_flow_title" formatted="false">المحادثات متعددة الخطوات</string>
+    <string name="responder_flow_help" formatted="false">أسئلة متتابعة يطرحها المجيب على الزبون، وتُحفظ إجاباته معًا وتصلك عند اكتمالها. مثال: طلب منتج أو حجز. يكتب الزبون «إلغاء» للخروج منها.</string>
+    <string name="responder_flow_kind_text" formatted="false">نص حر</string>
+    <string name="responder_flow_kind_name" formatted="false">الاسم</string>
+    <string name="responder_flow_kind_phone" formatted="false">رقم الهاتف</string>
+    <string name="responder_flow_kind_email" formatted="false">البريد الإلكتروني</string>
+    <string name="responder_flow_kind_choice" formatted="false">اختيار من قائمة</string>
+    <string name="responder_flow_new" formatted="false">محادثة جديدة</string>
+    <string name="responder_flow_stopped" formatted="false">متوقفة</string>
+    <string name="responder_flow_turn_on" formatted="false">تفعيل</string>
+    <string name="responder_flow_turn_off" formatted="false">إيقاف</string>
+    <string name="responder_flow_name" formatted="false">اسم المحادثة</string>
+    <string name="responder_flow_keys" formatted="false">الكلمات التي تبدؤها (افصل بينها بفاصلة)</string>
+    <string name="responder_flow_steps" formatted="false">الخطوات</string>
+    <string name="responder_flow_question" formatted="false">السؤال</string>
+    <string name="responder_flow_kind" formatted="false">نوع الإجابة</string>
+    <string name="responder_flow_options" formatted="false">الخيارات (افصل بينها بفاصلة)</string>
+    <string name="responder_flow_add_step" formatted="false">إضافة خطوة</string>
+    <string name="responder_flow_remove_step" formatted="false">حذف الخطوة</string>
+    <string name="responder_flow_done" formatted="false">الرسالة عند الانتهاء (اختياري)</string>
+    <string name="responder_flow_save" formatted="false">حفظ المحادثة</string>
+    <string name="responder_flow_requests" formatted="false">الطلبات المكتملة</string>
+    <string name="responder_flow_invalid" formatted="false">اكتب اسم المحادثة وكلمة تبدؤها وسؤالًا لكل خطوة (وخيارين على الأقل للاختيار)</string>
+    <string name="responder_reason_flow" formatted="false">محادثة متعددة الخطوات</string>
+    <string name="responder_reason_flow_done" formatted="false">اكتملت محادثة متعددة الخطوات</string>
 </resources>

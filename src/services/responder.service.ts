@@ -14,6 +14,7 @@ import { translateText } from "../i18n";
 import { storeFactsFor } from "./responderStoreFacts.service";
 import { linkOfferFor } from "./responderLinks.service";
 import { scheduleFollowUp } from "./responderFollowUp.service";
+import { advanceFlow } from "./responderFlow.service";
 import { AWAY_EVERY_MS, isDirect, isStopRequest, isPaused, isWithinHours, noteCustomerMessage, rememberSent, WELCOME_AFTER_SILENCE_MS } from "./responderConversation.service";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -514,6 +515,16 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
     return Array.from(candidate).length <= limit ? candidate : text;
   };
 
+  // A multi-step conversation: one being filled in goes on, or a flow of the owner's starts with this message (not on a complaint).
+  if (person && !isComment) {
+    const step = await advanceFlow(connection, msg, person.contact, { allowStart: !looksLikeComplaint(msg.text) })
+      .catch((err) => { console.warn("A multi-step conversation failed:", err instanceof Error ? err.message : err); return null; });
+    if (step) {
+      try { await sendThroughConnection(connection, step.text, msg.conversationRef, step.buttons); }
+      catch (err) { return record({ status: "FAILED", reply: step.text, reason: err instanceof Error ? err.message : "send_failed" }); }
+      return record({ status: "SENT", reply: step.text, reason: step.done ? "flow_done" : "flow" });
+    }
+  }
   const intent: string | null = looksLikeComplaint(msg.text) ? "complaint" : null;
   // Complaints are checked first. The free plan uses a holding reply; an AI plan handles
   // the apology and indirect-complaint decision with the same single call used to write it.

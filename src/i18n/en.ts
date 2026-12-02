@@ -9,6 +9,12 @@ import type { LanguagePack } from "./index";
  */
 export const en: LanguagePack = {
   phrases: {
+    "حدث خطأ في هذه المحادثة. اكتب رسالتك من جديد.": "Something went wrong in this conversation. Please write your message again.",
+    "تم إلغاء الطلب.": "The request has been cancelled.",
+    "لم أفهم إجابتك. حاول مرة أخرى.": "I did not understand your answer. Please try again.",
+    "شكرًا لك، استلمنا طلبك وسنتواصل معك قريبًا.": "Thank you, we have received your request and will contact you soon.",
+    "اكتب خيارين على الأقل": "Write at least two choices",
+    "وصلت إلى الحد الأقصى من المحادثات متعددة الخطوات": "You have reached the maximum number of multi-step conversations",
     "هل ما زلت بحاجة إلى مساعدة؟ يسعدنا الرد على أي سؤال.": "Do you still need help? We are happy to answer any question.",
     "للتوقف عن استقبال هذه الرسائل أرسل كلمة: إيقاف": "To stop receiving these messages, send the word: stop",
     "تم إيقاف الرسائل الجماعية عنك.": "Broadcast messages to you have been stopped.",

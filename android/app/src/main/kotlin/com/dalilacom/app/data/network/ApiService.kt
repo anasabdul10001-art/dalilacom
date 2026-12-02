@@ -815,6 +815,24 @@ interface ApiService {
     @POST("responder/broadcasts")
     suspend fun sendBroadcastToTag(@Body body: ResponderBroadcastTagRequest): Response<ResponderBroadcastResultDto>
 
+    @GET("responder/flows")
+    suspend fun getFlows(): Response<List<ResponderFlowDto>>
+
+    @GET("responder/flow-requests")
+    suspend fun getFlowRequests(): Response<List<FlowRequestDto>>
+
+    @POST("responder/flows")
+    suspend fun createFlow(@Body body: FlowSaveRequest): Response<ResponderFlowDto>
+
+    @PATCH("responder/flows/{id}")
+    suspend fun updateFlow(@Path("id") id: String, @Body body: FlowSaveRequest): Response<ResponderFlowDto>
+
+    @PATCH("responder/flows/{id}")
+    suspend fun toggleFlow(@Path("id") id: String, @Body body: FlowActiveRequest): Response<ResponderFlowDto>
+
+    @DELETE("responder/flows/{id}")
+    suspend fun deleteFlow(@Path("id") id: String): Response<kotlinx.serialization.json.JsonElement>
+
     @GET("responder/conversations/export.csv")
     suspend fun exportCustomers(): Response<okhttp3.ResponseBody>
 
