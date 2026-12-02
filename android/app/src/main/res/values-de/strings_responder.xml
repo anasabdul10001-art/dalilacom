@@ -12,7 +12,7 @@
     <string name="responder_buttons_help">Höchstens drei Buttons mit je bis zu 20 Zeichen.</string>
     <string name="responder_buttons_invalid">Verwenden Sie höchstens drei Buttons mit je bis zu 20 Zeichen</string>
     <string name="responder_private_value">Private Nachricht: %1$s</string>
-    <string name="responder_buttons_value">Buttons: %1$s</string>
+    <string name="responder_buttons_value">Schaltflächen: %1$s</string>
     <string name="responder_hide_words">Wörter, die einen Kommentar ausblenden (durch Kommas getrennt)</string>
     <string name="responder_hide_words_hint">Beispiel: Beleidigung, Werbelink</string>
     <string name="responder_hide_words_help">Gilt für Kommentare auf Facebook und Instagram. Ein ausgeblendeter Kommentar wird nicht beantwortet.</string>
