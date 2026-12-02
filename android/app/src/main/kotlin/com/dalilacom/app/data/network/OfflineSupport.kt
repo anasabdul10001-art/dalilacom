@@ -42,6 +42,7 @@ private data class QueuedRequest(
     val body: String,
     val language: String,
     val businessOwner: String? = null,
+    val requestId: String? = null,
 )
 
 /**
@@ -118,11 +119,11 @@ object OfflineStore {
         File(cacheDir(), cacheKey(request)).takeIf { it.isFile }?.readText()
     }.getOrNull()
 
-    /** A write that may be kept for later: it adds a sale or an entry, or is a check-in/out (which carries the time it was pressed); the app ignores the answer's body. */
+    /** A write that may be kept for later: it adds a sale, a purchase or an entry, or is a check-in/out (which carries the time it was pressed); the app ignores the answer's body. */
     private fun queueable(request: Request): Boolean {
         if (request.method != "POST" || request.header("Authorization") == null) return false
         val path = request.url.encodedPath
-        return path == "/accounting/entries" || path == "/hr/me/check-in" || path == "/hr/me/check-out" || Regex("^/accounting/products/[^/]+/sell$").matches(path)
+        return path == "/accounting/entries" || path == "/accounting/sales" || path == "/accounting/purchases" || path == "/hr/me/check-in" || path == "/hr/me/check-out" || Regex("^/accounting/products/[^/]+/sell$").matches(path)
     }
 
     /** The request can only have failed before it was sent (no network, no address for the server). */
@@ -141,6 +142,7 @@ object OfflineStore {
                 body = buffer.readUtf8(),
                 language = request.header("Accept-Language") ?: "ar",
                 businessOwner = request.header("X-Business-Owner"),
+                requestId = request.header("X-Request-Id"),
             )
             File(queueDir(), item.id).writeText(json.encodeToString(item))
             refreshPending()
@@ -162,7 +164,7 @@ object OfflineStore {
                 val request = Request.Builder().url(item.url)
                     .method(item.method, item.body.toRequestBody(item.contentType.toMediaTypeOrNull()))
                     .header("Authorization", "Bearer $token").header("Accept-Language", item.language)
-                    .apply { item.businessOwner?.let { header("X-Business-Owner", it) } }
+                    .apply { item.businessOwner?.let { header("X-Business-Owner", it) }; item.requestId?.let { header("X-Request-Id", it) } }
                     .build()
                 val code = try {
                     client.newCall(request).execute().use { it.code }
@@ -196,7 +198,9 @@ object OfflineStore {
     }
 
     val interceptor = Interceptor { chain ->
-        val request = chain.request()
+        var request = chain.request()
+        // a write that may be repeated carries an id of its own, so the server does it once even if it is sent twice
+        if (queueable(request) && request.header("X-Request-Id") == null) request = request.newBuilder().header("X-Request-Id", java.util.UUID.randomUUID().toString()).build()
         try {
             val response = chain.proceed(request)
             if (response.isSuccessful && cacheable(request) && response.body?.contentType()?.subtype == "json") {

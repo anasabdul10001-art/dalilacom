@@ -70,7 +70,8 @@ class AccountingRepository(private val api: ApiService) {
     suspend fun purchases(): List<com.dalilacom.app.data.network.AccountingPurchaseDto> = safeApiCall { api.accountingPurchases() }?.takeIf { it.isSuccessful }?.body().orEmpty()
     suspend fun createPurchase(body: com.dalilacom.app.data.network.AccountingPurchaseRequest): Result<com.dalilacom.app.data.network.AccountingPurchaseDto> {
         val response = safeApiCall { api.createAccountingPurchase(body) } ?: return Result.failure(Exception(AppStrings.get(R.string.s_89f995b3)))
-        val purchase = response.body()
+        // a success with no body: kept on the phone, sent when the connection is back (the number comes from the server then)
+        val purchase = response.body() ?: if (response.isSuccessful) com.dalilacom.app.data.network.AccountingPurchaseDto() else null
         return if (response.isSuccessful && purchase != null) Result.success(purchase) else Result.failure(Exception(com.dalilacom.app.data.network.errorText(response, AppStrings.get(R.string.s_0a2edd30))))
     }
     suspend fun parties() = safeApiCall { api.accountingParties() }?.takeIf { it.isSuccessful }?.body()
@@ -91,7 +92,8 @@ class AccountingRepository(private val api: ApiService) {
     suspend fun sales(): List<com.dalilacom.app.data.network.AccountingSaleDto> = safeApiCall { api.accountingSales() }?.takeIf { it.isSuccessful }?.body().orEmpty()
     suspend fun createSale(body: com.dalilacom.app.data.network.AccountingSaleRequest): Result<com.dalilacom.app.data.network.AccountingSaleDto> {
         val response = safeApiCall { api.createAccountingSale(body) } ?: return Result.failure(Exception(AppStrings.get(R.string.s_89f995b3)))
-        val sale = response.body()
+        // a success with no body: kept on the phone, sent when the connection is back (the invoice number comes from the server then)
+        val sale = response.body() ?: if (response.isSuccessful) com.dalilacom.app.data.network.AccountingSaleDto() else null
         return if (response.isSuccessful && sale != null) Result.success(sale) else Result.failure(Exception(com.dalilacom.app.data.network.errorText(response, AppStrings.get(R.string.s_0a2edd30))))
     }
     suspend fun cash(day: String, currency: String) = safeApiCall { api.accountingCash(day, currency) }?.takeIf { it.isSuccessful }?.body()

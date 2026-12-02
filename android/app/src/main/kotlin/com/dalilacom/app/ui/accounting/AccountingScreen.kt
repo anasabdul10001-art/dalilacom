@@ -447,7 +447,8 @@ fun AccountingScreen(container: AppContainer, onOpenPlans: () -> Unit = {}) {
                                     customerName = saleCustomer.trim().ifEmpty { null }, payMethod = salePayMethod, channel = saleChannel, locationId = saleLocation, partyId = salePartyId, paidCents = salePaid.trim().takeIf { it.isNotEmpty() }?.let { cents(it).toLong() },
                                 )
                                 container.accountingRepository.createSale(req).fold({ sale ->
-                                    savedSale = sale; basket = emptyList(); saleCustomer = ""; saleDiscount = ""; salePaid = ""; salePartyId = null; salePick = null; saleScanNote = null; reload()
+                                    if (sale.id.isEmpty()) message = context.getString(R.string.offline_saved) else savedSale = sale
+                                    basket = emptyList(); saleCustomer = ""; saleDiscount = ""; salePaid = ""; salePartyId = null; salePick = null; saleScanNote = null; reload()
                                 }, { message = it.message ?: AppStrings.get(R.string.ship_failed) })
                             }
                         },
@@ -524,7 +525,7 @@ fun AccountingScreen(container: AppContainer, onOpenPlans: () -> Unit = {}) {
                                     partyId = buyPartyId, paidCents = buyPaid.trim().takeIf { it.isNotEmpty() }?.let { cents(it).toLong() }, payMethod = buyPayMethod,
                                 )
                                 container.accountingRepository.createPurchase(req).fold({ pu ->
-                                    message = context.getString(R.string.accounting_buy_saved, pu.number); buyBasket = emptyList(); buyPaid = ""; buyPartyId = null; buyPick = null; buyScanNote = null; reload()
+                                    message = if (pu.id.isEmpty()) context.getString(R.string.offline_saved) else context.getString(R.string.accounting_buy_saved, pu.number); buyBasket = emptyList(); buyPaid = ""; buyPartyId = null; buyPick = null; buyScanNote = null; reload()
                                 }, { message = it.message ?: AppStrings.get(R.string.ship_failed) })
                             }
                         },
@@ -856,6 +857,7 @@ fun AccountingScreen(container: AppContainer, onOpenPlans: () -> Unit = {}) {
             }
         }
         if (message.isNotBlank()) item { Text(message, color = MaterialTheme.colorScheme.primary) }
+        item { com.dalilacom.app.ui.common.PendingSyncBanner() }
         if (products.isEmpty()) item { Text(stringResource(R.string.accounting_empty_stock), color = MaterialTheme.colorScheme.onSurfaceVariant) }
         if (can("productsRead")) items(products, key = { it.id }) { p ->
             Card(Modifier.fillMaxWidth()) {

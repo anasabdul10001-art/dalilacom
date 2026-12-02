@@ -6,6 +6,7 @@ import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { route } from "../lib/asyncRoute";
 import { requireAuth } from "../middleware/auth";
+import { onceByRequestId } from "../middleware/idempotency";
 import { prisma } from "../prisma";
 import { sendError, sendValidationError } from "../lib/apiError";
 import express from "express";
@@ -76,7 +77,7 @@ accountingRouter.use(requireAuth, route(actAsBusinessStaff), route(async (req, r
   // entries that repeat by themselves are written when their day has come, before anything is read
   if (req.method === "GET") await runRecurring(req.user!.id).catch(() => undefined);
   next();
-}));
+}), route(onceByRequestId));
 
 accountingRouter.post("/invoices/scan", express.raw({ type: ["image/jpeg", "image/png", "image/webp"], limit: "4mb" }), route(async (req, res) => {
   const bytes = req.body;

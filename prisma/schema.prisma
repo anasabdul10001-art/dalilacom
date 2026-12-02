@@ -1729,6 +1729,18 @@ enum ResponderEntitlementSource {
   GRANT
 }
 
+/// A write already done for a request id the app made up (see src/middleware/idempotency.ts): the same id again gets the same answer.
+model RequestOnce {
+  userId    String
+  key       String
+  status    Int?
+  body      Json?
+  createdAt DateTime @default(now())
+
+  @@id([userId, key])
+  @@index([createdAt])
+}
+
 model ResponderSubscription {
   id                  String          @id @default(uuid())
   userId              String          @unique
