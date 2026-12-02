@@ -37,6 +37,8 @@ import { approveSuggestion, listSuggestions, mergeSuggestion, rejectSuggestion }
 import { extendTrials } from "../services/trialExtend.service";
 import { grantResponderEntitlement, RESPONDER_LEGACY_PLAN_ID, RESPONDER_SERVICES } from "../services/responder.service";
 import { createSuggestedPlans } from "../services/responderPlan.service";
+import { decryptJson } from "../services/crypto.service";
+import { drivers } from "../services/channels";
 
 export const adminRouter = Router();
 adminRouter.use(requireAuth, requireRole(Role.ADMIN));
@@ -667,6 +669,35 @@ const channelSchema = z.object({
 
 adminRouter.get("/channels", route(async (_req, res) => {
   res.json(await prisma.socialChannel.findMany({ orderBy: { createdAt: "asc" }, include: { _count: { select: { connections: true } } } }));
+}));
+
+/** Every connected channel with the account that owns it: one Facebook Page can feed only one connection, so this shows who holds it. */
+adminRouter.get("/channel-connections", route(async (_req, res) => {
+  const list = await prisma.channelConnection.findMany({
+    orderBy: { createdAt: "desc" },
+    select: { id: true, accountName: true, externalAccountId: true, isActive: true, createdAt: true, channel: { select: { name: true, driver: true } }, user: { select: { id: true, email: true, fullName: true } } },
+  });
+  res.json(list);
+}));
+
+/** Removes one connection whatever its owner (same clean-up as the owner's own delete: unsubscribe the platform, drop its conversations). */
+adminRouter.delete("/channel-connections/:id", route(async (req, res) => {
+  const existing = await prisma.channelConnection.findUnique({ where: { id: req.params.id }, include: { channel: true } });
+  if (!existing) return sendError(res, 404, "NOT_FOUND", "Connection not found");
+  try {
+    await drivers[existing.channel.driver].unregister?.({
+      credentials: decryptJson<Record<string, string>>(existing.credentialsEnc),
+      hookToken: existing.hookToken,
+      channelConfig: existing.channel.config as Record<string, any>,
+    });
+  } catch {
+    // the platform may already have forgotten the account: the connection goes anyway
+  }
+  await prisma.$transaction([
+    prisma.responderInteraction.deleteMany({ where: { connectionId: existing.id } }),
+    prisma.channelConnection.delete({ where: { id: existing.id } }),
+  ]);
+  res.json({ deleted: true });
 }));
 
 adminRouter.post("/channels", route(async (req, res) => {
