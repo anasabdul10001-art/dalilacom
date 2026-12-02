@@ -69,7 +69,8 @@ export async function exportPersonalData(userId: string) {
 async function exportResponderData(userId: string) {
   const channelName = { connection: { select: { accountName: true, channel: { select: { name: true } } } } } as const;
   const where = { userId };
-  const [settings, plans, connections, rules, messages, customers, flows, flowRuns, broadcasts, notes] = await Promise.all([
+  const [settings, plans, connections, rules, messages, customers, flows, flowRuns, broadcasts, notes, integrations] = await Promise.all([
+
 
     prisma.responderSubscription.findUnique({ where }),
     prisma.responderEntitlement.findMany({ where, select: { status: true, source: true, trialEndsAt: true, periodEnd: true, createdAt: true, plan: { select: { name: true } } }, orderBy: { createdAt: "asc" } }),
@@ -89,6 +90,7 @@ async function exportResponderData(userId: string) {
     prisma.responderFlowRun.findMany({ where, select: { authorName: true, answers: true, status: true, startedAt: true, finishedAt: true, flow: { select: { name: true } } }, orderBy: { startedAt: "asc" } }),
     prisma.responderBroadcast.findMany({ where, select: { text: true, tag: true, sent: true, failed: true, skipped: true, createdAt: true }, orderBy: { createdAt: "asc" } }),
     prisma.responderKnowledge.findMany({ where, select: { title: true, kind: true, url: true, content: true, fetchedAt: true, createdAt: true }, orderBy: { createdAt: "asc" } }),
+    prisma.responderIntegration.findMany({ where, select: { name: true, url: true, events: true, isActive: true, createdAt: true }, orderBy: { createdAt: "asc" } }), // never the signing secret
   ]);
   const withoutOwner = <T extends { userId: string }>({ userId: _owner, ...row }: T) => row;
   if (!settings && !connections.length && !rules.length && !messages.length) return null;
@@ -105,5 +107,6 @@ async function exportResponderData(userId: string) {
     flowRuns: flowRuns.map(({ flow, ...rest }) => ({ flow: flow.name, ...rest })),
     broadcasts,
     notes,
+    integrations,
   };
 }

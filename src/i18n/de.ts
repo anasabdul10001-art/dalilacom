@@ -3,6 +3,9 @@ import type { LanguagePack } from "./index";
 /** Deutsch — translation pack of the server texts. Keys are the Arabic source texts. */
 export const pack: LanguagePack = {
   phrases: {
+    "الرابط يجب أن يبدأ بـ https": "Der Link muss mit https beginnen",
+    "لا يمكن إرسال الأحداث إلى هذا الرابط": "An diesen Link können keine Ereignisse gesendet werden",
+    "وصلت إلى الحد الأقصى من الربط": "Sie haben die maximale Anzahl an Verbindungen erreicht",
     "نافذة محادثة لموقعك": "Chatfenster für Ihre Website",
     "نطاق موقعك (مثال: example.com)": "Domain Ihrer Website (Beispiel: example.com)",
     "عنوان النافذة": "Titel des Fensters",

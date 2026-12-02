@@ -178,4 +178,24 @@
     <string name="responder_team_auto" formatted="false">Ein Gespräch, das eine Antwort braucht, automatisch dem am wenigsten beschäftigten Mitarbeiter zuweisen</string>
     <string name="responder_embed_help" formatted="false">Fügen Sie diese Zeile in die Seiten Ihrer Website ein, damit das Chatfenster für Besucher erscheint</string>
     <string name="responder_embed_note" formatted="false">Das Fenster funktioniert nur auf Ihrer Website. Seine Nachrichten werden 30 Tage gespeichert, und das Gespräch bleibt in Ihrer Gesprächsliste. Erwähnen Sie in der Datenschutzerklärung Ihrer Website, dass Sie die Gespräche des Fensters speichern.</string>
+    <string name="responder_integ_title" formatted="false">Verbinden Sie Ihre Programme</string>
+    <string name="responder_integ_help" formatted="false">Die Autoantwort sendet bei jedem gewählten Ereignis eine Nachricht an einen Link Ihrer Wahl (eine Google-Tabelle, ein Vermittlungsprogramm oder Ihren Server), signiert mit einem Geheimnis dieser Verbindung. Die Nachricht enthält nur, was Sie in Ihren Gesprächen sehen. Sie sind für den Schutz der Kundendaten verantwortlich, sobald sie Ihr Programm erreichen.</string>
+    <string name="responder_integ_secret" formatted="false">Signaturgeheimnis (wird nur jetzt angezeigt, bewahren Sie es auf)</string>
+    <string name="responder_integ_last">Zuletzt gesendet: %1$s</string>
+    <string name="responder_integ_test" formatted="false">Test senden</string>
+    <string name="responder_integ_name" formatted="false">Name der Verbindung</string>
+    <string name="responder_integ_url" formatted="false">Empfangslink (beginnt mit https)</string>
+    <string name="responder_integ_events" formatted="false">Gesendete Ereignisse</string>
+    <string name="responder_integ_add" formatted="false">Verbindung hinzufügen</string>
+    <string name="responder_integ_sheets" formatted="false">Wie verbinde ich eine Google-Tabelle?</string>
+    <string name="responder_integ_step1" formatted="false">1. Öffnen Sie in der Google-Tabelle das Menü Erweiterungen und dann die Skripte.</string>
+    <string name="responder_integ_step2" formatted="false">2. Löschen Sie den Inhalt und fügen Sie den folgenden Text ein.</string>
+    <string name="responder_integ_step3" formatted="false">3. Wählen Sie Bereitstellen, dann Als Web-App bereitstellen, und erlauben Sie den Zugriff für jeden.</string>
+    <string name="responder_integ_step4" formatted="false">4. Kopieren Sie den Link der App und fügen Sie ihn hier im Feld Empfangslink ein. Jedes Ereignis fügt der Tabelle eine neue Zeile hinzu.</string>
+    <string name="responder_integ_ev_contact" formatted="false">Neuer Kunde</string>
+    <string name="responder_integ_ev_flow" formatted="false">Abgeschlossene Anfrage aus einem mehrstufigen Gespräch</string>
+    <string name="responder_integ_ev_person" formatted="false">Nachricht, die eine Person braucht</string>
+    <string name="responder_integ_test_ok" formatted="false">Die Testnachricht ist angekommen</string>
+    <string name="responder_integ_test_fail" formatted="false">Die Testnachricht ist nicht angekommen</string>
+    <string name="responder_integ_failed" formatted="false">Die Nachricht konnte nicht gesendet werden. Prüfen Sie den Link.</string>
 </resources>

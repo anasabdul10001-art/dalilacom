@@ -178,6 +178,8 @@ fun ResponderScreen(
                         Spacer(Modifier.height(16.dp))
                         TeamSection(state, viewModel)
                         Spacer(Modifier.height(16.dp))
+                        IntegrationsSection(state, viewModel)
+                        Spacer(Modifier.height(16.dp))
                         AutoMessagesCard(it, state.isBusy, viewModel::saveAutoMessages)
                     }
                 }

@@ -9280,8 +9280,92 @@ function respOverview() {
     ${st.hasShop ? respStoreCard(st) : ""}
     ${respKnowledgeCard()}
     ${respTeamCard(st)}
+    ${respIntegrationsCard()}
     ${respLinksCard(st)}
     ${respAutoCard(st)}`;
+}
+
+/* ---- the owner's own programs (a Google Sheet, Zapier, Make, their server) that hear about what happens ---- */
+
+const INTEG_EVENTS = [["contact.created", "عميل جديد"], ["flow.completed", "طلب مكتمل من محادثة متعددة الخطوات"], ["needs_person", "رسالة تحتاج شخصًا"]];
+
+async function loadRespIntegrations() {
+  const [list, script] = await Promise.all([api("GET", "/responder/integrations"), api("GET", "/responder/integrations/sheets-script")]);
+  const keep = S._resp.integ || {};
+  S._resp.integ = { loading: false, list: list.ok ? list.data : [], script: script.ok ? script.data.script : "", secret: keep.secret || null, busy: false };
+  render();
+}
+
+function respIntegrationsCard() {
+  const r = S._resp;
+  if (S._actAs) return "";
+  if (!r.integ) { r.integ = { loading: true }; loadRespIntegrations(); }
+  const g = r.integ;
+  if (g.loading) return "";
+  const label = (e) => (INTEG_EVENTS.find(([k]) => k === e) || [e, e])[1];
+  return `
+    <div class="card">
+      <div class="section-title" style="margin-top:0">ربط برامجك</div>
+      <p class="muted">يرسل المجيب إلى رابط تحدده (جدول غوغل، أو برنامج وسيط، أو خادمك) رسالة عند كل حدث تختاره، موقّعة بسر خاص بالربط. تحتوي الرسالة على ما تراه أنت في محادثاتك فقط. أنت المسؤول عن حماية بيانات الزبائن عند وصولها إلى برنامجك.</p>
+      ${g.secret ? `<div class="badge success">سر التوقيع (يظهر الآن فقط، احفظه)</div><p><bdi><code style="user-select:all">${esc(g.secret)}</code></bdi></p>` : ""}
+      ${g.list.map((x) => `
+        <div class="item"><div class="item-main">
+          <div class="item-title"><bdi>${esc(x.name)}</bdi>${x.isActive ? "" : ` <span class="badge neutral">متوقف</span>`}</div>
+          <div class="item-sub"><bdi dir="ltr">${esc(x.url)}</bdi></div>
+          <div class="chips">${x.events.map((e) => `<span class="chip">${esc(label(e))}</span>`).join("")}${x.lastStatus ? `<span class="chip"><span>آخر إرسال</span> <bdi>${esc(x.lastStatus)}</bdi></span>` : ""}</div>
+          <button class="btn small outline" style="width:auto" ${g.busy ? "disabled" : ""} onclick="respIntegTest('${x.id}')">إرسال تجربة</button>
+          <button class="btn small outline" style="width:auto" onclick="respIntegToggle('${x.id}', ${x.isActive ? "false" : "true"})">${x.isActive ? "إيقاف" : "تفعيل"}</button>
+          <button class="btn small outline" style="width:auto" onclick="respIntegDelete('${x.id}')">حذف</button>
+        </div></div>`).join("")}
+      <div class="field"><label>اسم الربط</label><input id="ig-name" maxlength="60" /></div>
+      <div class="field"><label>رابط الاستقبال (يبدأ بـ https)</label><input id="ig-url" type="url" dir="ltr" placeholder="https://" /></div>
+      <div class="field"><label>الأحداث التي تُرسل</label>
+        ${INTEG_EVENTS.map(([k, text]) => `<label class="resp-switch"><input type="checkbox" class="ig-event" value="${k}" checked /> <span>${esc(text)}</span></label>`).join("")}</div>
+      <button class="btn small" style="width:auto" ${g.busy ? "disabled" : ""} onclick="respIntegAdd()">أضف ربطًا</button>
+      <details style="margin-top:12px"><summary><strong>كيف أربط جدول غوغل؟</strong></summary>
+        <p class="muted">1. في جدول غوغل افتح قائمة الامتدادات، ثم النصوص البرمجية.</p>
+        <p class="muted">2. امسح ما فيها والصق النص التالي.</p>
+        <textarea readonly rows="8" dir="ltr" onclick="this.select()">${esc(g.script)}</textarea>
+        <p class="muted">3. اختر نشر، ثم نشر كتطبيق ويب، واجعل الوصول لأي شخص.</p>
+        <p class="muted">4. انسخ رابط التطبيق والصقه هنا في خانة رابط الاستقبال. سيضيف كل حدث سطرًا جديدًا إلى الجدول.</p></details>
+    </div>`;
+}
+
+async function respIntegAdd() {
+  const g = S._resp.integ;
+  const name = qs("ig-name").value.trim(), url = qs("ig-url").value.trim();
+  const events = [...document.querySelectorAll(".ig-event:checked")].map((el) => el.value);
+  if (!name || !url || !events.length) return toast("اكتب اسمًا ورابطًا واختر حدثًا واحدًا على الأقل");
+  g.busy = true; render();
+  const { ok, data } = await api("POST", "/responder/integrations", { name, url, events });
+  g.busy = false;
+  if (!ok) { S.error = errMsg(data, "تعذّر الحفظ"); toast(S.error); return render(); }
+  S.error = null;
+  g.secret = data.secret;
+  toast("تم الحفظ ✅");
+  loadRespIntegrations();
+}
+
+async function respIntegTest(id) {
+  const g = S._resp.integ;
+  g.busy = true; render();
+  const { ok, data } = await api("POST", `/responder/integrations/${id}/test`);
+  g.busy = false;
+  toast(ok && data.ok ? "وصلت الرسالة التجريبية ✅" : "لم تصل الرسالة التجريبية");
+  loadRespIntegrations();
+}
+
+async function respIntegToggle(id, on) {
+  const { ok, data } = await api("PATCH", "/responder/integrations/" + id, { isActive: on });
+  if (!ok) { S.error = errMsg(data, "تعذّر الحفظ"); return render(); }
+  loadRespIntegrations();
+}
+
+async function respIntegDelete(id) {
+  if (!confirm("هل تريد حذف هذا الربط؟")) return;
+  const { ok, data } = await api("DELETE", "/responder/integrations/" + id);
+  if (!ok) { S.error = errMsg(data, "تعذّر الحذف"); return render(); }
+  loadRespIntegrations();
 }
 
 /* ---- the team: staff who answer the customers (server: /business-staff with the role SUPPORT) ---- */

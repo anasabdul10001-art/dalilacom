@@ -16,6 +16,7 @@ import { linkOfferFor } from "./responderLinks.service";
 import { scheduleFollowUp } from "./responderFollowUp.service";
 import { advanceFlow } from "./responderFlow.service";
 import { routeToTeam } from "./responderTeam.service";
+import { emitIntegrationEvent } from "./responderIntegration.service";
 import { knowledgeFor } from "./responderKnowledge.service";
 import { AWAY_EVERY_MS, isDirect, isStopRequest, isPaused, isWithinHours, noteCustomerMessage, rememberSent, WELCOME_AFTER_SILENCE_MS } from "./responderConversation.service";
 
@@ -693,6 +694,7 @@ async function tellAboutMessage(userId: string, msg: IncomingMessage, outcome: O
         ? outcome.status === "SENT" ? "وصلتك شكوى وتم الرد عليها تلقائيًا" : "شكوى بانتظار ردّك"
         : "رسالة تحتاج ردّك";
   await tell(userId, title, `${msg.authorName}: ${msg.text.slice(0, 90)}`, { reason: "review", conversationRef: msg.conversationRef });
+  emitIntegrationEvent(userId, "needs_person", { name: msg.authorName, message: msg.text.slice(0, 500), reason: outcome.reason ?? outcome.status });
   // staff who answer the customers hear about it too (the one it is assigned to, or the least loaded one, or all of them)
   const settings = await prisma.responderSubscription.findUnique({ where: { userId }, select: { autoAssign: true } });
   await routeToTeam(userId, connectionId, msg.conversationRef, msg.authorName, msg.text.slice(0, 90), !!settings?.autoAssign).catch(() => undefined);

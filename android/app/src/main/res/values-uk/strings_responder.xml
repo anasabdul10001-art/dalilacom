@@ -178,4 +178,24 @@
     <string name="responder_team_auto" formatted="false">Автоматично призначати діалог, що потребує відповіді, найменш завантаженому співробітнику</string>
     <string name="responder_embed_help" formatted="false">Вставте цей рядок на сторінки вашого сайту, щоб вікно чату з\'явилося у відвідувачів</string>
     <string name="responder_embed_note" formatted="false">Вікно працює лише на вашому сайті. Його повідомлення зберігаються 30 днів, а діалог залишається у вашому списку діалогів. Вкажіть у політиці конфіденційності вашого сайту, що ви зберігаєте діалоги з вікна.</string>
+    <string name="responder_integ_title" formatted="false">Підключіть свої програми</string>
+    <string name="responder_integ_help" formatted="false">Автовідповідач надсилає на вказане вами посилання (таблиця Google, програма-посередник або ваш сервер) повідомлення під час кожної вибраної події, підписане секретом цього підключення. У повідомленні лише те, що ви бачите у своїх діалогах. Ви відповідаєте за захист даних клієнтів після того, як вони потраплять у вашу програму.</string>
+    <string name="responder_integ_secret" formatted="false">Секрет підпису (показується лише зараз, збережіть його)</string>
+    <string name="responder_integ_last">Остання відправка: %1$s</string>
+    <string name="responder_integ_test" formatted="false">Надіслати тест</string>
+    <string name="responder_integ_name" formatted="false">Назва підключення</string>
+    <string name="responder_integ_url" formatted="false">Посилання для приймання (починається з https)</string>
+    <string name="responder_integ_events" formatted="false">Події, що надсилаються</string>
+    <string name="responder_integ_add" formatted="false">Додати підключення</string>
+    <string name="responder_integ_sheets" formatted="false">Як підключити таблицю Google?</string>
+    <string name="responder_integ_step1" formatted="false">1. У таблиці Google відкрийте меню «Розширення», потім скрипти.</string>
+    <string name="responder_integ_step2" formatted="false">2. Видаліть вміст і вставте наступний текст.</string>
+    <string name="responder_integ_step3" formatted="false">3. Виберіть «Розгорнути», потім «Веб-застосунок» і дозвольте доступ усім.</string>
+    <string name="responder_integ_step4" formatted="false">4. Скопіюйте посилання застосунку й вставте його сюди в поле посилання для приймання. Кожна подія додасть у таблицю новий рядок.</string>
+    <string name="responder_integ_ev_contact" formatted="false">Новий клієнт</string>
+    <string name="responder_integ_ev_flow" formatted="false">Завершений запит із багатокрокового діалогу</string>
+    <string name="responder_integ_ev_person" formatted="false">Повідомлення, що потребує людини</string>
+    <string name="responder_integ_test_ok" formatted="false">Тестове повідомлення дійшло</string>
+    <string name="responder_integ_test_fail" formatted="false">Тестове повідомлення не дійшло</string>
+    <string name="responder_integ_failed" formatted="false">Не вдалося надіслати повідомлення. Перевірте посилання.</string>
 </resources>

@@ -3517,6 +3517,22 @@ model WebchatMessage {
   @@index([createdAt])
 }
 
+// A program of the owner that hears about what happens in the responder (a message to its address, signed with a secret).
+model ResponderIntegration {
+  id         String    @id @default(uuid())
+  userId     String
+  name       String
+  url        String
+  secretEnc  String // AES-256-GCM, like the channel keys
+  events     String[]
+  isActive   Boolean   @default(true)
+  lastStatus String?
+  lastAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
+}
+
 model ResponderContact {
   id              String    @id @default(uuid())
   userId          String

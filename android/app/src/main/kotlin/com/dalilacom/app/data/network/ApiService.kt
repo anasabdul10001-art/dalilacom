@@ -857,6 +857,24 @@ interface ApiService {
     @PATCH("responder/profile")
     suspend fun saveResponderAutoAssign(@Body body: AutoAssignRequest): Response<kotlinx.serialization.json.JsonElement>
 
+    @GET("responder/integrations")
+    suspend fun getIntegrations(): Response<List<IntegrationDto>>
+
+    @GET("responder/integrations/sheets-script")
+    suspend fun getSheetsScript(): Response<SheetsScriptDto>
+
+    @POST("responder/integrations")
+    suspend fun createIntegration(@Body body: IntegrationCreateRequest): Response<IntegrationDto>
+
+    @PATCH("responder/integrations/{id}")
+    suspend fun toggleIntegration(@Path("id") id: String, @Body body: IntegrationActiveRequest): Response<IntegrationDto>
+
+    @POST("responder/integrations/{id}/test")
+    suspend fun testIntegration(@Path("id") id: String): Response<IntegrationTestDto>
+
+    @DELETE("responder/integrations/{id}")
+    suspend fun deleteIntegration(@Path("id") id: String): Response<kotlinx.serialization.json.JsonElement>
+
     @GET("responder/conversations/export.csv")
     suspend fun exportCustomers(): Response<okhttp3.ResponseBody>
 

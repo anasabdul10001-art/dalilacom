@@ -22,6 +22,7 @@ export async function anonymizeAccount(userId: string): Promise<void> {
     await tx.responderFlow.deleteMany({ where: { userId } }); // its runs go with it
     await tx.responderBroadcast.deleteMany({ where: { userId } });
     await tx.responderKnowledge.deleteMany({ where: { userId } });
+    await tx.responderIntegration.deleteMany({ where: { userId } });
     await tx.channelConnection.deleteMany({ where: { userId } });
     await tx.responderSubscription.deleteMany({ where: { userId } });
     await tx.address.deleteMany({ where: { userId } });
@@ -82,6 +83,7 @@ export async function eraseAccount(userId: string): Promise<"deleted" | "anonymi
       await tx.responderFlow.deleteMany({ where: { userId } }); // its runs go with it
       await tx.responderBroadcast.deleteMany({ where: { userId } });
       await tx.responderKnowledge.deleteMany({ where: { userId } });
+      await tx.responderIntegration.deleteMany({ where: { userId } });
       await tx.channelConnection.deleteMany({ where: { userId } });
       await tx.responderSubscription.deleteMany({ where: { userId } });
       await tx.address.deleteMany({ where: { userId } });

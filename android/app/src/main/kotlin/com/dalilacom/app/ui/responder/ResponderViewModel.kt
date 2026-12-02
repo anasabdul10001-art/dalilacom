@@ -41,6 +41,9 @@ data class ResponderUiState(
     val conversationQuery: String = "",
     val conversationTag: String = "",
     val conversationsLoading: Boolean = false,
+    val integrations: List<com.dalilacom.app.data.network.IntegrationDto> = emptyList(),
+    val integrationSecret: String? = null,
+    val sheetsScript: String = "",
     val staffMode: Boolean = false,
     val team: com.dalilacom.app.data.network.TeamDto? = null,
     val teamStaff: List<com.dalilacom.app.data.network.StaffDto> = emptyList(),
@@ -259,6 +262,8 @@ class ResponderViewModel(private val repository: ResponderRepository, private va
             val templates = repository.templates().getOrNull().orEmpty()
             val flows = repository.flows().getOrNull().orEmpty()
             val knowledge = repository.knowledge().getOrNull().orEmpty()
+            val integrations = repository.integrations().getOrNull().orEmpty()
+            val sheetsScript = repository.sheetsScript().getOrNull()?.script.orEmpty()
             loadTeam()
             val flowRequests = repository.flowRequests().getOrNull().orEmpty()
             _uiState.update {
@@ -275,6 +280,8 @@ class ResponderViewModel(private val repository: ResponderRepository, private va
                     templates = templates,
                     flows = flows,
                     knowledge = knowledge,
+                    integrations = integrations,
+                    sheetsScript = sheetsScript,
                     flowRequests = flowRequests,
                     metaStatus = metaStatus ?: it.metaStatus,
                 )
@@ -386,6 +393,28 @@ class ResponderViewModel(private val repository: ResponderRepository, private va
     fun togglePost(id: String) = _uiState.update {
         it.copy(selectedPostIds = if (id in it.selectedPostIds) it.selectedPostIds - id else it.selectedPostIds + id)
     }
+
+    private suspend fun reloadIntegrations() {
+        val list = repository.integrations().getOrNull()
+        _uiState.update { it.copy(integrations = list ?: it.integrations) }
+    }
+
+    fun addIntegration(name: String, url: String, events: List<String>, onDone: () -> Unit) = act(AppStrings.get(R.string.s_14737605)) {
+        repository.createIntegration(name.trim(), url.trim(), events).also {
+            if (it.isSuccess) { _uiState.update { s -> s.copy(integrationSecret = it.getOrNull()?.secret) }; reloadIntegrations(); onDone() }
+        }
+    }
+
+    fun testIntegration(id: String) = act(null) {
+        val result = repository.testIntegration(id)
+        reloadIntegrations()
+        _uiState.update { it.copy(info = AppStrings.get(if (result.getOrNull()?.ok == true) R.string.responder_integ_test_ok else R.string.responder_integ_test_fail)) }
+        result
+    }
+
+    fun toggleIntegration(id: String, on: Boolean) = act(null) { repository.toggleIntegration(id, on).also { reloadIntegrations() } }
+
+    fun deleteIntegration(id: String) = act(AppStrings.get(R.string.s_d3f3e653)) { repository.deleteIntegration(id).also { reloadIntegrations() } }
 
     private suspend fun reloadKnowledge() {
         val list = repository.knowledge().getOrNull()

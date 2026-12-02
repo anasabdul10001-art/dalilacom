@@ -113,3 +113,27 @@ export function htmlToText(source: string, plain = false): { title: string; text
     .split("\n").map((line) => line.replace(/\s+/g, " ").trim()).filter(Boolean).join("\n");
   return { title, text };
 }
+
+/**
+ * Sends one JSON message to an address the owner gave (a program of theirs). Only https, with the same checks on where the
+ * name leads. The answer's status is returned; a redirect is not followed (the receiver already has the message).
+ */
+export function postJson(raw: string, body: string, headers: Record<string, string>): Promise<number> {
+  const url = parsePublicUrl(raw);
+  if (url.protocol !== "https:") return Promise.reject(new SafeFetchError("BAD_URL"));
+  return new Promise((resolve, reject) => {
+    const request = https.request(url, {
+      method: "POST",
+      lookup: guardedLookup as any,
+      timeout: TIMEOUT_MS,
+      headers: { "Content-Type": "application/json", "Content-Length": String(Buffer.byteLength(body)), "User-Agent": "DalilacomBot/1.0 (+https://dalilacom.com)", ...headers },
+    }, (response) => {
+      response.resume(); // what the receiver answers is of no use to us
+      response.on("end", () => resolve(response.statusCode ?? 0));
+      response.on("error", reject);
+    });
+    request.on("timeout", () => request.destroy(new Error("TIMEOUT")));
+    request.on("error", (err) => reject(err.message === "ADDRESS_NOT_ALLOWED" ? new SafeFetchError("ADDRESS_NOT_ALLOWED") : new SafeFetchError("FAILED", err.message)));
+    request.end(body);
+  });
+}

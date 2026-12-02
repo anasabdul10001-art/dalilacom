@@ -9,6 +9,9 @@ import type { LanguagePack } from "./index";
  */
 export const en: LanguagePack = {
   phrases: {
+    "الرابط يجب أن يبدأ بـ https": "The link must start with https",
+    "لا يمكن إرسال الأحداث إلى هذا الرابط": "Events cannot be sent to this link",
+    "وصلت إلى الحد الأقصى من الربط": "You have reached the maximum number of connections",
     "نافذة محادثة لموقعك": "Chat window for your website",
     "نطاق موقعك (مثال: example.com)": "Your website domain (example: example.com)",
     "عنوان النافذة": "Window title",

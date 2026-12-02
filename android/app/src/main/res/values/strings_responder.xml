@@ -178,4 +178,24 @@
     <string name="responder_team_auto" formatted="false">أسند المحادثة التي تحتاج ردًا إلى الموظف الأقل انشغالًا تلقائيًا</string>
     <string name="responder_embed_help" formatted="false">الصق هذا السطر في صفحات موقعك لتظهر نافذة المحادثة للزائرين</string>
     <string name="responder_embed_note" formatted="false">تعمل النافذة على موقعك فقط. تُحفظ رسائلها 30 يومًا، وتبقى المحادثة في قائمة محادثاتك. اذكر في سياسة خصوصية موقعك أنك تحتفظ بمحادثات النافذة.</string>
+    <string name="responder_integ_title" formatted="false">ربط برامجك</string>
+    <string name="responder_integ_help" formatted="false">يرسل المجيب إلى رابط تحدده (جدول غوغل، أو برنامج وسيط، أو خادمك) رسالة عند كل حدث تختاره، موقّعة بسر خاص بالربط. تحتوي الرسالة على ما تراه أنت في محادثاتك فقط. أنت المسؤول عن حماية بيانات الزبائن عند وصولها إلى برنامجك.</string>
+    <string name="responder_integ_secret" formatted="false">سر التوقيع (يظهر الآن فقط، احفظه)</string>
+    <string name="responder_integ_last">آخر إرسال: %1$s</string>
+    <string name="responder_integ_test" formatted="false">إرسال تجربة</string>
+    <string name="responder_integ_name" formatted="false">اسم الربط</string>
+    <string name="responder_integ_url" formatted="false">رابط الاستقبال (يبدأ بـ https)</string>
+    <string name="responder_integ_events" formatted="false">الأحداث التي تُرسل</string>
+    <string name="responder_integ_add" formatted="false">أضف ربطًا</string>
+    <string name="responder_integ_sheets" formatted="false">كيف أربط جدول غوغل؟</string>
+    <string name="responder_integ_step1" formatted="false">1. في جدول غوغل افتح قائمة الامتدادات، ثم النصوص البرمجية.</string>
+    <string name="responder_integ_step2" formatted="false">2. امسح ما فيها والصق النص التالي.</string>
+    <string name="responder_integ_step3" formatted="false">3. اختر نشر، ثم نشر كتطبيق ويب، واجعل الوصول لأي شخص.</string>
+    <string name="responder_integ_step4" formatted="false">4. انسخ رابط التطبيق والصقه هنا في خانة رابط الاستقبال. سيضيف كل حدث سطرًا جديدًا إلى الجدول.</string>
+    <string name="responder_integ_ev_contact" formatted="false">عميل جديد</string>
+    <string name="responder_integ_ev_flow" formatted="false">طلب مكتمل من محادثة متعددة الخطوات</string>
+    <string name="responder_integ_ev_person" formatted="false">رسالة تحتاج شخصًا</string>
+    <string name="responder_integ_test_ok" formatted="false">وصلت الرسالة التجريبية</string>
+    <string name="responder_integ_test_fail" formatted="false">لم تصل الرسالة التجريبية</string>
+    <string name="responder_integ_failed" formatted="false">تعذّر إرسال الرسالة. تأكد من الرابط.</string>
 </resources>

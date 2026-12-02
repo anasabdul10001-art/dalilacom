@@ -178,4 +178,24 @@
     <string name="responder_team_auto" formatted="false">Автоматически назначать диалог, требующий ответа, наименее загруженному сотруднику</string>
     <string name="responder_embed_help" formatted="false">Вставьте эту строку на страницы вашего сайта, чтобы окно чата появилось у посетителей</string>
     <string name="responder_embed_note" formatted="false">Окно работает только на вашем сайте. Его сообщения хранятся 30 дней, а диалог остаётся в вашем списке диалогов. Укажите в политике конфиденциальности вашего сайта, что вы храните диалоги из окна.</string>
+    <string name="responder_integ_title" formatted="false">Подключите свои программы</string>
+    <string name="responder_integ_help" formatted="false">Автоответчик отправляет на указанную вами ссылку (таблица Google, программа-посредник или ваш сервер) сообщение при каждом выбранном событии, подписанное секретом этого подключения. В сообщении только то, что вы видите в своих диалогах. Вы отвечаете за защиту данных клиентов после того, как они попадут в вашу программу.</string>
+    <string name="responder_integ_secret" formatted="false">Секрет подписи (показывается только сейчас, сохраните его)</string>
+    <string name="responder_integ_last">Последняя отправка: %1$s</string>
+    <string name="responder_integ_test" formatted="false">Отправить тест</string>
+    <string name="responder_integ_name" formatted="false">Название подключения</string>
+    <string name="responder_integ_url" formatted="false">Ссылка для приёма (начинается с https)</string>
+    <string name="responder_integ_events" formatted="false">Отправляемые события</string>
+    <string name="responder_integ_add" formatted="false">Добавить подключение</string>
+    <string name="responder_integ_sheets" formatted="false">Как подключить таблицу Google?</string>
+    <string name="responder_integ_step1" formatted="false">1. В таблице Google откройте меню «Расширения», затем скрипты.</string>
+    <string name="responder_integ_step2" formatted="false">2. Удалите содержимое и вставьте следующий текст.</string>
+    <string name="responder_integ_step3" formatted="false">3. Выберите «Развернуть», затем «Веб-приложение» и разрешите доступ всем.</string>
+    <string name="responder_integ_step4" formatted="false">4. Скопируйте ссылку приложения и вставьте её сюда в поле ссылки для приёма. Каждое событие добавит в таблицу новую строку.</string>
+    <string name="responder_integ_ev_contact" formatted="false">Новый клиент</string>
+    <string name="responder_integ_ev_flow" formatted="false">Завершённый запрос из многошагового диалога</string>
+    <string name="responder_integ_ev_person" formatted="false">Сообщение, требующее человека</string>
+    <string name="responder_integ_test_ok" formatted="false">Тестовое сообщение дошло</string>
+    <string name="responder_integ_test_fail" formatted="false">Тестовое сообщение не дошло</string>
+    <string name="responder_integ_failed" formatted="false">Не удалось отправить сообщение. Проверьте ссылку.</string>
 </resources>

@@ -87,6 +87,12 @@ class ResponderRepository(private val api: ApiService) {
     suspend fun addKnowledgeUrl(url: String) = call(AppStrings.get(R.string.responder_know_failed)) { api.addKnowledgeUrl(com.dalilacom.app.data.network.KnowledgeUrlRequest(url)) }
     suspend fun refreshKnowledge(id: String) = call(AppStrings.get(R.string.responder_know_failed)) { api.refreshKnowledge(id) }
     suspend fun deleteKnowledge(id: String) = call(AppStrings.get(R.string.s_47228890)) { api.deleteKnowledge(id) }
+    suspend fun integrations() = call(AppStrings.get(R.string.responder_chat_load_failed)) { api.getIntegrations() }
+    suspend fun sheetsScript() = call(AppStrings.get(R.string.responder_chat_load_failed)) { api.getSheetsScript() }
+    suspend fun createIntegration(name: String, url: String, events: List<String>) = call(AppStrings.get(R.string.responder_integ_failed)) { api.createIntegration(com.dalilacom.app.data.network.IntegrationCreateRequest(name, url, events)) }
+    suspend fun toggleIntegration(id: String, on: Boolean) = call(AppStrings.get(R.string.s_98bd1e1e)) { api.toggleIntegration(id, com.dalilacom.app.data.network.IntegrationActiveRequest(on)) }
+    suspend fun testIntegration(id: String) = call(AppStrings.get(R.string.responder_integ_failed)) { api.testIntegration(id) }
+    suspend fun deleteIntegration(id: String) = call(AppStrings.get(R.string.s_47228890)) { api.deleteIntegration(id) }
     suspend fun conversation(id: String) = call(AppStrings.get(R.string.responder_chat_load_failed)) { api.getConversation(id) }
     suspend fun sendInConversation(id: String, reply: String) = call(AppStrings.get(R.string.s_0c05c599)) { api.sendInConversation(id, SendReplyRequest(reply)) }
     suspend fun pauseConversation(id: String, hours: Int?) = call(AppStrings.get(R.string.s_fd98f999)) { api.pauseConversation(id, com.dalilacom.app.data.network.ConversationPauseRequest(hours)) }

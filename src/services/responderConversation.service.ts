@@ -1,6 +1,7 @@
 import { ChannelConnection, ResponderContact, SocialChannel } from "@prisma/client";
 import { prisma } from "../prisma";
 import { isStopRequest } from "../lib/stopWords";
+import { emitIntegrationEvent } from "./responderIntegration.service";
 
 /**
  * The people who write to the connected accounts: taking a conversation over from the responder, what is known about
@@ -70,6 +71,8 @@ export async function noteCustomerMessage(connection: Connection, msg: { convers
     create: { userId: connection.userId, connectionId: connection.id, conversationRef: msg.conversationRef, ...seen },
     update: seen,
   });
+  // someone writing for the first time on a direct conversation: the owner's programs hear about the new customer
+  if (!before && isDirect(msg.conversationRef)) emitIntegrationEvent(connection.userId, "contact.created", { name: contact.name || contact.authorName, phone: contact.phone, email: contact.email, channel: connection.channel.name });
   return { contact, previousCustomerAt: before?.lastCustomerAt ?? null };
 }
 

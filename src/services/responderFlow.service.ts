@@ -6,6 +6,7 @@ import { notify } from "./notification.service";
 import { normalizeText } from "./category.service";
 import { isCancelRequest } from "../lib/stopWords";
 import { findEmail, findPhone } from "./responderConversation.service";
+import { emitIntegrationEvent } from "./responderIntegration.service";
 
 /**
  * Conversations with several steps. The owner writes the questions; the customer is asked them one after the other (buttons
@@ -71,7 +72,7 @@ export async function advanceFlow(
     await prisma.responderFlowRun.update({ where: { id: run.id }, data: { status: "CANCELLED", finishedAt: new Date() } });
     run = null;
   }
-  if (run) return continueRun(run, msg.text, contact, language);
+  if (run) return continueRun(run, msg.text, contact, language, connection.channel.name);
   if (!opts.allowStart) return null;
   return startFlow(connection, msg);
 }
@@ -88,7 +89,7 @@ async function startFlow(connection: Connection, msg: { conversationRef: string;
   return ask(stepsOf(flow)[0]);
 }
 
-async function continueRun(run: ResponderFlowRun & { flow: ResponderFlow }, text: string, contact: ResponderContact, language: string | null): Promise<FlowReply> {
+async function continueRun(run: ResponderFlowRun & { flow: ResponderFlow }, text: string, contact: ResponderContact, language: string | null, channelName: string): Promise<FlowReply> {
   const steps = stepsOf(run.flow);
   const step = steps[run.stepIndex];
   if (!step) {
@@ -115,12 +116,12 @@ async function continueRun(run: ResponderFlowRun & { flow: ResponderFlow }, text
     await prisma.responderFlowRun.update({ where: { id: run.id }, data: { answers: answers as any, stepIndex: next, attempts: 0, updatedAt: new Date() } });
     return ask(steps[next]);
   }
-  await finishRun(run, steps, answers, contact);
+  await finishRun(run, steps, answers, contact, channelName);
   const done = run.flow.doneMessage.trim() || (await say("شكرًا لك، استلمنا طلبك وسنتواصل معك قريبًا.", language));
   return { text: done, buttons: [], done: true };
 }
 
-async function finishRun(run: ResponderFlowRun & { flow: ResponderFlow }, steps: FlowStep[], answers: FlowAnswer[], contact: ResponderContact) {
+async function finishRun(run: ResponderFlowRun & { flow: ResponderFlow }, steps: FlowStep[], answers: FlowAnswer[], contact: ResponderContact, channelName: string) {
   await prisma.responderFlowRun.update({ where: { id: run.id }, data: { answers: answers as any, stepIndex: steps.length, status: "DONE", finishedAt: new Date(), updatedAt: new Date() } });
   // what the customer gave about themselves goes to the customer list, never over what the owner already put there
   const fill: Record<string, string> = {};
@@ -132,6 +133,9 @@ async function finishRun(run: ResponderFlowRun & { flow: ResponderFlow }, steps:
     if (step.kind === "EMAIL" && !contact.email) fill.email = value.slice(0, 120);
   });
   if (Object.keys(fill).length) await prisma.responderContact.update({ where: { id: contact.id }, data: fill });
+  emitIntegrationEvent(run.userId, "flow.completed", {
+    flow: run.flow.name, name: fill.name || contact.name || run.authorName, phone: fill.phone || contact.phone, email: fill.email || contact.email, channel: channelName, answers,
+  });
   const body = answers.map((a) => `${a.question}: ${a.answer}`).join("\n");
   await notify({ userId: run.userId, type: "SYSTEM", title: run.flow.name, body: `${run.authorName}\n${body}`.slice(0, 900), data: { kind: "RESPONDER", reason: "flow_done" }, email: false }).catch(() => undefined);
 }

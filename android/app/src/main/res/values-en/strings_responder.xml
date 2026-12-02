@@ -178,4 +178,24 @@
     <string name="responder_team_auto" formatted="false">Automatically give a conversation that needs an answer to the least busy staff member</string>
     <string name="responder_embed_help" formatted="false">Paste this line in the pages of your website so that the chat window appears for visitors</string>
     <string name="responder_embed_note" formatted="false">The window works on your website only. Its messages are kept for 30 days, and the conversation stays in your conversations list. State in your website\'s privacy policy that you keep the window\'s conversations.</string>
+    <string name="responder_integ_title" formatted="false">Connect your programs</string>
+    <string name="responder_integ_help" formatted="false">The auto-reply sends a message to a link you choose (a Google Sheet, an intermediary program, or your server) at every event you pick, signed with a secret of this connection. The message holds only what you see in your conversations. You are responsible for protecting the customers\' data once it reaches your program.</string>
+    <string name="responder_integ_secret" formatted="false">Signing secret (shown now only, keep it)</string>
+    <string name="responder_integ_last">Last sent: %1$s</string>
+    <string name="responder_integ_test" formatted="false">Send a test</string>
+    <string name="responder_integ_name" formatted="false">Name of the connection</string>
+    <string name="responder_integ_url" formatted="false">Receiving link (starts with https)</string>
+    <string name="responder_integ_events" formatted="false">Events that are sent</string>
+    <string name="responder_integ_add" formatted="false">Add a connection</string>
+    <string name="responder_integ_sheets" formatted="false">How do I connect a Google Sheet?</string>
+    <string name="responder_integ_step1" formatted="false">1. In the Google Sheet open the Extensions menu, then the scripts.</string>
+    <string name="responder_integ_step2" formatted="false">2. Delete what is in it and paste the following text.</string>
+    <string name="responder_integ_step3" formatted="false">3. Choose Deploy, then Deploy as a web app, and let anyone access it.</string>
+    <string name="responder_integ_step4" formatted="false">4. Copy the app\'s link and paste it here in the receiving link box. Every event adds a new row to the sheet.</string>
+    <string name="responder_integ_ev_contact" formatted="false">New customer</string>
+    <string name="responder_integ_ev_flow" formatted="false">Request completed in a multi-step conversation</string>
+    <string name="responder_integ_ev_person" formatted="false">Message that needs a person</string>
+    <string name="responder_integ_test_ok" formatted="false">The test message arrived</string>
+    <string name="responder_integ_test_fail" formatted="false">The test message did not arrive</string>
+    <string name="responder_integ_failed" formatted="false">The message could not be sent. Check the link.</string>
 </resources>

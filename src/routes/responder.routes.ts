@@ -19,6 +19,7 @@ import { metaOAuthRouter } from "./metaOAuth.routes";
 import { responderConversationRouter } from "./responderConversation.routes";
 import { responderFlowRouter } from "./responderFlow.routes";
 import { responderKnowledgeRouter } from "./responderKnowledge.routes";
+import { responderIntegrationRouter } from "./responderIntegration.routes";
 import { richStats } from "../services/responderStats.service";
 import { linkAbilities } from "../services/responderLinks.service";
 import { isDirect, isTimezone, pauseAfterOwnerWrote } from "../services/responderConversation.service";
@@ -34,6 +35,7 @@ responderRouter.use("/meta", metaOAuthRouter);
 responderRouter.use(responderConversationRouter);
 responderRouter.use(responderFlowRouter);
 responderRouter.use(responderKnowledgeRouter);
+responderRouter.use(responderIntegrationRouter);
 
 // What a user must supply to connect each kind of channel (the UI renders these as form fields).
 const CREDENTIAL_FIELDS = {
