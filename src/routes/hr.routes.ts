@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { onceByRequestId } from "../middleware/idempotency";
 import { z } from "zod";
 import { route } from "../lib/asyncRoute";
 import { sendValidationError } from "../lib/apiError";
@@ -56,7 +57,7 @@ hrRouter.post("/me/accept", hrInviteRateLimiter, route(async (req, res) => {
 
 // ---- "my job": the account's own employee record (every action is for the signed-in employee, never for a person named in the request)
 const me = Router();
-hrRouter.use("/me", route(async (req, res, next) => requireHrEmployment(req, res, next)), me);
+hrRouter.use("/me", route(async (req, res, next) => requireHrEmployment(req, res, next)), route(onceByRequestId), me);
 
 const isoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}/);
 const leaveRequestSchema = z.object({ leaveTypeId: z.string().uuid(), startDate: isoDay, endDate: isoDay, reason: z.string().trim().max(300).optional() });

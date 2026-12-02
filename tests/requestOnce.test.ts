@@ -4,6 +4,7 @@ import request from "supertest";
 import { app } from "../src/server";
 import { prisma } from "../src/prisma";
 import { uniqueEmail } from "./helpers";
+import { company, linkedEmployee } from "./hrHelpers";
 
 afterAll(async () => {
   await prisma.$disconnect();
@@ -54,5 +55,21 @@ describe("a write with a request id is done once", () => {
     const [x, y] = await Promise.all([1, 2].map(() => request(app).post("/accounting/entries").set(a.auth).set("X-Request-Id", id).send(body)));
     expect([x.status, y.status].every((s) => s === 201 || s === 409)).toBe(true);
     expect(await prisma.accountingEntry.count({ where: { userId: a.id } })).toBe(1);
+  });
+});
+
+describe("an employee's leave request sent twice", () => {
+  it("is made once", async () => {
+    const o = await company("oncehr");
+    const w = await linkedEmployee(o, "oncehrw");
+    const type = (await request(app).post("/hr/leave-types").set(o.auth).send({ name: "Annual once", defaultBalance: 10 })).body as { id: string };
+    const id = crypto.randomUUID();
+    const send = () => request(app).post("/hr/me/leave-requests").set(w.auth).set("X-Request-Id", id).send({ leaveTypeId: type.id, startDate: "2027-03-01", endDate: "2027-03-02" });
+    const first = await send();
+    expect(first.status).toBe(201);
+    const again = await send();
+    expect(again.status).toBe(201);
+    expect(again.body.id).toBe(first.body.id);
+    expect(await prisma.hrLeaveRequest.count({ where: { employeeId: w.employeeId } })).toBe(1);
   });
 });

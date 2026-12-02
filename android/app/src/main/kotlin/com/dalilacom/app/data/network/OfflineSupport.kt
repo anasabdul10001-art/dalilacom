@@ -123,7 +123,7 @@ object OfflineStore {
     private fun queueable(request: Request): Boolean {
         if (request.method != "POST" || request.header("Authorization") == null) return false
         val path = request.url.encodedPath
-        return path == "/accounting/entries" || path == "/accounting/sales" || path == "/accounting/purchases" || path == "/hr/me/check-in" || path == "/hr/me/check-out" || Regex("^/accounting/products/[^/]+/sell$").matches(path)
+        return path == "/accounting/entries" || path == "/accounting/sales" || path == "/accounting/purchases" || path == "/hr/me/leave-requests" || path == "/hr/me/advances" || path == "/hr/me/check-in" || path == "/hr/me/check-out" || Regex("^/accounting/products/[^/]+/sell$").matches(path)
     }
 
     /** The request can only have failed before it was sent (no network, no address for the server). */
