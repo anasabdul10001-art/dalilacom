@@ -9595,6 +9595,10 @@ function respAutoCard(st) {
       <div class="field"><label>المنطقة الزمنية لأوقات الدوام</label><input id="ra-zone" dir="ltr" value="${esc(zone)}" /></div>
       <div class="field"><label>سؤال لجمع رقم الزبون</label><textarea id="ra-ask" rows="2" maxlength="900" placeholder="مثال: ما رقم هاتفك لنتواصل معك؟">${esc(st.contactQuestion || "")}</textarea>
         <p class="muted">يُرسل مرة واحدة بعد أول رد، إذا كان رقم الزبون غير معروف. ويُحفظ الرقم في قائمة الزبائن.</p></div>
+      <label class="resp-switch"><input id="ra-fu-on" type="checkbox" ${st.followUpEnabled ? "checked" : ""} /> <span>أرسل متابعة لمن لا يرد على الرد</span></label>
+      <div class="field"><label>ساعات الانتظار قبل المتابعة (من 1 إلى 23)</label><input id="ra-fu-hours" type="number" min="1" max="23" value="${Number(st.followUpHours || 3)}" /></div>
+      <div class="field"><label>نص المتابعة ({name} = اسم الزبون)</label><textarea id="ra-fu-text" rows="2" maxlength="900" placeholder="مثال: هل ما زلت مهتمًا؟ يسعدنا مساعدتك.">${esc(st.followUpMessage || "")}</textarea>
+        <p class="muted">تُرسل مرة واحدة فقط لمن لم يكتب بعد ردّك، وفي ساعات الدوام، وضمن 24 ساعة من آخر رسالة له على فيسبوك وإنستغرام. اتركه فارغًا لسؤال جاهز بلغة الزبون.</p></div>
       <button class="btn small" onclick="respSaveAuto()">حفظ</button>
     </div>`;
 }
@@ -9605,6 +9609,9 @@ async function respSaveAuto() {
     welcomeMessage: qs("ra-welcome").value.trim(),
     awayMessage: qs("ra-away").value.trim(),
     contactQuestion: qs("ra-ask").value.trim(),
+    followUpEnabled: qs("ra-fu-on").checked,
+    followUpHours: Math.min(23, Math.max(1, Number(qs("ra-fu-hours").value) || 3)),
+    followUpMessage: qs("ra-fu-text").value.trim(),
     workingHours: { days: [...document.querySelectorAll(".ra-day:checked")].map((el) => Number(el.value)), from: qs("ra-from").value || "09:00", to: qs("ra-to").value || "18:00" },
     timezone: qs("ra-zone").value.trim() || "UTC",
   };
@@ -9821,7 +9828,7 @@ function respUseTemplate(key, index) {
 function respInbox() {
   const r = S._resp;
   const label = { SENT: ["success", "تم الرد"], NEEDS_REVIEW: ["warning", "بانتظار ردك"], FAILED: ["danger", "فشل الإرسال"], SKIPPED: ["neutral", "تجاهلناها"] };
-  const reason = { complaint: "شكوى", paused: "المجيب متوقف في هذه المحادثة", handled_by_owner: "رددت عليها بنفسك", ai_unavailable: "الذكاء الاصطناعي غير متاح", ai_requires_plan: "تحتاج إلى خطة فيها ذكاء اصطناعي", ai_quota_exhausted: "انتهت حصة الذكاء الاصطناعي", empty_template: "نص الرد فارغ", no_matching_rule: "لا توجد قاعدة مطابقة", subscription_inactive: "الاشتراك منتهي", basic_plan_required: "لا توجد خطة فعّالة", responder_disabled: "المجيب متوقف من الإعدادات", comment_hidden: "تعليق مخفي", hide_failed: "تعذّر إخفاء التعليق", unsupported_content: "صورة أو صوت أو مرفق", plan_connection_limit: "حساب خارج حد الباقة", private_reply_failed: "تعذّر إرسال الرسالة الخاصة", order_link: "أُرسل رابط الطلب", booking_link: "أُرسل رابط الحجز", broadcast: "رسالة جماعية", opted_out: "طلب إيقاف الرسائل الجماعية" };
+  const reason = { complaint: "شكوى", paused: "المجيب متوقف في هذه المحادثة", handled_by_owner: "رددت عليها بنفسك", ai_unavailable: "الذكاء الاصطناعي غير متاح", ai_requires_plan: "تحتاج إلى خطة فيها ذكاء اصطناعي", ai_quota_exhausted: "انتهت حصة الذكاء الاصطناعي", empty_template: "نص الرد فارغ", no_matching_rule: "لا توجد قاعدة مطابقة", subscription_inactive: "الاشتراك منتهي", basic_plan_required: "لا توجد خطة فعّالة", responder_disabled: "المجيب متوقف من الإعدادات", comment_hidden: "تعليق مخفي", hide_failed: "تعذّر إخفاء التعليق", unsupported_content: "صورة أو صوت أو مرفق", plan_connection_limit: "حساب خارج حد الباقة", private_reply_failed: "تعذّر إرسال الرسالة الخاصة", order_link: "أُرسل رابط الطلب", booking_link: "أُرسل رابط الحجز", follow_up: "متابعة", broadcast: "رسالة جماعية", opted_out: "طلب إيقاف الرسائل الجماعية" };
   return `
     ${errorBanner()}
     ${r.inbox.length === 0 ? uiEmpty("💬", "لم تصل رسائل بعد") : r.inbox.map((i) => {

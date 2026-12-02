@@ -117,4 +117,9 @@
     <string name="responder_report_by_account">Сообщения по аккаунтам</string>
     <string name="responder_variants">Другие формулировки ответа (необязательно: по одной в строке, до 5). Автоответ выбирает одну каждый раз, чтобы комментарий не повторялся одним и тем же текстом</string>
     <string name="responder_variants_value">Другие формулировки: %1$s</string>
+    <string name="responder_auto_follow_on" formatted="false">Напоминать тем, кто не ответил на сообщение</string>
+    <string name="responder_auto_follow_hours" formatted="false">Сколько часов ждать до напоминания (от 1 до 23)</string>
+    <string name="responder_auto_follow_text" formatted="false">Текст напоминания ({name} = имя клиента)</string>
+    <string name="responder_auto_follow_help" formatted="false">Отправляется только один раз тому, кто не писал после вашего ответа, в рабочие часы и в течение 24 часов после его последнего сообщения в Facebook и Instagram. Оставьте пустым, чтобы отправлялся готовый вопрос на языке клиента.</string>
+    <string name="responder_reason_follow_up" formatted="false">Напоминание</string>
 </resources>

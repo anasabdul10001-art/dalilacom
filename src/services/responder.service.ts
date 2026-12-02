@@ -13,6 +13,7 @@ import { detectCustomerLanguage } from "../lib/customerLanguage";
 import { translateText } from "../i18n";
 import { storeFactsFor } from "./responderStoreFacts.service";
 import { linkOfferFor } from "./responderLinks.service";
+import { scheduleFollowUp } from "./responderFollowUp.service";
 import { AWAY_EVERY_MS, isDirect, isStopRequest, isPaused, isWithinHours, noteCustomerMessage, rememberSent, WELCOME_AFTER_SILENCE_MS } from "./responderConversation.service";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -655,6 +656,7 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
   }
   if (!linkReason) await sendLinkToo();
   await askForContact();
+  if (person) await scheduleFollowUp(sub, person.contact.id).catch((err) => console.warn("Scheduling a follow-up failed:", err instanceof Error ? err.message : err));
   return record({ status: "SENT", intent: replyIntent, reply, ...(linkReason ? { reason: linkReason } : {}), ...matchTracking });
 }
 

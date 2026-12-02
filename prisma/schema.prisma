@@ -1753,6 +1753,10 @@ model ResponderSubscription {
   workingHours        Json? // { days: [0..6] (0 = Sunday), from: "09:00", to: "18:00" }
   timezone            String? // IANA name the working hours are written in
   contactQuestion     String? // asked once after an answer, while the customer's phone number is unknown
+  // A customer who does not answer within followUpHours hears from the responder once (inside the platform's 24 hour window).
+  followUpEnabled     Boolean         @default(false)
+  followUpHours       Int             @default(3)
+  followUpMessage     String? // empty = a standard question in the customer's language
   // The owner lets the AI read their Dalilacom shop page (products, prices, hours, discounts). Off unless they turn it on.
   storeFacts          Boolean         @default(false)
   // A direct message asking to order a product or to book an appointment gets the link to finish it on Dalilacom.
@@ -3456,6 +3460,7 @@ model ResponderContact {
   welcomedAt      DateTime?
   awaySentAt      DateTime?
   askedAt         DateTime? // when the contact question went out
+  followUpAt      DateTime? // when the follow-up is due; cleared when they write again, when the owner writes, or once sent
   lastCustomerAt  DateTime? // their latest message: what the 24 hour reply window of Meta counts from
   lastMessageAt   DateTime  @default(now())
   createdAt       DateTime  @default(now())

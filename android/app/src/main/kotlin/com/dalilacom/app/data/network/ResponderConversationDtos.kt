@@ -78,4 +78,7 @@ data class AutoMessagesRequest(
     val contactQuestion: String,
     val workingHours: WorkingHoursDto,
     val timezone: String,
+    val followUpEnabled: Boolean,
+    val followUpHours: Int,
+    val followUpMessage: String,
 )

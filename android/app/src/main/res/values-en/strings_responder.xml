@@ -117,4 +117,9 @@
     <string name="responder_report_by_account">Messages per account</string>
     <string name="responder_variants">Alternative wordings of the reply (optional: one per line, up to 5). The auto-reply picks one each time, so the comment is not repeated with the same text</string>
     <string name="responder_variants_value">Alternative wordings: %1$s</string>
+    <string name="responder_auto_follow_on" formatted="false">Send a follow-up to whoever does not answer the reply</string>
+    <string name="responder_auto_follow_hours" formatted="false">Hours to wait before the follow-up (1 to 23)</string>
+    <string name="responder_auto_follow_text" formatted="false">Follow-up text ({name} = the customer\'s name)</string>
+    <string name="responder_auto_follow_help" formatted="false">It is sent only once, to someone who has not written since your reply, during working hours, and within 24 hours of their last message on Facebook and Instagram. Leave it empty for a ready question in the customer\'s language.</string>
+    <string name="responder_reason_follow_up" formatted="false">Follow-up</string>
 </resources>

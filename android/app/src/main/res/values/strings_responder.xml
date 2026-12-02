@@ -117,4 +117,9 @@
     <string name="responder_report_by_account">الرسائل حسب الحساب</string>
     <string name="responder_variants">صيغ بديلة للرد (اختياري: صيغة في كل سطر، حتى 5). يختار المجيب إحداها في كل مرة، فلا يتكرر التعليق بنفس النص</string>
     <string name="responder_variants_value">صيغ بديلة: %1$s</string>
+    <string name="responder_auto_follow_on" formatted="false">أرسل متابعة لمن لا يرد على الرد</string>
+    <string name="responder_auto_follow_hours" formatted="false">ساعات الانتظار قبل المتابعة (من 1 إلى 23)</string>
+    <string name="responder_auto_follow_text" formatted="false">نص المتابعة ({name} = اسم الزبون)</string>
+    <string name="responder_auto_follow_help" formatted="false">تُرسل مرة واحدة فقط لمن لم يكتب بعد ردّك، وفي ساعات الدوام، وضمن 24 ساعة من آخر رسالة له على فيسبوك وإنستغرام. اتركه فارغًا لسؤال جاهز بلغة الزبون.</string>
+    <string name="responder_reason_follow_up" formatted="false">متابعة</string>
 </resources>

@@ -117,4 +117,9 @@
     <string name="responder_report_by_account">Повідомлення за акаунтами</string>
     <string name="responder_variants">Інші формулювання відповіді (необов\'язково: по одній у рядку, до 5). Автовідповідь щоразу обирає одну, щоб коментар не повторювався тим самим текстом</string>
     <string name="responder_variants_value">Інші формулювання: %1$s</string>
+    <string name="responder_auto_follow_on" formatted="false">Нагадувати тим, хто не відповів на повідомлення</string>
+    <string name="responder_auto_follow_hours" formatted="false">Скільки годин чекати до нагадування (від 1 до 23)</string>
+    <string name="responder_auto_follow_text" formatted="false">Текст нагадування ({name} = ім\'я клієнта)</string>
+    <string name="responder_auto_follow_help" formatted="false">Надсилається лише один раз тому, хто не писав після вашої відповіді, у робочі години та протягом 24 годин після його останнього повідомлення у Facebook та Instagram. Залиште порожнім, щоб надсилалося готове запитання мовою клієнта.</string>
+    <string name="responder_reason_follow_up" formatted="false">Нагадування</string>
 </resources>

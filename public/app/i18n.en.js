@@ -1186,6 +1186,12 @@ DICT.en = {
 // To add a language, copy this file (e.g. i18n.de.js), translate the values, keep the keys, and load it in index.html.
 // PHRASES = whole texts; PATTERNS = texts with numbers or names inside (regex -> replacement or function).
 PHRASES.en = {
+  "أرسل متابعة لمن لا يرد على الرد": "Send a follow-up to whoever does not answer the reply",
+  "ساعات الانتظار قبل المتابعة (من 1 إلى 23)": "Hours to wait before the follow-up (1 to 23)",
+  "نص المتابعة ({name} = اسم الزبون)": "Follow-up text ({name} = the customer's name)",
+  "مثال: هل ما زلت مهتمًا؟ يسعدنا مساعدتك.": "Example: Are you still interested? We are happy to help.",
+  "تُرسل مرة واحدة فقط لمن لم يكتب بعد ردّك، وفي ساعات الدوام، وضمن 24 ساعة من آخر رسالة له على فيسبوك وإنستغرام. اتركه فارغًا لسؤال جاهز بلغة الزبون.": "It is sent only once, to someone who has not written since your reply, during working hours, and within 24 hours of their last message on Facebook and Instagram. Leave it empty for a ready question in the customer's language.",
+  "متابعة": "Follow-up",
   "صيغ بديلة": "Alternative wordings",
   "صيغ بديلة للرد (اختياري: صيغة في كل سطر، حتى 5). يختار المجيب إحداها في كل مرة، فلا يتكرر التعليق بنفس النص": "Alternative wordings of the reply (optional: one per line, up to 5). The auto-reply picks one each time, so the comment is not repeated with the same text",
   "رسالة إلى عدة زبائن": "Message to several customers",

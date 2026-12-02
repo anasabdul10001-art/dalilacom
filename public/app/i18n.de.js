@@ -2294,6 +2294,12 @@ DICT.de = {
   "auc.sellCtaBtn": "Auktion starten",
 };
 PHRASES.de = {
+  "أرسل متابعة لمن لا يرد على الرد": "Nachfassen bei Kunden, die auf die Antwort nicht reagieren",
+  "ساعات الانتظار قبل المتابعة (من 1 إلى 23)": "Wartezeit in Stunden bis zum Nachfassen (1 bis 23)",
+  "نص المتابعة ({name} = اسم الزبون)": "Text zum Nachfassen ({name} = Name des Kunden)",
+  "مثال: هل ما زلت مهتمًا؟ يسعدنا مساعدتك.": "Beispiel: Sind Sie noch interessiert? Wir helfen gern.",
+  "تُرسل مرة واحدة فقط لمن لم يكتب بعد ردّك، وفي ساعات الدوام، وضمن 24 ساعة من آخر رسالة له على فيسبوك وإنستغرام. اتركه فارغًا لسؤال جاهز بلغة الزبون.": "Sie wird nur einmal gesendet, an Kunden, die seit Ihrer Antwort nicht geschrieben haben, während der Arbeitszeiten und innerhalb von 24 Stunden nach deren letzter Nachricht auf Facebook und Instagram. Leer lassen für eine fertige Frage in der Sprache des Kunden.",
+  "متابعة": "Nachfassen",
   "صيغ بديلة": "Alternative Formulierungen",
   "صيغ بديلة للرد (اختياري: صيغة في كل سطر، حتى 5). يختار المجيب إحداها في كل مرة، فلا يتكرر التعليق بنفس النص": "Alternative Formulierungen der Antwort (optional: eine pro Zeile, bis zu 5). Die Antwort wählt jedes Mal eine aus, damit der Kommentar nicht immer gleich lautet",
   "رسالة إلى عدة زبائن": "Nachricht an mehrere Kunden",

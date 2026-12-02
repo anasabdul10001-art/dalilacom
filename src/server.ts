@@ -27,6 +27,7 @@ import { catalogRouter } from "./routes/catalog.routes";
 import { storeRouter } from "./routes/store.routes";
 import { auctionRouter } from "./routes/auction.routes";
 import { settleDueAuctions } from "./services/auction.service";
+import { sendDueFollowUps } from "./services/responderFollowUp.service";
 import { adsRouter } from "./routes/ads.routes";
 import { reviewsRouter } from "./routes/reviews.routes";
 import { favoritesRouter } from "./routes/favorites.routes";
@@ -299,6 +300,8 @@ if (process.env.NODE_ENV !== "test") {
       autoAcceptDueReceipts().catch(logFail("Receipt auto-accept"));
       // auctions whose time is up get their winner (also done at the moment someone looks at one)
       settleDueAuctions().catch(logFail("Auction settling"));
+      // customers who went quiet after an answer (the timers of a restarted process are gone: this catches them)
+      sendDueFollowUps().catch(logFail("Responder follow-ups"));
     };
     setTimeout(tick, 60_000).unref();
     setInterval(tick, 15 * 60 * 1000).unref();

@@ -9,6 +9,7 @@ import type { LanguagePack } from "./index";
  */
 export const en: LanguagePack = {
   phrases: {
+    "هل ما زلت بحاجة إلى مساعدة؟ يسعدنا الرد على أي سؤال.": "Do you still need help? We are happy to answer any question.",
     "للتوقف عن استقبال هذه الرسائل أرسل كلمة: إيقاف": "To stop receiving these messages, send the word: stop",
     "تم إيقاف الرسائل الجماعية عنك.": "Broadcast messages to you have been stopped.",
     "يجب أن تكون لديك خطة فعّالة لترسل رسالة جماعية": "You need an active plan to send a message to many customers",

@@ -64,7 +64,7 @@ export async function noteCustomerMessage(connection: Connection, msg: { convers
   const phone = before?.phone ?? whatsappNumber ?? findPhone(text, !!before?.askedAt);
   const email = before?.email ?? findEmail(text);
   const now = new Date();
-  const seen = { authorName: msg.authorName, phone, email, lastCustomerAt: now, lastMessageAt: now, ...(isStopRequest(text) ? { optedOut: true } : {}) };
+  const seen = { authorName: msg.authorName, phone, email, lastCustomerAt: now, lastMessageAt: now, followUpAt: null, ...(isStopRequest(text) ? { optedOut: true } : {}) };
   const contact = await prisma.responderContact.upsert({
     where: key,
     create: { userId: connection.userId, connectionId: connection.id, conversationRef: msg.conversationRef, ...seen },
@@ -77,6 +77,8 @@ export async function noteCustomerMessage(connection: Connection, msg: { convers
 
 /** Silences the responder in one conversation. [hours] null = until resumed. A longer pause is never shortened. */
 export async function pauseAfterOwnerWrote(contact: ResponderContact, hours: number, source: "REPLY" | "PLATFORM") {
+  // the owner is in the conversation: no automatic follow-up on top of that
+  if (contact.followUpAt) await prisma.responderContact.update({ where: { id: contact.id }, data: { followUpAt: null } });
   if (hours <= 0) return contact;
   const until = new Date(Date.now() + hours * HOUR);
   if (contact.pausedUntil && contact.pausedUntil >= until) return contact;

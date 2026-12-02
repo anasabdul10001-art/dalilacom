@@ -91,6 +91,7 @@ private fun reasonText(reason: String?): Int? = when (reason) {
     "private_reply_failed" -> R.string.responder_reason_private_failed
     "paused" -> R.string.responder_reason_paused
     "handled_by_owner" -> R.string.responder_reason_handled
+    "follow_up" -> R.string.responder_reason_follow_up
     "broadcast" -> R.string.responder_reason_broadcast
     "opted_out" -> R.string.responder_reason_opted_out
     "order_link" -> R.string.responder_reason_order_link

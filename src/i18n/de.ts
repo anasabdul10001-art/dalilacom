@@ -3,6 +3,7 @@ import type { LanguagePack } from "./index";
 /** Deutsch — translation pack of the server texts. Keys are the Arabic source texts. */
 export const pack: LanguagePack = {
   phrases: {
+    "هل ما زلت بحاجة إلى مساعدة؟ يسعدنا الرد على أي سؤال.": "Brauchen Sie noch Hilfe? Wir beantworten gern jede Frage.",
     "للتوقف عن استقبال هذه الرسائل أرسل كلمة: إيقاف": "Um diese Nachrichten nicht mehr zu erhalten, senden Sie das Wort: Stopp",
     "تم إيقاف الرسائل الجماعية عنك.": "Sammelnachrichten an Sie wurden beendet.",
     "يجب أن تكون لديك خطة فعّالة لترسل رسالة جماعية": "Sie benötigen einen aktiven Tarif, um eine Nachricht an viele Kunden zu senden",

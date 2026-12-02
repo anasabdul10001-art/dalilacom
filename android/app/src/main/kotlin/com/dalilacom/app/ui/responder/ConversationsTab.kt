@@ -277,6 +277,9 @@ internal fun AutoMessagesCard(status: ResponderStatusDto, busy: Boolean, onSave:
     var welcome by remember(status.welcomeMessage) { mutableStateOf(status.welcomeMessage.orEmpty()) }
     var away by remember(status.awayMessage) { mutableStateOf(status.awayMessage.orEmpty()) }
     var ask by remember(status.contactQuestion) { mutableStateOf(status.contactQuestion.orEmpty()) }
+    var followOn by remember(status.followUpEnabled) { mutableStateOf(status.followUpEnabled) }
+    var followHours by remember(status.followUpHours) { mutableStateOf(status.followUpHours.toString()) }
+    var followText by remember(status.followUpMessage) { mutableStateOf(status.followUpMessage.orEmpty()) }
     var days by remember(status.workingHours) { mutableStateOf(status.workingHours?.days?.toSet() ?: (0..6).toSet()) }
     var from by remember(status.workingHours) { mutableStateOf(status.workingHours?.from ?: "09:00") }
     var to by remember(status.workingHours) { mutableStateOf(status.workingHours?.to ?: "18:00") }
@@ -314,8 +317,15 @@ internal fun AutoMessagesCard(status: ResponderStatusDto, busy: Boolean, onSave:
             OutlinedTextField(zone, { zone = it.take(64) }, label = { Text(stringResource(R.string.responder_auto_zone)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(ask, { ask = it.take(900) }, label = { Text(stringResource(R.string.responder_auto_ask)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
             Text(stringResource(R.string.responder_auto_ask_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.responder_auto_follow_on), Modifier.weight(1f))
+                Switch(checked = followOn, onCheckedChange = { followOn = it }, enabled = !busy)
+            }
+            OutlinedTextField(followHours, { followHours = it.filter { c -> c.isDigit() }.take(2) }, label = { Text(stringResource(R.string.responder_auto_follow_hours)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(followText, { followText = it.take(900) }, label = { Text(stringResource(R.string.responder_auto_follow_text)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+            Text(stringResource(R.string.responder_auto_follow_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
             OutlinedButton(
-                onClick = { onSave(AutoMessagesRequest(pauseHours, welcome.trim(), away.trim(), ask.trim(), WorkingHoursDto(days.sorted(), from.trim(), to.trim()), zone.trim().ifEmpty { "UTC" })) },
+                onClick = { onSave(AutoMessagesRequest(pauseHours, welcome.trim(), away.trim(), ask.trim(), WorkingHoursDto(days.sorted(), from.trim(), to.trim()), zone.trim().ifEmpty { "UTC" }, followOn, (followHours.toIntOrNull() ?: 3).coerceIn(1, 23), followText.trim())) },
                 enabled = !busy,
             ) { Text(stringResource(R.string.responder_chat_save)) }
         }

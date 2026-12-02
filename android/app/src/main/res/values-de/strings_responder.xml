@@ -117,4 +117,9 @@
     <string name="responder_report_by_account">Nachrichten pro Konto</string>
     <string name="responder_variants">Alternative Formulierungen der Antwort (optional: eine pro Zeile, bis zu 5). Die Antwort wählt jedes Mal eine aus, damit der Kommentar nicht immer gleich lautet</string>
     <string name="responder_variants_value">Alternative Formulierungen: %1$s</string>
+    <string name="responder_auto_follow_on" formatted="false">Nachfassen bei Kunden, die auf die Antwort nicht reagieren</string>
+    <string name="responder_auto_follow_hours" formatted="false">Wartezeit in Stunden bis zum Nachfassen (1 bis 23)</string>
+    <string name="responder_auto_follow_text" formatted="false">Text zum Nachfassen ({name} = Name des Kunden)</string>
+    <string name="responder_auto_follow_help" formatted="false">Sie wird nur einmal gesendet, an Kunden, die seit Ihrer Antwort nicht geschrieben haben, während der Arbeitszeiten und innerhalb von 24 Stunden nach deren letzter Nachricht auf Facebook und Instagram. Leer lassen für eine fertige Frage in der Sprache des Kunden.</string>
+    <string name="responder_reason_follow_up" formatted="false">Nachfassen</string>
 </resources>
