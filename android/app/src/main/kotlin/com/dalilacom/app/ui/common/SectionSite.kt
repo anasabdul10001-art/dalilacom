@@ -306,36 +306,34 @@ private fun SiteSlider(kind: SiteKind, primaryLabel: String, onPrimary: () -> Un
 @Composable
 private fun SiteArt(name: String) {
     when (name) {
-        "chat" -> Column(Modifier.width(290.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            listOf(R.string.site_art_chat1 to false, R.string.site_art_chat2 to true, R.string.site_art_chat3 to false, R.string.site_art_chat4 to true).forEachIndexed { i, (res, out) ->
-                val a = appear(200 + i * 1250)
-                Row(Modifier.fillMaxWidth().graphicsLayer { alpha = a; translationY = (1f - a) * 24f }, horizontalArrangement = if (out) Arrangement.End else Arrangement.Start) {
-                    Text(stringResource(res), fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Ink, modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(if (out) MaterialTheme.colorScheme.primary else Color.White).padding(horizontal = 14.dp, vertical = 10.dp))
-                }
+        "chat" -> Box(Modifier.width(310.dp), contentAlignment = Alignment.BottomCenter) {
+            val a = appear(150)
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(R.drawable.responder_night_photo), contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier.fillMaxWidth().aspectRatio(1.5f).graphicsLayer { alpha = a }.clip(RoundedCornerShape(24.dp)),
+            )
+            Column(Modifier.align(Alignment.TopStart).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.site_art_chat1), fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, color = Ink, modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(Color.White).padding(horizontal = 14.dp, vertical = 6.dp))
             }
+            Box(Modifier.align(Alignment.BottomEnd).padding(12.dp)) { Text(stringResource(R.string.site_art_chat2), fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, color = Color.White, modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(MaterialTheme.colorScheme.primary).padding(horizontal = 14.dp, vertical = 6.dp)) }
         }
-        "orbit" -> Box(Modifier.size(210.dp), contentAlignment = Alignment.Center) {
-            val pulse = wave(1f, 1.1f, 1100)
-            Box(Modifier.size(210.dp).border(2.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f), CircleShape))
-            Box(Modifier.size(90.dp).graphicsLayer { scaleX = pulse; scaleY = pulse }.clip(CircleShape).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) { Text("🤖", fontSize = 42.sp) }
-            listOf(Triple("f", 0.dp, (-92).dp), Triple("◎", (-78).dp, 62.dp), Triple("✈", 78.dp, 62.dp)).forEachIndexed { i, (txt, x, y) ->
-                val bob = wave(-6f, 6f, 1500 + i * 300)
-                Box(Modifier.graphicsLayer { translationX = x.toPx(); translationY = y.toPx() + bob }.size(48.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) { Text(txt, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = Color(0xFFC4552B)) }
-            }
+        "orbit" -> Box(Modifier.width(310.dp), contentAlignment = Alignment.BottomCenter) {
+            val a = appear(150)
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(R.drawable.responder_devices_photo), contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier.fillMaxWidth().aspectRatio(1.5f).graphicsLayer { alpha = a }.clip(RoundedCornerShape(24.dp)),
+            )
         }
-        "ai" -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            val shimmer = wave(0.35f, 1f, 900)
-            card(Modifier.width(230.dp)) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("✨", fontSize = 22.sp)
-                    listOf(0.9f, 0.7f, 0.82f).forEach { w -> Box(Modifier.fillMaxWidth(w).height(10.dp).graphicsLayer { alpha = shimmer }.clip(RoundedCornerShape(6.dp)).background(Color(0xFFFBC9AD))) }
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(R.string.site_art_kw1, R.string.site_art_kw2, R.string.site_art_kw3).forEachIndexed { i, res ->
-                    val a = appear(300 + i * 600)
-                    Text(stringResource(res), fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = Ink, modifier = Modifier.graphicsLayer { alpha = a }.clip(RoundedCornerShape(999.dp)).background(Color.White).padding(horizontal = 13.dp, vertical = 6.dp))
-                }
+        "ai" -> Box(Modifier.width(310.dp), contentAlignment = Alignment.BottomCenter) {
+            val a = appear(150)
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(R.drawable.responder_owner_photo), contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier.fillMaxWidth().aspectRatio(1.5f).graphicsLayer { alpha = a }.clip(RoundedCornerShape(24.dp)),
+            )
+            Row(Modifier.align(Alignment.BottomCenter).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(stringResource(R.string.site_art_kw1), fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Ink, modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(Color.White).padding(horizontal = 14.dp, vertical = 6.dp))
+                Text(stringResource(R.string.site_art_kw2), fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Ink, modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(Color.White).padding(horizontal = 14.dp, vertical = 6.dp))
+                Text(stringResource(R.string.site_art_kw3), fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Ink, modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(Color.White).padding(horizontal = 14.dp, vertical = 6.dp))
             }
         }
         "bars" -> Box(Modifier.width(310.dp), contentAlignment = Alignment.BottomCenter) {
@@ -357,15 +355,13 @@ private fun SiteArt(name: String) {
             Box(Modifier.fillMaxWidth(0.86f).padding(bottom = 18.dp).graphicsLayer { translationY = -(y * 70.dp.toPx()) }.height(3.dp).background(MaterialTheme.colorScheme.primary))
             Box(Modifier.align(Alignment.TopStart).padding(12.dp)) { Text(stringResource(R.string.site_art_invoice) + "  86.40", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, color = Ink, modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(Color.White).padding(horizontal = 14.dp, vertical = 6.dp)) }
         }
-        "stock" -> Column(Modifier.width(290.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            listOf(Triple(R.string.site_art_item1, 0.82f, false), Triple(R.string.site_art_item2, 0.46f, false), Triple(R.string.site_art_item3, 0.12f, true)).forEachIndexed { i, (res, w, low) ->
-                val a = appear(i * 250)
-                Row(Modifier.fillMaxWidth().graphicsLayer { alpha = a }.clip(RoundedCornerShape(16.dp)).background(Color.White).padding(horizontal = 12.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(stringResource(res), fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = Ink, modifier = Modifier.width(84.dp))
-                    Box(Modifier.weight(1f).height(8.dp).clip(RoundedCornerShape(5.dp)).background(Color(0xFFF0E6DE))) { Box(Modifier.fillMaxWidth(w * a).height(8.dp).clip(RoundedCornerShape(5.dp)).background(if (low) Color(0xFFD93025) else MaterialTheme.colorScheme.primary)) }
-                    if (low) Text(stringResource(R.string.site_art_low), fontSize = 10.5.sp, color = Color(0xFFB71C1C), modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(Color(0xFFFDECEA)).padding(horizontal = 8.dp, vertical = 2.dp))
-                }
-            }
+        "stock" -> Box(Modifier.width(310.dp), contentAlignment = Alignment.BottomCenter) {
+            val a = appear(150)
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(R.drawable.accounting_stock_photo), contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier.fillMaxWidth().aspectRatio(1.5f).graphicsLayer { alpha = a }.clip(RoundedCornerShape(24.dp)),
+            )
+            Box(Modifier.align(Alignment.TopStart).padding(12.dp)) { Text(stringResource(R.string.site_art_item3) + "  ·  " + stringResource(R.string.site_art_low), fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, color = Color(0xFFB71C1C), modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(Color(0xFFFDECEA)).padding(horizontal = 14.dp, vertical = 6.dp)) }
         }
         "team" -> Box(Modifier.width(310.dp), contentAlignment = Alignment.BottomCenter) {
             val a = appear(150)
@@ -375,30 +371,22 @@ private fun SiteArt(name: String) {
             )
             Box(Modifier.align(Alignment.TopStart).padding(12.dp)) { Text("✓ " + stringResource(R.string.site_art_present) + " 5/5", fontWeight = FontWeight.ExtraBold, color = Color(0xFF1E7E34), modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(Color.White).padding(horizontal = 18.dp, vertical = 7.dp)) }
         }
-        "payslip" -> card(Modifier.width(220.dp)) {
-            val pulse = wave(1f, 1.04f, 1200)
-            Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
-                Text(stringResource(R.string.site_art_payslip), fontWeight = FontWeight.ExtraBold, color = Ink)
-                listOf(0.5f, 0.4f, 0.6f).forEach { w -> Box(Modifier.fillMaxWidth(w).height(9.dp).clip(RoundedCornerShape(5.dp)).background(Color(0xFFF0E6DE))) }
-                Row(Modifier.fillMaxWidth().graphicsLayer { scaleX = pulse; scaleY = pulse }.clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.primary).padding(horizontal = 14.dp, vertical = 11.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(stringResource(R.string.site_art_netpay), color = Ink, fontSize = 13.sp); Text("1,840", fontWeight = FontWeight.ExtraBold, color = Ink, fontSize = 18.sp)
-                }
-            }
+        "payslip" -> Box(Modifier.width(310.dp), contentAlignment = Alignment.BottomCenter) {
+            val a = appear(150)
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(R.drawable.hr_payroll_photo), contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier.fillMaxWidth().aspectRatio(1.5f).graphicsLayer { alpha = a }.clip(RoundedCornerShape(24.dp)),
+            )
+            Box(Modifier.align(Alignment.TopStart).padding(12.dp)) { Text(stringResource(R.string.site_art_netpay) + "  1,840", fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, color = Color(0xFF1E7E34), modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(Color.White).padding(horizontal = 14.dp, vertical = 6.dp)) }
         }
-        else -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            card {
-                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    for (r in 0..3) Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        for (c in 0..6) {
-                            val n = r * 7 + c
-                            val a = appear(n * 30)
-                            val pulse = if (n in listOf(9, 10, 11, 17)) wave(0.7f, 1f, 900) else 1f
-                            Box(Modifier.size(28.dp).graphicsLayer { alpha = a * pulse }.clip(RoundedCornerShape(9.dp)).background(when (n) { 9, 10, 11, 17 -> MaterialTheme.colorScheme.primary; 3, 4 -> Color(0xFFCFE9D6); else -> Color(0xFFF3E9E1) }))
-                        }
-                    }
-                }
-            }
-            Text("🏖️ " + stringResource(R.string.site_art_leave), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, color = Ink, modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(Color.White).padding(horizontal = 16.dp, vertical = 7.dp))
+        else -> Box(Modifier.width(310.dp), contentAlignment = Alignment.BottomCenter) {
+            val a = appear(150)
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(R.drawable.hr_leave_photo), contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier.fillMaxWidth().aspectRatio(1.5f).graphicsLayer { alpha = a }.clip(RoundedCornerShape(24.dp)),
+            )
+            Box(Modifier.align(Alignment.TopStart).padding(12.dp)) { Text(stringResource(R.string.site_art_leave) + "  ✓", fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, color = Color(0xFF1E7E34), modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(Color.White).padding(horizontal = 14.dp, vertical = 6.dp)) }
         }
+
     }
 }
