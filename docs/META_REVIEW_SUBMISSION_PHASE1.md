@@ -129,7 +129,7 @@ The exact list of providers, their countries and any retention period are not co
 
 - [x] The three Instagram permissions removed from the submission draft (2026-11-28).
 - [x] A test Page that is owned by a business portfolio, to show business_management. Checked 2026-12-02: the Page "منصة دليلكم Dalilacom" (ID 1427696977090276) is owned by the portfolio "Anas Abdulaziz", the only Page in it. It is also the Page connected to the responder. The portfolio listing itself (`businessPages()`) is not yet shown on the live site: that happens in the connect flow (delete the connection, connect again).
-- [ ] Comment replies and a portfolio-owned Page tested on the live site (so far only automated tests with a fake Facebook).
+- [x] Comment replies and a portfolio-owned Page tested on the live site (2026-12-02): a test user commented on a post, the Page answered under the comment and sent the private reply with the commenter's real name. The connect flow (delete, then "Connect with a Facebook account") was repeated by the owner and ended with the connection running. Not yet seen: the reviewer's own normal account doing the flow, and the portfolio Page list screen with the final permission dialog recorded.
 - [x] The live site works with its database again (`/categories`, `/geo/countries` and `/health` answered 200 on 2026-12-02).
 - [ ] App icon (`brand-kit/logo/meta-app-icon-1024.png`) saved in App settings, Basic. The category was saved on
       2026-11-28; saving the icon failed twice that day with "Something Went Wrong". The other required fields, the OAuth
