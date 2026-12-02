@@ -14,6 +14,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -337,16 +338,13 @@ private fun SiteArt(name: String) {
                 }
             }
         }
-        "bars" -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            card {
-                Row(Modifier.height(140.dp).padding(horizontal = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Bottom) {
-                    listOf(0.55f, 0.35f, 0.75f, 0.45f, 0.9f, 0.6f).forEachIndexed { i, h ->
-                        val a = appear(i * 150)
-                        Box(Modifier.width(26.dp).height((140f * h * a).dp).clip(RoundedCornerShape(topStart = 9.dp, topEnd = 9.dp)).background(if (i % 2 == 1) Ink else MaterialTheme.colorScheme.primary))
-                    }
-                }
-            }
-            Text(stringResource(R.string.site_art_net) + "  + 1,250", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, color = Color(0xFF1E7E34), modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(Color.White).padding(horizontal = 16.dp, vertical = 7.dp))
+        "bars" -> Box(Modifier.width(310.dp), contentAlignment = Alignment.BottomCenter) {
+            val a = appear(150)
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(R.drawable.accounting_exec_photo), contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier.fillMaxWidth().aspectRatio(1.5f).graphicsLayer { alpha = a }.clip(RoundedCornerShape(24.dp)),
+            )
+            Box(Modifier.align(Alignment.TopStart).padding(12.dp)) { Text(stringResource(R.string.site_art_net) + "  + 1,250", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, color = Color(0xFF1E7E34), modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(Color.White).padding(horizontal = 16.dp, vertical = 7.dp)) }
         }
         "receipt" -> card(Modifier.width(210.dp)) {
             val y = wave(0f, 1f, 2200)
@@ -369,14 +367,13 @@ private fun SiteArt(name: String) {
                 }
             }
         }
-        "team" -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                listOf("👩‍💼", "👨‍💼", "🧑‍💻", "👩‍🔧", "👨‍🏭").forEachIndexed { i, e ->
-                    val a = appear(i * 180)
-                    Box(Modifier.size(52.dp).graphicsLayer { alpha = a; scaleX = 0.4f + 0.6f * a; scaleY = 0.4f + 0.6f * a }.clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) { SymbolIcon(e, 26.dp, tint = Color(0xFF8A5A44)) }
-                }
-            }
-            Text("✓ " + stringResource(R.string.site_art_present) + " 5/5", fontWeight = FontWeight.ExtraBold, color = Color(0xFF1E7E34), modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(Color.White).padding(horizontal = 18.dp, vertical = 7.dp))
+        "team" -> Box(Modifier.width(310.dp), contentAlignment = Alignment.BottomCenter) {
+            val a = appear(150)
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(R.drawable.hr_team_photo), contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier.fillMaxWidth().aspectRatio(1.5f).graphicsLayer { alpha = a }.clip(RoundedCornerShape(24.dp)),
+            )
+            Box(Modifier.align(Alignment.TopStart).padding(12.dp)) { Text("✓ " + stringResource(R.string.site_art_present) + " 5/5", fontWeight = FontWeight.ExtraBold, color = Color(0xFF1E7E34), modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(Color.White).padding(horizontal = 18.dp, vertical = 7.dp)) }
         }
         "payslip" -> card(Modifier.width(220.dp)) {
             val pulse = wave(1f, 1.04f, 1200)
