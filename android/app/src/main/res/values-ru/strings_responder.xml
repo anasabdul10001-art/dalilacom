@@ -115,4 +115,6 @@
     <string name="responder_report_broadcasts">Отправлено рассылок: %1$d</string>
     <string name="responder_report_ai">Ответы ИИ: %1$d</string>
     <string name="responder_report_by_account">Сообщения по аккаунтам</string>
+    <string name="responder_variants">Другие формулировки ответа (необязательно: по одной в строке, до 5). Автоответ выбирает одну каждый раз, чтобы комментарий не повторялся одним и тем же текстом</string>
+    <string name="responder_variants_value">Другие формулировки: %1$s</string>
 </resources>

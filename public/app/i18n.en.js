@@ -1186,6 +1186,8 @@ DICT.en = {
 // To add a language, copy this file (e.g. i18n.de.js), translate the values, keep the keys, and load it in index.html.
 // PHRASES = whole texts; PATTERNS = texts with numbers or names inside (regex -> replacement or function).
 PHRASES.en = {
+  "صيغ بديلة": "Alternative wordings",
+  "صيغ بديلة للرد (اختياري: صيغة في كل سطر، حتى 5). يختار المجيب إحداها في كل مرة، فلا يتكرر التعليق بنفس النص": "Alternative wordings of the reply (optional: one per line, up to 5). The auto-reply picks one each time, so the comment is not repeated with the same text",
   "رسالة إلى عدة زبائن": "Message to several customers",
   "تصل الرسالة إلى من راسلك ولم يطلب التوقف. على فيسبوك وإنستغرام لا تصل إلا إلى من راسلك خلال آخر 24 ساعة، ولا يشمل الإرسال واتساب. تُضاف في آخرها طريقة التوقف عن الاستقبال.": "The message goes to everyone who wrote to you and did not ask to stop. On Facebook and Instagram it reaches only those who wrote within the last 24 hours, and WhatsApp is not included. How to stop receiving it is added at the end.",
   "تُرسل لأصحاب الوسم": "Sent to customers with the tag",

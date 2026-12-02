@@ -115,4 +115,6 @@
     <string name="responder_report_broadcasts">Надіслано розсилок: %1$d</string>
     <string name="responder_report_ai">Відповіді ШІ: %1$d</string>
     <string name="responder_report_by_account">Повідомлення за акаунтами</string>
+    <string name="responder_variants">Інші формулювання відповіді (необов\'язково: по одній у рядку, до 5). Автовідповідь щоразу обирає одну, щоб коментар не повторювався тим самим текстом</string>
+    <string name="responder_variants_value">Інші формулювання: %1$s</string>
 </resources>

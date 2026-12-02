@@ -1815,6 +1815,7 @@ model ResponderRule {
   keywords       String[]
   mode           ResponderMode @default(FIXED)
   replyTemplate  String        @default("")
+  replyVariants  String[]      @default([]) // other wordings of the fixed reply; one of all is chosen each time, so repeated comments do not look copied
   aiInstructions String        @default("")
   appliesTo      String        @default("ALL") // ALL, COMMENT (comments only) or MESSAGE (direct messages only)
   privateReply   String        @default("") // comments only: also sent as a private message to whoever commented

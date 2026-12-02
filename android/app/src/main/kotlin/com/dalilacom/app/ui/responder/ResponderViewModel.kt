@@ -61,7 +61,7 @@ data class ResponderUiState(
 )
 
 /** The parts of the rule form that only some messages use; [buttons] is the text as typed. */
-data class RuleExtras(val appliesTo: String = "ALL", val privateReply: String = "", val buttons: String = "")
+data class RuleExtras(val appliesTo: String = "ALL", val privateReply: String = "", val buttons: String = "", val variants: String = "")
 
 /** The place of the conversations among the screen's tabs. */
 const val CONVERSATIONS_TAB = 3
@@ -275,6 +275,9 @@ class ResponderViewModel(private val repository: ResponderRepository) : ViewMode
 
     fun toggleConnection(id: String, active: Boolean) = act(null) { repository.toggleConnection(id, active) }
 
+    /** One wording per line, at most five: more is cut here, as on the server. */
+    private fun variantsOf(text: String) = text.lines().map { it.trim() }.filter { it.isNotEmpty() }.take(5)
+
     fun addRule(name: String, keywords: String, mode: String, replyTemplate: String, aiInstructions: String, priority: Int, extras: RuleExtras, onDone: () -> Unit) {
         val list = keywords.split(",", AppStrings.get(R.string.s_2e1a34c3)).map { it.trim() }.filter { it.isNotEmpty() }
         if (name.isBlank() || list.isEmpty()) {
@@ -284,7 +287,7 @@ class ResponderViewModel(private val repository: ResponderRepository) : ViewMode
         val buttons = buttonsOrError(extras.buttons) ?: return
         val postIds = _uiState.value.selectedPostIds.toList()
         act(AppStrings.get(R.string.s_14737605)) {
-            repository.createRule(CreateRuleRequest(name.trim(), list, mode, replyTemplate.trim(), aiInstructions.trim(), postIds, priority, extras.appliesTo, extras.privateReply.trim(), buttons))
+            repository.createRule(CreateRuleRequest(name.trim(), list, mode, replyTemplate.trim(), aiInstructions.trim(), postIds, priority, extras.appliesTo, extras.privateReply.trim(), buttons, variantsOf(extras.variants)))
                 .also { if (it.isSuccess) { clearPostPicker(); onDone() } }
         }
     }
@@ -299,7 +302,7 @@ class ResponderViewModel(private val repository: ResponderRepository) : ViewMode
         val buttons = buttonsOrError(extras.buttons) ?: return
         val postIds = _uiState.value.selectedPostIds.toList()
         act(AppStrings.get(R.string.s_14737605)) {
-            repository.updateRule(id, CreateRuleRequest(name.trim(), list, mode, replyTemplate.trim(), aiInstructions.trim(), postIds, priority, extras.appliesTo, extras.privateReply.trim(), buttons))
+            repository.updateRule(id, CreateRuleRequest(name.trim(), list, mode, replyTemplate.trim(), aiInstructions.trim(), postIds, priority, extras.appliesTo, extras.privateReply.trim(), buttons, variantsOf(extras.variants)))
                 .also { if (it.isSuccess) { clearPostPicker(); onDone() } }
         }
     }

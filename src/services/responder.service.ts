@@ -381,6 +381,12 @@ export async function handleIncoming(connection: ConnectionWithChannel, msg: Inc
   return work;
 }
 
+/** One of the rule's wordings, at random: the same public reply under many comments looks copied, and Facebook treats that as spam. */
+export function pickWording(main: string, variants: string[] = [], random: () => number = Math.random): string {
+  const all = [main, ...variants].filter((text) => text.trim());
+  return all[Math.floor(random() * all.length)] ?? main;
+}
+
 async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMessage) {
   const userId = connection.userId;
   const base = {
@@ -590,7 +596,7 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
       }
       reply = answer?.reply ?? null;
     }
-    if (!reply && rule.replyTemplate) reply = personalise(rule.replyTemplate);
+    if (!reply && rule.replyTemplate) reply = personalise(pickWording(rule.replyTemplate, rule.replyVariants));
     // A rule may answer a comment only in private: there is no public text then, and that is not a problem.
     if (!reply && rule.mode === "FIXED" && isComment && rule.privateReply.trim() && driver.sendPrivateReply) {
       const privateText = withBadge(personalise(rule.privateReply));

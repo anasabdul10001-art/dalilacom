@@ -115,4 +115,6 @@
     <string name="responder_report_broadcasts">Broadcasts sent: %1$d</string>
     <string name="responder_report_ai">AI replies: %1$d</string>
     <string name="responder_report_by_account">Messages per account</string>
+    <string name="responder_variants">Alternative wordings of the reply (optional: one per line, up to 5). The auto-reply picks one each time, so the comment is not repeated with the same text</string>
+    <string name="responder_variants_value">Alternative wordings: %1$s</string>
 </resources>

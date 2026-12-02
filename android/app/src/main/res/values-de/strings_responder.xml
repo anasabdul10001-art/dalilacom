@@ -115,4 +115,6 @@
     <string name="responder_report_broadcasts">Gesendete Sammelnachrichten: %1$d</string>
     <string name="responder_report_ai">KI-Antworten: %1$d</string>
     <string name="responder_report_by_account">Nachrichten pro Konto</string>
+    <string name="responder_variants">Alternative Formulierungen der Antwort (optional: eine pro Zeile, bis zu 5). Die Antwort wählt jedes Mal eine aus, damit der Kommentar nicht immer gleich lautet</string>
+    <string name="responder_variants_value">Alternative Formulierungen: %1$s</string>
 </resources>

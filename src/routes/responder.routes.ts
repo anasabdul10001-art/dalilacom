@@ -423,6 +423,7 @@ const ruleSchema = z.object({
   keywords: z.array(z.string().trim().min(1)).min(1).max(30),
   mode: z.enum(["FIXED", "AI"]).default("FIXED"),
   replyTemplate: z.string().max(1000).default(""),
+  replyVariants: z.array(z.string().trim().min(1).max(1000)).max(5).default([]),
   aiInstructions: z.string().max(1000).default(""),
   channelId: z.string().uuid().nullable().optional(),
   postIds: z.array(z.string().min(1).max(100)).max(30).default([]),
@@ -457,6 +458,7 @@ responderRouter.patch("/rules/:id", requireAuth, route(async (req, res) => {
   const parsed = ruleSchema.partial().extend({
     mode: z.enum(["FIXED", "AI"]).optional(),
     replyTemplate: z.string().max(1000).optional(),
+    replyVariants: z.array(z.string().trim().min(1).max(1000)).max(5).optional(),
     aiInstructions: z.string().max(1000).optional(),
     postIds: z.array(z.string().min(1).max(100)).max(30).optional(),
     appliesTo: z.enum(["ALL", "COMMENT", "MESSAGE"]).optional(),

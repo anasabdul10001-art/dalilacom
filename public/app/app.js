@@ -9687,6 +9687,7 @@ function respRules() {
         <div class="title-line"><strong>${esc(x.name)}</strong><span class="badge neutral">${esc(t("responder.priority", { n: Number(x.priority || 0) }))}</span><span class="badge ${x.mode === "AI" ? "info" : "neutral"}">${x.mode === "AI" ? "ذكاء اصطناعي" : "رد ثابت"}</span></div>
         <p class="muted">كلمات: ${x.keywords.map(esc).join("، ")}${x.postIds && x.postIds.length ? ` · 📌 محصورة بـ ${x.postIds.length} منشور` : ""}</p>
         ${x.replyTemplate ? `<p class="muted">الرد: ${esc(x.replyTemplate)}</p>` : ""}
+        ${(x.replyVariants || []).length ? `<p class="muted"><span>صيغ بديلة</span>: ${x.replyVariants.map(esc).join(" | ")}</p>` : ""}
         ${x.appliesTo === "COMMENT" ? `<p class="muted">للتعليقات فقط</p>` : x.appliesTo === "MESSAGE" ? `<p class="muted">للرسائل فقط</p>` : ""}
         ${x.privateReply ? `<p class="muted">رسالة خاصة لصاحب التعليق: ${esc(x.privateReply)}</p>` : ""}
         ${(x.buttons || []).length ? `<p class="muted">الأزرار: ${x.buttons.map(esc).join(" · ")}</p>` : ""}
@@ -9705,6 +9706,7 @@ function respRules() {
       <div class="field"><label>نوع الرد</label>
         <select id="ru-mode"><option value="FIXED" ${d.mode !== "AI" ? "selected" : ""}>رد ثابت</option><option value="AI" ${d.mode === "AI" ? "selected" : ""}>ذكاء اصطناعي</option></select></div>
       <div class="field"><label>نص الرد (استخدم {name} لاسم الزبون)</label><input id="ru-reply" placeholder="مثال: أهلًا {name}، سعر المنتج 25" value="${esc(d.reply || "")}" /></div>
+      <div class="field"><label>صيغ بديلة للرد (اختياري: صيغة في كل سطر، حتى 5). يختار المجيب إحداها في كل مرة، فلا يتكرر التعليق بنفس النص</label><textarea id="ru-variants" rows="3" placeholder="مثال: أهلًا {name}، سعر المنتج 25">${esc(d.variants || "")}</textarea></div>
       <div class="field"><label>تعمل القاعدة على</label>
         <select id="ru-applies"><option value="ALL" ${!d.applies || d.applies === "ALL" ? "selected" : ""}>التعليقات والرسائل</option><option value="COMMENT" ${d.applies === "COMMENT" ? "selected" : ""}>التعليقات فقط</option><option value="MESSAGE" ${d.applies === "MESSAGE" ? "selected" : ""}>الرسائل فقط</option></select></div>
       <div class="field"><label>رسالة خاصة لصاحب التعليق (فيسبوك وإنستغرام، اختياري)</label><textarea id="ru-private" rows="2" maxlength="1000" placeholder="مثال: أهلًا {name}، رأينا تعليقك">${esc(d.privateReply || "")}</textarea></div>
@@ -9739,7 +9741,7 @@ function respRules() {
 async function respAddRule() {
   const keywords = qs("ru-keys").value.split(/[,،]/).map((k) => k.trim()).filter(Boolean);
   const buttons = qs("ru-buttons").value.split(/[,،]/).map((b) => b.trim()).filter(Boolean);
-  const body = { name: qs("ru-name").value.trim(), keywords, priority: Number(qs("ru-priority").value || 0), mode: qs("ru-mode").value, replyTemplate: qs("ru-reply").value.trim(), aiInstructions: qs("ru-ai").value.trim(), channelId: qs("ru-channel").value || null, postIds: S._resp.selectedPosts || [], appliesTo: qs("ru-applies").value, privateReply: qs("ru-private").value.trim(), buttons };
+  const body = { name: qs("ru-name").value.trim(), keywords, priority: Number(qs("ru-priority").value || 0), mode: qs("ru-mode").value, replyTemplate: qs("ru-reply").value.trim(), replyVariants: qs("ru-variants").value.split(/\n/).map((v) => v.trim()).filter(Boolean).slice(0, 5), aiInstructions: qs("ru-ai").value.trim(), channelId: qs("ru-channel").value || null, postIds: S._resp.selectedPosts || [], appliesTo: qs("ru-applies").value, privateReply: qs("ru-private").value.trim(), buttons };
   if (buttons.length > 3 || buttons.some((b) => b.length > 20)) { snapshotRuleDraft(); S.error = "الأزرار ثلاثة على الأكثر، ولا يزيد نص الزر على 20 حرفًا"; return render(); }
   if (!body.name || keywords.length === 0) { S.error = "اكتب اسم القاعدة وكلمة مفتاحية واحدة على الأقل"; return render(); }
   S.error = null;
@@ -9755,7 +9757,7 @@ function respRuleEdit(id) {
   const x = (S._resp.rules || []).find((r) => r.id === id);
   if (!x) return;
   S._resp.editingRuleId = id;
-  S._resp.ruleDraft = { name: x.name, keys: (x.keywords || []).join("، "), priority: x.priority || 0, mode: x.mode, reply: x.replyTemplate || "", ai: x.aiInstructions || "", applies: x.appliesTo || "ALL", privateReply: x.privateReply || "", buttons: (x.buttons || []).join("، "), channel: x.channelId || "" };
+  S._resp.ruleDraft = { name: x.name, keys: (x.keywords || []).join("، "), priority: x.priority || 0, mode: x.mode, reply: x.replyTemplate || "", variants: (x.replyVariants || []).join("\n"), ai: x.aiInstructions || "", applies: x.appliesTo || "ALL", privateReply: x.privateReply || "", buttons: (x.buttons || []).join("، "), channel: x.channelId || "" };
   S._resp.selectedPosts = x.postIds || [];
   S._resp.posts = [];
   S.error = null;
@@ -9770,7 +9772,7 @@ function respRuleEditCancel() {
 // The rule form is rebuilt on every render, so its fields are snapshotted into state first.
 function snapshotRuleDraft() {
   const d = {};
-  [["name", "ru-name"], ["keys", "ru-keys"], ["priority", "ru-priority"], ["mode", "ru-mode"], ["reply", "ru-reply"], ["ai", "ru-ai"], ["conn", "ru-conn"], ["channel", "ru-channel"], ["applies", "ru-applies"], ["privateReply", "ru-private"], ["buttons", "ru-buttons"]].forEach(([k, id]) => { const el = qs(id); if (el) d[k] = el.value; });
+  [["name", "ru-name"], ["keys", "ru-keys"], ["priority", "ru-priority"], ["mode", "ru-mode"], ["reply", "ru-reply"], ["variants", "ru-variants"], ["ai", "ru-ai"], ["conn", "ru-conn"], ["channel", "ru-channel"], ["applies", "ru-applies"], ["privateReply", "ru-private"], ["buttons", "ru-buttons"]].forEach(([k, id]) => { const el = qs(id); if (el) d[k] = el.value; });
   S._resp.ruleDraft = d;
 }
 // Whatever is typed in the rule form is kept as it is typed, so a redraw of the page (the responder reloads in the background) cannot wipe it.

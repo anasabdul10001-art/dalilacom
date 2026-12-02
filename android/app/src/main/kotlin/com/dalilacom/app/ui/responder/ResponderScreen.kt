@@ -462,8 +462,9 @@ private fun RulesTab(state: ResponderUiState, viewModel: ResponderViewModel) {
     var appliesTo by remember { mutableStateOf("ALL") }
     var privateReply by remember { mutableStateOf("") }
     var buttons by remember { mutableStateOf("") }
+    var variants by remember { mutableStateOf("") }
     fun clearForm() {
-        editingId = null; name = ""; keywords = ""; template = ""; instructions = ""; priority = "0"; appliesTo = "ALL"; privateReply = ""; buttons = ""; mode = "FIXED"
+        editingId = null; name = ""; keywords = ""; template = ""; instructions = ""; priority = "0"; appliesTo = "ALL"; privateReply = ""; buttons = ""; variants = ""; mode = "FIXED"
     }
     val separator = stringResource(R.string.list_separator)
 
@@ -507,6 +508,7 @@ private fun RulesTab(state: ResponderUiState, viewModel: ResponderViewModel) {
             FilterChip(selected = appliesTo == value, onClick = { appliesTo = value }, label = { Text(stringResource(label)) })
         }
     }
+    OutlinedTextField(variants, { variants = it }, label = { Text(stringResource(R.string.responder_variants)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
     OutlinedTextField(privateReply, { privateReply = it.take(1000) }, label = { Text(stringResource(R.string.responder_private_reply)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
     OutlinedTextField(buttons, { buttons = it }, label = { Text(stringResource(R.string.responder_buttons)) }, modifier = Modifier.fillMaxWidth())
     Text(stringResource(R.string.responder_buttons_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
@@ -567,7 +569,7 @@ private fun RulesTab(state: ResponderUiState, viewModel: ResponderViewModel) {
         Button(
             onClick = {
                 val id = editingId
-                val extras = RuleExtras(appliesTo, privateReply, buttons)
+                val extras = RuleExtras(appliesTo, privateReply, buttons, variants)
                 if (id != null) {
                     viewModel.updateRule(id, name, keywords, mode, template, instructions, priority.toIntOrNull() ?: 0, extras) { clearForm() }
                 } else {
@@ -599,6 +601,7 @@ private fun RulesTab(state: ResponderUiState, viewModel: ResponderViewModel) {
                 if (rule.postIds.isNotEmpty()) Text(AppStrings.get(R.string.fmt_limited_posts, rule.postIds.size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                 Text(if (rule.mode == "AI") AppStrings.get(R.string.s_ec6d9289) else AppStrings.get(R.string.fmt_fixed_reply, rule.replyTemplate.orEmpty()), style = MaterialTheme.typography.bodySmall)
                 if (rule.appliesTo != "ALL") Text(stringResource(if (rule.appliesTo == "COMMENT") R.string.responder_applies_comments else R.string.responder_applies_messages), style = MaterialTheme.typography.bodySmall)
+                if (rule.replyVariants.isNotEmpty()) Text(stringResource(R.string.responder_variants_value, rule.replyVariants.joinToString(" | ")), style = MaterialTheme.typography.bodySmall)
                 if (rule.privateReply.isNotBlank()) Text(stringResource(R.string.responder_private_value, rule.privateReply), style = MaterialTheme.typography.bodySmall)
                 if (rule.buttons.isNotEmpty()) Text(stringResource(R.string.responder_buttons_value, rule.buttons.joinToString(" · ")), style = MaterialTheme.typography.bodySmall)
                 Row {
@@ -613,6 +616,7 @@ private fun RulesTab(state: ResponderUiState, viewModel: ResponderViewModel) {
                         appliesTo = rule.appliesTo
                         privateReply = rule.privateReply
                         buttons = rule.buttons.joinToString(separator)
+                        variants = rule.replyVariants.joinToString("\n")
                         viewModel.selectPosts(rule.postIds)
                     }) { Text(stringResource(R.string.rule_edit)) }
                     TextButton(onClick = { viewModel.deleteRule(rule.id) }) { Text(AppStrings.get(R.string.s_2d2bbdc2), color = MaterialTheme.colorScheme.error) }

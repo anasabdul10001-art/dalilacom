@@ -2294,6 +2294,8 @@ DICT.de = {
   "auc.sellCtaBtn": "Auktion starten",
 };
 PHRASES.de = {
+  "صيغ بديلة": "Alternative Formulierungen",
+  "صيغ بديلة للرد (اختياري: صيغة في كل سطر، حتى 5). يختار المجيب إحداها في كل مرة، فلا يتكرر التعليق بنفس النص": "Alternative Formulierungen der Antwort (optional: eine pro Zeile, bis zu 5). Die Antwort wählt jedes Mal eine aus, damit der Kommentar nicht immer gleich lautet",
   "رسالة إلى عدة زبائن": "Nachricht an mehrere Kunden",
   "تصل الرسالة إلى من راسلك ولم يطلب التوقف. على فيسبوك وإنستغرام لا تصل إلا إلى من راسلك خلال آخر 24 ساعة، ولا يشمل الإرسال واتساب. تُضاف في آخرها طريقة التوقف عن الاستقبال.": "Die Nachricht geht an alle, die Ihnen geschrieben und nicht um Beendigung gebeten haben. Auf Facebook und Instagram erreicht sie nur Personen, die in den letzten 24 Stunden geschrieben haben; WhatsApp ist nicht enthalten. Am Ende steht, wie man den Empfang beendet.",
   "تُرسل لأصحاب الوسم": "Wird an Kunden mit dem Tag gesendet",
