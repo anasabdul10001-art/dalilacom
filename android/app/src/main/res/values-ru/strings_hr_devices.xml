@@ -40,6 +40,7 @@
     <string name="hr_att_open">Ещё на работе</string>
     <string name="hr_att_src_WEB">С сайта</string>
     <string name="hr_att_src_MOBILE">Из приложения</string>
+    <string name="hr_att_src_MOBILE_OFFLINE">Из приложения (без связи)</string>
     <string name="hr_att_src_MANUAL">Вручную</string>
     <string name="hr_att_src_DEVICE">Со считывателя</string>
     <string name="hr_att_src_IMPORT">Из файла</string>

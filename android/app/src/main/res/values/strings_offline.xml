@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="offline_saved">تم الحفظ على الجهاز، وسيُرسل تلقائيًا عند عودة الاتصال.</string>
+    <string name="offline_pending">%d عمليات محفوظة على الجهاز وتنتظر الاتصال لإرسالها.</string>
+    <string name="hr_job_inPending">تم تسجيل الحضور على الجهاز وبانتظار الإرسال.</string>
+</resources>

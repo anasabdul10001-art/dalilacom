@@ -40,6 +40,7 @@
     <string name="hr_att_open">Still at work</string>
     <string name="hr_att_src_WEB">From the website</string>
     <string name="hr_att_src_MOBILE">From the app</string>
+    <string name="hr_att_src_MOBILE_OFFLINE">From the app (no connection)</string>
     <string name="hr_att_src_MANUAL">By hand</string>
     <string name="hr_att_src_DEVICE">From a reader</string>
     <string name="hr_att_src_IMPORT">From a file</string>

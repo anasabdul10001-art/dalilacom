@@ -364,6 +364,7 @@ DICT.uk = {
   "hr.att.open": "Ще на роботі",
   "hr.att.src.WEB": "З сайту",
   "hr.att.src.MOBILE": "Із застосунку",
+  "hr.att.src.MOBILE_OFFLINE": "Із застосунку (без зв’язку)",
   "hr.att.src.MANUAL": "Вручну",
   "hr.att.src.DEVICE": "Зі зчитувача",
   "hr.att.src.IMPORT": "Із файлу",

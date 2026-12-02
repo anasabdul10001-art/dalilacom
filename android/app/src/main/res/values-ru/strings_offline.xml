@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="offline_saved">Сохранено на телефоне. Будет отправлено автоматически, когда появится связь.</string>
+    <string name="offline_pending">Изменений, сохранённых на телефоне и ожидающих связи: %d.</string>
+    <string name="hr_job_inPending">Приход сохранён на телефоне и ждёт отправки.</string>
+</resources>

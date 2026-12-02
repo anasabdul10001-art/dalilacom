@@ -68,27 +68,44 @@ function assertShopCode(company: { attendanceCodeRequired: boolean; attendanceSe
   if (!ok) throw new ApiError(403, "ATTENDANCE_CODE_REQUIRED", "اقرأ الكود من شاشة المحل وسجّل به. يتغيّر الكود كل نصف دقيقة.");
 }
 
-export async function checkIn(me: HrMe, code?: string, phone: PhoneInfo = {}) {
+// A phone with no connection records the moment of the press and sends it later (`at`). It is believed only when it is in the
+// past within three days (or a couple of minutes ahead for clock drift); anything else is treated as "now". A press that arrives
+// late is stored as MOBILE_OFFLINE so the manager can tell it from a live one.
+const OFFLINE_MAX_AGE_MS = 72 * 3600_000;
+const LIVE_SLACK_MS = 2 * 60_000;
+function punchTime(at?: string): { when: Date; source: "MOBILE" | "MOBILE_OFFLINE" } {
+  const now = Date.now();
+  const t = at ? Date.parse(at) : NaN;
+  if (!Number.isFinite(t) || t > now + LIVE_SLACK_MS || t < now - OFFLINE_MAX_AGE_MS) return { when: new Date(now), source: "MOBILE" };
+  return { when: new Date(Math.min(t, now)), source: now - t > LIVE_SLACK_MS ? "MOBILE_OFFLINE" : "MOBILE" };
+}
+
+export async function checkIn(me: HrMe, code?: string, phone: PhoneInfo = {}, at?: string) {
   await assertCompanyActive(me.company);
   await assertOwnPhone(me, phone);
-  assertShopCode(me.company, code);
+  const { when, source } = punchTime(at);
+  assertShopCode(me.company, code, when.getTime());
   if (me.employee.employmentStatus === "TERMINATED") throw conflict("انتهت خدمة الموظف");
+  // not before something already recorded for this person (a late-arriving press must fit after the last one)
+  const last = await prisma.hrAttendance.findFirst({ where: { employeeId: me.employee.id }, orderBy: { checkIn: "desc" } });
+  if (last && (last.checkOut === null || last.checkOut.getTime() >= when.getTime())) throw conflict("سجّلت حضورك من قبل، سجّل انصرافك أولًا");
   try {
-    return await prisma.hrAttendance.create({ data: { companyId: me.company.id, employeeId: me.employee.id, checkIn: new Date(), source: "MOBILE" } });
+    return await prisma.hrAttendance.create({ data: { companyId: me.company.id, employeeId: me.employee.id, checkIn: when, source } });
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") throw conflict("سجّلت حضورك من قبل، سجّل انصرافك أولًا");
     throw err;
   }
 }
 
-export async function checkOut(me: HrMe, code?: string, phone: PhoneInfo = {}) {
+export async function checkOut(me: HrMe, code?: string, phone: PhoneInfo = {}, at?: string) {
   await assertCompanyActive(me.company);
   await assertOwnPhone(me, phone);
-  assertShopCode(me.company, code);
+  const { when } = punchTime(at);
+  assertShopCode(me.company, code, when.getTime());
   // closed only while it is still open at this very moment
   const open = await prisma.hrAttendance.findFirst({ where: { employeeId: me.employee.id, checkOut: null }, orderBy: { checkIn: "desc" } });
-  if (!open) throw conflict("لا يوجد تسجيل حضور مفتوح");
-  const closed = await prisma.hrAttendance.updateMany({ where: { id: open.id, checkOut: null }, data: { checkOut: new Date() } });
+  if (!open || when.getTime() <= open.checkIn.getTime()) throw conflict("لا يوجد تسجيل حضور مفتوح");
+  const closed = await prisma.hrAttendance.updateMany({ where: { id: open.id, checkOut: null }, data: { checkOut: when } });
   if (closed.count !== 1) throw conflict("لا يوجد تسجيل حضور مفتوح");
   return prisma.hrAttendance.findUniqueOrThrow({ where: { id: open.id } });
 }

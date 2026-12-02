@@ -1678,6 +1678,7 @@ DICT.de = {
   "hr.att.open": "Noch bei der Arbeit",
   "hr.att.src.WEB": "Von der Website",
   "hr.att.src.MOBILE": "Aus der App",
+  "hr.att.src.MOBILE_OFFLINE": "Aus der App (ohne Verbindung)",
   "hr.att.src.MANUAL": "Von Hand",
   "hr.att.src.DEVICE": "Von einem Leser",
   "hr.att.src.IMPORT": "Aus einer Datei",

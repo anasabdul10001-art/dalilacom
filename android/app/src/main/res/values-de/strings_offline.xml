@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="offline_saved">Auf dem Telefon gespeichert. Es wird automatisch gesendet, sobald die Verbindung wieder da ist.</string>
+    <string name="offline_pending">%d Änderungen sind auf dem Telefon gespeichert und warten auf eine Verbindung.</string>
+    <string name="hr_job_inPending">Einstempeln auf dem Telefon gespeichert, wartet auf das Senden.</string>
+</resources>

@@ -68,8 +68,9 @@ const yearQuery = (req: { query: Record<string, unknown> }) => (Number(req.query
 
 me.get("/", route(async (req, res) => res.json({ companyId: req.hrMe!.company.id, companyName: req.hrMe!.company.name, currency: req.hrMe!.company.currency, attendanceCodeRequired: req.hrMe!.company.attendanceCodeRequired, deviceLockRequired: req.hrMe!.company.deviceLockRequired, employee: { tracksLocation: req.hrMe!.employee.tracksLocation, id: req.hrMe!.employee.id, role: req.hrMe!.employee.role, position: req.hrMe!.employee.position, status: req.hrMe!.employee.employmentStatus } })));
 const codeBody = (req: { body?: unknown }) => (typeof (req.body as { code?: unknown } | undefined)?.code === "string" ? (req.body as { code: string }).code : undefined);
-me.post("/check-in", route(async (req, res) => res.status(201).json(await time.checkIn(req.hrMe!, codeBody(req), lock.phoneOf(req)))));
-me.post("/check-out", route(async (req, res) => res.json(await time.checkOut(req.hrMe!, codeBody(req), lock.phoneOf(req)))));
+const atBody = (req: { body?: unknown }) => (typeof (req.body as { at?: unknown } | undefined)?.at === "string" ? (req.body as { at: string }).at : undefined);
+me.post("/check-in", route(async (req, res) => res.status(201).json(await time.checkIn(req.hrMe!, codeBody(req), lock.phoneOf(req), atBody(req)))));
+me.post("/check-out", route(async (req, res) => res.json(await time.checkOut(req.hrMe!, codeBody(req), lock.phoneOf(req), atBody(req)))));
 me.post("/locations", route(async (req, res) => {
   const parsed = z.object({ points: z.array(z.object({ latitude: z.number().min(-90).max(90), longitude: z.number().min(-180).max(180), accuracy: z.number().min(0).max(100000).optional(), speed: z.number().min(0).max(500).optional(), at: z.string().trim().min(16).max(40) })).min(1).max(track.MAX_POINTS) }).safeParse(req.body);
   if (!parsed.success) return sendValidationError(res, parsed.error);

@@ -364,6 +364,7 @@ DICT.ru = {
   "hr.att.open": "Ещё на работе",
   "hr.att.src.WEB": "С сайта",
   "hr.att.src.MOBILE": "Из приложения",
+  "hr.att.src.MOBILE_OFFLINE": "Из приложения (без связи)",
   "hr.att.src.MANUAL": "Вручную",
   "hr.att.src.DEVICE": "Со считывателя",
   "hr.att.src.IMPORT": "Из файла",

@@ -32,6 +32,26 @@ describe("HR attendance", () => {
     expect((await request(app).post("/hr/me/check-in").set(nobody.auth)).status).toBe(404);
   });
 
+  it("a press made with no connection keeps its own time, is marked, and must fit after the last record", async () => {
+    const o = await company("hratt3");
+    const w = await linkedEmployee(o, "hratt3w");
+    const t0 = new Date(Date.now() - 3 * 3600_000), t1 = new Date(Date.now() - 1 * 3600_000);
+    const inn = await request(app).post("/hr/me/check-in").set(w.auth).send({ at: t0.toISOString() });
+    expect(inn.status).toBe(201);
+    expect(new Date(inn.body.checkIn).getTime()).toBe(t0.getTime());
+    expect(inn.body.source).toBe("MOBILE_OFFLINE");
+    // an out that is not after the in is refused; a later one closes it at its own time
+    expect((await request(app).post("/hr/me/check-out").set(w.auth).send({ at: new Date(t0.getTime() - 1000).toISOString() })).status).toBe(409);
+    const out = await request(app).post("/hr/me/check-out").set(w.auth).send({ at: t1.toISOString() });
+    expect(new Date(out.body.checkOut).getTime()).toBe(t1.getTime());
+    // a new in before the last out is refused
+    expect((await request(app).post("/hr/me/check-in").set(w.auth).send({ at: new Date(t1.getTime() - 60_000).toISOString() })).status).toBe(409);
+    // a time in the future, or garbage, is ignored: it counts as a live press
+    const live = await request(app).post("/hr/me/check-in").set(w.auth).send({ at: new Date(Date.now() + 3600_000).toISOString() });
+    expect(live.status).toBe(201);
+    expect(live.body.source).toBe("MOBILE");
+  });
+
   it("stops when the owner's plan ends, but the employee can still read their own records", async () => {
     const o = await company("hratt2");
     const w = await linkedEmployee(o, "hratt2w");

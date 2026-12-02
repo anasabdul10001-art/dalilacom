@@ -259,6 +259,7 @@ DICT.en = {
   "hr.att.open": "Still at work",
   "hr.att.src.WEB": "From the website",
   "hr.att.src.MOBILE": "From the app",
+  "hr.att.src.MOBILE_OFFLINE": "From the app (no connection)",
   "hr.att.src.MANUAL": "By hand",
   "hr.att.src.DEVICE": "From a reader",
   "hr.att.src.IMPORT": "From a file",

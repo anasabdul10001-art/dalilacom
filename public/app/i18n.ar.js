@@ -258,6 +258,7 @@ DICT.ar = {
   "hr.att.open": "ما زال في الدوام",
   "hr.att.src.WEB": "من الموقع",
   "hr.att.src.MOBILE": "من التطبيق",
+  "hr.att.src.MOBILE_OFFLINE": "من التطبيق (بدون اتصال)",
   "hr.att.src.MANUAL": "يدوي",
   "hr.att.src.DEVICE": "من الجهاز",
   "hr.att.src.IMPORT": "من ملف",

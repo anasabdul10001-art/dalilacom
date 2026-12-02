@@ -2940,6 +2940,7 @@ enum HrEmploymentStatus {
 enum HrAttendanceSource {
   WEB
   MOBILE
+  MOBILE_OFFLINE // pressed on a phone with no connection and sent later
   MANUAL
   DEVICE
   IMPORT

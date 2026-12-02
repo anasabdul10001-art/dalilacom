@@ -58,13 +58,22 @@ object OfflineStore {
     /** How many writes are waiting to be sent. */
     val pending = MutableStateFlow(0)
 
+    /** The last check-in or check-out still waiting to be sent ("check-in" or "check-out"), so the screen shows the right button. */
+    val lastPunch = MutableStateFlow<String?>(null)
+
     private var root: File? = null
     private val flushLock = Mutex()
     private val json = Json { ignoreUnknownKeys = true }
 
     fun init(context: Context) {
         root = File(context.applicationContext.filesDir, "offline").also { File(it, "cache").mkdirs(); File(it, "queue").mkdirs() }
-        pending.value = queueFiles().size
+        refreshPending()
+    }
+
+    private fun refreshPending() {
+        val items = queueFiles().mapNotNull { runCatching { json.decodeFromString<QueuedRequest>(it.readText()) }.getOrNull() }
+        pending.value = items.size
+        lastPunch.value = items.lastOrNull { it.url.endsWith("/hr/me/check-in") || it.url.endsWith("/hr/me/check-out") }?.url?.substringAfterLast('/')
     }
 
     private fun cacheDir() = File(root!!, "cache")
@@ -109,11 +118,11 @@ object OfflineStore {
         File(cacheDir(), cacheKey(request)).takeIf { it.isFile }?.readText()
     }.getOrNull()
 
-    /** A write that may be kept for later: it only ever adds sales or entries, and the app ignores the answer's body. */
+    /** A write that may be kept for later: it adds a sale or an entry, or is a check-in/out (which carries the time it was pressed); the app ignores the answer's body. */
     private fun queueable(request: Request): Boolean {
         if (request.method != "POST" || request.header("Authorization") == null) return false
         val path = request.url.encodedPath
-        return path == "/accounting/entries" || Regex("^/accounting/products/[^/]+/sell$").matches(path)
+        return path == "/accounting/entries" || path == "/hr/me/check-in" || path == "/hr/me/check-out" || Regex("^/accounting/products/[^/]+/sell$").matches(path)
     }
 
     /** The request can only have failed before it was sent (no network, no address for the server). */
@@ -134,7 +143,7 @@ object OfflineStore {
                 businessOwner = request.header("X-Business-Owner"),
             )
             File(queueDir(), item.id).writeText(json.encodeToString(item))
-            pending.value = queueFiles().size
+            refreshPending()
             true
         }.getOrDefault(false)
     }
@@ -162,16 +171,16 @@ object OfflineStore {
                 }
                 // sent, or refused for good (4xx): either way it leaves the queue; a server error (5xx) is retried later
                 if (code < 500) file.delete() else break
-                pending.value = queueFiles().size
+                refreshPending()
             }
-            pending.value = queueFiles().size
+            refreshPending()
         }
     }
 
     /** Signing out: nothing of this account stays on the phone. */
     fun clear() {
         runCatching { cacheDir().listFiles()?.forEach { it.delete() }; queueDir().listFiles()?.forEach { it.delete() } }
-        pending.value = 0
+        pending.value = 0; lastPunch.value = null
     }
 
     /** Sends the queue again whenever the phone gets a connection. */

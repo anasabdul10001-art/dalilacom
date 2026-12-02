@@ -40,6 +40,7 @@
     <string name="hr_att_open">ما زال في الدوام</string>
     <string name="hr_att_src_WEB">من الموقع</string>
     <string name="hr_att_src_MOBILE">من التطبيق</string>
+    <string name="hr_att_src_MOBILE_OFFLINE">من التطبيق (بدون اتصال)</string>
     <string name="hr_att_src_MANUAL">يدوي</string>
     <string name="hr_att_src_DEVICE">من الجهاز</string>
     <string name="hr_att_src_IMPORT">من ملف</string>

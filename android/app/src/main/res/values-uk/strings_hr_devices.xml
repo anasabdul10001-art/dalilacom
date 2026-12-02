@@ -40,6 +40,7 @@
     <string name="hr_att_open">Ще на роботі</string>
     <string name="hr_att_src_WEB">З сайту</string>
     <string name="hr_att_src_MOBILE">Із застосунку</string>
+    <string name="hr_att_src_MOBILE_OFFLINE">Із застосунку (без зв’язку)</string>
     <string name="hr_att_src_MANUAL">Вручну</string>
     <string name="hr_att_src_DEVICE">Зі зчитувача</string>
     <string name="hr_att_src_IMPORT">Із файлу</string>

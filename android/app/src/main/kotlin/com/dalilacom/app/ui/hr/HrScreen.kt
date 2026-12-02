@@ -27,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -100,13 +101,15 @@ fun HrScreen(container: AppContainer, onOpenPlans: () -> Unit) {
     /** Run one change; on success say so and reload everything, on failure show the server's own message. */
     fun act(done: Int?, call: suspend () -> Result<JsonElement>, after: (JsonElement) -> Unit = {}) {
         scope.launch {
+            val queuedBefore = com.dalilacom.app.data.network.OfflineStore.pending.value
             call().fold({ data ->
                 after(data)
                 // a payroll run that costs nothing books no expense: say so instead of claiming one was added
                 val booked = ((data as? JsonObject)?.get("expenseBooked") as? JsonPrimitive)?.booleanOrNull
                 val accountingActive = ((data as? JsonObject)?.get("accountingActive") as? JsonPrimitive)?.booleanOrNull
                 val key = if (done == R.string.hr_pay_paidDone) (if (booked == false) R.string.hr_pay_paidNoExpense else if (accountingActive == false) R.string.hr_pay_paidNoAccounting else done) else done
-                message = key?.let { context.getString(it) }.orEmpty(); overview = null; version++
+                val kept = com.dalilacom.app.data.network.OfflineStore.pending.value > queuedBefore
+                message = (if (kept) context.getString(R.string.offline_saved) else key?.let { context.getString(it) }).orEmpty(); overview = null; version++
             }, { message = it.message ?: errorFallback })
         }
     }
@@ -354,7 +357,7 @@ private fun PeopleTab(repo: com.dalilacom.app.data.repository.HrRepository, mana
 private fun kindLabel(k: String?): String = stringResource(when (k) { "CARD" -> R.string.hr_dev_kind_CARD; "FACE" -> R.string.hr_dev_kind_FACE; "OTHER" -> R.string.hr_dev_kind_OTHER; else -> R.string.hr_dev_kind_FINGERPRINT })
 
 @Composable
-private fun sourceLabel(k: String?): String = stringResource(when (k) { "MOBILE" -> R.string.hr_att_src_MOBILE; "MANUAL" -> R.string.hr_att_src_MANUAL; "DEVICE" -> R.string.hr_att_src_DEVICE; "IMPORT" -> R.string.hr_att_src_IMPORT; else -> R.string.hr_att_src_WEB })
+private fun sourceLabel(k: String?): String = stringResource(when (k) { "MOBILE" -> R.string.hr_att_src_MOBILE; "MOBILE_OFFLINE" -> R.string.hr_att_src_MOBILE_OFFLINE; "MANUAL" -> R.string.hr_att_src_MANUAL; "DEVICE" -> R.string.hr_att_src_DEVICE; "IMPORT" -> R.string.hr_att_src_IMPORT; else -> R.string.hr_att_src_WEB })
 
 private fun localTime(v: String?): String = runCatching {
     java.time.Instant.parse(v!!).atZone(java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
@@ -614,18 +617,22 @@ private fun JobTab(repo: com.dalilacom.app.data.repository.HrRepository, ov: Jso
     punch?.let { p ->
         PunchCodeDialog(onDismiss = { punch = null }) { c ->
             punch = null
-            act(if (p == "check-in") R.string.hr_job_inDone else R.string.hr_job_outDone, { repo.post("hr/me/$p", buildJsonObject { put("code", c) }) }, {})
+            act(if (p == "check-in") R.string.hr_job_inDone else R.string.hr_job_outDone, { repo.post("hr/me/$p", buildJsonObject { put("code", c); put("at", java.time.Instant.now().toString()) }) }, {})
         }
     }
     Load(repo, "hr/me/attendance", version) { data ->
         val open = data.rows().firstOrNull { it["checkOut"] == null || it["checkOut"] is kotlinx.serialization.json.JsonNull }
-        TrackingStarter(tracks, open != null)
+        // a press still waiting for a connection decides which button shows, before the server knows about it
+        val queued by com.dalilacom.app.data.network.OfflineStore.lastPunch.collectAsState()
+        val isIn = when (queued) { "check-in" -> true; "check-out" -> false; else -> open != null }
+        TrackingStarter(tracks, isIn)
         Box(job.s("companyName").orEmpty()) {
             Text(job.s("position").orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (open != null) {
-                Text(stringResource(R.string.hr_job_in, open.s("checkIn").orEmpty().drop(11).take(5)))
-                Button(onClick = { if (codeNeeded) punch = "check-out" else act(R.string.hr_job_outDone, { repo.post("hr/me/check-out") }, {}) }) { Text(stringResource(R.string.hr_job_out)) }
-            } else Button(onClick = { if (codeNeeded) punch = "check-in" else act(R.string.hr_job_inDone, { repo.post("hr/me/check-in") }, {}) }) { Text(stringResource(R.string.hr_job_inBtn)) }
+            com.dalilacom.app.ui.common.PendingSyncBanner()
+            if (isIn) {
+                if (queued == "check-in") Text(stringResource(R.string.hr_job_inPending)) else Text(stringResource(R.string.hr_job_in, open?.s("checkIn").orEmpty().drop(11).take(5)))
+                Button(onClick = { if (codeNeeded) punch = "check-out" else act(R.string.hr_job_outDone, { repo.post("hr/me/check-out", buildJsonObject { put("at", java.time.Instant.now().toString()) }) }, {}) }) { Text(stringResource(R.string.hr_job_out)) }
+            } else Button(onClick = { if (codeNeeded) punch = "check-in" else act(R.string.hr_job_inDone, { repo.post("hr/me/check-in", buildJsonObject { put("at", java.time.Instant.now().toString()) }) }, {}) }) { Text(stringResource(R.string.hr_job_inBtn)) }
         }
     }
     var typeId by remember { mutableStateOf("") }; var from by remember { mutableStateOf("") }; var to by remember { mutableStateOf("") }

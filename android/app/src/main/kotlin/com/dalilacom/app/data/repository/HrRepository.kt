@@ -19,7 +19,8 @@ class HrRepository(private val api: ApiService) {
 
     suspend fun post(path: String, body: JsonObject = JsonObject(emptyMap())): Result<JsonElement> {
         val response = safeApiCall { api.hrPost(path, body) } ?: return Result.failure(Exception(AppStrings.get(R.string.hr_error)))
-        val data = response.body()
+        // no body on a success means the press was kept on the phone for later (see OfflineStore)
+        val data = response.body() ?: if (response.isSuccessful) kotlinx.serialization.json.JsonObject(emptyMap()) else null
         return if (response.isSuccessful && data != null) Result.success(data) else Result.failure(Exception(errorText(response, AppStrings.get(R.string.hr_error))))
     }
 
