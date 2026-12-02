@@ -61,7 +61,9 @@ export async function fetchMetaSenderName(credentials: Record<string, string>, c
     );
     const name = (profile.name || [profile.first_name, profile.last_name].filter(Boolean).join(" ") || profile.username || "").trim();
     return name ? name.slice(0, 80) : null;
-  } catch {
+  } catch (err) {
+    // Meta's reason (e.g. a missing permission) is the only way to tell why names stay generic; no customer data in it.
+    console.warn("Meta sender name lookup failed:", err instanceof Error ? err.message.slice(0, 300) : "unknown error");
     return null;
   }
 }
