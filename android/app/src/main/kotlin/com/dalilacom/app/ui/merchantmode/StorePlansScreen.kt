@@ -1,5 +1,7 @@
 package com.dalilacom.app.ui.merchantmode
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppTextButton
 import com.dalilacom.app.ui.i18n.AppStrings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -49,7 +51,7 @@ fun StorePlansScreen(container: AppContainer, onBack: () -> Unit, onOpenStore: (
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text("🛍️ " + stringResource(R.string.sp_title), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
-            TextButton(onClick = onBack) { Text(stringResource(R.string.disc_back)) }
+            AppTextButton(onClick = onBack) { Text(stringResource(R.string.disc_back)) }
         }
         val d = data
         if (loading) { CircularProgressIndicator(); return@Column }
@@ -61,7 +63,7 @@ fun StorePlansScreen(container: AppContainer, onBack: () -> Unit, onOpenStore: (
                     Text(stringResource(R.string.sp_current, d.current.name), style = MaterialTheme.typography.titleMedium)
                     d.current.endsAt?.let { end -> countdownText(end)?.let { Text("⏳ " + stringResource(R.string.cd_ends_in) + " " + it, color = MaterialTheme.colorScheme.primary) } }
                     Spacer(Modifier.height(8.dp))
-                    Button(onClick = onOpenStore, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.sp_open)) }
+                    AppButton(onClick = onOpenStore, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.sp_open)) }
                 }
             }
             Spacer(Modifier.height(12.dp))
@@ -72,13 +74,13 @@ fun StorePlansScreen(container: AppContainer, onBack: () -> Unit, onOpenStore: (
                     Text(AppStrings.get(R.string.s_55270d0e), style = MaterialTheme.typography.titleMedium)
                     Text(AppStrings.get(R.string.s_cc3ae185, d.freeTier.freeListingsPerMonth, AppStrings.get(if (d.freeTier.allowNewProducts) R.string.s_6152db49 else R.string.s_7d192e2b)))
                     Spacer(Modifier.height(8.dp))
-                    Button(onClick = onOpenStore, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.sp_open)) }
+                    AppButton(onClick = onOpenStore, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.sp_open)) }
                 }
             }
         } else if (!d.required) {
             Text(stringResource(R.string.sp_no_plans_yet))
             Spacer(Modifier.height(8.dp))
-            Button(onClick = onOpenStore, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.sp_open)) }
+            AppButton(onClick = onOpenStore, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.sp_open)) }
         } else {
             Text(stringResource(R.string.sp_choose), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -100,7 +102,7 @@ fun StorePlansScreen(container: AppContainer, onBack: () -> Unit, onOpenStore: (
                     if (plan.priceCredits != null) {
                         Spacer(Modifier.height(8.dp))
                         val renew = d.active && d.current?.id == plan.id
-                        Button(
+                        AppButton(
                             enabled = !busy,
                             onClick = {
                                 busy = true; error = null

@@ -1,5 +1,8 @@
 package com.dalilacom.app.ui.account
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
+import com.dalilacom.app.ui.common.AppTextButton
 import com.dalilacom.app.ui.common.Hint
 
 import androidx.compose.foundation.BorderStroke
@@ -239,7 +242,7 @@ fun AccountSettingsScreen(factory: ViewModelFactory, onBack: () -> Unit, isDark:
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text(AppStrings.get(R.string.back)) }
+            AppTextButton(onClick = onBack) { Text(AppStrings.get(R.string.back)) }
             Text(AppStrings.get(R.string.account_title), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
         }
         if (state.isLoading || profile == null) {
@@ -296,7 +299,7 @@ fun AccountSettingsScreen(factory: ViewModelFactory, onBack: () -> Unit, isDark:
                         OutlinedTextField(newEmail, { newEmail = it }, label = { Text(AppStrings.get(R.string.account_new_email)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), modifier = Modifier.fillMaxWidth(), placeholder = { Hint(stringResource(R.string.ph_email)) })
                         com.dalilacom.app.ui.common.PasswordField(emailPw, { emailPw = it }, label = { Text(AppStrings.get(R.string.account_email_pw)) }, modifier = Modifier.fillMaxWidth())
                         Text(AppStrings.get(R.string.account_email_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Button(onClick = { viewModel.changeEmail(newEmail, emailPw); emailPw = "" }) { Text(AppStrings.get(R.string.account_email_change)) }
+                        AppButton(onClick = { viewModel.changeEmail(newEmail, emailPw); emailPw = "" }) { Text(AppStrings.get(R.string.account_email_change)) }
                     } else {
                         Text(AppStrings.get(R.string.account_email_unavailable), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -307,13 +310,13 @@ fun AccountSettingsScreen(factory: ViewModelFactory, onBack: () -> Unit, isDark:
                     com.dalilacom.app.ui.common.PasswordField(pwOld, { pwOld = it }, label = { Text(AppStrings.get(R.string.account_pw_current)) }, modifier = Modifier.fillMaxWidth())
                     com.dalilacom.app.ui.common.PasswordField(pwNew, { pwNew = it }, label = { Text(AppStrings.get(R.string.account_pw_new)) }, modifier = Modifier.fillMaxWidth())
                     com.dalilacom.app.ui.common.PasswordField(pwAgain, { pwAgain = it }, label = { Text(AppStrings.get(R.string.account_pw_again)) }, modifier = Modifier.fillMaxWidth())
-                    Button(onClick = { viewModel.changePassword(pwOld, pwNew, pwAgain); pwOld = ""; pwNew = ""; pwAgain = "" }) { Text(AppStrings.get(R.string.account_pw_change)) }
+                    AppButton(onClick = { viewModel.changePassword(pwOld, pwNew, pwAgain); pwOld = ""; pwNew = ""; pwAgain = "" }) { Text(AppStrings.get(R.string.account_pw_change)) }
                 }
             }
             item {
                 SectionCard(AppStrings.get(R.string.account_phone)) {
                     OutlinedTextField(phone, { phone = it }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), modifier = Modifier.fillMaxWidth(), placeholder = { Hint(stringResource(R.string.ph_phone)) })
-                    Button(onClick = { viewModel.savePhone(phone) }) { Text(AppStrings.get(R.string.account_save)) }
+                    AppButton(onClick = { viewModel.savePhone(phone) }) { Text(AppStrings.get(R.string.account_save)) }
                 }
             }
             item {
@@ -323,9 +326,9 @@ fun AccountSettingsScreen(factory: ViewModelFactory, onBack: () -> Unit, isDark:
                     PlaceDropdown(AppStrings.get(R.string.account_country), state.countries, countryId) { viewModel.pickProfileCountry(it.isoCode2) }
                     if (state.profileRegions.isNotEmpty()) PlaceDropdown(AppStrings.get(R.string.account_region), state.profileRegions, state.profileRegionId) { viewModel.pickProfileRegion(it.id) }
                     PlaceDropdown(AppStrings.get(R.string.account_city), state.profileCities, profile.cityId) { viewModel.pickProfileCity(it.id) }
-                    OutlinedButton(onClick = { com.dalilacom.app.data.network.CityGateRequest.ask() }, modifier = Modifier.fillMaxWidth()) { Text("🔎  " + AppStrings.get(R.string.city_search)) }
+                    AppOutlinedButton(onClick = { com.dalilacom.app.data.network.CityGateRequest.ask() }, modifier = Modifier.fillMaxWidth()) { Text("🔎  " + AppStrings.get(R.string.city_search)) }
                     OutlinedTextField(vat, { vat = it }, label = { Text(AppStrings.get(R.string.account_vat)) }, singleLine = true, modifier = Modifier.fillMaxWidth(), placeholder = { Hint(stringResource(R.string.ph_vat)) })
-                    Button(onClick = { viewModel.saveLocation(vat) }) { Text(AppStrings.get(R.string.account_save)) }
+                    AppButton(onClick = { viewModel.saveLocation(vat) }) { Text(AppStrings.get(R.string.account_save)) }
                 }
             }
             item {
@@ -343,14 +346,14 @@ fun AccountSettingsScreen(factory: ViewModelFactory, onBack: () -> Unit, isDark:
                             val line = listOfNotNull(address.street, address.buildingNumber, address.area?.title(), address.city?.title(), address.region?.title(), address.country.title()).joinToString(", ")
                             Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                if (!address.isDefault) TextButton(onClick = { viewModel.makeDefault(address.id) }) { Text(AppStrings.get(R.string.account_make_default)) }
-                                TextButton(onClick = { viewModel.deleteAddress(address.id) }) { Text(AppStrings.get(R.string.account_delete), color = MaterialTheme.colorScheme.error) }
+                                if (!address.isDefault) AppTextButton(onClick = { viewModel.makeDefault(address.id) }) { Text(AppStrings.get(R.string.account_make_default)) }
+                                AppTextButton(onClick = { viewModel.deleteAddress(address.id) }) { Text(AppStrings.get(R.string.account_delete), color = MaterialTheme.colorScheme.error) }
                             }
                         }
                     }
                     val form = state.form
                     if (form == null) {
-                        Button(onClick = viewModel::newAddress) { Text(AppStrings.get(R.string.account_add_address)) }
+                        AppButton(onClick = viewModel::newAddress) { Text(AppStrings.get(R.string.account_add_address)) }
                     } else {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf("HOME" to R.string.account_label_home, "WORK" to R.string.account_label_work, "OTHER" to R.string.account_label_other).forEach { (key, label) ->
@@ -371,8 +374,8 @@ fun AccountSettingsScreen(factory: ViewModelFactory, onBack: () -> Unit, isDark:
                             Text(AppStrings.get(R.string.account_make_primary))
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = viewModel::saveAddress) { Text(AppStrings.get(R.string.account_save_address)) }
-                            OutlinedButton(onClick = viewModel::cancelAddress) { Text(AppStrings.get(R.string.account_cancel)) }
+                            AppButton(onClick = viewModel::saveAddress) { Text(AppStrings.get(R.string.account_save_address)) }
+                            AppOutlinedButton(onClick = viewModel::cancelAddress) { Text(AppStrings.get(R.string.account_cancel)) }
                         }
                     }
                 }

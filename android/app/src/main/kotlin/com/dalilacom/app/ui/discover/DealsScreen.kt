@@ -1,5 +1,7 @@
 package com.dalilacom.app.ui.discover
 
+import com.dalilacom.app.ui.common.AppOutlinedButton
+import com.dalilacom.app.ui.common.AppTextButton
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -126,10 +128,10 @@ fun DealsScreen(container: AppContainer, onMap: () -> Unit, onMerchant: (String)
         item {
             OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true, leadingIcon = { Icon(Icons.Filled.Search, null) }, label = { Text(AppStrings.get(R.string.deals_search)) })
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { filtersOpen = !filtersOpen }) { Text("☷  ${AppStrings.get(R.string.deals_filters)}${if (filtersOpen) "  ▲" else "  ▼"}") }
+                AppTextButton(onClick = { filtersOpen = !filtersOpen }) { Text("☷  ${AppStrings.get(R.string.deals_filters)}${if (filtersOpen) "  ▲" else "  ▼"}") }
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = { if (LocationHelper.hasPermission(context)) scope.launch { location = LocationHelper.current(context) } else locationLauncher.launch(LocationHelper.PERMISSIONS) }) { Icon(Icons.Filled.LocationOn, null); Text(AppStrings.get(R.string.deals_nearest)) }
-                TextButton(onClick = onMap) { Icon(Icons.Filled.Map, null); Text(AppStrings.get(R.string.deals_map)) }
+                AppTextButton(onClick = { if (LocationHelper.hasPermission(context)) scope.launch { location = LocationHelper.current(context) } else locationLauncher.launch(LocationHelper.PERMISSIONS) }) { Icon(Icons.Filled.LocationOn, null); Text(AppStrings.get(R.string.deals_nearest)) }
+                AppTextButton(onClick = onMap) { Icon(Icons.Filled.Map, null); Text(AppStrings.get(R.string.deals_map)) }
             }
         }
         if (filtersOpen) item {
@@ -137,16 +139,16 @@ fun DealsScreen(container: AppContainer, onMap: () -> Unit, onMerchant: (String)
                 OutlinedTextField(shopQuery, { shopQuery = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(AppStrings.get(R.string.deals_shop_name)) })
                 OutlinedTextField(productQuery, { productQuery = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(AppStrings.get(R.string.deals_product_name)) })
                 OutlinedTextField(areaQuery, { areaQuery = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(AppStrings.get(R.string.deals_area)) })
-                Box { OutlinedButton(onClick = { showProfessionMenu = true }, modifier = Modifier.fillMaxWidth()) { Text(categories.firstOrNull { it.id == profession }?.name ?: AppStrings.get(R.string.deals_all_professions)) }
+                Box { AppOutlinedButton(onClick = { showProfessionMenu = true }, modifier = Modifier.fillMaxWidth()) { Text(categories.firstOrNull { it.id == profession }?.name ?: AppStrings.get(R.string.deals_all_professions)) }
                     DropdownMenu(showProfessionMenu, { showProfessionMenu = false }) { DropdownMenuItem(text = { Text(AppStrings.get(R.string.deals_all_professions)) }, onClick = { profession = ""; showProfessionMenu = false }); categories.forEach { c -> DropdownMenuItem(text = { Text(c.name) }, onClick = { profession = c.id; showProfessionMenu = false }) } }
                 }
-                Box { OutlinedButton(onClick = { showCategoryMenu = true }, modifier = Modifier.fillMaxWidth()) { Text(productCategories.firstOrNull { it.id == category }?.name ?: AppStrings.get(R.string.deals_all_categories)) }
+                Box { AppOutlinedButton(onClick = { showCategoryMenu = true }, modifier = Modifier.fillMaxWidth()) { Text(productCategories.firstOrNull { it.id == category }?.name ?: AppStrings.get(R.string.deals_all_categories)) }
                     DropdownMenu(showCategoryMenu, { showCategoryMenu = false }) { DropdownMenuItem(text = { Text(AppStrings.get(R.string.deals_all_categories)) }, onClick = { category = ""; showCategoryMenu = false }); productCategories.forEach { c -> DropdownMenuItem(text = { Text(c.name) }, onClick = { category = c.id; showCategoryMenu = false }) } }
                 }
-                Box { OutlinedButton(onClick = { showSortMenu = true }, modifier = Modifier.fillMaxWidth()) { Text(AppStrings.get(if (sort == "near") R.string.deals_nearest else R.string.deals_biggest)) }
+                Box { AppOutlinedButton(onClick = { showSortMenu = true }, modifier = Modifier.fillMaxWidth()) { Text(AppStrings.get(if (sort == "near") R.string.deals_nearest else R.string.deals_biggest)) }
                     DropdownMenu(showSortMenu, { showSortMenu = false }) { DropdownMenuItem(text = { Text(AppStrings.get(R.string.deals_nearest)) }, onClick = { sort = "near"; showSortMenu = false }); DropdownMenuItem(text = { Text(AppStrings.get(R.string.deals_biggest)) }, onClick = { sort = "discount"; showSortMenu = false }) }
                 }
-                TextButton(onClick = { query = ""; shopQuery = ""; productQuery = ""; areaQuery = ""; profession = ""; category = ""; sort = "near" }) { Text(AppStrings.get(R.string.deals_clear)) }
+                AppTextButton(onClick = { query = ""; shopQuery = ""; productQuery = ""; areaQuery = ""; profession = ""; category = ""; sort = "near" }) { Text(AppStrings.get(R.string.deals_clear)) }
             }
         }
         item { Text(if (loading) AppStrings.get(R.string.deals_loading) else AppStrings.get(R.string.deals_count, rows.size), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }

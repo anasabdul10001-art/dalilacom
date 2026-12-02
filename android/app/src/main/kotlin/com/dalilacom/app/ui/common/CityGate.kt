@@ -146,11 +146,11 @@ fun CityGate(container: AppContainer, signedInKey: Boolean) {
                     val placeText = "⁨" + guess.name + " - " + (country?.let { name(it) } ?: "") + "⁩"
                     Text(stringResource(R.string.city_detected, placeText), style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(12.dp))
-                    Button(onClick = { pick(guess) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.city_yes)) }
-                    OutlinedButton(onClick = { detected = null }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.city_change)) }
+                    AppButton(onClick = { pick(guess) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.city_yes)) }
+                    AppOutlinedButton(onClick = { detected = null }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.city_change)) }
                 } else {
                     Text(stringResource(R.string.city_country), style = MaterialTheme.typography.labelMedium)
-                    OutlinedButton(onClick = { menu = true }, modifier = Modifier.fillMaxWidth()) { Text(country?.let { name(it) } ?: "") }
+                    AppOutlinedButton(onClick = { menu = true }, modifier = Modifier.fillMaxWidth()) { Text(country?.let { name(it) } ?: "") }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         countries.forEach { c -> DropdownMenuItem(text = { Text(name(c)) }, onClick = { country = c; query = ""; menu = false }) }
                     }
@@ -165,7 +165,7 @@ fun CityGate(container: AppContainer, signedInKey: Boolean) {
                     Column(Modifier.heightIn(max = 220.dp).verticalScroll(rememberScrollState())) {
                         if (searching) Text(stringResource(R.string.city_searching), style = MaterialTheme.typography.bodySmall)
                         else if (results.isNotEmpty()) results.forEach { r ->
-                            TextButton(onClick = { pick(r) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                            AppTextButton(onClick = { pick(r) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
                                 Text("📍 " + r.name + (r.detail?.let { " ($it)" } ?: ""), modifier = Modifier.fillMaxWidth())
                             }
                         } else if (searched) Text(stringResource(R.string.city_none), style = MaterialTheme.typography.bodySmall)
@@ -175,6 +175,6 @@ fun CityGate(container: AppContainer, signedInKey: Boolean) {
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.city_later)) } },
+        dismissButton = { AppTextButton(onClick = { open = false }) { Text(stringResource(R.string.city_later)) } },
     )
 }

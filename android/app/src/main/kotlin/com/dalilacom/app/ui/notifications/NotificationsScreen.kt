@@ -1,5 +1,7 @@
 package com.dalilacom.app.ui.notifications
 
+import com.dalilacom.app.ui.common.AppOutlinedButton
+import com.dalilacom.app.ui.common.AppTextButton
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -110,9 +112,9 @@ fun NotificationsScreen(factory: ViewModelFactory, onBack: () -> Unit, onOpen: (
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text(stringResource(R.string.back)) }
+            AppTextButton(onClick = onBack) { Text(stringResource(R.string.back)) }
             Text(stringResource(R.string.notifications_title), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
-            if (state.unread > 0) TextButton(onClick = viewModel::markAllRead) { Text(stringResource(R.string.notifications_mark_all)) }
+            if (state.unread > 0) AppTextButton(onClick = viewModel::markAllRead) { Text(stringResource(R.string.notifications_mark_all)) }
         }
         when {
             state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
@@ -163,7 +165,7 @@ private fun PreferencesSection(preferences: Map<String, String>, onCycle: (Strin
         WIRED_TYPES.forEach { type ->
             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(stringResource(typeLabel(type)), modifier = Modifier.weight(1f))
-                OutlinedButton(onClick = { onCycle(type) }, shape = RoundedCornerShape(12.dp)) { Text(stringResource(modeLabel(preferences[type] ?: "FULL"))) }
+                AppOutlinedButton(onClick = { onCycle(type) }, shape = RoundedCornerShape(12.dp)) { Text(stringResource(modeLabel(preferences[type] ?: "FULL"))) }
             }
         }
     }

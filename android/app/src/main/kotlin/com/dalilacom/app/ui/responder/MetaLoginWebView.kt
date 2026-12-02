@@ -1,5 +1,6 @@
 package com.dalilacom.app.ui.responder
 
+import com.dalilacom.app.ui.common.AppTextButton
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -87,7 +88,7 @@ fun MetaLoginWebView(url: String, onClose: () -> Unit) {
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnBackPress = false)) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(Modifier.fillMaxSize()) {
-                TextButton(onClick = onClose, modifier = Modifier.padding(horizontal = 8.dp)) { Text("✕") }
+                AppTextButton(onClick = onClose, modifier = Modifier.padding(horizontal = 8.dp)) { Text("✕") }
                 AndroidView(factory = { webView }, modifier = Modifier.fillMaxWidth().weight(1f))
             }
         }

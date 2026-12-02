@@ -5,4 +5,6 @@
     <string name="hr_job_inPending">Einstempeln auf dem Telefon gespeichert, wartet auf das Senden.</string>
     <string name="offline_refused">%d Änderungen wurden vom Server abgelehnt, als sie nach der Rückkehr der Verbindung gesendet wurden, und nicht gespeichert:</string>
     <string name="offline_dismiss">Ausblenden</string>
+    <string name="hr_invite_copy">Code kopieren</string>
+    <string name="hr_invite_copied">Der Code wurde kopiert.</string>
 </resources>

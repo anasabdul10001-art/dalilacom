@@ -1,5 +1,8 @@
 package com.dalilacom.app.ui.profile
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
+import com.dalilacom.app.ui.common.AppTextButton
 import com.dalilacom.app.ui.common.Hint
 
 import android.content.Intent
@@ -66,7 +69,7 @@ fun MarketingScreen(container: AppContainer, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text("📣 " + stringResource(R.string.ref_title), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
-            TextButton(onClick = onBack) { Text(stringResource(R.string.disc_back)) }
+            AppTextButton(onClick = onBack) { Text(stringResource(R.string.disc_back)) }
         }
         val d = me
         if (loading) { CircularProgressIndicator(); return@Column }
@@ -87,7 +90,7 @@ fun MarketingScreen(container: AppContainer, onBack: () -> Unit) {
                         OutlinedTextField(value = note, onValueChange = { note = it }, label = { Text(stringResource(R.string.ref_note)) }, modifier = Modifier.fillMaxWidth(), placeholder = { Hint(stringResource(R.string.ph_note)) })
                         listOf("ELECTRONIC" to ("💻 " to R.string.ref_electronic), "FIELD" to ("🚶 " to R.string.ref_field)).forEach { (channel, label) ->
                             val sub = if (channel == "FIELD") R.string.ref_field_sub else R.string.ref_electronic_sub
-                            Button(onClick = {
+                            AppButton(onClick = {
                                 scope.launch {
                                     container.merchantRepository.requestMarketer(channel, phone, note)
                                         .onSuccess { message = sentText }
@@ -109,8 +112,8 @@ fun MarketingScreen(container: AppContainer, onBack: () -> Unit) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.ref_enter), fontWeight = FontWeight.Bold)
                         OutlinedTextField(value = code, onValueChange = { code = it.uppercase() }, singleLine = true, modifier = Modifier.fillMaxWidth(), placeholder = { Hint(stringResource(R.string.ph_ref_code)) })
-                        Button(onClick = {
-                            if (code.isBlank()) return@Button
+                        AppButton(onClick = {
+                            if (code.isBlank()) return@AppButton
                             scope.launch {
                                 val r = container.merchantRepository.useReferral(code)
                                 message = if (r?.ok == true) okText else if (r?.reason == "ALREADY") alreadyText else badText
@@ -130,12 +133,12 @@ fun MarketingScreen(container: AppContainer, onBack: () -> Unit) {
                 Text(stringResource(R.string.ref_link), fontWeight = FontWeight.Bold)
                 Text(d.link, style = MaterialTheme.typography.bodySmall)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { clipboard.setText(AnnotatedString(d.link)); message = copiedText }) { Text(stringResource(R.string.ref_copy)) }
-                    OutlinedButton(onClick = {
+                    AppButton(onClick = { clipboard.setText(AnnotatedString(d.link)); message = copiedText }) { Text(stringResource(R.string.ref_copy)) }
+                    AppOutlinedButton(onClick = {
                         context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, d.link) }, null))
                     }) { Text(stringResource(R.string.ref_share)) }
                 }
-                OutlinedButton(onClick = { clipboard.setText(AnnotatedString(d.code)); message = copiedText }) { Text(stringResource(R.string.ref_code) + ": " + d.code) }
+                AppOutlinedButton(onClick = { clipboard.setText(AnnotatedString(d.code)); message = copiedText }) { Text(stringResource(R.string.ref_code) + ": " + d.code) }
             }
         }
         Card(Modifier.fillMaxWidth()) {

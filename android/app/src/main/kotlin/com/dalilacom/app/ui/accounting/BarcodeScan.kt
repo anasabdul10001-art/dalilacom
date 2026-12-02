@@ -1,5 +1,6 @@
 package com.dalilacom.app.ui.accounting
 
+import com.dalilacom.app.ui.common.AppButton
 import android.Manifest
 import android.content.pm.PackageManager
 import android.media.AudioManager
@@ -84,7 +85,7 @@ fun ContinuousScanDialog(onCode: suspend (String) -> ScanReply, onDismiss: () ->
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        confirmButton = { Button(onClick = onDismiss) { Text(stringResource(R.string.barcode_done)) } },
+        confirmButton = { AppButton(onClick = onDismiss) { Text(stringResource(R.string.barcode_done)) } },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(if (granted) R.string.barcode_camera_hint else R.string.barcode_camera_denied), style = MaterialTheme.typography.bodyMedium)
@@ -153,7 +154,7 @@ fun BarcodeEntryRow(note: ScanReply?, onCamera: () -> Unit, onTyped: (String) ->
         if (code.isNotEmpty()) onTyped(code)
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Button(onClick = onCamera, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.barcode_scan_camera)) }
+        AppButton(onClick = onCamera, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.barcode_scan_camera)) }
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 typed, { typed = it },

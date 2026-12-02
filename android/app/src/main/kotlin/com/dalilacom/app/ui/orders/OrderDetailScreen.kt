@@ -1,5 +1,8 @@
 package com.dalilacom.app.ui.orders
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
+import com.dalilacom.app.ui.common.AppTextButton
 import com.dalilacom.app.R
 import com.dalilacom.app.ui.i18n.AppStrings
 import androidx.compose.foundation.layout.Arrangement
@@ -56,7 +59,7 @@ fun OrderDetailScreen(container: AppContainer, orderId: String, onBack: () -> Un
 
     state.reviewTarget?.let { target -> com.dalilacom.app.ui.common.ReviewDialog(target, state.reviewBusy, state.reviewError, viewModel::sendReview, viewModel::closeReview) }
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        TextButton(onClick = onBack) { Text(AppStrings.get(R.string.s_69c86923)) }
+        AppTextButton(onClick = onBack) { Text(AppStrings.get(R.string.s_69c86923)) }
 
         when {
             state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -104,11 +107,11 @@ fun OrderDetailScreen(container: AppContainer, orderId: String, onBack: () -> Un
                     if (payment.status == "PENDING" && order.customer == null) {
                         if (payment.reference.isNullOrBlank()) {
                             OutlinedTextField(value = transferReference, onValueChange = { transferReference = it }, label = { Text(AppStrings.get(R.string.s_6a069c95)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                            Button(onClick = { viewModel.submitTransfer(transferReference.trim()) }, enabled = transferReference.trim().length >= 3, modifier = Modifier.fillMaxWidth()) { Text(AppStrings.get(R.string.s_9c976ca3)) }
+                            AppButton(onClick = { viewModel.submitTransfer(transferReference.trim()) }, enabled = transferReference.trim().length >= 3, modifier = Modifier.fillMaxWidth()) { Text(AppStrings.get(R.string.s_9c976ca3)) }
                         } else Text(AppStrings.get(R.string.s_f5c962b6), style = MaterialTheme.typography.bodySmall)
                     }
                     if (payment.status == "PENDING" && order.customer != null && !payment.reference.isNullOrBlank()) {
-                        Button(onClick = { viewModel.confirmTransfer() }, modifier = Modifier.fillMaxWidth()) { Text(AppStrings.get(R.string.s_6b666b63)) }
+                        AppButton(onClick = { viewModel.confirmTransfer() }, modifier = Modifier.fillMaxWidth()) { Text(AppStrings.get(R.string.s_6b666b63)) }
                     }
                 }
                 if (order.customer != null) com.dalilacom.app.ui.common.ConfirmCashButton(order) { viewModel.confirmCash() }
@@ -122,11 +125,11 @@ fun OrderDetailScreen(container: AppContainer, orderId: String, onBack: () -> Un
                 if (order.status == "DELIVERED" && rated != null && order.merchant != null) {
                     Spacer(Modifier.height(16.dp))
                     Text(stringResource(R.string.rv_rate_title), style = MaterialTheme.typography.titleMedium)
-                    OutlinedButton(onClick = { viewModel.openReview("shop", order.merchant.id, order.merchant.businessName) }, modifier = Modifier.fillMaxWidth()) {
+                    AppOutlinedButton(onClick = { viewModel.openReview("shop", order.merchant.id, order.merchant.businessName) }, modifier = Modifier.fillMaxWidth()) {
                         Text("🏪  " + stringResource(R.string.rv_rate_shop) + if (rated.shop) " ✓" else "")
                     }
                     order.items.forEach { item ->
-                        OutlinedButton(onClick = { viewModel.openReview("product", item.productId, item.productName) }, modifier = Modifier.fillMaxWidth()) {
+                        AppOutlinedButton(onClick = { viewModel.openReview("product", item.productId, item.productName) }, modifier = Modifier.fillMaxWidth()) {
                             Text("📦  ${item.productName}" + if (item.productId in rated.products) " ✓" else "", maxLines = 1)
                         }
                     }
@@ -137,13 +140,13 @@ fun OrderDetailScreen(container: AppContainer, orderId: String, onBack: () -> Un
                     Text(stringResource(R.string.rv_customer_title) + ": " + customer.fullName, style = MaterialTheme.typography.titleMedium)
                     val cr = order.customerRating
                     Text(if (cr != null && cr.ratingCount > 0) "${com.dalilacom.app.ui.common.starsText(cr.rating)}  ${"%.1f".format(java.util.Locale.US, cr.rating)} (${cr.ratingCount})" else stringResource(R.string.rv_customer_none), style = MaterialTheme.typography.bodySmall)
-                    OutlinedButton(onClick = { viewModel.openReview("customer", customer.id, customer.fullName) }, modifier = Modifier.fillMaxWidth()) {
+                    AppOutlinedButton(onClick = { viewModel.openReview("customer", customer.id, customer.fullName) }, modifier = Modifier.fillMaxWidth()) {
                         Text("⭐  " + stringResource(if (order.ratedCustomer) R.string.rv_edit else R.string.rv_rate_customer))
                     }
                 }
 
                 Spacer(Modifier.height(12.dp))
-                OutlinedButton(
+                AppOutlinedButton(
                     onClick = { scope.launch { DocumentPrinter.export(context, container.tokenStore, "/invoices/order/${order.id}", AppStrings.get(R.string.fmt_invoice_job, order.orderNumber)) } },
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text(AppStrings.get(R.string.s_c2cbfa91)) }
@@ -151,7 +154,7 @@ fun OrderDetailScreen(container: AppContainer, orderId: String, onBack: () -> Un
                 val canCancel = ORDER_STATUS_TRANSITIONS[order.status]?.contains("CANCELLED") == true
                 if (canCancel) {
                     Spacer(Modifier.height(20.dp))
-                    Button(onClick = viewModel::cancel, enabled = !state.isCancelling, modifier = Modifier.fillMaxWidth()) {
+                    AppButton(onClick = viewModel::cancel, enabled = !state.isCancelling, modifier = Modifier.fillMaxWidth()) {
                         Text(AppStrings.get(R.string.s_b4bbf18b))
                     }
                 }
@@ -188,10 +191,10 @@ private fun ReceiptCard(order: com.dalilacom.app.data.network.OrderDto, onAnswer
         Text(stringResource(R.string.rcpt_pending, due), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (rejecting) {
             OutlinedTextField(note, { note = it }, label = { Text(stringResource(R.string.rcpt_reason_prompt)) }, modifier = Modifier.fillMaxWidth())
-            Button(onClick = { onAnswer("REJECT", note.trim()) }, enabled = note.trim().length >= 3, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.rcpt_reject)) }
+            AppButton(onClick = { onAnswer("REJECT", note.trim()) }, enabled = note.trim().length >= 3, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.rcpt_reject)) }
         } else {
-            Button(onClick = { onAnswer("ACCEPT", null) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.rcpt_accept)) }
-            OutlinedButton(onClick = { rejecting = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.rcpt_reject)) }
+            AppButton(onClick = { onAnswer("ACCEPT", null) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.rcpt_accept)) }
+            AppOutlinedButton(onClick = { rejecting = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.rcpt_reject)) }
         }
     } else {
         Text(stringResource(if (status == "ACCEPTED") (if (order.receiptAuto) R.string.rcpt_accepted_auto else R.string.rcpt_accepted) else R.string.rcpt_rejected))

@@ -1,5 +1,8 @@
 package com.dalilacom.app.ui.cart
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
+import com.dalilacom.app.ui.common.AppTextButton
 import com.dalilacom.app.R
 import com.dalilacom.app.ui.i18n.AppStrings
 import androidx.compose.foundation.clickable
@@ -128,7 +131,7 @@ fun CartScreen(factory: ViewModelFactory, onCheckoutSuccess: () -> Unit) {
                 }
                 Text(AppStrings.get(R.string.s_66c40d1d), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(12.dp))
-                Button(onClick = viewModel::checkout, modifier = Modifier.fillMaxWidth()) {
+                AppButton(onClick = viewModel::checkout, modifier = Modifier.fillMaxWidth()) {
                     Text(AppStrings.get(R.string.s_9a40a38b))
                 }
             }
@@ -156,7 +159,7 @@ private fun CartItemRow(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(item.product.name, style = MaterialTheme.typography.titleMedium)
-                TextButton(onClick = onRemove) { Text(AppStrings.get(R.string.s_2d2bbdc2)) }
+                AppTextButton(onClick = onRemove) { Text(AppStrings.get(R.string.s_2d2bbdc2)) }
             }
             Text(item.product.merchant.businessName, style = MaterialTheme.typography.bodySmall)
 
@@ -180,9 +183,9 @@ private fun CartItemRow(
 
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                OutlinedButton(onClick = onDecrement) { Text("-") }
+                AppOutlinedButton(onClick = onDecrement) { Text("-") }
                 Text("${item.quantity}", modifier = Modifier.padding(horizontal = 12.dp))
-                OutlinedButton(onClick = onIncrement) { Text("+") }
+                AppOutlinedButton(onClick = onIncrement) { Text("+") }
                 Spacer(Modifier.weight(1f))
                 Text(formatCents(item.lineTotalCents), style = MaterialTheme.typography.titleSmall)
             }

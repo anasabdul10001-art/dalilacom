@@ -1693,6 +1693,7 @@ DICT.de = {
   "hr.invite": "In sein Konto einladen",
   "hr.invite.emailed": "Die Einladung wurde per E-Mail gesendet.",
   "hr.invite.code": "Kopieren Sie diesen Code und senden Sie ihn dem Mitarbeiter. Er wird nur einmal angezeigt:",
+  "hr.invite.copied": "Der Code wurde kopiert.",
   "hr.leave.pending": "Urlaubsanträge, die auf Sie warten",
   "hr.leave.none": "Keine Urlaubsanträge",
   "hr.leave.types": "Urlaubsarten",

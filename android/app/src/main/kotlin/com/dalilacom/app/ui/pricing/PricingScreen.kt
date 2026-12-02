@@ -1,5 +1,6 @@
 package com.dalilacom.app.ui.pricing
 
+import com.dalilacom.app.ui.common.AppTextButton
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -97,7 +98,7 @@ fun PricingScreen(factory: ViewModelFactory, isSignedIn: suspend () -> Boolean, 
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text(stringResource(R.string.back)) }
+            AppTextButton(onClick = onBack) { Text(stringResource(R.string.back)) }
             Text(stringResource(R.string.pricing_renew_title), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
         }
         val catalog = state.catalog

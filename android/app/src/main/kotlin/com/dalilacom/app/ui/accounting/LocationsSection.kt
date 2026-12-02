@@ -1,5 +1,7 @@
 package com.dalilacom.app.ui.accounting
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -66,8 +68,8 @@ fun LocationsSection(
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { deleteLocId = null },
             title = { Text(stringResource(R.string.accounting_loc_deleteAsk)) },
-            confirmButton = { androidx.compose.material3.TextButton(onClick = { deleteLocId = null; run { container.accountingRepository.deleteLocation(id) } }) { Text(stringResource(R.string.accounting_loc_delete), color = MaterialTheme.colorScheme.error) } },
-            dismissButton = { androidx.compose.material3.TextButton(onClick = { deleteLocId = null }) { Text(stringResource(R.string.account_cancel)) } },
+            confirmButton = { com.dalilacom.app.ui.common.AppTextButton(onClick = { deleteLocId = null; run { container.accountingRepository.deleteLocation(id) } }) { Text(stringResource(R.string.accounting_loc_delete), color = MaterialTheme.colorScheme.error) } },
+            dismissButton = { com.dalilacom.app.ui.common.AppTextButton(onClick = { deleteLocId = null }) { Text(stringResource(R.string.account_cancel)) } },
         )
     }
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -92,14 +94,14 @@ fun LocationsSection(
             Text(stringResource(R.string.accounting_store_title), style = MaterialTheme.typography.titleSmall)
             Text(stringResource(R.string.accounting_store_hint), fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             androidx.compose.foundation.layout.Box {
-                OutlinedButton(onClick = { spOpen = true }, modifier = Modifier.fillMaxWidth()) { Text(sp?.name ?: stringResource(R.string.accounting_loc_pick)) }
+                AppOutlinedButton(onClick = { spOpen = true }, modifier = Modifier.fillMaxWidth()) { Text(sp?.name ?: stringResource(R.string.accounting_loc_pick)) }
                 DropdownMenu(expanded = spOpen, onDismissRequest = { spOpen = false }) {
                     own.forEach { p -> DropdownMenuItem(text = { Text(p.name + if (p.storeProductId != null) " · " + stringResource(R.string.accounting_store_in) + ": " + p.storeUnits else "") }, onClick = { sp = p; spOpen = false }) }
                 }
             }
             if (sp?.storeProductId == null) {
                 androidx.compose.foundation.layout.Box {
-                    OutlinedButton(onClick = { ssOpen = true }, modifier = Modifier.fillMaxWidth()) { Text(ss?.name ?: stringResource(R.string.accounting_store_pick)) }
+                    AppOutlinedButton(onClick = { ssOpen = true }, modifier = Modifier.fillMaxWidth()) { Text(ss?.name ?: stringResource(R.string.accounting_store_pick)) }
                     DropdownMenu(expanded = ssOpen, onDismissRequest = { ssOpen = false }) {
                         free.forEach { p -> DropdownMenuItem(text = { Text(p.name) }, onClick = { ss = p; ssOpen = false }) }
                     }
@@ -107,12 +109,12 @@ fun LocationsSection(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(sq, { sq = it }, label = { Text(stringResource(R.string.accounting_store_qty)) }, singleLine = true, modifier = Modifier.weight(1f))
-                Button(onClick = {
+                AppButton(onClick = {
                     val p = sp; val q = sq.toIntOrNull() ?: -1
                     val target = p?.storeProductId ?: ss?.id?.removePrefix("store:")
                     if (p != null && target != null && q >= 0) run { container.accountingRepository.setStoreShare(p.id, target, q) }
                 }) { Text(stringResource(R.string.accounting_store_save)) }
-                if (sp?.storeProductId != null) OutlinedButton(onClick = { val p = sp; if (p != null) run { container.accountingRepository.unlinkStore(p.id).also { if (it.isSuccess) sp = null } } }) { Text(stringResource(R.string.accounting_store_unlink)) }
+                if (sp?.storeProductId != null) AppOutlinedButton(onClick = { val p = sp; if (p != null) run { container.accountingRepository.unlinkStore(p.id).also { if (it.isSuccess) sp = null } } }) { Text(stringResource(R.string.accounting_store_unlink)) }
             }
         }
         Text(stringResource(R.string.accounting_loc_title), style = MaterialTheme.typography.titleSmall)
@@ -145,20 +147,20 @@ fun LocationsSection(
                 if (canMove && l.isActive) {
                     BarcodeEntryRow(scanNote, onCamera = { scanning = true }) { code -> scope.launch { scanNote = chooseByBarcode(code) } }
                     androidx.compose.foundation.layout.Box {
-                        OutlinedButton(onClick = { pickOpen = true }, modifier = Modifier.fillMaxWidth()) { Text(pick?.name ?: stringResource(R.string.accounting_loc_pick)) }
+                        AppOutlinedButton(onClick = { pickOpen = true }, modifier = Modifier.fillMaxWidth()) { Text(pick?.name ?: stringResource(R.string.accounting_loc_pick)) }
                         DropdownMenu(expanded = pickOpen, onDismissRequest = { pickOpen = false }) {
                             products.filter { !it.id.startsWith("store:") }.forEach { p -> DropdownMenuItem(text = { Text(p.name + " · " + p.quantity) }, onClick = { pick = p; pickOpen = false }) }
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         OutlinedTextField(qty, { qty = it }, label = { Text(stringResource(R.string.accounting_loc_qty)) }, singleLine = true, modifier = Modifier.weight(1f))
-                        Button(onClick = { val p = pick; val q = qty.toIntOrNull() ?: 0; if (p != null && q > 0) run { container.accountingRepository.giveStock(l.id, p.id, q) } }) { Text(stringResource(R.string.accounting_loc_give)) }
-                        OutlinedButton(onClick = { val p = pick; val q = qty.toIntOrNull() ?: 0; if (p != null && q > 0) run { container.accountingRepository.returnStock(l.id, p.id, q) } }) { Text(stringResource(R.string.accounting_loc_return)) }
+                        AppButton(onClick = { val p = pick; val q = qty.toIntOrNull() ?: 0; if (p != null && q > 0) run { container.accountingRepository.giveStock(l.id, p.id, q) } }) { Text(stringResource(R.string.accounting_loc_give)) }
+                        AppOutlinedButton(onClick = { val p = pick; val q = qty.toIntOrNull() ?: 0; if (p != null && q > 0) run { container.accountingRepository.returnStock(l.id, p.id, q) } }) { Text(stringResource(R.string.accounting_loc_return)) }
                     }
                 }
                 if (isOwner) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { run { container.accountingRepository.setLocationActive(l.id, !l.isActive) } }) { Text(stringResource(if (l.isActive) R.string.accounting_loc_switch_off else R.string.accounting_loc_switch_on)) }
-                    OutlinedButton(onClick = { deleteLocId = l.id }) { Text(stringResource(R.string.accounting_loc_delete), color = MaterialTheme.colorScheme.error) }
+                    AppOutlinedButton(onClick = { run { container.accountingRepository.setLocationActive(l.id, !l.isActive) } }) { Text(stringResource(if (l.isActive) R.string.accounting_loc_switch_off else R.string.accounting_loc_switch_on)) }
+                    AppOutlinedButton(onClick = { deleteLocId = l.id }) { Text(stringResource(R.string.accounting_loc_delete), color = MaterialTheme.colorScheme.error) }
                 }
             }
         }
@@ -167,10 +169,10 @@ fun LocationsSection(
             OutlinedTextField(newName, { newName = it }, label = { Text(stringResource(R.string.accounting_loc_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("BRANCH" to R.string.accounting_loc_kind_BRANCH, "DISTRIBUTOR" to R.string.accounting_loc_kind_DISTRIBUTOR).forEach { (code, label) ->
-                    if (newKind == code) Button(onClick = { newKind = code }) { Text(stringResource(label)) } else OutlinedButton(onClick = { newKind = code }) { Text(stringResource(label)) }
+                    if (newKind == code) AppButton(onClick = { newKind = code }) { Text(stringResource(label)) } else AppOutlinedButton(onClick = { newKind = code }) { Text(stringResource(label)) }
                 }
             }
-            Button(onClick = { if (newName.isNotBlank()) run { container.accountingRepository.createLocation(newName.trim(), newKind).also { if (it.isSuccess) newName = "" } } }) { Text(stringResource(R.string.accounting_loc_add_btn)) }
+            AppButton(onClick = { if (newName.isNotBlank()) run { container.accountingRepository.createLocation(newName.trim(), newKind).also { if (it.isSuccess) newName = "" } } }) { Text(stringResource(R.string.accounting_loc_add_btn)) }
         }
         if (canReport) SellerReportCard(container)
     }

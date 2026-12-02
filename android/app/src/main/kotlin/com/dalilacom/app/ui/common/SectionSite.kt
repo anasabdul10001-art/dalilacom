@@ -147,7 +147,7 @@ fun SectionSite(
     var tab by rememberSaveable(kind.key) { mutableStateOf(if (startOnApp && hasApp) 1 else 0) }
     if (!hasApp && tab != 0) tab = 0
     Column(Modifier.fillMaxSize()) {
-        if (onBack != null) TextButton(onClick = onBack) { Text("‹ " + stringResource(R.string.sec_back)) }
+        if (onBack != null) AppTextButton(onClick = onBack) { Text("‹ " + stringResource(R.string.sec_back)) }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(Modifier.size(40.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) { Text(kind.icon, fontSize = 21.sp) }
             Text(stringResource(kind.kicker), fontWeight = FontWeight.ExtraBold, fontSize = 19.sp)
@@ -251,7 +251,7 @@ private fun SiteHome(kind: SiteKind, signedIn: Boolean, onLogin: () -> Unit, onR
         ) {
             Text(stringResource(R.string.site_ctaTitle), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
             Text(stringResource(R.string.site_ctaSub), color = Color.White.copy(alpha = 0.92f), textAlign = TextAlign.Center)
-            Button(onClick = primary, shape = RoundedCornerShape(999.dp), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Ink)) { Text(primaryLabel, fontWeight = FontWeight.Bold) }
+            AppButton(onClick = primary, shape = RoundedCornerShape(999.dp), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Ink)) { Text(primaryLabel, fontWeight = FontWeight.Bold) }
         }
         Spacer(Modifier.height(10.dp))
     }
@@ -278,8 +278,8 @@ private fun SiteSlider(kind: SiteKind, primaryLabel: String, onPrimary: () -> Un
                 Text(stringResource(kind.slideT[i]), fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, lineHeight = 30.sp, textAlign = TextAlign.Center, color = Ink)
                 Text(stringResource(kind.slideD[i]), color = Muted, textAlign = TextAlign.Center, lineHeight = 22.sp)
                 Spacer(Modifier.height(2.dp))
-                Button(onClick = onPrimary, shape = RoundedCornerShape(999.dp), modifier = Modifier.fillMaxWidth()) { Text(primaryLabel, fontWeight = FontWeight.Bold) }
-                if (secondaryLabel != null) OutlinedButton(onClick = onSecondary, shape = RoundedCornerShape(999.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary), modifier = Modifier.fillMaxWidth()) { Text(secondaryLabel, color = MaterialTheme.colorScheme.secondary) }
+                AppButton(onClick = onPrimary, shape = RoundedCornerShape(999.dp), modifier = Modifier.fillMaxWidth()) { Text(primaryLabel, fontWeight = FontWeight.Bold) }
+                if (secondaryLabel != null) AppOutlinedButton(onClick = onSecondary, shape = RoundedCornerShape(999.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary), modifier = Modifier.fillMaxWidth()) { Text(secondaryLabel, color = MaterialTheme.colorScheme.secondary) }
             }
         }
         Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

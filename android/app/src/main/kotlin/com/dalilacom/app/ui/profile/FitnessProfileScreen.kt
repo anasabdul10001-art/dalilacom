@@ -1,5 +1,8 @@
 package com.dalilacom.app.ui.profile
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
+import com.dalilacom.app.ui.common.AppTextButton
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -76,7 +79,7 @@ fun FitnessProfileScreen(container: AppContainer, onBack: () -> Unit) {
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        TextButton(onClick = onBack) { Text(stringResource(R.string.care_back)) }
+        AppTextButton(onClick = onBack) { Text(stringResource(R.string.care_back)) }
         Text(stringResource(R.string.fitness_profile), style = MaterialTheme.typography.headlineSmall)
         Text(stringResource(R.string.fitness_profile_subtitle), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (loading) CircularProgressIndicator()
@@ -90,11 +93,11 @@ fun FitnessProfileScreen(container: AppContainer, onBack: () -> Unit) {
             OutlinedTextField(certifications, { certifications = it }, label = { Text(stringResource(R.string.fitness_certifications)) }, supportingText = { Text(stringResource(R.string.fitness_certification_note)) }, modifier = Modifier.fillMaxWidth(), minLines = 3)
             Text(stringResource(R.string.fit_auto_77aa4468), style = MaterialTheme.typography.titleSmall)
             Text(stringResource(R.string.fit_auto_712ba737), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedButton(onClick = picker.openGallery, enabled = certificatePhotoIds.size < 12, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.fit_auto_1b963ebd)) }
+            AppOutlinedButton(onClick = picker.openGallery, enabled = certificatePhotoIds.size < 12, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.fit_auto_1b963ebd)) }
             certificatePhotoIds.forEachIndexed { index, id ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(stringResource(R.string.fit_auto_4b431162) + (index + 1))
-                    TextButton(onClick = { certificatePhotoIds = certificatePhotoIds.filterNot { it == id } }) { Text(stringResource(R.string.fit_auto_3b9854e1)) }
+                    AppTextButton(onClick = { certificatePhotoIds = certificatePhotoIds.filterNot { it == id } }) { Text(stringResource(R.string.fit_auto_3b9854e1)) }
                 }
             }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
@@ -104,7 +107,7 @@ fun FitnessProfileScreen(container: AppContainer, onBack: () -> Unit) {
             OutlinedTextField(syriatelCash, { syriatelCash = it.take(80) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.fit_auto_6ff1570f)) }, singleLine = true)
             OutlinedTextField(mtnCash, { mtnCash = it.take(80) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.fit_auto_9bb5492f)) }, singleLine = true)
             OutlinedTextField(shamCash, { shamCash = it.take(80) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.fit_auto_04e0bcce)) }, singleLine = true)
-            Button(enabled = !saving, onClick = {
+            AppButton(enabled = !saving, onClick = {
                 val body = FitnessProfileBody(displayName.trim().ifBlank { null }, headline.trim().ifBlank { null }, years.toIntOrNull()?.coerceAtMost(70), specialties.lines().map(String::trim).filter(String::isNotBlank).distinct().take(15), achievements.lines().map(String::trim).filter(String::isNotBlank).distinct().take(15), certifications.lines().map(String::trim).filter(String::isNotBlank).distinct().take(15), certificatePhotoIds, paymentAccountName.trim().ifBlank { null }, syriatelCash.trim().ifBlank { null }, mtnCash.trim().ifBlank { null }, shamCash.trim().ifBlank { null })
                 scope.launch {
                     saving = true; error = null
@@ -121,7 +124,7 @@ fun FitnessProfileScreen(container: AppContainer, onBack: () -> Unit) {
                         Text(offer.title, style = MaterialTheme.typography.titleMedium)
                         Text(offer.durationMonths.toString() + stringResource(R.string.fit_auto_4a0b14c3) + String.format("%,.2f", offer.priceCents / 100.0) + " " + offer.currency)
                         offer.description?.let { Text(it) }
-                        TextButton(onClick = {
+                        AppTextButton(onClick = {
                             scope.launch { container.merchantRepository.deleteFitnessOffer(offer.id).onSuccess { offers = offers.filterNot { it.id == offer.id } }.onFailure { error = it.message } }
                         }) { Text(stringResource(R.string.fit_auto_9e1fb97e)) }
                     }
@@ -134,7 +137,7 @@ fun FitnessProfileScreen(container: AppContainer, onBack: () -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("USD", "SYP", "EUR", "TRY").forEach { code -> FilterChip(selected = offerCurrency == code, onClick = { offerCurrency = code }, label = { Text(code) }) }
             }
-            Button(enabled = offerTitle.length >= 2 && !saving && (offerMonths.toIntOrNull()?.let { it in 1..24 } == true), onClick = {
+            AppButton(enabled = offerTitle.length >= 2 && !saving && (offerMonths.toIntOrNull()?.let { it in 1..24 } == true), onClick = {
                 scope.launch {
                     saving = true
                     container.merchantRepository.createFitnessOffer(com.dalilacom.app.data.network.FitnessOfferBody(offerTitle.trim(), offerDescription.trim().ifBlank { null }, offerMonths.toInt(), ((offerPrice.toDoubleOrNull() ?: 0.0) * 100).toInt(), offerCurrency))

@@ -274,6 +274,7 @@ DICT.en = {
   "hr.invite": "Invite to their account",
   "hr.invite.emailed": "The invitation was emailed.",
   "hr.invite.code": "Copy this code and send it to the employee. It is shown once:",
+  "hr.invite.copied": "The code was copied.",
   "hr.leave.pending": "Leave requests waiting for you",
   "hr.leave.none": "No leave requests",
   "hr.leave.types": "Leave types",

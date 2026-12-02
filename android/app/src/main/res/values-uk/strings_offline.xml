@@ -5,4 +5,6 @@
     <string name="hr_job_inPending">Прихід збережено на телефоні й чекає на надсилання.</string>
     <string name="offline_refused">Змін, відхилених сервером під час надсилання після появи зв’язку й не збережених: %d.</string>
     <string name="offline_dismiss">Приховати</string>
+    <string name="hr_invite_copy">Скопіювати код</string>
+    <string name="hr_invite_copied">Код скопійовано.</string>
 </resources>

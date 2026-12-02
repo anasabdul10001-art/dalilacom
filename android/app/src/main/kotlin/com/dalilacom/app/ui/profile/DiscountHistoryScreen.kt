@@ -1,5 +1,7 @@
 package com.dalilacom.app.ui.profile
 
+import com.dalilacom.app.ui.common.AppOutlinedButton
+import com.dalilacom.app.ui.common.AppTextButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,7 +67,7 @@ fun DiscountHistoryScreen(container: AppContainer, shop: Boolean, onBack: () -> 
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text(AppStrings.get(R.string.back)) }
+            AppTextButton(onClick = onBack) { Text(AppStrings.get(R.string.back)) }
         }
         Text(
             "🧾 " + stringResource(if (shop) R.string.dh_title_shop else R.string.dh_title_mine),
@@ -97,7 +99,7 @@ fun DiscountHistoryScreen(container: AppContainer, shop: Boolean, onBack: () -> 
                         AmountRow(stringResource(R.string.dh_bill), formatCents(x.billAmountCents))
                         AmountRow(stringResource(R.string.dh_discount, x.discountPercent), "- " + formatCents(x.discountAmountCents), highlight = true)
                         AmountRow(stringResource(R.string.dh_final), formatCents(x.finalAmountCents), bold = true)
-                        OutlinedButton(
+                        AppOutlinedButton(
                             onClick = { scope.launch { DocumentPrinter.export(context, container.tokenStore, "/invoices/discount/" + x.transactionRef, AppStrings.get(R.string.s_153612e1)) } },
                             shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth(),
                         ) { Text("📄 " + stringResource(R.string.dh_receipt)) }

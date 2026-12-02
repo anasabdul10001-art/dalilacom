@@ -1,5 +1,7 @@
 package com.dalilacom.app.ui.auth
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppTextButton
 import androidx.compose.ui.res.stringResource
 
 import com.dalilacom.app.ui.common.Hint
@@ -117,10 +119,10 @@ fun LoginScreen(
                 if (uiState is AuthUiState.Loading) {
                     Box(Modifier.fillMaxWidth().height(52.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                 } else {
-                    Button(
+                    AppButton(
                         onClick = { viewModel.login(email.trim(), password) },
                         shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        modifier = Modifier.fillMaxWidth(),
                     ) { Text(AppStrings.get(R.string.s_c9cbc8b2), style = MaterialTheme.typography.titleSmall) }
                 }
                 SocialButtons(viewModel)
@@ -131,7 +133,7 @@ fun LoginScreen(
             var askForgot by remember { mutableStateOf(false) }
             var forgotEmail by remember { mutableStateOf("") }
             val forgotMessage by viewModel.forgotMessage.collectAsState()
-            TextButton(onClick = { askForgot = true }) { Text(AppStrings.get(R.string.login_forgot)) }
+            AppTextButton(onClick = { askForgot = true }) { Text(AppStrings.get(R.string.login_forgot)) }
             if (askForgot) {
                 androidx.compose.material3.AlertDialog(
                     onDismissRequest = { askForgot = false; viewModel.clearForgotMessage() },
@@ -143,14 +145,14 @@ fun LoginScreen(
                             forgotMessage?.let { Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall) }
                         }
                     },
-                    confirmButton = { TextButton(onClick = { viewModel.forgotPassword(forgotEmail) }) { Text(AppStrings.get(R.string.forgot_send)) } },
-                    dismissButton = { TextButton(onClick = { askForgot = false; viewModel.clearForgotMessage() }) { Text(AppStrings.get(R.string.account_cancel)) } },
+                    confirmButton = { AppTextButton(onClick = { viewModel.forgotPassword(forgotEmail) }) { Text(AppStrings.get(R.string.forgot_send)) } },
+                    dismissButton = { AppTextButton(onClick = { askForgot = false; viewModel.clearForgotMessage() }) { Text(AppStrings.get(R.string.account_cancel)) } },
                 )
             }
             Spacer(Modifier.height(8.dp))
             com.dalilacom.app.ui.common.AuthFeatures()
-            TextButton(onClick = onNavigateToRegister) { Text(AppStrings.get(R.string.s_60e251d0)) }
-            TextButton(onClick = onBrowseAsGuest) { Text(AppStrings.get(R.string.s_d2cbe1d2), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            AppTextButton(onClick = onNavigateToRegister) { Text(AppStrings.get(R.string.s_60e251d0)) }
+            AppTextButton(onClick = onBrowseAsGuest) { Text(AppStrings.get(R.string.s_d2cbe1d2), color = MaterialTheme.colorScheme.onSurfaceVariant) }
             Spacer(Modifier.height(8.dp))
             com.dalilacom.app.ui.common.FollowUsButton(Modifier.fillMaxWidth())
             com.dalilacom.app.ui.common.LegalLinks()

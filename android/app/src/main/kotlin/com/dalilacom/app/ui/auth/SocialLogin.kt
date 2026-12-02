@@ -1,5 +1,8 @@
 package com.dalilacom.app.ui.auth
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
+import com.dalilacom.app.ui.common.AppTextButton
 import androidx.compose.ui.res.stringResource
 
 import com.dalilacom.app.ui.common.Hint
@@ -63,14 +66,14 @@ fun SocialButtons(viewModel: AuthViewModel) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(AppStrings.get(R.string.social_or), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (providers.google) {
-            OutlinedButton(onClick = { open("google") }, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().height(48.dp)) {
+            AppOutlinedButton(onClick = { open("google") }, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                 Image(painterResource(R.drawable.ic_google), contentDescription = null, modifier = Modifier.size(22.dp))
                 Spacer(Modifier.width(10.dp))
                 Text(AppStrings.get(R.string.social_google))
             }
         }
         if (providers.facebook || com.dalilacom.app.ui.common.ComingSoon.FACEBOOK_LOGIN) {
-            OutlinedButton(onClick = { if (com.dalilacom.app.ui.common.ComingSoon.FACEBOOK_LOGIN) com.dalilacom.app.ui.common.ComingSoon.say(context, AppStrings.get(R.string.soon_facebook)) else open("facebook") }, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().height(48.dp).graphicsLayer(alpha = 0.7f)) {
+            AppOutlinedButton(onClick = { if (com.dalilacom.app.ui.common.ComingSoon.FACEBOOK_LOGIN) com.dalilacom.app.ui.common.ComingSoon.say(context, AppStrings.get(R.string.soon_facebook)) else open("facebook") }, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().graphicsLayer(alpha = 0.7f)) {
                 Image(painterResource(R.drawable.ic_facebook), contentDescription = null, modifier = Modifier.size(22.dp))
                 Spacer(Modifier.width(10.dp))
                 Text(AppStrings.get(R.string.social_facebook))
@@ -99,8 +102,8 @@ fun SocialReturnScreen(factory: ViewModelFactory, ticket: String?, error: String
             OutlinedTextField(typedEmail, { typedEmail = it }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), modifier = Modifier.fillMaxWidth(), placeholder = { Hint(stringResource(R.string.ph_email)) })
             failure?.let { Spacer(Modifier.height(8.dp)); Text(it, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center) }
             Spacer(Modifier.height(16.dp))
-            if (state is AuthUiState.Loading) CircularProgressIndicator() else Button(onClick = { viewModel.completeSocial(pending, typedEmail) }, modifier = Modifier.fillMaxWidth().height(48.dp)) { Text(AppStrings.get(R.string.social_pending_button)) }
-            TextButton(onClick = onBack) { Text(AppStrings.get(R.string.social_back_to_login)) }
+            if (state is AuthUiState.Loading) CircularProgressIndicator() else AppButton(onClick = { viewModel.completeSocial(pending, typedEmail) }, modifier = Modifier.fillMaxWidth()) { Text(AppStrings.get(R.string.social_pending_button)) }
+            AppTextButton(onClick = onBack) { Text(AppStrings.get(R.string.social_back_to_login)) }
         }
         return
     }
@@ -123,7 +126,7 @@ fun SocialReturnScreen(factory: ViewModelFactory, ticket: String?, error: String
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(message, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(16.dp))
-                Button(onClick = onBack) { Text(AppStrings.get(R.string.social_back_to_login)) }
+                AppButton(onClick = onBack) { Text(AppStrings.get(R.string.social_back_to_login)) }
             }
         }
     }

@@ -1,5 +1,8 @@
 package com.dalilacom.app.ui.landmark
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
+import com.dalilacom.app.ui.common.AppTextButton
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -94,7 +97,7 @@ fun LandmarkClaimScreen(container: AppContainer, landmarkId: String, onBack: () 
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        TextButton(onClick = onBack) { Text(stringResource(R.string.browse_close)) }
+        AppTextButton(onClick = onBack) { Text(stringResource(R.string.browse_close)) }
         Text(stringResource(R.string.lm_claim_title), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
         place?.let { Text(it.kind.icon + "  " + it.name, style = MaterialTheme.typography.titleMedium) }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -102,15 +105,15 @@ fun LandmarkClaimScreen(container: AppContainer, landmarkId: String, onBack: () 
             loading -> CircularProgressIndicator()
             claim?.status == "PENDING" -> {
                 Text("⏳ " + stringResource(R.string.lm_pending))
-                OutlinedButton(onClick = { scope.launch { container.landmarkRepository.withdraw(claim!!.id).onSuccess { claim = null }.onFailure { error = it.message } } }) { Text(stringResource(R.string.lm_withdraw)) }
+                AppOutlinedButton(onClick = { scope.launch { container.landmarkRepository.withdraw(claim!!.id).onSuccess { claim = null }.onFailure { error = it.message } } }) { Text(stringResource(R.string.lm_withdraw)) }
             }
             claim?.status == "APPROVED" -> Text("✅ " + stringResource(R.string.lm_approved))
             claim?.status == "NEEDS_INFO" -> {
                 Text("❓ " + stringResource(R.string.lm_needs_info))
                 Text(claim?.message.orEmpty(), style = MaterialTheme.typography.titleSmall)
-                OutlinedButton(onClick = { picker.launch("image/*") }) { Text(stringResource(R.string.lm_add_photos) + if (photos.isNotEmpty()) " (${photos.size})" else "") }
+                AppOutlinedButton(onClick = { picker.launch("image/*") }) { Text(stringResource(R.string.lm_add_photos) + if (photos.isNotEmpty()) " (${photos.size})" else "") }
                 OutlinedTextField(note, { note = it }, label = { Text(stringResource(R.string.lm_note)) }, modifier = Modifier.fillMaxWidth(), placeholder = { Hint(stringResource(R.string.ph_note)) })
-                Button(enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
+                AppButton(enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
                     scope.launch {
                         busy = true; error = null
                         val problem = sendPhotos(claim!!.id)
@@ -131,11 +134,11 @@ fun LandmarkClaimScreen(container: AppContainer, landmarkId: String, onBack: () 
                 }
                 OutlinedTextField(phone, { phone = it }, label = { Text(stringResource(R.string.lm_phone)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), modifier = Modifier.fillMaxWidth(), placeholder = { Hint(stringResource(R.string.ph_phone)) })
                 OutlinedTextField(note, { note = it }, label = { Text(stringResource(R.string.lm_note)) }, modifier = Modifier.fillMaxWidth(), placeholder = { Hint(stringResource(R.string.ph_note)) })
-                OutlinedButton(onClick = { picker.launch("image/*") }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.lm_photos_btn) + if (photos.isNotEmpty()) " (${photos.size})" else "") }
+                AppOutlinedButton(onClick = { picker.launch("image/*") }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.lm_photos_btn) + if (photos.isNotEmpty()) " (${photos.size})" else "") }
                 Spacer(Modifier.height(4.dp))
-                Button(enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
-                    if (phone.trim().length < 6) { error = needPhone; return@Button }
-                    if (photos.isEmpty()) { error = needPhoto; return@Button }
+                AppButton(enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
+                    if (phone.trim().length < 6) { error = needPhone; return@AppButton }
+                    if (photos.isEmpty()) { error = needPhoto; return@AppButton }
                     scope.launch {
                         busy = true; error = null
                         container.landmarkRepository.submit(landmarkId, role, phone.trim(), note).onSuccess { id ->

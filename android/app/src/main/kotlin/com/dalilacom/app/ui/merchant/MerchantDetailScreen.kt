@@ -1,5 +1,7 @@
 package com.dalilacom.app.ui.merchant
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
 import android.content.Context
 import com.dalilacom.app.ui.store.StoreProductGrid
 import androidx.compose.ui.unit.sp
@@ -202,7 +204,7 @@ fun MerchantDetailScreen(
                     }
                     item { Box(Modifier.padding(horizontal = 10.dp)) { ActionRow(context, merchant, onDirections) } }
                     if (merchant.appointmentBookingEnabled) item {
-                        Button(onClick = { onBookAppointment(merchant.id) }, modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
+                        AppButton(onClick = { onBookAppointment(merchant.id) }, modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
                             Text("📅  " + stringResource(R.string.appointment_book))
                         }
                     }
@@ -263,7 +265,7 @@ fun MerchantDetailScreen(
                                         Text(offer.durationMonths.toString() + stringResource(R.string.fit_auto_4a0b14c3) + String.format("%,.2f", offer.priceCents / 100.0) + " " + offer.currency, style = MaterialTheme.typography.bodyMedium)
                                         offer.description?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                                         if (role == "CUSTOMER") {
-                                            Button(enabled = requestedFitnessOffers[offer.id].isNullOrBlank(), onClick = {
+                                            AppButton(enabled = requestedFitnessOffers[offer.id].isNullOrBlank(), onClick = {
                                                 scope.launch {
                                                     container.fitnessPlansRepository.requestEnrollment(offer.id).onSuccess {
                                                         requestedFitnessOffers = requestedFitnessOffers + (offer.id to "REQUESTED")
@@ -272,7 +274,7 @@ fun MerchantDetailScreen(
                                                 }
                                             }) { Text(when (requestedFitnessOffers[offer.id]) { "REQUESTED" -> stringResource(R.string.fit_auto_0c38fd67); "ACCEPTED" -> stringResource(R.string.fit_auto_19837e3e); else -> stringResource(R.string.fit_auto_58d8f68d) }) }
                                         } else if (role == null) {
-                                            OutlinedButton(onClick = onLogin) { Text(stringResource(R.string.fit_auto_1eaa192f)) }
+                                            AppOutlinedButton(onClick = onLogin) { Text(stringResource(R.string.fit_auto_1eaa192f)) }
                                         }
                                         Spacer(Modifier.height(8.dp))
                                     }
@@ -302,7 +304,7 @@ fun MerchantDetailScreen(
                                                 b.phone?.takeIf { it.isNotBlank() }?.let { Text("📞 $it", style = MaterialTheme.typography.bodySmall) }
                                             }
                                             val ctx = androidx.compose.ui.platform.LocalContext.current
-                                            OutlinedButton(onClick = {
+                                            AppOutlinedButton(onClick = {
                                                 val uri = android.net.Uri.parse("geo:${b.latitude},${b.longitude}?q=${b.latitude},${b.longitude}(${android.net.Uri.encode(b.name)})")
                                                 runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, uri)) }
                                             }, shape = RoundedCornerShape(10.dp)) { Text(stringResource(R.string.place_directions), fontSize = 12.sp) }
@@ -340,7 +342,7 @@ fun MerchantDetailScreen(
                                     Text(stringResource(R.string.shop_all_products) + "  ${sorted.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
                                     var open by remember { mutableStateOf(false) }
                                     Box {
-                                        OutlinedButton(onClick = { open = true }, shape = RoundedCornerShape(6.dp)) {
+                                        AppOutlinedButton(onClick = { open = true }, shape = RoundedCornerShape(6.dp)) {
                                             Text(stringResource(when (state.sort) { "rating" -> R.string.store_sort_rating; "price_asc" -> R.string.store_sort_price_asc; "price_desc" -> R.string.store_sort_price_desc; else -> R.string.store_sort_popular }), fontSize = 12.sp)
                                         }
                                         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {

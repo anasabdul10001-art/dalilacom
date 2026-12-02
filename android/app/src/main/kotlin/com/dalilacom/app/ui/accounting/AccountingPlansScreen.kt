@@ -1,5 +1,6 @@
 package com.dalilacom.app.ui.accounting
 
+import com.dalilacom.app.ui.common.AppButton
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
@@ -60,7 +61,7 @@ fun AccountingPlansScreen(container: AppContainer, onBack: () -> Unit, service: 
                             Text(price, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium)
                             Text("${com.dalilacom.app.ui.pricing.planPeriodLabel(plan.durationDays)}${if (plan.trialDays > 0) " · ${plan.trialDays} ${stringResource(R.string.plans_trial_days)}" else ""}")
                             plan.features.forEach { Text("• ${it.text}", style = MaterialTheme.typography.bodySmall) }
-                            Button(onClick = {
+                            AppButton(onClick = {
                                 busyId = plan.id
                                 scope.launch {
                                     when {
@@ -85,7 +86,7 @@ fun AccountingPlansScreen(container: AppContainer, onBack: () -> Unit, service: 
                                 Text(if (busyId == plan.id) stringResource(R.string.billing_loading) else stringResource(if (plan.trialDays > 0) R.string.billing_start_trial else R.string.billing_subscribe))
                             }
                             if (plan.paypalAvailable && plan.cashAmountCents > 0 && plan.trialDays == 0) {
-                                androidx.compose.material3.OutlinedButton(onClick = {
+                                com.dalilacom.app.ui.common.AppOutlinedButton(onClick = {
                                     busyId = plan.id
                                     scope.launch {
                                         container.accountingRepository.checkout(plan.id, "PAYPAL").fold({ checkout ->
@@ -99,7 +100,7 @@ fun AccountingPlansScreen(container: AppContainer, onBack: () -> Unit, service: 
                     }
                 }
                 if (message.isNotBlank()) item { Text(message, color = MaterialTheme.colorScheme.primary) }
-                item { Button(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.back)) } }
+                item { AppButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.back)) } }
             }
         }
     }

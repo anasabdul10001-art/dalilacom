@@ -5,4 +5,6 @@
     <string name="hr_job_inPending">Приход сохранён на телефоне и ждёт отправки.</string>
     <string name="offline_refused">Изменений, отклонённых сервером при отправке после появления связи, и не сохранённых: %d.</string>
     <string name="offline_dismiss">Скрыть</string>
+    <string name="hr_invite_copy">Скопировать код</string>
+    <string name="hr_invite_copied">Код скопирован.</string>
 </resources>

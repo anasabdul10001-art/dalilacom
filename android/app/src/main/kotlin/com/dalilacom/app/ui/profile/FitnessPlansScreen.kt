@@ -1,5 +1,8 @@
 package com.dalilacom.app.ui.profile
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
+import com.dalilacom.app.ui.common.AppTextButton
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.horizontalScroll
@@ -55,7 +58,7 @@ fun FitnessPlansScreen(container: AppContainer, onBack: () -> Unit) {
     }
     LaunchedEffect(coachMode) { refresh() }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        TextButton(onClick = onBack) { Text(stringResource(R.string.fit_auto_11e83767)) }
+        AppTextButton(onClick = onBack) { Text(stringResource(R.string.fit_auto_11e83767)) }
         Text(if (coachMode) stringResource(R.string.fit_auto_f7175997) else stringResource(R.string.fit_auto_cd78b295), style = MaterialTheme.typography.headlineSmall)
         Text(stringResource(R.string.fit_auto_ec4ef902), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -79,7 +82,7 @@ fun FitnessPlansScreen(container: AppContainer, onBack: () -> Unit) {
             listOf("MONDAY" to stringResource(R.string.fit_auto_70cbbabf), "TUESDAY" to stringResource(R.string.fit_auto_b38d7fc2), "WEDNESDAY" to stringResource(R.string.fit_auto_2e5bdec0), "THURSDAY" to stringResource(R.string.fit_auto_a6828d5b), "FRIDAY" to stringResource(R.string.fit_auto_66e535ba), "SATURDAY" to stringResource(R.string.fit_auto_3cf0f7a6), "SUNDAY" to stringResource(R.string.fit_auto_86aad79c)).forEach { (key, label) ->
                 OutlinedTextField(weeklySchedule[key].orEmpty(), { weeklySchedule = weeklySchedule + (key to it) }, Modifier.fillMaxWidth(), label = { Text(label + stringResource(R.string.fit_auto_715af372)) }, minLines = 2)
             }
-            Button(enabled = !busy && (editingPlanId != null || email.contains("@")) && title.length >= 2 && (details.isNotBlank() || weeklySchedule.values.any { it.isNotBlank() }) && (startsAt.isBlank() || startsAt.length == 10) && (endsAt.isBlank() || endsAt.length == 10) && (startsAt.isBlank() || endsAt.isBlank() || endsAt >= startsAt), onClick = {
+            AppButton(enabled = !busy && (editingPlanId != null || email.contains("@")) && title.length >= 2 && (details.isNotBlank() || weeklySchedule.values.any { it.isNotBlank() }) && (startsAt.isBlank() || startsAt.length == 10) && (endsAt.isBlank() || endsAt.length == 10) && (startsAt.isBlank() || endsAt.isBlank() || endsAt >= startsAt), onClick = {
                 scope.launch {
                     busy = true
                     error = null
@@ -96,7 +99,7 @@ fun FitnessPlansScreen(container: AppContainer, onBack: () -> Unit) {
                     busy = false
                 }
             }, modifier = Modifier.fillMaxWidth()) { Text(if (busy) stringResource(R.string.fit_auto_0da9f8a8) else if (editingPlanId != null) stringResource(R.string.fit_auto_ea76b8bc) else stringResource(R.string.fit_auto_e1b96d0a)) }
-            if (editingPlanId != null) TextButton(enabled = !busy, onClick = { editingPlanId = null; email = ""; title = ""; details = ""; notes = ""; startsAt = ""; endsAt = ""; weeklySchedule = emptyMap() }) { Text(stringResource(R.string.fit_auto_c5f60175)) }
+            if (editingPlanId != null) AppTextButton(enabled = !busy, onClick = { editingPlanId = null; email = ""; title = ""; details = ""; notes = ""; startsAt = ""; endsAt = ""; weeklySchedule = emptyMap() }) { Text(stringResource(R.string.fit_auto_c5f60175)) }
             Text(stringResource(R.string.fit_auto_c66cd2de, trainees.size), style = MaterialTheme.typography.titleMedium)
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(selected = selectedTraineeId == null, onClick = { selectedTraineeId = null }, label = { Text(stringResource(R.string.fit_auto_6d08f196)) })
@@ -120,15 +123,15 @@ fun FitnessPlansScreen(container: AppContainer, onBack: () -> Unit) {
                     }
                     plan.notes?.takeIf { it.isNotBlank() }?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     if (coachMode) Text("${plan.trainee?.fullName.orEmpty()} · ${plan.trainee?.email.orEmpty()}", style = MaterialTheme.typography.bodySmall)
-                    OutlinedButton(onClick = { scope.launch { DocumentPrinter.export(context, container.tokenStore, "/fitness-plans/" + plan.id + "/print", "Dalilacom - " + plan.title) } }) { Text(stringResource(R.string.fit_auto_6b100af3)) }
-                    if (coachMode) OutlinedButton(enabled = !busy, onClick = {
+                    AppOutlinedButton(onClick = { scope.launch { DocumentPrinter.export(context, container.tokenStore, "/fitness-plans/" + plan.id + "/print", "Dalilacom - " + plan.title) } }) { Text(stringResource(R.string.fit_auto_6b100af3)) }
+                    if (coachMode) AppOutlinedButton(enabled = !busy, onClick = {
                         editingPlanId = plan.id; email = plan.trainee?.email.orEmpty(); kind = plan.kind; title = plan.title; details = plan.details.joinToString("\n"); notes = plan.notes.orEmpty(); startsAt = plan.startsAt?.take(10).orEmpty(); endsAt = plan.endsAt?.take(10).orEmpty(); weeklySchedule = plan.weeklySchedule.orEmpty().mapValues { it.value.joinToString("\n") }; error = null
                     }) { Text(stringResource(R.string.fit_auto_4eb10593)) }
                     if (!coachMode) {
                         plan.progress.forEach { entry -> Text(entry.completedAt.take(10) + " · " + (entry.weightKg?.toString() ?: "") + stringResource(R.string.fit_auto_df38da5b) + (entry.note ?: ""), style = MaterialTheme.typography.bodySmall) }
                         OutlinedTextField(weight, { weight = it.filter { c -> c.isDigit() || c == '.' } }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.fit_auto_943bdb85)) }, singleLine = true)
                         OutlinedTextField(progressNote, { progressNote = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.fit_auto_1d47217e)) })
-                        Button(onClick = {
+                        AppButton(onClick = {
                             scope.launch {
                                 container.fitnessPlansRepository.progress(plan.id, FitnessProgressBody(weight.toDoubleOrNull(), progressNote.trim().ifBlank { null }))
                                     .onSuccess { weight = ""; progressNote = ""; refresh() }
@@ -154,13 +157,13 @@ fun FitnessPlansScreen(container: AppContainer, onBack: () -> Unit) {
                     Text(stringResource(R.string.fit_auto_4f4865b2) + when (enrollment.status) { "REQUESTED" -> stringResource(R.string.fit_auto_0c38fd67); "ACCEPTED" -> stringResource(R.string.fit_auto_19837e3e); "REJECTED" -> stringResource(R.string.fit_auto_ab579793); "CANCELLED" -> stringResource(R.string.fit_auto_f5eb0776); else -> stringResource(R.string.fit_auto_28cbdf83) })
                     if (enrollment.status == "ACCEPTED") Text(stringResource(R.string.fit_auto_c5a1a374, enrollment.startsAt?.take(10).orEmpty(), enrollment.endsAt?.take(10).orEmpty()), style = MaterialTheme.typography.bodySmall)
                     if (coachMode && enrollment.status == "REQUESTED") Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(enabled = !busy, onClick = { scope.launch { busy = true; container.fitnessPlansRepository.updateEnrollment(enrollment.id, "ACCEPTED").onSuccess { refresh() }.onFailure { error = it.message }; busy = false } }) { Text(stringResource(R.string.fit_auto_d7e02c92)) }
-                        TextButton(enabled = !busy, onClick = { scope.launch { busy = true; container.fitnessPlansRepository.updateEnrollment(enrollment.id, "REJECTED").onSuccess { refresh() }.onFailure { error = it.message }; busy = false } }) { Text(stringResource(R.string.fit_auto_b7dee974)) }
+                        AppButton(enabled = !busy, onClick = { scope.launch { busy = true; container.fitnessPlansRepository.updateEnrollment(enrollment.id, "ACCEPTED").onSuccess { refresh() }.onFailure { error = it.message }; busy = false } }) { Text(stringResource(R.string.fit_auto_d7e02c92)) }
+                        AppTextButton(enabled = !busy, onClick = { scope.launch { busy = true; container.fitnessPlansRepository.updateEnrollment(enrollment.id, "REJECTED").onSuccess { refresh() }.onFailure { error = it.message }; busy = false } }) { Text(stringResource(R.string.fit_auto_b7dee974)) }
                     }
-                    if (coachMode && enrollment.status == "ACCEPTED") TextButton(enabled = !busy, onClick = { scope.launch { busy = true; container.fitnessPlansRepository.updateEnrollment(enrollment.id, "COMPLETED").onSuccess { refresh() }.onFailure { error = it.message }; busy = false } }) { Text(stringResource(R.string.fit_auto_dfdf1a42)) }
+                    if (coachMode && enrollment.status == "ACCEPTED") AppTextButton(enabled = !busy, onClick = { scope.launch { busy = true; container.fitnessPlansRepository.updateEnrollment(enrollment.id, "COMPLETED").onSuccess { refresh() }.onFailure { error = it.message }; busy = false } }) { Text(stringResource(R.string.fit_auto_dfdf1a42)) }
                     if (!coachMode && enrollment.status == "REQUESTED") {
                         Text(stringResource(R.string.fit_auto_514b56ff), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        TextButton(enabled = !busy, onClick = { scope.launch { busy = true; container.fitnessPlansRepository.cancelEnrollment(enrollment.id).onSuccess { refresh() }.onFailure { error = it.message }; busy = false } }) { Text(stringResource(R.string.fit_auto_e06a23ff)) }
+                        AppTextButton(enabled = !busy, onClick = { scope.launch { busy = true; container.fitnessPlansRepository.cancelEnrollment(enrollment.id).onSuccess { refresh() }.onFailure { error = it.message }; busy = false } }) { Text(stringResource(R.string.fit_auto_e06a23ff)) }
                     }
                 }
             }

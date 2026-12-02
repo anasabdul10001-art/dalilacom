@@ -1,5 +1,8 @@
 package com.dalilacom.app.ui.responder
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
+import com.dalilacom.app.ui.common.AppTextButton
 import androidx.compose.ui.res.stringResource
 
 import com.dalilacom.app.ui.common.Hint
@@ -138,7 +141,7 @@ fun ResponderScreen(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(onClick = onBack) { Text(AppStrings.get(R.string.s_328ddce5)) }
+            AppTextButton(onClick = onBack) { Text(AppStrings.get(R.string.s_328ddce5)) }
             Text(AppStrings.get(R.string.s_2136e58d), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
         }
         androidx.compose.material3.ScrollableTabRow(selectedTabIndex = state.tab, edgePadding = 8.dp) {
@@ -157,7 +160,7 @@ fun ResponderScreen(
             state.info?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
             if (state.needsTopUp) {
                 Spacer(Modifier.height(6.dp))
-                OutlinedButton(onClick = onOpenWallet) { Text(AppStrings.get(R.string.s_f85fd2a4)) }
+                AppOutlinedButton(onClick = onOpenWallet) { Text(AppStrings.get(R.string.s_f85fd2a4)) }
             }
             if (state.error != null || state.info != null) Spacer(Modifier.height(10.dp))
 
@@ -278,7 +281,7 @@ private fun OverviewTab(
             )
             plan.offers.forEach { offer ->
                 Text("${offer.text} · ${AppStrings.get(R.string.responder_offer_bonus_days, offer.bonusDays)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
-                OutlinedButton(onClick = { onChoosePlan(plan, offer.id) }, enabled = !busy && plan.priceCredits != null, modifier = Modifier.fillMaxWidth()) { Text(AppStrings.get(R.string.responder_buy_offer)) }
+                AppOutlinedButton(onClick = { onChoosePlan(plan, offer.id) }, enabled = !busy && plan.priceCredits != null, modifier = Modifier.fillMaxWidth()) { Text(AppStrings.get(R.string.responder_buy_offer)) }
             }
             Spacer(Modifier.height(10.dp))
         }
@@ -309,7 +312,7 @@ private fun OverviewTab(
     OutlinedTextField(hideWords, { hideWords = it }, label = { Text(stringResource(R.string.responder_hide_words)) }, modifier = Modifier.fillMaxWidth(), placeholder = { Hint(stringResource(R.string.responder_hide_words_hint)) })
     Text(stringResource(R.string.responder_hide_words_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
     Spacer(Modifier.height(8.dp))
-    OutlinedButton(onClick = { onSaveProfile(description, tone, fallbackMode, fallbackReply, hideWords) }, enabled = !busy) { Text(AppStrings.get(R.string.s_56ee6e0d)) }
+    AppOutlinedButton(onClick = { onSaveProfile(description, tone, fallbackMode, fallbackReply, hideWords) }, enabled = !busy) { Text(AppStrings.get(R.string.s_56ee6e0d)) }
 }
 
 @Composable
@@ -334,7 +337,7 @@ private fun ChannelsTab(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text(channel.name, style = MaterialTheme.typography.titleSmall)
                     if (channel.connectable) {
-                        TextButton(onClick = { expanded = !expanded }) { Text(if (expanded) AppStrings.get(R.string.s_5bf826c5) else AppStrings.get(R.string.s_c91b0e1d)) }
+                        AppTextButton(onClick = { expanded = !expanded }) { Text(if (expanded) AppStrings.get(R.string.s_5bf826c5) else AppStrings.get(R.string.s_c91b0e1d)) }
                     } else {
                         Text(AppStrings.get(R.string.s_f008af11), color = MaterialTheme.colorScheme.outline)
                     }
@@ -361,7 +364,7 @@ private fun ChannelsTab(
                         )
                     }
                     Spacer(Modifier.height(8.dp))
-                    Button(
+                    AppButton(
                         onClick = { viewModel.connect(channel.id, values.value.filterValues { it.isNotBlank() }) },
                         enabled = !busy,
                     ) { Text(AppStrings.get(R.string.s_2a837234)) }
@@ -379,8 +382,8 @@ private fun ChannelsTab(
             onDismissRequest = { confirmDeleteId = null },
             title = { Text(stringResource(R.string.conn_delete_title)) },
             text = { Text(stringResource(R.string.conn_delete_body)) },
-            confirmButton = { TextButton(onClick = { viewModel.deleteConnection(id); confirmDeleteId = null }) { Text(stringResource(R.string.conn_delete), color = MaterialTheme.colorScheme.error) } },
-            dismissButton = { TextButton(onClick = { confirmDeleteId = null }) { Text(stringResource(R.string.rule_cancel_edit)) } },
+            confirmButton = { AppTextButton(onClick = { viewModel.deleteConnection(id); confirmDeleteId = null }) { Text(stringResource(R.string.conn_delete), color = MaterialTheme.colorScheme.error) } },
+            dismissButton = { AppTextButton(onClick = { confirmDeleteId = null }) { Text(stringResource(R.string.rule_cancel_edit)) } },
         )
     }
     connections.forEach { connection ->
@@ -396,7 +399,7 @@ private fun ChannelsTab(
                     androidx.compose.foundation.text.selection.SelectionContainer { Text(it, style = MaterialTheme.typography.bodySmall, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) }
                     Text(stringResource(R.string.responder_embed_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
                 }
-                TextButton(onClick = { confirmDeleteId = connection.id }) { Text(stringResource(R.string.conn_delete), color = MaterialTheme.colorScheme.error) }
+                AppTextButton(onClick = { confirmDeleteId = connection.id }) { Text(stringResource(R.string.conn_delete), color = MaterialTheme.colorScheme.error) }
             }
         }
     }
@@ -427,7 +430,7 @@ private fun FacebookCard(state: ResponderUiState, viewModel: ResponderViewModel)
                     color = MaterialTheme.colorScheme.error,
                 )
                 else -> {
-                    Button(
+                    AppButton(
                         onClick = { viewModel.startMetaOAuth() },
                         enabled = !state.metaLoading && !state.isBusy,
                         modifier = Modifier.fillMaxWidth(),
@@ -449,12 +452,12 @@ private fun FacebookCard(state: ResponderUiState, viewModel: ResponderViewModel)
                         Column(Modifier.padding(12.dp)) {
                             Text(page.name.ifBlank { page.id }, style = MaterialTheme.typography.bodyLarge)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
-                                Button(
+                                AppButton(
                                     onClick = { viewModel.completeMetaOAuth(page.id, "FACEBOOK") },
                                     enabled = !state.metaLoading,
                                 ) { Text(AppStrings.get(R.string.s_21019a65)) }
                                 if (page.hasInstagram) {
-                                    OutlinedButton(
+                                    AppOutlinedButton(
                                         onClick = { viewModel.completeMetaOAuth(page.id, "INSTAGRAM") },
                                         enabled = !state.metaLoading,
                                     ) {
@@ -465,7 +468,7 @@ private fun FacebookCard(state: ResponderUiState, viewModel: ResponderViewModel)
                         }
                     }
                 }
-                TextButton(onClick = { viewModel.clearMetaPages() }) { Text(AppStrings.get(R.string.s_e776b020)) }
+                AppTextButton(onClick = { viewModel.clearMetaPages() }) { Text(AppStrings.get(R.string.s_e776b020)) }
             }
         }
     }
@@ -504,7 +507,7 @@ private fun RulesTab(state: ResponderUiState, viewModel: ResponderViewModel) {
         state.templates.firstOrNull { it.key == groupKey }?.rules?.forEach { example ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(example.name, modifier = Modifier.weight(1f))
-                TextButton(onClick = {
+                AppTextButton(onClick = {
                     clearForm()
                     name = example.name; keywords = example.keywords.joinToString(separator); template = example.reply; privateReply = example.privateReply
                     viewModel.selectPosts(emptyList())
@@ -592,7 +595,7 @@ private fun RulesTab(state: ResponderUiState, viewModel: ResponderViewModel) {
 
     Spacer(Modifier.height(8.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(
+        AppButton(
             onClick = {
                 val id = editingId
                 val extras = RuleExtras(appliesTo, privateReply, buttons, variants)
@@ -605,7 +608,7 @@ private fun RulesTab(state: ResponderUiState, viewModel: ResponderViewModel) {
             enabled = !busy,
         ) { Text(if (editingId != null) stringResource(R.string.rule_save_changes) else AppStrings.get(R.string.s_7f9255f4)) }
         if (editingId != null) {
-            TextButton(onClick = {
+            AppTextButton(onClick = {
                 clearForm()
                 viewModel.selectPosts(emptyList())
             }) { Text(stringResource(R.string.rule_cancel_edit)) }
@@ -631,7 +634,7 @@ private fun RulesTab(state: ResponderUiState, viewModel: ResponderViewModel) {
                 if (rule.privateReply.isNotBlank()) Text(stringResource(R.string.responder_private_value, rule.privateReply), style = MaterialTheme.typography.bodySmall)
                 if (rule.buttons.isNotEmpty()) Text(stringResource(R.string.responder_buttons_value, rule.buttons.joinToString(" · ")), style = MaterialTheme.typography.bodySmall)
                 Row {
-                    TextButton(onClick = {
+                    AppTextButton(onClick = {
                         editingId = rule.id
                         name = rule.name
                         keywords = rule.keywords.joinToString(", ")
@@ -645,7 +648,7 @@ private fun RulesTab(state: ResponderUiState, viewModel: ResponderViewModel) {
                         variants = rule.replyVariants.joinToString("\n")
                         viewModel.selectPosts(rule.postIds)
                     }) { Text(stringResource(R.string.rule_edit)) }
-                    TextButton(onClick = { viewModel.deleteRule(rule.id) }) { Text(AppStrings.get(R.string.s_2d2bbdc2), color = MaterialTheme.colorScheme.error) }
+                    AppTextButton(onClick = { viewModel.deleteRule(rule.id) }) { Text(AppStrings.get(R.string.s_2d2bbdc2), color = MaterialTheme.colorScheme.error) }
                 }
             }
         }
@@ -678,7 +681,7 @@ private fun InboxTab(inbox: List<InboxItemDto>, busy: Boolean, onSend: (String, 
                 )
                 if (item.status == "NEEDS_REVIEW" || item.status == "FAILED") {
                     OutlinedTextField(reply, { reply = it }, label = { Text(AppStrings.get(R.string.s_47428e01)) }, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions.Default, placeholder = { Hint(stringResource(R.string.ph_inbox_reply)) })
-                    Button(shape = RoundedCornerShape(12.dp), onClick = { onSend(item.id, reply) }, enabled = !busy && reply.isNotBlank()) { Text(AppStrings.get(R.string.s_90cf87a4)) }
+                    AppButton(shape = RoundedCornerShape(12.dp), onClick = { onSend(item.id, reply) }, enabled = !busy && reply.isNotBlank()) { Text(AppStrings.get(R.string.s_90cf87a4)) }
                 }
             }
         }

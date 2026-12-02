@@ -1,5 +1,6 @@
 package com.dalilacom.app.ui.store
 
+import com.dalilacom.app.ui.common.AppOutlinedButton
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -89,7 +90,7 @@ fun AdPicturePicker(width: Int, height: Int, picture: AdPicture?, onPicture: (Ad
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(stringResource(R.string.ads_img_label), fontWeight = FontWeight.Bold)
         Text(stringResource(R.string.ads_img_size, width, height) + " " + stringResource(R.string.ads_img_auto), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        OutlinedButton(onClick = { picker.launch("image/*") }, shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
+        AppOutlinedButton(onClick = { picker.launch("image/*") }, shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
             Text(if (picture == null) stringResource(R.string.ads_img_pick) else stringResource(R.string.ads_img_change))
         }
         if (failed) Text(stringResource(R.string.ads_img_read_fail), color = MaterialTheme.colorScheme.error, fontSize = 12.sp)

@@ -96,7 +96,7 @@ fun ReviewActionView(canReview: Boolean, hasMine: Boolean, onClick: () -> Unit) 
         Text(stringResource(R.string.rv_need_buy), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.5.sp, modifier = Modifier.padding(vertical = 6.dp))
         return
     }
-    OutlinedButton(onClick = onClick, shape = RoundedCornerShape(6.dp), modifier = Modifier.padding(vertical = 6.dp)) {
+    AppOutlinedButton(onClick = onClick, shape = RoundedCornerShape(6.dp), modifier = Modifier.padding(vertical = 6.dp)) {
         Text("✍️  " + stringResource(if (hasMine) R.string.rv_edit else R.string.rv_write))
     }
 }
@@ -119,7 +119,7 @@ fun ReviewDialog(target: ReviewTarget, busy: Boolean, error: String?, onSend: (I
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp)) }
             }
         },
-        confirmButton = { TextButton(onClick = { onSend(stars, comment.trim()) }, enabled = stars > 0 && !busy) { Text(stringResource(R.string.rv_send)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.rv_cancel)) } },
+        confirmButton = { AppTextButton(onClick = { onSend(stars, comment.trim()) }, enabled = stars > 0 && !busy) { Text(stringResource(R.string.rv_send)) } },
+        dismissButton = { AppTextButton(onClick = onDismiss) { Text(stringResource(R.string.rv_cancel)) } },
     )
 }

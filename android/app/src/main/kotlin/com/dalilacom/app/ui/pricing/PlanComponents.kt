@@ -1,5 +1,6 @@
 package com.dalilacom.app.ui.pricing
 
+import com.dalilacom.app.ui.common.AppButton
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -87,7 +88,7 @@ fun PlanCard(plan: CatalogPlanDto, creditName: String, actionLabel: String?, bus
             }
             if (actionLabel != null) {
                 Spacer(Modifier.height(12.dp))
-                Button(onClick = onAction, enabled = !busy, shape = RoundedCornerShape(12.dp)) { Text(actionLabel) }
+                AppButton(onClick = onAction, enabled = !busy, shape = RoundedCornerShape(12.dp)) { Text(actionLabel) }
             }
         }
     }

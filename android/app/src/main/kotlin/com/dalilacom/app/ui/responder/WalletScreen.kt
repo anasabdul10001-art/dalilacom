@@ -1,5 +1,7 @@
 package com.dalilacom.app.ui.responder
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppTextButton
 import androidx.compose.ui.res.stringResource
 
 import com.dalilacom.app.ui.common.Hint
@@ -53,7 +55,7 @@ fun WalletScreen(factory: ViewModelFactory, onBack: () -> Unit) {
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(onClick = onBack) { Text(AppStrings.get(R.string.s_328ddce5)) }
+            AppTextButton(onClick = onBack) { Text(AppStrings.get(R.string.s_328ddce5)) }
             Text(AppStrings.get(R.string.s_c31663d5), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
         }
 
@@ -109,7 +111,7 @@ fun WalletScreen(factory: ViewModelFactory, onBack: () -> Unit) {
                         OutlinedTextField(amount, { amount = it }, label = { Text(AppStrings.get(R.string.s_e50b0785)) }, modifier = Modifier.fillMaxWidth(), singleLine = true, placeholder = { Hint(stringResource(R.string.ph_amount)) })
                     }
                     Spacer(Modifier.height(8.dp))
-                    Button(
+                    AppButton(
                         onClick = { viewModel.submitTopUp(method, reference, amount); reference = "" },
                         enabled = !state.isBusy,
                     ) { Text(AppStrings.get(R.string.s_67636cc3)) }

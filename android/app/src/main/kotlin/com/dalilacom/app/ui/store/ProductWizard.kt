@@ -1,5 +1,8 @@
 package com.dalilacom.app.ui.store
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
+import com.dalilacom.app.ui.common.AppTextButton
 import com.dalilacom.app.ui.common.Hint
 
 import android.app.Activity
@@ -260,7 +263,7 @@ fun ProductWizardScreen(container: AppContainer, startAuction: Boolean = false, 
     PhotoEditDialog(vm.editor, onOpenAiPlans)
     val stepNo = when (ui.step) { "photos" -> 1; "analyzing" -> 2; else -> 3 }
     Column(Modifier.fillMaxSize()) {
-        TextButton(onClick = onBack, modifier = Modifier.padding(start = 8.dp, top = 8.dp)) { Text("‹  " + stringResource(R.string.store_back)) }
+        AppTextButton(onClick = onBack, modifier = Modifier.padding(start = 8.dp, top = 8.dp)) { Text("‹  " + stringResource(R.string.store_back)) }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             repeat(3) { n -> Box(Modifier.weight(1f).height(5.dp).clip(RoundedCornerShape(3.dp)).background(if (n < stepNo) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)) }
         }
@@ -280,15 +283,15 @@ fun ProductWizardScreen(container: AppContainer, startAuction: Boolean = false, 
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(20.dp))
-                Button(onClick = vm::reset, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("📷  " + stringResource(R.string.wiz_another)) }
+                AppButton(onClick = vm::reset, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("📷  " + stringResource(R.string.wiz_another)) }
                 Spacer(Modifier.height(10.dp))
                 if (ui.moderation == "APPROVED") {
-                    OutlinedButton(onClick = { ui.createdId?.let(onOpenProduct) }, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(stringResource(R.string.wiz_view_it)) }
+                    AppOutlinedButton(onClick = { ui.createdId?.let(onOpenProduct) }, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.wiz_view_it)) }
                     Spacer(Modifier.height(10.dp))
                 }
-                OutlinedButton(onClick = onBackToShop, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("🏪  " + stringResource(R.string.wiz_back_to_shop)) }
+                AppOutlinedButton(onClick = onBackToShop, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("🏪  " + stringResource(R.string.wiz_back_to_shop)) }
                 Spacer(Modifier.height(10.dp))
-                TextButton(onClick = onBackToAccount, modifier = Modifier.fillMaxWidth().height(48.dp)) { Text("👤  " + stringResource(R.string.wiz_back_to_account)) }
+                AppTextButton(onClick = onBackToAccount, modifier = Modifier.fillMaxWidth()) { Text("👤  " + stringResource(R.string.wiz_back_to_account)) }
             }
             else -> FormStep(ui, vm, ::listen, onOpenShipping)
         }
@@ -323,8 +326,8 @@ private fun PhotosStep(ui: WizardUi, vm: ProductWizardViewModel, camera: () -> U
         }
         if (ui.uploading) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) { CircularProgressIndicator(Modifier.size(22.dp)); Spacer(Modifier.width(10.dp)); Text(stringResource(R.string.wiz_uploading)) }
         ui.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        Button(onClick = vm::analyze, enabled = ui.photos.isNotEmpty() && !ui.uploading, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().height(54.dp)) { Text(stringResource(R.string.wiz_next) + "  ›", fontSize = 17.sp, fontWeight = FontWeight.Bold) }
-        TextButton(onClick = onManual, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text(stringResource(R.string.wiz_manual)) }
+        AppButton(onClick = vm::analyze, enabled = ui.photos.isNotEmpty() && !ui.uploading, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.wiz_next) + "  ›", fontSize = 17.sp, fontWeight = FontWeight.Bold) }
+        AppTextButton(onClick = onManual, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text(stringResource(R.string.wiz_manual)) }
     }
 }
 
@@ -384,17 +387,17 @@ private fun FormStep(ui: WizardUi, vm: ProductWizardViewModel, listen: (String) 
             OutlinedTextField(value = ui.description, onValueChange = vm::setDescription, placeholder = { Hint(stringResource(R.string.wiz_desc_ph)) }, minLines = 3, shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f))
             MicButton { listen("description") }
         }
-        TextButton(onClick = vm::autoDescription) { Text("✨  " + stringResource(R.string.wiz_auto_desc)) }
+        AppTextButton(onClick = vm::autoDescription) { Text("✨  " + stringResource(R.string.wiz_auto_desc)) }
 
         FieldLabel(stringResource(R.string.wiz_specs))
         ui.specs.forEachIndexed { i, x ->
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(value = x.label, onValueChange = { vm.setSpec(i, it, null) }, placeholder = { Hint(stringResource(R.string.wiz_spec_label)) }, singleLine = true, shape = RoundedCornerShape(10.dp), modifier = Modifier.weight(1f))
                 OutlinedTextField(value = x.value, onValueChange = { vm.setSpec(i, null, it) }, placeholder = { Hint(stringResource(R.string.wiz_spec_value)) }, singleLine = true, shape = RoundedCornerShape(10.dp), modifier = Modifier.weight(1f))
-                TextButton(onClick = { vm.removeSpec(i) }) { Text("✕") }
+                AppTextButton(onClick = { vm.removeSpec(i) }) { Text("✕") }
             }
         }
-        TextButton(onClick = vm::addSpec) { Text("+  " + stringResource(R.string.wiz_add_spec)) }
+        AppTextButton(onClick = vm::addSpec) { Text("+  " + stringResource(R.string.wiz_add_spec)) }
 
         FieldLabel(stringResource(R.string.auc_sell))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -428,8 +431,8 @@ private fun FormStep(ui: WizardUi, vm: ProductWizardViewModel, listen: (String) 
         }
 
         ui.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        if (ui.needShipping) OutlinedButton(onClick = onOpenShipping, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().height(48.dp)) { Text("🚚  " + stringResource(R.string.ship_add_methods)) }
-        Button(onClick = vm::publish, enabled = !ui.busy, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().height(56.dp)) {
+        if (ui.needShipping) AppOutlinedButton(onClick = onOpenShipping, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("🚚  " + stringResource(R.string.ship_add_methods)) }
+        AppButton(onClick = vm::publish, enabled = !ui.busy, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
             Text("✅  " + stringResource(if (ui.busy) R.string.wiz_publishing else R.string.wiz_publish), fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
         }
         Spacer(Modifier.height(24.dp))

@@ -1,5 +1,8 @@
 package com.dalilacom.app.ui.merchantmode
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
+import com.dalilacom.app.ui.common.AppTextButton
 import com.dalilacom.app.ui.common.Hint
 
 import androidx.compose.foundation.BorderStroke
@@ -83,19 +86,19 @@ fun DiscountsScreen(factory: ViewModelFactory, onBack: () -> Unit) {
         AlertDialog(
             onDismissRequest = { confirm = null },
             text = { Text(stringResource(if (isDelete) R.string.disc_delete_confirm else R.string.disc_end_confirm)) },
-            confirmButton = { TextButton(onClick = { if (isDelete) viewModel.delete(id) else viewModel.endNow(id); confirm = null }) { Text(stringResource(R.string.disc_confirm)) } },
-            dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.disc_cancel)) } },
+            confirmButton = { AppTextButton(onClick = { if (isDelete) viewModel.delete(id) else viewModel.endNow(id); confirm = null }) { Text(stringResource(R.string.disc_confirm)) } },
+            dismissButton = { AppTextButton(onClick = { confirm = null }) { Text(stringResource(R.string.disc_cancel)) } },
         )
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.disc_title), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
-            TextButton(onClick = onBack) { Text(stringResource(R.string.disc_back)) }
+            AppTextButton(onClick = onBack) { Text(stringResource(R.string.disc_back)) }
         }
         Text(stringResource(R.string.disc_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(12.dp))
-        Button(onClick = { creating = true }, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(12.dp)) {
+        AppButton(onClick = { creating = true }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
             Text("+  " + stringResource(R.string.disc_new), fontWeight = FontWeight.ExtraBold)
         }
         Spacer(Modifier.height(12.dp))
@@ -168,12 +171,12 @@ private fun DiscountCard(d: MyDiscountDto, onEdit: () -> Unit, onToggle: () -> U
                 )
             }
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedButton(onClick = onEdit) { Text(stringResource(R.string.disc_edit)) }
+                AppOutlinedButton(onClick = onEdit) { Text(stringResource(R.string.disc_edit)) }
                 if (live && d.state != "ENDED") {
-                    OutlinedButton(onClick = onToggle) { Text(stringResource(if (d.isActive) R.string.disc_pause else R.string.disc_resume)) }
-                    OutlinedButton(onClick = onEnd) { Text(stringResource(R.string.disc_end_now)) }
+                    AppOutlinedButton(onClick = onToggle) { Text(stringResource(if (d.isActive) R.string.disc_pause else R.string.disc_resume)) }
+                    AppOutlinedButton(onClick = onEnd) { Text(stringResource(R.string.disc_end_now)) }
                 }
-                OutlinedButton(onClick = onDelete) { Text(stringResource(R.string.disc_delete), color = MaterialTheme.colorScheme.error) }
+                AppOutlinedButton(onClick = onDelete) { Text(stringResource(R.string.disc_delete), color = MaterialTheme.colorScheme.error) }
             }
         }
     }
@@ -227,7 +230,7 @@ private fun DiscountForm(existing: MyDiscountDto?, state: DiscountsUiState, onCa
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text(stringResource(if (existing == null) R.string.disc_new else R.string.disc_edit_title), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
-            TextButton(onClick = onCancel) { Text(stringResource(R.string.disc_back)) }
+            AppTextButton(onClick = onCancel) { Text(stringResource(R.string.disc_back)) }
         }
         if (existing != null) Text(stringResource(R.string.disc_edit_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(10.dp))
@@ -320,7 +323,7 @@ private fun DiscountForm(existing: MyDiscountDto?, state: DiscountsUiState, onCa
 
         (problem ?: state.error)?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp)) }
         Spacer(Modifier.height(10.dp))
-        Button(onClick = ::send, enabled = !state.isSaving, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(12.dp)) {
+        AppButton(onClick = ::send, enabled = !state.isSaving, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
             Text(stringResource(if (state.isSaving) R.string.disc_sending else R.string.disc_send), fontWeight = FontWeight.ExtraBold)
         }
         Spacer(Modifier.height(24.dp))
@@ -342,18 +345,18 @@ private fun ChipRow(content: @Composable () -> Unit) {
 @Composable
 private fun DateButton(label: String, endOfDay: Boolean = false, onPicked: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    OutlinedButton(onClick = { open = true }, modifier = Modifier.padding(top = 2.dp)) { Text(label) }
+    AppOutlinedButton(onClick = { open = true }, modifier = Modifier.padding(top = 2.dp)) { Text(label) }
     if (open) {
         val pickerState = androidx.compose.material3.rememberDatePickerState()
         androidx.compose.material3.DatePickerDialog(
             onDismissRequest = { open = false },
             confirmButton = {
-                TextButton(onClick = {
+                AppTextButton(onClick = {
                     pickerState.selectedDateMillis?.let { ms -> onPicked(Instant.ofEpochMilli(ms + if (endOfDay) 86_340_000L else 0L).toString()) }
                     open = false
                 }) { Text(stringResource(R.string.disc_confirm)) }
             },
-            dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.disc_cancel)) } },
+            dismissButton = { AppTextButton(onClick = { open = false }) { Text(stringResource(R.string.disc_cancel)) } },
         ) { androidx.compose.material3.DatePicker(state = pickerState) }
     }
 }

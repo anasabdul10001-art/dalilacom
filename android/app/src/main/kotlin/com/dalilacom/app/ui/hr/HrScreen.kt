@@ -1,5 +1,8 @@
 package com.dalilacom.app.ui.hr
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
+import com.dalilacom.app.ui.common.AppTextButton
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -119,7 +122,7 @@ fun HrScreen(container: AppContainer, onOpenPlans: () -> Unit) {
     val ov = overview
     if (ov == null) {
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
-            if (failed) { Text(errorFallback, color = MaterialTheme.colorScheme.error); OutlinedButton(onClick = { failed = false; version++ }) { Text(stringResource(R.string.hr_retry)) } }
+            if (failed) { Text(errorFallback, color = MaterialTheme.colorScheme.error); AppOutlinedButton(onClick = { failed = false; version++ }) { Text(stringResource(R.string.hr_retry)) } }
             else SkeletonList()
         }
         return
@@ -138,7 +141,12 @@ fun HrScreen(container: AppContainer, onOpenPlans: () -> Unit) {
         // nothing makes a section relevant yet: the only step is the plan that opens the owner's side
         Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.hr_company_createHint), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Button(onClick = onOpenPlans) { Text(stringResource(R.string.hr_getPlan)) }
+            AppButton(onClick = onOpenPlans) { Text(stringResource(R.string.hr_getPlan)) }
+            var inviteCode by remember { mutableStateOf("") }
+            Field(inviteCode, { inviteCode = it }, stringResource(R.string.hr_job_haveCode))
+            AppOutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = {
+                if (inviteCode.trim().length >= 10) act(R.string.hr_job_accepted, { repo.post("hr/me/accept", buildJsonObject { put("code", inviteCode.trim()) }) }, {})
+            }) { Text(stringResource(R.string.hr_job_accept)) }
         }
         return
     }
@@ -163,19 +171,22 @@ fun HrScreen(container: AppContainer, onOpenPlans: () -> Unit) {
     }
     }
     codeShown?.let { code ->
+        val clipboard = LocalClipboardManager.current
+        var copied by remember { mutableStateOf(false) }
         AlertDialog(
             onDismissRequest = { codeShown = null },
-            confirmButton = { TextButton(onClick = { codeShown = null }) { Text(stringResource(R.string.hr_ok)) } },
+            confirmButton = { AppTextButton(onClick = { codeShown = null }) { Text(stringResource(R.string.hr_ok)) } },
+            dismissButton = { AppTextButton(onClick = { clipboard.setText(AnnotatedString(code)); copied = true }) { Text(stringResource(R.string.hr_invite_copy)) } },
             title = { Text(stringResource(R.string.hr_invite)) },
-            text = { Text(stringResource(R.string.hr_invite_code) + "\n\n" + code) },
+            text = { Text(stringResource(R.string.hr_invite_code) + "\n\n" + code + (if (copied) "\n\n" + stringResource(R.string.hr_invite_copied) else "")) },
         )
     }
     deviceKey?.let { (name, key) ->
         val clipboard = LocalClipboardManager.current
         AlertDialog(
             onDismissRequest = { },
-            confirmButton = { TextButton(onClick = { deviceKey = null }) { Text(stringResource(R.string.hr_dev_keyDone)) } },
-            dismissButton = { TextButton(onClick = { clipboard.setText(AnnotatedString(key)) }) { Text(stringResource(R.string.hr_dev_copy)) } },
+            confirmButton = { AppTextButton(onClick = { deviceKey = null }) { Text(stringResource(R.string.hr_dev_keyDone)) } },
+            dismissButton = { AppTextButton(onClick = { clipboard.setText(AnnotatedString(key)) }) { Text(stringResource(R.string.hr_dev_copy)) } },
             title = { Text(stringResource(R.string.hr_dev_keyTitle, name)) },
             text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { Text(stringResource(R.string.hr_dev_keyNote)); SelectionContainer { Text(key, fontWeight = FontWeight.Bold) } } },
         )
@@ -216,7 +227,7 @@ private fun PeopleTab(repo: com.dalilacom.app.data.repository.HrRepository, mana
         Box(stringResource(R.string.hr_company_create)) {
             Text(stringResource(R.string.hr_company_createHint), color = MaterialTheme.colorScheme.onSurfaceVariant)
             Field(coName, { coName = it }, stringResource(R.string.hr_company_name))
-            Button(onClick = { if (coName.trim().length >= 2) act(R.string.hr_company_done, { repo.post("hr/company", buildJsonObject { put("name", coName.trim()) }) }, {}) }) { Text(stringResource(R.string.hr_company_createBtn)) }
+            AppButton(onClick = { if (coName.trim().length >= 2) act(R.string.hr_company_done, { repo.post("hr/company", buildJsonObject { put("name", coName.trim()) }) }, {}) }) { Text(stringResource(R.string.hr_company_createBtn)) }
         }
         return
     }
@@ -246,7 +257,8 @@ private fun PeopleTab(repo: com.dalilacom.app.data.repository.HrRepository, mana
                 val name = fullName(e)
                 val st = e.s("employmentStatus").orEmpty()
                 val roleLabel = roleName(e.s("role"))
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
                     PersonAvatar(name)
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(name, fontWeight = FontWeight.ExtraBold)
@@ -263,20 +275,23 @@ private fun PeopleTab(repo: com.dalilacom.app.data.repository.HrRepository, mana
                             Text(stringResource(if (e.s("userId") != null) R.string.hr_linked else R.string.hr_notLinked), fontSize = 13.sp)
                             e.s("deviceCode")?.let { Text("${stringResource(R.string.hr_f_deviceCode)}: $it", fontSize = 13.sp) }
                         }
-                        if (hrCan("payroll")) OutlinedButton(shape = RoundedCornerShape(12.dp), onClick = { setSalaryFor(e.s("id")) }) { Text(stringResource(R.string.hr_sal_open)) }
-                        if (hrCan("peopleEdit")) OutlinedButton(shape = RoundedCornerShape(12.dp), onClick = { codeFor = e; codeValue = e.s("deviceCode").orEmpty() }) { Text(stringResource(R.string.hr_dev_setCode)) }
-                        val tracked = (e["tracksLocation"] as? JsonPrimitive)?.booleanOrNull == true
-                        if (hrCan("peopleEdit")) OutlinedButton(shape = RoundedCornerShape(12.dp), onClick = { act(if (tracked) R.string.hr_trk_offDone else R.string.hr_trk_onDone, { repo.patch("hr/employees/${e.s("id")}", buildJsonObject { put("tracksLocation", !tracked) }) }, {}) }) { Text(stringResource(if (tracked) R.string.hr_trk_turnOff else R.string.hr_trk_turnOn)) }
-                        if (hrCan("peopleEdit") && e.s("userId") != null && st != "TERMINATED") OutlinedButton(shape = RoundedCornerShape(12.dp), onClick = { resetPhoneId = e.s("id") }) { Text(stringResource(R.string.hr_lock_reset)) }
-                        if (isOwner && st != "TERMINATED") PickList(HR_ROLES.map { it to roleName(it) }, e.s("role") ?: "EMPLOYEE", { r -> if (r != e.s("role")) act(R.string.hr_roleDone, { repo.patch("hr/employees/${e.s("id")}", buildJsonObject { put("role", r) }) }, {}) }, stringResource(R.string.hr_f_role))
-                        if (hrCan("peopleEdit") && e.s("userId") == null && st != "TERMINATED") OutlinedButton(shape = RoundedCornerShape(12.dp), onClick = {
-                            act(null, { repo.post("hr/employees/${e.s("id")}/invite") }) { r ->
-                                val o = r as? JsonObject
-                                if ((o?.get("emailed") as? JsonPrimitive)?.booleanOrNull != true) o?.s("code")?.let(showCode)
-                            }
-                        }) { Text(stringResource(R.string.hr_invite)) }
                     }
                     e.n("baseSalary")?.let { Text(money(it, cur), fontWeight = FontWeight.ExtraBold) }
+                }
+                if (isOwner && st != "TERMINATED") PickList(HR_ROLES.map { it to roleName(it) }, e.s("role") ?: "EMPLOYEE", { r -> if (r != e.s("role")) act(R.string.hr_roleDone, { repo.patch("hr/employees/${e.s("id")}", buildJsonObject { put("role", r) }) }, {}) }, stringResource(R.string.hr_f_role))
+                com.dalilacom.app.ui.common.ButtonFlow(Modifier.fillMaxWidth()) {
+                if (hrCan("payroll")) AppOutlinedButton(shape = RoundedCornerShape(12.dp), onClick = { setSalaryFor(e.s("id")) }) { Text(stringResource(R.string.hr_sal_open)) }
+                if (hrCan("peopleEdit")) AppOutlinedButton(shape = RoundedCornerShape(12.dp), onClick = { codeFor = e; codeValue = e.s("deviceCode").orEmpty() }) { Text(stringResource(R.string.hr_dev_setCode)) }
+                val tracked = (e["tracksLocation"] as? JsonPrimitive)?.booleanOrNull == true
+                if (hrCan("peopleEdit")) AppOutlinedButton(shape = RoundedCornerShape(12.dp), onClick = { act(if (tracked) R.string.hr_trk_offDone else R.string.hr_trk_onDone, { repo.patch("hr/employees/${e.s("id")}", buildJsonObject { put("tracksLocation", !tracked) }) }, {}) }) { Text(stringResource(if (tracked) R.string.hr_trk_turnOff else R.string.hr_trk_turnOn)) }
+                if (hrCan("peopleEdit") && e.s("userId") != null && st != "TERMINATED") AppOutlinedButton(shape = RoundedCornerShape(12.dp), onClick = { resetPhoneId = e.s("id") }) { Text(stringResource(R.string.hr_lock_reset)) }
+                if (hrCan("peopleEdit") && e.s("userId") == null && st != "TERMINATED") AppOutlinedButton(shape = RoundedCornerShape(12.dp), onClick = {
+                    act(null, { repo.post("hr/employees/${e.s("id")}/invite") }) { r ->
+                        val o = r as? JsonObject
+                        if ((o?.get("emailed") as? JsonPrimitive)?.booleanOrNull != true) o?.s("code")?.let(showCode)
+                    }
+                }) { Text(stringResource(R.string.hr_invite)) }
+                }
                 }
             }
         }
@@ -290,20 +305,20 @@ private fun PeopleTab(repo: com.dalilacom.app.data.repository.HrRepository, mana
                     Text(d.s("name").orEmpty(), fontWeight = FontWeight.ExtraBold)
                     Text(stringResource(R.string.hr_dept_count, d.o("_count")?.n("employees")?.toInt() ?: 0), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.5.sp)
                 }
-                if (hrCan("peopleEdit")) TextButton(onClick = { renameDept = d; renameValue = d.s("name").orEmpty() }) { Text(stringResource(R.string.hr_dept_rename)) }
-                if (hrCan("peopleEdit")) TextButton(onClick = { deleteDeptId = d.s("id") }) { Text(stringResource(R.string.accounting_delete), color = MaterialTheme.colorScheme.error) }
+                if (hrCan("peopleEdit")) AppTextButton(onClick = { renameDept = d; renameValue = d.s("name").orEmpty() }) { Text(stringResource(R.string.hr_dept_rename)) }
+                if (hrCan("peopleEdit")) AppTextButton(onClick = { deleteDeptId = d.s("id") }) { Text(stringResource(R.string.accounting_delete), color = MaterialTheme.colorScheme.error) }
             }
         }
         if (hrCan("peopleEdit")) Field(deptName, { deptName = it }, stringResource(R.string.hr_dept_name))
-        if (hrCan("peopleEdit")) Button(onClick = { if (deptName.isNotBlank()) act(R.string.hr_dept_added, { repo.post("hr/departments", buildJsonObject { put("name", deptName.trim()) }) }, { deptName = "" }) }) { Text(stringResource(R.string.hr_dept_add)) }
+        if (hrCan("peopleEdit")) AppButton(onClick = { if (deptName.isNotBlank()) act(R.string.hr_dept_added, { repo.post("hr/departments", buildJsonObject { put("name", deptName.trim()) }) }, { deptName = "" }) }) { Text(stringResource(R.string.hr_dept_add)) }
     }
     renameDept?.let { d ->
         AlertDialog(
             onDismissRequest = { renameDept = null },
             title = { Text(stringResource(R.string.hr_dept_rename)) },
             text = { Field(renameValue, { renameValue = it }, stringResource(R.string.hr_dept_name)) },
-            confirmButton = { TextButton(onClick = { renameDept = null; if (renameValue.isNotBlank()) act(R.string.hr_dept_renamed, { repo.patch("hr/departments/${d.s("id")}", buildJsonObject { put("name", renameValue.trim()) }) }, {}) }) { Text(stringResource(R.string.hr_sal_saveBase)) } },
-            dismissButton = { TextButton(onClick = { renameDept = null }) { Text(stringResource(R.string.account_cancel)) } },
+            confirmButton = { AppTextButton(onClick = { renameDept = null; if (renameValue.isNotBlank()) act(R.string.hr_dept_renamed, { repo.patch("hr/departments/${d.s("id")}", buildJsonObject { put("name", renameValue.trim()) }) }, {}) }) { Text(stringResource(R.string.hr_sal_saveBase)) } },
+            dismissButton = { AppTextButton(onClick = { renameDept = null }) { Text(stringResource(R.string.account_cancel)) } },
         )
     }
     codeFor?.let { e ->
@@ -311,24 +326,24 @@ private fun PeopleTab(repo: com.dalilacom.app.data.repository.HrRepository, mana
             onDismissRequest = { codeFor = null },
             title = { Text(stringResource(R.string.hr_dev_setCode)) },
             text = { Field(codeValue, { codeValue = it }, stringResource(R.string.hr_dev_codePrompt)) },
-            confirmButton = { TextButton(onClick = { codeFor = null; act(R.string.hr_dev_codeSaved, { repo.patch("hr/employees/${e.s("id")}", buildJsonObject { if (codeValue.isBlank()) put("deviceCode", JsonNull) else put("deviceCode", codeValue.trim()) }) }, {}) }) { Text(stringResource(R.string.hr_sal_saveBase)) } },
-            dismissButton = { TextButton(onClick = { codeFor = null }) { Text(stringResource(R.string.account_cancel)) } },
+            confirmButton = { AppTextButton(onClick = { codeFor = null; act(R.string.hr_dev_codeSaved, { repo.patch("hr/employees/${e.s("id")}", buildJsonObject { if (codeValue.isBlank()) put("deviceCode", JsonNull) else put("deviceCode", codeValue.trim()) }) }, {}) }) { Text(stringResource(R.string.hr_sal_saveBase)) } },
+            dismissButton = { AppTextButton(onClick = { codeFor = null }) { Text(stringResource(R.string.account_cancel)) } },
         )
     }
     resetPhoneId?.let { id ->
         AlertDialog(
             onDismissRequest = { resetPhoneId = null },
             title = { Text(stringResource(R.string.hr_lock_resetConfirm)) },
-            confirmButton = { TextButton(onClick = { resetPhoneId = null; act(R.string.hr_lock_resetDone, { repo.delete("hr/employees/$id/device") }, {}) }) { Text(stringResource(R.string.hr_lock_reset)) } },
-            dismissButton = { TextButton(onClick = { resetPhoneId = null }) { Text(stringResource(R.string.account_cancel)) } },
+            confirmButton = { AppTextButton(onClick = { resetPhoneId = null; act(R.string.hr_lock_resetDone, { repo.delete("hr/employees/$id/device") }, {}) }) { Text(stringResource(R.string.hr_lock_reset)) } },
+            dismissButton = { AppTextButton(onClick = { resetPhoneId = null }) { Text(stringResource(R.string.account_cancel)) } },
         )
     }
     deleteDeptId?.let { id ->
         AlertDialog(
             onDismissRequest = { deleteDeptId = null },
             title = { Text(stringResource(R.string.hr_dept_confirmDelete)) },
-            confirmButton = { TextButton(onClick = { deleteDeptId = null; act(R.string.hr_dept_deleted, { repo.delete("hr/departments/$id") }, {}) }) { Text(stringResource(R.string.accounting_delete), color = MaterialTheme.colorScheme.error) } },
-            dismissButton = { TextButton(onClick = { deleteDeptId = null }) { Text(stringResource(R.string.account_cancel)) } },
+            confirmButton = { AppTextButton(onClick = { deleteDeptId = null; act(R.string.hr_dept_deleted, { repo.delete("hr/departments/$id") }, {}) }) { Text(stringResource(R.string.accounting_delete), color = MaterialTheme.colorScheme.error) } },
+            dismissButton = { AppTextButton(onClick = { deleteDeptId = null }) { Text(stringResource(R.string.account_cancel)) } },
         )
     }
     if (hrCan("peopleEdit")) Box(stringResource(R.string.hr_people_add)) {
@@ -338,7 +353,7 @@ private fun PeopleTab(repo: com.dalilacom.app.data.repository.HrRepository, mana
         Field(newCode, { newCode = it }, stringResource(R.string.hr_f_deviceCode))
         PickList(listOf("" to stringResource(R.string.hr_dept_none)) + depts.map { (it.s("id") ?: "") to it.s("name").orEmpty() }, deptId, { deptId = it }, stringResource(R.string.hr_f_dept))
         if (isOwner) PickList(HR_ROLES.map { it to roleName(it) }, newRole, { newRole = it }, stringResource(R.string.hr_f_role))
-        Button(onClick = {
+        AppButton(onClick = {
             val cents = salary.trim().takeIf { it.isNotEmpty() }?.toDoubleOrNull()?.let { Math.round(it * 100) }
             if (first.isNotBlank() && last.isNotBlank()) act(R.string.hr_people_added, {
                 repo.post("hr/employees", buildJsonObject {
@@ -396,17 +411,17 @@ private fun AttendanceTab(repo: com.dalilacom.app.data.repository.HrRepository, 
                         StatusChip("…" + d.s("keyHint").orEmpty(), "info")
                     }
                     Text("${stringResource(R.string.hr_dev_lastSeen)}: ${d.s("lastSeenAt")?.let { localTime(it) } ?: stringResource(R.string.hr_dev_never)}", fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(shape = RoundedCornerShape(12.dp), onClick = { act(R.string.hr_dev_saved, { repo.patch("hr/devices/${d.s("id")}", buildJsonObject { put("active", !active) }) }, {}) }) { Text(stringResource(if (active) R.string.hr_dev_switchOff else R.string.hr_dev_switchOn)) }
-                        OutlinedButton(shape = RoundedCornerShape(12.dp), onClick = { rotateId = d.s("id") }) { Text(stringResource(R.string.hr_dev_rotate)) }
-                        TextButton(onClick = { deleteId = d.s("id") }) { Text(stringResource(R.string.accounting_delete), color = MaterialTheme.colorScheme.error) }
+                    com.dalilacom.app.ui.common.ButtonFlow(Modifier.fillMaxWidth()) {
+                        AppOutlinedButton(shape = RoundedCornerShape(12.dp), onClick = { act(R.string.hr_dev_saved, { repo.patch("hr/devices/${d.s("id")}", buildJsonObject { put("active", !active) }) }, {}) }) { Text(stringResource(if (active) R.string.hr_dev_switchOff else R.string.hr_dev_switchOn)) }
+                        AppOutlinedButton(shape = RoundedCornerShape(12.dp), onClick = { rotateId = d.s("id") }) { Text(stringResource(R.string.hr_dev_rotate)) }
+                        AppTextButton(onClick = { deleteId = d.s("id") }) { Text(stringResource(R.string.accounting_delete), color = MaterialTheme.colorScheme.error) }
                     }
                 }
             }
         }
         Field(devName, { devName = it }, stringResource(R.string.hr_dev_name))
         PickList(listOf("FINGERPRINT", "CARD", "FACE", "OTHER").map { it to kindLabel(it) }, kind, { kind = it }, stringResource(R.string.hr_dev_kind))
-        Button(onClick = {
+        AppButton(onClick = {
             if (devName.isNotBlank()) act(R.string.hr_dev_added, { repo.post("hr/devices", buildJsonObject { put("name", devName.trim()); put("kind", kind) }) }) { r ->
                 (r as? JsonObject)?.let { showKey(it.s("name").orEmpty() to it.s("key").orEmpty()) }
                 devName = ""
@@ -417,23 +432,23 @@ private fun AttendanceTab(repo: com.dalilacom.app.data.repository.HrRepository, 
         AlertDialog(
             onDismissRequest = { rotateId = null },
             title = { Text(stringResource(R.string.hr_dev_rotateConfirm)) },
-            confirmButton = { TextButton(onClick = { rotateId = null; act(R.string.hr_dev_saved, { repo.patch("hr/devices/$id", buildJsonObject { put("rotateKey", true) }) }) { r -> (r as? JsonObject)?.let { showKey(it.s("name").orEmpty() to it.s("key").orEmpty()) } } }) { Text(stringResource(R.string.hr_dev_rotate)) } },
-            dismissButton = { TextButton(onClick = { rotateId = null }) { Text(stringResource(R.string.account_cancel)) } },
+            confirmButton = { AppTextButton(onClick = { rotateId = null; act(R.string.hr_dev_saved, { repo.patch("hr/devices/$id", buildJsonObject { put("rotateKey", true) }) }) { r -> (r as? JsonObject)?.let { showKey(it.s("name").orEmpty() to it.s("key").orEmpty()) } } }) { Text(stringResource(R.string.hr_dev_rotate)) } },
+            dismissButton = { AppTextButton(onClick = { rotateId = null }) { Text(stringResource(R.string.account_cancel)) } },
         )
     }
     deleteId?.let { id ->
         AlertDialog(
             onDismissRequest = { deleteId = null },
             title = { Text(stringResource(R.string.hr_dev_deleteConfirm)) },
-            confirmButton = { TextButton(onClick = { deleteId = null; act(R.string.hr_dev_deleted, { repo.delete("hr/devices/$id") }, {}) }) { Text(stringResource(R.string.accounting_delete), color = MaterialTheme.colorScheme.error) } },
-            dismissButton = { TextButton(onClick = { deleteId = null }) { Text(stringResource(R.string.account_cancel)) } },
+            confirmButton = { AppTextButton(onClick = { deleteId = null; act(R.string.hr_dev_deleted, { repo.delete("hr/devices/$id") }, {}) }) { Text(stringResource(R.string.accounting_delete), color = MaterialTheme.colorScheme.error) } },
+            dismissButton = { AppTextButton(onClick = { deleteId = null }) { Text(stringResource(R.string.account_cancel)) } },
         )
     }
     Box(stringResource(R.string.hr_imp_title)) {
         Text(stringResource(R.string.hr_imp_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        OutlinedButton(shape = RoundedCornerShape(12.dp), onClick = { picker.launch("*/*") }) { Text(stringResource(R.string.hr_imp_pick)) }
+        AppOutlinedButton(shape = RoundedCornerShape(12.dp), onClick = { picker.launch("*/*") }) { Text(stringResource(R.string.hr_imp_pick)) }
         OutlinedTextField(value = csv, onValueChange = { csv = it }, label = { Text(stringResource(R.string.hr_imp_paste)) }, minLines = 4, maxLines = 8, modifier = Modifier.fillMaxWidth())
-        Button(onClick = {
+        AppButton(onClick = {
             val lines = csv.lines().filter { it.isNotBlank() }
             if (lines.isNotEmpty()) act(null, {
                 var ok = 0; var dup = 0; var bad = 0; var failure: Throwable? = null
@@ -494,8 +509,8 @@ private fun LeaveTab(repo: com.dalilacom.app.data.repository.HrRepository, versi
                             StatusChip(stringResource(if (r.s("status") == "PENDING_HR") R.string.hr_leave_waitHr else R.string.hr_leave_waitManager), "warn")
                         }
                         if (hrCan("leaveEdit")) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(shape = RoundedCornerShape(12.dp), onClick = { act(R.string.hr_decided, { repo.post("hr/leave-requests/${r.s("id")}/decision", buildJsonObject { put("decision", "APPROVE") }) }, {}) }) { Text(stringResource(R.string.hr_approve)) }
-                            OutlinedButton(shape = RoundedCornerShape(12.dp), onClick = { act(R.string.hr_decided, { repo.post("hr/leave-requests/${r.s("id")}/decision", buildJsonObject { put("decision", "REJECT") }) }, {}) }) { Text(stringResource(R.string.hr_reject)) }
+                            AppButton(shape = RoundedCornerShape(12.dp), onClick = { act(R.string.hr_decided, { repo.post("hr/leave-requests/${r.s("id")}/decision", buildJsonObject { put("decision", "APPROVE") }) }, {}) }) { Text(stringResource(R.string.hr_approve)) }
+                            AppOutlinedButton(shape = RoundedCornerShape(12.dp), onClick = { act(R.string.hr_decided, { repo.post("hr/leave-requests/${r.s("id")}/decision", buildJsonObject { put("decision", "REJECT") }) }, {}) }) { Text(stringResource(R.string.hr_reject)) }
                         }
                     }
                 }
@@ -508,7 +523,7 @@ private fun LeaveTab(repo: com.dalilacom.app.data.repository.HrRepository, versi
             if (types.isEmpty()) Text(stringResource(R.string.hr_leave_noTypes), color = MaterialTheme.colorScheme.onSurfaceVariant)
             types.forEach { Text("${it.s("name").orEmpty()} · ${stringResource(R.string.hr_leave_days, (it.n("defaultBalance") ?: 0.0).toInt())}") }
             if (hrCan("leaveEdit")) Field(typeName, { typeName = it }, stringResource(R.string.hr_leave_typeName)); if (hrCan("leaveEdit")) Field(typeDays, { typeDays = it }, stringResource(R.string.hr_leave_typeDays))
-            if (hrCan("leaveEdit")) Button(onClick = {
+            if (hrCan("leaveEdit")) AppButton(onClick = {
                 val d = typeDays.toIntOrNull()
                 if (typeName.isNotBlank() && d != null && d >= 0) act(R.string.hr_leave_typeAdded, { repo.post("hr/leave-types", buildJsonObject { put("name", typeName.trim()); put("defaultBalance", d); put("isPaid", true) }) }, { typeName = "" })
             }) { Text(stringResource(R.string.hr_leave_addType)) }
@@ -550,14 +565,14 @@ private fun PayrollTab(repo: com.dalilacom.app.data.repository.HrRepository, cur
                         }
                     }
                     when {
-                        st == "DRAFT" -> Button(shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().height(46.dp), onClick = { act(R.string.hr_pay_processed, { repo.post("hr/payroll-runs/$id/process") }, {}) }) { Text(stringResource(R.string.hr_pay_process), fontWeight = FontWeight.ExtraBold) }
-                        st == "PROCESSED" -> Button(shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().height(46.dp), onClick = { act(R.string.hr_pay_paidDone, { repo.post("hr/payroll-runs/$id/mark-paid") }, {}) }) { Text(stringResource(R.string.hr_pay_markPaid), fontWeight = FontWeight.ExtraBold) }
-                        owner -> OutlinedButton(shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().height(46.dp), onClick = { revertId = id }) { Text(stringResource(R.string.hr_pay_revert)) }
+                        st == "DRAFT" -> AppButton(shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth(), onClick = { act(R.string.hr_pay_processed, { repo.post("hr/payroll-runs/$id/process") }, {}) }) { Text(stringResource(R.string.hr_pay_process), fontWeight = FontWeight.ExtraBold) }
+                        st == "PROCESSED" -> AppButton(shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth(), onClick = { act(R.string.hr_pay_paidDone, { repo.post("hr/payroll-runs/$id/mark-paid") }, {}) }) { Text(stringResource(R.string.hr_pay_markPaid), fontWeight = FontWeight.ExtraBold) }
+                        owner -> AppOutlinedButton(shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth(), onClick = { revertId = id }) { Text(stringResource(R.string.hr_pay_revert)) }
                     }
                 }
             }
             Field(from, { from = it }, stringResource(R.string.hr_pay_from)); Field(to, { to = it }, stringResource(R.string.hr_pay_to))
-            Button(onClick = { if (from.isNotBlank() && to.isNotBlank()) act(R.string.hr_pay_created, { repo.post("hr/payroll-runs", buildJsonObject { put("periodStart", from.trim()); put("periodEnd", to.trim()) }) }, {}) }) { Text(stringResource(R.string.hr_pay_create)) }
+            AppButton(onClick = { if (from.isNotBlank() && to.isNotBlank()) act(R.string.hr_pay_created, { repo.post("hr/payroll-runs", buildJsonObject { put("periodStart", from.trim()); put("periodEnd", to.trim()) }) }, {}) }) { Text(stringResource(R.string.hr_pay_create)) }
         }
     }
     Load(repo, "hr/advances", version) { data ->
@@ -568,8 +583,8 @@ private fun PayrollTab(repo: com.dalilacom.app.data.repository.HrRepository, cur
                     Text(fullName(a.o("employee")), style = MaterialTheme.typography.titleSmall)
                     Text("${money(a.n("amount"), cur)} · ${stringResource(R.string.hr_adv_installments, (a.n("installmentsCount") ?: 0.0).toInt())}", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { act(R.string.hr_decided, { repo.post("hr/advances/${a.s("id")}/decision", buildJsonObject { put("decision", "APPROVE") }) }, {}) }) { Text(stringResource(R.string.hr_approve)) }
-                        OutlinedButton(onClick = { act(R.string.hr_decided, { repo.post("hr/advances/${a.s("id")}/decision", buildJsonObject { put("decision", "REJECT") }) }, {}) }) { Text(stringResource(R.string.hr_reject)) }
+                        AppButton(onClick = { act(R.string.hr_decided, { repo.post("hr/advances/${a.s("id")}/decision", buildJsonObject { put("decision", "APPROVE") }) }, {}) }) { Text(stringResource(R.string.hr_approve)) }
+                        AppOutlinedButton(onClick = { act(R.string.hr_decided, { repo.post("hr/advances/${a.s("id")}/decision", buildJsonObject { put("decision", "REJECT") }) }, {}) }) { Text(stringResource(R.string.hr_reject)) }
                     }
                 }
             }
@@ -578,8 +593,8 @@ private fun PayrollTab(repo: com.dalilacom.app.data.repository.HrRepository, cur
     revertId?.let { id ->
         AlertDialog(
             onDismissRequest = { revertId = null },
-            confirmButton = { TextButton(onClick = { revertId = null; act(R.string.hr_pay_reverted, { repo.post("hr/payroll-runs/$id/revert-paid") }, {}) }) { Text(stringResource(R.string.hr_pay_revert)) } },
-            dismissButton = { TextButton(onClick = { revertId = null }) { Text(stringResource(R.string.hr_cancel)) } },
+            confirmButton = { AppTextButton(onClick = { revertId = null; act(R.string.hr_pay_reverted, { repo.post("hr/payroll-runs/$id/revert-paid") }, {}) }) { Text(stringResource(R.string.hr_pay_revert)) } },
+            dismissButton = { AppTextButton(onClick = { revertId = null }) { Text(stringResource(R.string.hr_cancel)) } },
             text = { Text(stringResource(R.string.hr_pay_revertAsk)) },
         )
     }
@@ -594,7 +609,7 @@ private fun JobTab(repo: com.dalilacom.app.data.repository.HrRepository, ov: Jso
             data.rows().forEach { i ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("${i.s("companyName").orEmpty()} ${i.s("position").orEmpty()}")
-                    Button(onClick = { act(R.string.hr_job_accepted, { repo.post("hr/me/invitations/${i.s("id")}/accept") }, {}) }) { Text(stringResource(R.string.hr_job_accept)) }
+                    AppButton(onClick = { act(R.string.hr_job_accepted, { repo.post("hr/me/invitations/${i.s("id")}/accept") }, {}) }) { Text(stringResource(R.string.hr_job_accept)) }
                 }
             }
         }
@@ -602,7 +617,7 @@ private fun JobTab(repo: com.dalilacom.app.data.repository.HrRepository, ov: Jso
     if (jobs.isEmpty()) {
         Box(stringResource(R.string.hr_job_haveCode)) {
             Field(code, { code = it }, stringResource(R.string.hr_job_haveCode))
-            Button(onClick = { if (code.trim().length >= 10) act(R.string.hr_job_accepted, { repo.post("hr/me/accept", buildJsonObject { put("code", code.trim()) }) }, {}) }) { Text(stringResource(R.string.hr_job_accept)) }
+            AppButton(onClick = { if (code.trim().length >= 10) act(R.string.hr_job_accepted, { repo.post("hr/me/accept", buildJsonObject { put("code", code.trim()) }) }, {}) }) { Text(stringResource(R.string.hr_job_accept)) }
         }
         return
     }
@@ -633,8 +648,8 @@ private fun JobTab(repo: com.dalilacom.app.data.repository.HrRepository, ov: Jso
             com.dalilacom.app.ui.common.PendingSyncBanner()
             if (isIn) {
                 if (queued == "check-in") Text(stringResource(R.string.hr_job_inPending)) else Text(stringResource(R.string.hr_job_in, open?.s("checkIn").orEmpty().drop(11).take(5)))
-                Button(onClick = { if (codeNeeded) punch = "check-out" else act(R.string.hr_job_outDone, { repo.post("hr/me/check-out", buildJsonObject { put("at", java.time.Instant.now().toString()) }) }, {}) }) { Text(stringResource(R.string.hr_job_out)) }
-            } else Button(onClick = { if (codeNeeded) punch = "check-in" else act(R.string.hr_job_inDone, { repo.post("hr/me/check-in", buildJsonObject { put("at", java.time.Instant.now().toString()) }) }, {}) }) { Text(stringResource(R.string.hr_job_inBtn)) }
+                AppButton(onClick = { if (codeNeeded) punch = "check-out" else act(R.string.hr_job_outDone, { repo.post("hr/me/check-out", buildJsonObject { put("at", java.time.Instant.now().toString()) }) }, {}) }) { Text(stringResource(R.string.hr_job_out)) }
+            } else AppButton(onClick = { if (codeNeeded) punch = "check-in" else act(R.string.hr_job_inDone, { repo.post("hr/me/check-in", buildJsonObject { put("at", java.time.Instant.now().toString()) }) }, {}) }) { Text(stringResource(R.string.hr_job_inBtn)) }
         }
     }
     var typeId by remember { mutableStateOf("") }; var from by remember { mutableStateOf("") }; var to by remember { mutableStateOf("") }
@@ -645,13 +660,13 @@ private fun JobTab(repo: com.dalilacom.app.data.repository.HrRepository, ov: Jso
             bal.forEach { b ->
                 val id = b.s("leaveTypeId") ?: b.o("leaveType")?.s("id").orEmpty()
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    TextButton(onClick = { typeId = id }) { Text((if (typeId == id) "● " else "○ ") + b.o("leaveType")?.s("name").orEmpty()) }
+                    AppTextButton(onClick = { typeId = id }) { Text((if (typeId == id) "● " else "○ ") + b.o("leaveType")?.s("name").orEmpty()) }
                     Text(stringResource(R.string.hr_leave_days, (b.n("balanceDays") ?: 0.0).toInt()))
                 }
             }
             if (bal.isNotEmpty()) {
                 Field(from, { from = it }, stringResource(R.string.hr_pay_from)); Field(to, { to = it }, stringResource(R.string.hr_pay_to))
-                Button(onClick = {
+                AppButton(onClick = {
                     val id = typeId.ifBlank { bal.first().s("leaveTypeId") ?: bal.first().o("leaveType")?.s("id").orEmpty() }
                     if (id.isNotBlank() && from.isNotBlank() && to.isNotBlank()) act(R.string.hr_job_requested, { repo.post("hr/me/leave-requests", buildJsonObject { put("leaveTypeId", id); put("startDate", from.trim()); put("endDate", to.trim()) }) }, {})
                 }) { Text(stringResource(R.string.hr_job_request)) }
@@ -673,7 +688,7 @@ private fun PickList(options: List<Pair<String, String>>, selected: String, onSe
     var open by remember { mutableStateOf(false) }
     Column {
         Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
-        OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) { Text(options.firstOrNull { it.first == selected }?.second ?: options.firstOrNull()?.second.orEmpty()) }
+        AppOutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) { Text(options.firstOrNull { it.first == selected }?.second ?: options.firstOrNull()?.second.orEmpty()) }
         androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             options.forEach { (value, text) -> androidx.compose.material3.DropdownMenuItem(text = { Text(text) }, onClick = { onSelect(value); open = false }) }
         }
@@ -694,7 +709,7 @@ private fun SalaryBox(repo: com.dalilacom.app.data.repository.HrRepository, emp:
     LaunchedEffect(version) { comps = repo.get("hr/salary-components").getOrNull().rows() }
     Box(stringResource(R.string.hr_sal_title) + ": " + fullName(emp)) {
         Field(base, { base = it }, stringResource(R.string.hr_sal_base, cur))
-        Button(onClick = {
+        AppButton(onClick = {
             val c = base.replace(',', '.').toDoubleOrNull()?.let { Math.round(it * 100) }
             if (c != null && c >= 0) act(R.string.hr_sal_saved, { repo.put("hr/employees/$id/salary/base", buildJsonObject { put("baseSalary", c) }) }, {})
         }) { Text(stringResource(R.string.hr_sal_saveBase)) }
@@ -712,13 +727,13 @@ private fun SalaryBox(repo: com.dalilacom.app.data.repository.HrRepository, emp:
                         StatusChip(stringResource(if (deduction) R.string.hr_sal_deduction else R.string.hr_sal_earning), if (deduction) "bad" else "ok")
                     }
                     Text(shown, fontWeight = FontWeight.ExtraBold)
-                    TextButton(onClick = { act(R.string.hr_sal_removed, { repo.delete("hr/employees/$id/salary/components/${k?.s("id")}") }, {}) }) { Text(stringResource(R.string.hr_sal_remove), color = MaterialTheme.colorScheme.error) }
+                    AppTextButton(onClick = { act(R.string.hr_sal_removed, { repo.delete("hr/employees/$id/salary/components/${k?.s("id")}") }, {}) }) { Text(stringResource(R.string.hr_sal_remove), color = MaterialTheme.colorScheme.error) }
                 }
             }
         }
         PickList(listOf("" to stringResource(R.string.hr_sal_pickComp)) + comps.map { (it.s("id") ?: "") to (it.s("name").orEmpty() + " · " + stringResource(if (it.s("calcType") == "FIXED") R.string.hr_sal_fixed else R.string.hr_sal_percent)) }, compId, { compId = it }, stringResource(R.string.hr_sal_comp))
         Field(value, { value = it }, stringResource(R.string.hr_sal_amount))
-        Button(onClick = {
+        AppButton(onClick = {
             val comp = comps.firstOrNull { it.s("id") == compId }
             val v = value.replace(',', '.').toDoubleOrNull()
             if (comp != null && v != null && v >= 0) act(R.string.hr_sal_itemAdded, {
@@ -732,11 +747,11 @@ private fun SalaryBox(repo: com.dalilacom.app.data.repository.HrRepository, emp:
             Field(newName, { newName = it }, stringResource(R.string.hr_sal_compName))
             PickList(listOf("EARNING" to stringResource(R.string.hr_sal_earning), "DEDUCTION" to stringResource(R.string.hr_sal_deduction)), newType, { newType = it }, stringResource(R.string.hr_sal_newComp))
             PickList(listOf("FIXED" to stringResource(R.string.hr_sal_fixed), "PERCENTAGE_OF_BASE" to stringResource(R.string.hr_sal_percent)), newCalc, { newCalc = it }, stringResource(R.string.hr_sal_amount))
-            OutlinedButton(onClick = {
+            AppOutlinedButton(onClick = {
                 if (newName.isNotBlank()) act(R.string.hr_sal_compCreated, { repo.post("hr/salary-components", buildJsonObject { put("name", newName.trim()); put("type", newType); put("calcType", newCalc) }) }, { newName = "" })
             }) { Text(stringResource(R.string.hr_sal_createComp)) }
         }
-        OutlinedButton(onClick = onClose) { Text(stringResource(R.string.hr_sal_close)) }
+        AppOutlinedButton(onClick = onClose) { Text(stringResource(R.string.hr_sal_close)) }
     }
 }
 
@@ -751,9 +766,9 @@ private fun ShopCodeBox(repo: com.dalilacom.app.data.repository.HrRepository, ve
         Box(stringResource(R.string.hr_code_title)) {
             Text(stringResource(R.string.hr_code_intro), color = MaterialTheme.colorScheme.onSurfaceVariant)
             StatusChip(stringResource(if (on) R.string.hr_code_on else R.string.hr_code_off), if (on) "ok" else "warn")
-            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { showScreen = true }) { Text(stringResource(R.string.hr_code_show)) }
-                if (hrCan("company")) OutlinedButton(onClick = { act(if (on) R.string.hr_code_turnedOff else R.string.hr_code_turnedOn, { repo.patch("hr/company", buildJsonObject { put("attendanceCodeRequired", !on) }) }, {}) }) {
+            com.dalilacom.app.ui.common.ButtonFlow(Modifier.fillMaxWidth()) {
+                AppButton(onClick = { showScreen = true }) { Text(stringResource(R.string.hr_code_show)) }
+                if (hrCan("company")) AppOutlinedButton(onClick = { act(if (on) R.string.hr_code_turnedOff else R.string.hr_code_turnedOn, { repo.patch("hr/company", buildJsonObject { put("attendanceCodeRequired", !on) }) }, {}) }) {
                     Text(stringResource(if (on) R.string.hr_code_turnOff else R.string.hr_code_turnOn))
                 }
             }
@@ -787,7 +802,7 @@ private fun ShopCodeDialog(repo: com.dalilacom.app.data.repository.HrRepository,
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.account_cancel)) } },
+        confirmButton = { AppTextButton(onClick = onClose) { Text(stringResource(R.string.account_cancel)) } },
     )
 }
 
@@ -811,11 +826,11 @@ private fun PunchCodeDialog(onDismiss: () -> Unit, onSubmit: (String) -> Unit) {
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Field(text, { text = it.filter(Char::isDigit).take(6) }, stringResource(R.string.hr_code_title))
-                OutlinedButton(onClick = { scan() }) { Text(stringResource(R.string.hr_code_scan)) }
+                AppOutlinedButton(onClick = { scan() }) { Text(stringResource(R.string.hr_code_scan)) }
             }
         },
-        confirmButton = { Button(enabled = text.length == 6, onClick = { onSubmit(text) }) { Text(stringResource(R.string.hr_code_ok)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.account_cancel)) } },
+        confirmButton = { AppButton(enabled = text.length == 6, onClick = { onSubmit(text) }) { Text(stringResource(R.string.hr_code_ok)) } },
+        dismissButton = { AppTextButton(onClick = onDismiss) { Text(stringResource(R.string.account_cancel)) } },
     )
 }
 
@@ -828,7 +843,7 @@ private fun PhoneLockBox(repo: com.dalilacom.app.data.repository.HrRepository, v
         Box(stringResource(R.string.hr_lock_title)) {
             Text(stringResource(R.string.hr_lock_intro), color = MaterialTheme.colorScheme.onSurfaceVariant)
             StatusChip(stringResource(if (on) R.string.hr_lock_on else R.string.hr_lock_off), if (on) "ok" else "warn")
-            if (hrCan("company")) OutlinedButton(onClick = { act(if (on) R.string.hr_lock_turnedOff else R.string.hr_lock_turnedOn, { repo.patch("hr/company", buildJsonObject { put("deviceLockRequired", !on) }) }, {}) }) {
+            if (hrCan("company")) AppOutlinedButton(onClick = { act(if (on) R.string.hr_lock_turnedOff else R.string.hr_lock_turnedOn, { repo.patch("hr/company", buildJsonObject { put("deviceLockRequired", !on) }) }, {}) }) {
                 Text(stringResource(if (on) R.string.hr_lock_turnOff else R.string.hr_lock_turnOn))
             }
         }
@@ -841,9 +856,9 @@ private fun PhoneLockBox(repo: com.dalilacom.app.data.repository.HrRepository, v
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(fullName(r.o("employee")), fontWeight = FontWeight.ExtraBold)
                     Text("${r.s("deviceName") ?: "—"} · ${localTime(r.s("createdAt"))}", fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { act(R.string.hr_lock_decided, { repo.post("hr/device-requests/${r.s("id")}/decision", buildJsonObject { put("decision", "APPROVE") }) }, {}) }) { Text(stringResource(R.string.hr_lock_approve)) }
-                        OutlinedButton(onClick = { act(R.string.hr_lock_decided, { repo.post("hr/device-requests/${r.s("id")}/decision", buildJsonObject { put("decision", "REJECT") }) }, {}) }) { Text(stringResource(R.string.hr_lock_reject)) }
+                    com.dalilacom.app.ui.common.ButtonFlow(Modifier.fillMaxWidth()) {
+                        AppButton(onClick = { act(R.string.hr_lock_decided, { repo.post("hr/device-requests/${r.s("id")}/decision", buildJsonObject { put("decision", "APPROVE") }) }, {}) }) { Text(stringResource(R.string.hr_lock_approve)) }
+                        AppOutlinedButton(onClick = { act(R.string.hr_lock_decided, { repo.post("hr/device-requests/${r.s("id")}/decision", buildJsonObject { put("decision", "REJECT") }) }, {}) }) { Text(stringResource(R.string.hr_lock_reject)) }
                     }
                 }
             }
@@ -877,8 +892,8 @@ private fun TrackingStarter(tracks: Boolean, onShift: Boolean) {
         onDismissRequest = { ask = false },
         title = { Text(stringResource(R.string.hr_trk_consentTitle)) },
         text = { Text(stringResource(R.string.hr_trk_consent)) },
-        confirmButton = { Button(onClick = { prefs.edit().putBoolean("consent", true).apply(); ask = false; go() }) { Text(stringResource(R.string.hr_trk_allow)) } },
-        dismissButton = { TextButton(onClick = { ask = false }) { Text(stringResource(R.string.account_cancel)) } },
+        confirmButton = { AppButton(onClick = { prefs.edit().putBoolean("consent", true).apply(); ask = false; go() }) { Text(stringResource(R.string.hr_trk_allow)) } },
+        dismissButton = { AppTextButton(onClick = { ask = false }) { Text(stringResource(R.string.account_cancel)) } },
     )
 }
 
@@ -898,7 +913,7 @@ private fun LocationsBox(repo: com.dalilacom.app.data.repository.HrRepository, v
                     Text(fullName(emp), fontWeight = FontWeight.ExtraBold)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { StatusChip(stringResource(if (on) R.string.hr_trk_onShift else R.string.hr_trk_offShift), if (on) "ok" else "warn") }
                     Text(if (latest == null) stringResource(R.string.hr_trk_noPoint) else stringResource(R.string.hr_trk_last, localTime(latest.s("recordedAt"))), fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    OutlinedButton(onClick = { mapFor = (emp?.s("id").orEmpty()) to fullName(emp) }) { Text(stringResource(R.string.hr_trk_map)) }
+                    AppOutlinedButton(onClick = { mapFor = (emp?.s("id").orEmpty()) to fullName(emp) }) { Text(stringResource(R.string.hr_trk_map)) }
                 }
             }
         }
@@ -950,6 +965,6 @@ private fun RouteMapDialog(repo: com.dalilacom.app.data.repository.HrRepository,
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.account_cancel)) } },
+        confirmButton = { AppTextButton(onClick = onClose) { Text(stringResource(R.string.account_cancel)) } },
     )
 }

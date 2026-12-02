@@ -1,5 +1,8 @@
 package com.dalilacom.app.ui.store
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
+import com.dalilacom.app.ui.common.AppTextButton
 import com.dalilacom.app.ui.common.Hint
 
 import androidx.compose.foundation.BorderStroke
@@ -184,7 +187,7 @@ fun AdBookScreen(container: AppContainer, kind: String = "space", onBack: () -> 
     var spacePicture by remember { mutableStateOf<AdPicture?>(null) }
     var bannerPicture by remember { mutableStateOf<AdPicture?>(null) }
     Column(Modifier.fillMaxSize()) {
-        TextButton(onClick = onBack, modifier = Modifier.padding(start = 8.dp, top = 8.dp)) { Text("‹  " + stringResource(R.string.store_back)) }
+        AppTextButton(onClick = onBack, modifier = Modifier.padding(start = 8.dp, top = 8.dp)) { Text("‹  " + stringResource(R.string.store_back)) }
         if (ui.loading) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }; return@Column }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.ads_book_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
@@ -202,7 +205,7 @@ fun AdBookScreen(container: AppContainer, kind: String = "space", onBack: () -> 
                     Text(stringResource(if (ui.autoApprove) R.string.ads_done_live else R.string.ads_done_waiting), modifier = Modifier.padding(14.dp), color = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
                 if (ui.pictureProblem) Text(stringResource(R.string.ads_img_later), color = MaterialTheme.colorScheme.error)
-                Button(onClick = onMyAds, shape = RoundedCornerShape(4.dp), modifier = Modifier.fillMaxWidth().height(48.dp)) { Text(stringResource(R.string.profile_my_ads)) }
+                AppButton(onClick = onMyAds, shape = RoundedCornerShape(4.dp), modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.profile_my_ads)) }
                 return@Column
             }
             Text(stringResource(R.string.ads_book_sub), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -211,7 +214,7 @@ fun AdBookScreen(container: AppContainer, kind: String = "space", onBack: () -> 
             Text(stringResource(R.string.ads_pick_product), fontWeight = FontWeight.Bold)
             var productOpen by remember { mutableStateOf(false) }
             Box {
-                OutlinedButton(onClick = { productOpen = true }, shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
+                AppOutlinedButton(onClick = { productOpen = true }, shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
                     Text(ui.products.firstOrNull { it.id == ui.productId }?.name ?: "—", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 DropdownMenu(expanded = productOpen, onDismissRequest = { productOpen = false }) {
@@ -251,12 +254,12 @@ fun AdBookScreen(container: AppContainer, kind: String = "space", onBack: () -> 
                 }
             }
             ui.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            if (!enough) OutlinedButton(onClick = onWallet, shape = RoundedCornerShape(4.dp), modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.ads_top_up)) }
-            Button(
+            if (!enough) AppOutlinedButton(onClick = onWallet, shape = RoundedCornerShape(4.dp), modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.ads_top_up)) }
+            AppButton(
                 onClick = { vm.book(spacePicture?.bytes) },
                 enabled = ui.productId.isNotBlank() && ui.days != 0 && !ui.busy && enough,
                 shape = RoundedCornerShape(4.dp),
-                modifier = Modifier.fillMaxWidth().height(50.dp),
+                modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(if (ui.busy) R.string.ads_booking else R.string.ads_book)) }
         }
     }
@@ -270,7 +273,7 @@ private fun BannerBookingForm(ui: AdBookUi, vm: AdBookViewModel, picture: AdPict
             Text(stringResource(R.string.ads_banner_done), modifier = Modifier.padding(14.dp), color = MaterialTheme.colorScheme.onPrimaryContainer)
         }
         if (ui.pictureProblem) Text(stringResource(R.string.ads_img_later), color = MaterialTheme.colorScheme.error)
-        Button(onClick = onMyAds, shape = RoundedCornerShape(4.dp), modifier = Modifier.fillMaxWidth().height(48.dp)) { Text(stringResource(R.string.profile_my_ads)) }
+        AppButton(onClick = onMyAds, shape = RoundedCornerShape(4.dp), modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.profile_my_ads)) }
         return
     }
     if (ui.bannerPackages.isEmpty()) { Text(stringResource(R.string.ads_no_banner_packs), color = MaterialTheme.colorScheme.error); return }
@@ -295,7 +298,7 @@ private fun BannerBookingForm(ui: AdBookUi, vm: AdBookViewModel, picture: AdPict
     Text(stringResource(R.string.ads_pick_start), fontWeight = FontWeight.Bold)
     var startOpen by remember { mutableStateOf(false) }
     Box {
-        OutlinedButton(onClick = { startOpen = true }, shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) { Text(startLabel(ui.startDay)) }
+        AppOutlinedButton(onClick = { startOpen = true }, shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) { Text(startLabel(ui.startDay)) }
         DropdownMenu(expanded = startOpen, onDismissRequest = { startOpen = false }) {
             (0..14).forEach { d -> DropdownMenuItem(text = { Text(startLabel(d)) }, onClick = { vm.pickStart(d); startOpen = false }) }
         }
@@ -318,8 +321,8 @@ private fun BannerBookingForm(ui: AdBookUi, vm: AdBookViewModel, picture: AdPict
         }
     }
     ui.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-    if (!enough) OutlinedButton(onClick = onWallet, shape = RoundedCornerShape(4.dp), modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.ads_top_up)) }
-    Button(onClick = { vm.bookBanner(picture?.bytes) }, enabled = ui.bannerDays != 0 && ui.phone.isNotBlank() && !ui.busy && enough, shape = RoundedCornerShape(4.dp), modifier = Modifier.fillMaxWidth().height(50.dp)) {
+    if (!enough) AppOutlinedButton(onClick = onWallet, shape = RoundedCornerShape(4.dp), modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.ads_top_up)) }
+    AppButton(onClick = { vm.bookBanner(picture?.bytes) }, enabled = ui.bannerDays != 0 && ui.phone.isNotBlank() && !ui.busy && enough, shape = RoundedCornerShape(4.dp), modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(if (ui.busy) R.string.ads_booking else R.string.ads_book))
     }
 }
@@ -378,9 +381,9 @@ fun MyAdsScreen(container: AppContainer, onBack: () -> Unit, onBook: () -> Unit)
     val vm: MyAdsViewModel = viewModel(factory = viewModelFactory { initializer { MyAdsViewModel(container.storeRepository) } })
     val ui by vm.ui.collectAsState()
     Column(Modifier.fillMaxSize()) {
-        TextButton(onClick = onBack, modifier = Modifier.padding(start = 8.dp, top = 8.dp)) { Text("‹  " + stringResource(R.string.store_back)) }
+        AppTextButton(onClick = onBack, modifier = Modifier.padding(start = 8.dp, top = 8.dp)) { Text("‹  " + stringResource(R.string.store_back)) }
         Text(stringResource(R.string.profile_my_ads), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 16.dp))
-        Button(onClick = onBook, shape = RoundedCornerShape(4.dp), modifier = Modifier.padding(16.dp).fillMaxWidth().height(46.dp)) { Text("📢  " + stringResource(R.string.ads_book_cta)) }
+        AppButton(onClick = onBook, shape = RoundedCornerShape(4.dp), modifier = Modifier.padding(16.dp).fillMaxWidth()) { Text("📢  " + stringResource(R.string.ads_book_cta)) }
         if (ui.loading) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }; return@Column }
         ui.message?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp)) }
         ui.pictureFor?.let { (kind, _) ->
@@ -390,8 +393,8 @@ fun MyAdsScreen(container: AppContainer, onBack: () -> Unit, onBook: () -> Unit)
                 onDismissRequest = vm::closePicture,
                 title = { Text(stringResource(R.string.ads_img_label)) },
                 text = { AdPicturePicker(size.width, size.height, picked) { picked = it } },
-                confirmButton = { TextButton(enabled = picked != null, onClick = { picked?.let { vm.sendPicture(it.bytes) } }) { Text(stringResource(R.string.ads_img_send)) } },
-                dismissButton = { TextButton(onClick = vm::closePicture) { Text(stringResource(R.string.browse_close)) } },
+                confirmButton = { AppTextButton(enabled = picked != null, onClick = { picked?.let { vm.sendPicture(it.bytes) } }) { Text(stringResource(R.string.ads_img_send)) } },
+                dismissButton = { AppTextButton(onClick = vm::closePicture) { Text(stringResource(R.string.browse_close)) } },
             )
         }
         if (ui.banners.isNotEmpty()) {
@@ -405,9 +408,9 @@ fun MyAdsScreen(container: AppContainer, onBack: () -> Unit, onBook: () -> Unit)
                         }
                         Text(b.requestedStart.take(10) + " · ${b.credits} · ${b.phone}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         b.rejectionReason?.let { Text(it, fontSize = 12.sp) }
-                        if (b.status == "PENDING" || b.status == "CONTACTED") OutlinedButton(onClick = { vm.askPicture("banner", b.id) }, shape = RoundedCornerShape(4.dp)) { Text("🖼️  " + stringResource(if (b.hasImage) R.string.ads_img_change else R.string.ads_img_add)) }
+                        if (b.status == "PENDING" || b.status == "CONTACTED") AppOutlinedButton(onClick = { vm.askPicture("banner", b.id) }, shape = RoundedCornerShape(4.dp)) { Text("🖼️  " + stringResource(if (b.hasImage) R.string.ads_img_change else R.string.ads_img_add)) }
                         if (b.hasImage) Text("✓ " + stringResource(R.string.ads_img_sent), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        if (b.status == "PENDING") OutlinedButton(onClick = { vm.cancelBanner(b.id) }, shape = RoundedCornerShape(4.dp)) { Text(stringResource(R.string.ads_cancel)) }
+                        if (b.status == "PENDING") AppOutlinedButton(onClick = { vm.cancelBanner(b.id) }, shape = RoundedCornerShape(4.dp)) { Text(stringResource(R.string.ads_cancel)) }
                     }
                 }
             }
@@ -425,9 +428,9 @@ fun MyAdsScreen(container: AppContainer, onBack: () -> Unit, onBook: () -> Unit)
                         Text(stringResource(R.string.ads_days_n, ad.days) + " · " + ad.startsAt.take(10) + " → " + ad.endsAt.take(10) + " · ${ad.credits}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text("👁 ${ad.impressions}   👆 ${ad.clicks}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         ad.rejectionReason?.let { Text(it, fontSize = 12.sp) }
-                        if (ad.state == "PENDING") OutlinedButton(onClick = { vm.askPicture("space", ad.id) }, shape = RoundedCornerShape(4.dp)) { Text("🖼️  " + stringResource(if (ad.hasImage) R.string.ads_img_change else R.string.ads_img_add)) }
+                        if (ad.state == "PENDING") AppOutlinedButton(onClick = { vm.askPicture("space", ad.id) }, shape = RoundedCornerShape(4.dp)) { Text("🖼️  " + stringResource(if (ad.hasImage) R.string.ads_img_change else R.string.ads_img_add)) }
                         if (ad.hasImage) Text("✓ " + stringResource(R.string.ads_img_sent), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        if (ad.state == "PENDING") OutlinedButton(onClick = { vm.cancel(ad.id) }, shape = RoundedCornerShape(4.dp)) { Text(stringResource(R.string.ads_cancel)) }
+                        if (ad.state == "PENDING") AppOutlinedButton(onClick = { vm.cancel(ad.id) }, shape = RoundedCornerShape(4.dp)) { Text(stringResource(R.string.ads_cancel)) }
                     }
                 }
             }

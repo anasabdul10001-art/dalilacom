@@ -5,4 +5,6 @@
     <string name="hr_job_inPending">تم تسجيل الحضور على الجهاز وبانتظار الإرسال.</string>
     <string name="offline_refused">%d عمليات رفضها الخادم عند إرسالها بعد عودة الاتصال، ولم تُحفظ:</string>
     <string name="offline_dismiss">إخفاء</string>
+    <string name="hr_invite_copy">نسخ الرمز</string>
+    <string name="hr_invite_copied">تم نسخ الرمز.</string>
 </resources>

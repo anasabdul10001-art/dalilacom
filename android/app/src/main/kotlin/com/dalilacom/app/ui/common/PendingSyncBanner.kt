@@ -27,7 +27,7 @@ fun PendingSyncBanner(modifier: Modifier = Modifier.fillMaxWidth()) {
         if (refused.isNotEmpty()) {
             Text(stringResource(R.string.offline_refused, refused.size), color = MaterialTheme.colorScheme.error)
             refused.take(3).forEach { r -> Text(listOf(r.what, r.message).filter { it.isNotBlank() }.joinToString(": "), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-            TextButton(onClick = { OfflineStore.dismissRefused() }) { Text(stringResource(R.string.offline_dismiss)) }
+            AppTextButton(onClick = { OfflineStore.dismissRefused() }) { Text(stringResource(R.string.offline_dismiss)) }
         }
     }
 }

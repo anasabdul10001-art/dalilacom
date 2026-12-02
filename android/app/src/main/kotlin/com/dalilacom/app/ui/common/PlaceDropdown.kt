@@ -28,7 +28,7 @@ fun PlaceDropdown(label: String, options: List<GeoUnitDto>, selectedId: String?,
     Column {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Box {
-            OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) { Text(chosen?.title() ?: AppStrings.get(R.string.account_choose)) }
+            AppOutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) { Text(chosen?.title() ?: AppStrings.get(R.string.account_choose)) }
             DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                 options.forEach { unit -> DropdownMenuItem(text = { Text(unit.title()) }, onClick = { onSelect(unit); open = false }) }
             }

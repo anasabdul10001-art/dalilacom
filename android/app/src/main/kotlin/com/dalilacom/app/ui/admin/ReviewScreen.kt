@@ -1,5 +1,8 @@
 package com.dalilacom.app.ui.admin
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
+import com.dalilacom.app.ui.common.AppTextButton
 import androidx.compose.ui.res.stringResource
 
 import com.dalilacom.app.ui.common.Hint
@@ -105,9 +108,9 @@ fun ReviewScreen(factory: ViewModelFactory, onBack: () -> Unit) {
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text(AppStrings.get(R.string.back)) }
+            AppTextButton(onClick = onBack) { Text(AppStrings.get(R.string.back)) }
             Spacer(Modifier.weight(1f))
-            TextButton(onClick = viewModel::refresh) { Text("↻  " + AppStrings.get(R.string.review_refresh)) }
+            AppTextButton(onClick = viewModel::refresh) { Text("↻  " + AppStrings.get(R.string.review_refresh)) }
         }
         Text(
             AppStrings.get(R.string.review_title),
@@ -171,15 +174,15 @@ fun ReviewScreen(factory: ViewModelFactory, onBack: () -> Unit) {
                             }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                            Button(
+                            AppButton(
                                 onClick = { viewModel.approve(item.id) }, enabled = !busy,
                                 colors = ButtonDefaults.buttonColors(containerColor = green),
-                                shape = RoundedCornerShape(14.dp), modifier = Modifier.weight(1f).height(50.dp),
+                                shape = RoundedCornerShape(14.dp), modifier = Modifier.weight(1f),
                             ) { Text(AppStrings.get(R.string.review_publish), fontWeight = FontWeight.Bold) }
-                            OutlinedButton(
+                            AppOutlinedButton(
                                 onClick = { rejecting = item; reason = "" }, enabled = !busy,
                                 colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                                shape = RoundedCornerShape(14.dp), modifier = Modifier.weight(1f).height(50.dp),
+                                shape = RoundedCornerShape(14.dp), modifier = Modifier.weight(1f),
                             ) { Text(AppStrings.get(R.string.review_refuse), fontWeight = FontWeight.Bold) }
                         }
                     }
@@ -196,9 +199,9 @@ fun ReviewScreen(factory: ViewModelFactory, onBack: () -> Unit) {
                 OutlinedTextField(reason, { reason = it }, label = { Text(AppStrings.get(R.string.review_reason)) }, minLines = 3, modifier = Modifier.fillMaxWidth(), placeholder = { Hint(stringResource(R.string.ph_reject_reason)) })
             },
             confirmButton = {
-                TextButton(enabled = reason.trim().length >= 3, onClick = { viewModel.reject(target.id, reason); rejecting = null }) { Text(AppStrings.get(R.string.review_refuse)) }
+                AppTextButton(enabled = reason.trim().length >= 3, onClick = { viewModel.reject(target.id, reason); rejecting = null }) { Text(AppStrings.get(R.string.review_refuse)) }
             },
-            dismissButton = { TextButton(onClick = { rejecting = null }) { Text(AppStrings.get(R.string.account_cancel)) } },
+            dismissButton = { AppTextButton(onClick = { rejecting = null }) { Text(AppStrings.get(R.string.account_cancel)) } },
         )
     }
 }

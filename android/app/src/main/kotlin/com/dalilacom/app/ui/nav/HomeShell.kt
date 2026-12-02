@@ -1,5 +1,8 @@
 package com.dalilacom.app.ui.nav
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
+import com.dalilacom.app.ui.common.AppTextButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -341,12 +344,12 @@ private fun AccountPrompt(
             }
         }
         Spacer(Modifier.height(28.dp))
-        Button(onClick = onLogin, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(stringResource(R.string.guest_login)) }
+        AppButton(onClick = onLogin, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.guest_login)) }
         Spacer(Modifier.height(10.dp))
-        OutlinedButton(onClick = onRegister, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(stringResource(R.string.guest_register)) }
+        AppOutlinedButton(onClick = onRegister, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.guest_register)) }
         if (extraLabel != null) {
             Spacer(Modifier.height(10.dp))
-            TextButton(onClick = onExtra, modifier = Modifier.fillMaxWidth().height(48.dp)) { Text(extraLabel, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) }
+            AppTextButton(onClick = onExtra, modifier = Modifier.fillMaxWidth()) { Text(extraLabel, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) }
         }
     }
 }
@@ -376,10 +379,10 @@ private fun DealsIntro(onDismiss: () -> Unit, onNever: () -> Unit) {
                     Spacer(Modifier.height(8.dp))
                     Text(com.dalilacom.app.ui.i18n.AppStrings.get(R.string.deals_intro_text), style = MaterialTheme.typography.bodyMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(18.dp))
-                    androidx.compose.material3.Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth().height(50.dp), shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)) {
+                    com.dalilacom.app.ui.common.AppButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth(), shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)) {
                         Text(com.dalilacom.app.ui.i18n.AppStrings.get(R.string.deals_ok), fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
                     }
-                    androidx.compose.material3.TextButton(onClick = onNever) { Text(com.dalilacom.app.ui.i18n.AppStrings.get(R.string.deals_never), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    com.dalilacom.app.ui.common.AppTextButton(onClick = onNever) { Text(com.dalilacom.app.ui.i18n.AppStrings.get(R.string.deals_never), color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
             }
         }
@@ -393,7 +396,7 @@ fun CardRoute(rootNavController: NavHostController, container: AppContainer) {
     var isGuest by remember { mutableStateOf<Boolean?>(null) }
     LaunchedEffect(Unit) { isGuest = !container.authRepository.hasStoredSession() }
     Column(Modifier.fillMaxSize()) {
-        androidx.compose.material3.TextButton(onClick = { rootNavController.popBackStack() }) { Text("\u2039 " + stringResource(R.string.deals_back)) }
+        com.dalilacom.app.ui.common.AppTextButton(onClick = { rootNavController.popBackStack() }) { Text("\u2039 " + stringResource(R.string.deals_back)) }
         when (isGuest) {
             null -> Unit
             true -> AccountPrompt(

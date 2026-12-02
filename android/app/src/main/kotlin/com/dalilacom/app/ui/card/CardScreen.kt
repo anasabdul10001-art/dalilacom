@@ -1,5 +1,6 @@
 package com.dalilacom.app.ui.card
 
+import com.dalilacom.app.ui.common.AppButton
 import com.dalilacom.app.R
 import com.dalilacom.app.ui.i18n.AppStrings
 import androidx.compose.foundation.background
@@ -135,7 +136,7 @@ private fun MembershipCardContent(state: CardUiState, onRenew: () -> Unit) {
                     Text(notice, style = MaterialTheme.typography.titleMedium)
                     if (expired || (daysLeft != null && daysLeft <= 7)) {
                         Spacer(Modifier.height(8.dp))
-                        Button(onClick = onRenew) { Text(AppStrings.get(R.string.card_renew)) }
+                        AppButton(onClick = onRenew) { Text(AppStrings.get(R.string.card_renew)) }
                     }
                 }
             }

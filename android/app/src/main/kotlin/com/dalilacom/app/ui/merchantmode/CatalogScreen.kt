@@ -1,5 +1,7 @@
 package com.dalilacom.app.ui.merchantmode
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -94,7 +96,7 @@ fun CatalogScreen(
                         Text(stringResource(R.string.sp_closed_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Text(stringResource(R.string.sp_closed_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(10.dp))
-                        Button(onClick = onOpenStore, modifier = Modifier.fillMaxWidth()) { Text("🛍️  ${stringResource(R.string.sp_choose_btn)}") }
+                        AppButton(onClick = onOpenStore, modifier = Modifier.fillMaxWidth()) { Text("🛍️  ${stringResource(R.string.sp_choose_btn)}") }
                     }
                 }
             }
@@ -165,7 +167,7 @@ fun CatalogScreen(
             }
         }
         item {
-            OutlinedButton(onClick = { showPricing = !showPricing }, modifier = Modifier.fillMaxWidth()) {
+            AppOutlinedButton(onClick = { showPricing = !showPricing }, modifier = Modifier.fillMaxWidth()) {
                 Text("💰  ${stringResource(R.string.merchant_manage_pricing)}  ${if (showPricing) "⌃" else "⌄"}")
             }
         }

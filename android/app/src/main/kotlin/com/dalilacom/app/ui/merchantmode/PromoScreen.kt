@@ -1,5 +1,7 @@
 package com.dalilacom.app.ui.merchantmode
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
 import androidx.compose.ui.res.stringResource
 
 import com.dalilacom.app.ui.common.Hint
@@ -211,7 +213,7 @@ fun PromoScreen(factory: ViewModelFactory) {
                 var openRegion by remember { mutableStateOf(false) }
                 val region = state.regions.firstOrNull { it.id == state.regionId }
                 Box {
-                    OutlinedButton(onClick = { openRegion = true }, modifier = Modifier.fillMaxWidth()) {
+                    AppOutlinedButton(onClick = { openRegion = true }, modifier = Modifier.fillMaxWidth()) {
                         Text(region?.title() ?: AppStrings.get(R.string.promo_choose_region))
                     }
                     DropdownMenu(expanded = openRegion, onDismissRequest = { openRegion = false }) {
@@ -224,7 +226,7 @@ fun PromoScreen(factory: ViewModelFactory) {
                     var open by remember { mutableStateOf(false) }
                     val chosen = state.cities.firstOrNull { it.id == state.cityId }
                     Box {
-                        OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
+                        AppOutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
                             Text(chosen?.title() ?: AppStrings.get(R.string.promo_choose_city))
                         }
                         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -263,8 +265,8 @@ fun PromoScreen(factory: ViewModelFactory) {
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = viewModel::preview, enabled = !state.busy) { Text(AppStrings.get(R.string.promo_preview_btn)) }
-                Button(onClick = viewModel::send, enabled = !state.busy) { Text(AppStrings.get(R.string.promo_send_btn)) }
+                AppOutlinedButton(onClick = viewModel::preview, enabled = !state.busy) { Text(AppStrings.get(R.string.promo_preview_btn)) }
+                AppButton(onClick = viewModel::send, enabled = !state.busy) { Text(AppStrings.get(R.string.promo_send_btn)) }
             }
         }
         item { Text(AppStrings.get(R.string.promo_history), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 10.dp)) }

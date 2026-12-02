@@ -1,5 +1,8 @@
 package com.dalilacom.app.ui.profile
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
+import com.dalilacom.app.ui.common.AppTextButton
 import androidx.compose.ui.res.stringResource
 
 import com.dalilacom.app.ui.common.Hint
@@ -127,7 +130,7 @@ fun ProfileEditScreen(factory: ViewModelFactory, onBack: () -> Unit) {
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text(AppStrings.get(R.string.s_69c86923)) }
+            AppTextButton(onClick = onBack) { Text(AppStrings.get(R.string.s_69c86923)) }
             Text(AppStrings.get(R.string.s_64cf6641), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
         }
         if (state.isLoading) {
@@ -138,11 +141,11 @@ fun ProfileEditScreen(factory: ViewModelFactory, onBack: () -> Unit) {
             Avatar(state.fullName, size = 112.dp, imageUrl = state.avatarUrl)
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { picker.launch("image/*") }, enabled = !state.isBusy, shape = RoundedCornerShape(12.dp)) {
+                AppOutlinedButton(onClick = { picker.launch("image/*") }, enabled = !state.isBusy, shape = RoundedCornerShape(12.dp)) {
                     Text(if (state.avatarUrl == null) AppStrings.get(R.string.s_8a942763) else AppStrings.get(R.string.s_f90416a9))
                 }
                 if (state.avatarUrl != null) {
-                    OutlinedButton(onClick = viewModel::removePhoto, enabled = !state.isBusy, shape = RoundedCornerShape(12.dp)) { Text(AppStrings.get(R.string.s_42186a14)) }
+                    AppOutlinedButton(onClick = viewModel::removePhoto, enabled = !state.isBusy, shape = RoundedCornerShape(12.dp)) { Text(AppStrings.get(R.string.s_42186a14)) }
                 }
             }
             Spacer(Modifier.height(16.dp))
@@ -157,7 +160,7 @@ fun ProfileEditScreen(factory: ViewModelFactory, onBack: () -> Unit) {
             placeholder = { Hint(stringResource(R.string.ph_bio)) },
         )
             Spacer(Modifier.height(16.dp))
-            Button(onClick = viewModel::save, enabled = !state.isBusy, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(AppStrings.get(R.string.s_56ee6e0d)) }
+            AppButton(onClick = viewModel::save, enabled = !state.isBusy, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) { Text(AppStrings.get(R.string.s_56ee6e0d)) }
             state.message?.let {
                 Spacer(Modifier.height(8.dp))
                 Text(it, color = if (state.isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)

@@ -1,5 +1,7 @@
 package com.dalilacom.app.ui.auth
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppTextButton
 import androidx.compose.foundation.clickable
 
 import com.dalilacom.app.ui.common.Hint
@@ -158,7 +160,7 @@ fun RegisterScreen(
         if (uiState is AuthUiState.Loading) {
             CircularProgressIndicator()
         } else {
-            Button(
+            AppButton(
                 onClick = { viewModel.register(email.trim(), password, fullName.trim(), referralCode, acceptTerms) },
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(AppStrings.get(R.string.s_a40a6e99)) }
@@ -167,7 +169,7 @@ fun RegisterScreen(
         Spacer(Modifier.height(12.dp))
         SocialButtons(viewModel)
         Spacer(Modifier.height(12.dp))
-        TextButton(onClick = onNavigateToLogin) {
+        AppTextButton(onClick = onNavigateToLogin) {
             Text(AppStrings.get(R.string.s_d97a32ee))
         }
         Spacer(Modifier.height(8.dp))

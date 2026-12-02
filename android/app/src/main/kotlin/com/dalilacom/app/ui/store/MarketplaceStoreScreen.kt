@@ -1,5 +1,6 @@
 package com.dalilacom.app.ui.store
 
+import com.dalilacom.app.ui.common.AppTextButton
 import com.dalilacom.app.R
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -20,7 +21,7 @@ fun MarketplaceStoreScreen(container: AppContainer, storeId: String, onBack: () 
     val en = AppStrings.language == "en"
     LaunchedEffect(storeId) { details = container.marketplaceRepository.store(storeId) }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        TextButton(onClick = onBack) { Text(AppStrings.get(R.string.s_fa9309cd)) }
+        AppTextButton(onClick = onBack) { Text(AppStrings.get(R.string.s_fa9309cd)) }
         val current = details
         if (current == null) Text(AppStrings.get(R.string.s_e767f75b)) else {
             Text(current.store.name, style = MaterialTheme.typography.headlineSmall)

@@ -1,5 +1,8 @@
 package com.dalilacom.app.ui.profile
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
+import com.dalilacom.app.ui.common.AppTextButton
 import com.dalilacom.app.ui.i18n.AppStrings
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -151,7 +154,7 @@ if (role == "CUSTOMER") {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
             Spacer(Modifier.height(8.dp))
-            OutlinedButton(onClick = onEditProfile, shape = RoundedCornerShape(999.dp)) { Text("✎  " + plainLabel(stringResource(R.string.profile_edit))) }
+            AppOutlinedButton(onClick = onEditProfile, shape = RoundedCornerShape(999.dp)) { Text("✎  " + plainLabel(stringResource(R.string.profile_edit))) }
         }
         // quick tiles
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -165,7 +168,7 @@ if (role == "CUSTOMER") {
                 Column(Modifier.padding(16.dp)) {
                     Text(stringResource(R.string.verify_title), style = MaterialTheme.typography.titleSmall)
                     Text(stringResource(R.string.verify_sub), style = MaterialTheme.typography.bodySmall)
-                    TextButton(onClick = {
+                    AppTextButton(onClick = {
                         scope.launch {
                             val sent = container.authRepository.resendVerification(me.user.email)
                             Toast.makeText(context, if (sent) context.getString(R.string.verify_sent) else context.getString(R.string.verify_failed), Toast.LENGTH_SHORT).show()
@@ -200,7 +203,7 @@ if (role == "CUSTOMER") {
                     OutlinedTextField(value = payoutAccounts[provider].orEmpty(), onValueChange = { payoutAccounts[provider] = it }, label = { Text(AppStrings.get(R.string.s_54744a3d)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                 }
                 Spacer(Modifier.height(8.dp))
-                Button(enabled = !payoutSaving, onClick = {
+                AppButton(enabled = !payoutSaving, onClick = {
                     scope.launch {
                         payoutSaving = true
                         val methods = listOf("BANK_ALSHAM", "SYRIATEL", "MTN").filter { payoutEnabled[it] == true }.map { provider ->
@@ -277,11 +280,11 @@ if (role == "CUSTOMER") {
             Spacer(Modifier.height(6.dp))
             com.dalilacom.app.ui.common.LocationPicker(value = picked, onChange = { picked = it })
             Spacer(Modifier.height(8.dp))
-            Button(
+            AppButton(
                 enabled = picked != null && !busy,
                 modifier = Modifier.fillMaxWidth(),
                 onClick = {
-                    val p = picked ?: return@Button
+                    val p = picked ?: return@AppButton
                     busy = true
                     scope.launch {
                         val ok = container.profileRepository.setLocation(p.first, p.second)
@@ -323,9 +326,9 @@ if (role == "CUSTOMER") {
                     .onFailure { say(it.message) }
             }
         }
-        OutlinedButton(onClick = { saveExport.launch("dalilacom-my-data.json") }, modifier = Modifier.fillMaxWidth()) { Text("⬇️ " + stringResource(R.string.profile_export_data)) }
+        AppOutlinedButton(onClick = { saveExport.launch("dalilacom-my-data.json") }, modifier = Modifier.fillMaxWidth()) { Text("⬇️ " + stringResource(R.string.profile_export_data)) }
             Spacer(Modifier.height(4.dp))
-        Button(onClick = {
+        AppButton(onClick = {
             scope.launch {
                 container.notificationRepository.unregisterCurrentDevice() // before the session is gone
                 container.profileRepository.clearCache()
@@ -340,7 +343,7 @@ if (role == "CUSTOMER") {
         var askDelete by remember { mutableStateOf(false) }
         var deletePassword by remember { mutableStateOf("") }
         var deleteError by remember { mutableStateOf<String?>(null) }
-        TextButton(onClick = { askDelete = true }) {
+        AppTextButton(onClick = { askDelete = true }) {
             Text(stringResource(R.string.profile_delete_account), color = MaterialTheme.colorScheme.error)
         }
         if (askDelete) {
@@ -360,7 +363,7 @@ if (role == "CUSTOMER") {
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = {
+                    AppTextButton(onClick = {
                         scope.launch {
                             container.profileRepository.deleteAccount(deletePassword)
                                 .onSuccess {
@@ -374,7 +377,7 @@ if (role == "CUSTOMER") {
                         }
                     }) { Text(stringResource(R.string.profile_delete_confirm), color = MaterialTheme.colorScheme.error) }
                 },
-                dismissButton = { TextButton(onClick = { askDelete = false }) { Text(stringResource(R.string.profile_delete_cancel)) } },
+                dismissButton = { AppTextButton(onClick = { askDelete = false }) { Text(stringResource(R.string.profile_delete_cancel)) } },
             )
         }
 

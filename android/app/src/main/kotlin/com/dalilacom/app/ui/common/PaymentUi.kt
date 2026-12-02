@@ -34,5 +34,5 @@ fun PaymentLine(order: OrderDto) {
 fun ConfirmCashButton(order: OrderDto, onConfirm: () -> Unit) {
     val payment = order.payment ?: return
     if (payment.method != "COD" || payment.status != "PENDING" || order.status !in listOf("SHIPPED", "DELIVERED")) return
-    OutlinedButton(onClick = onConfirm) { Text("💵 " + stringResource(R.string.pay_confirm_cash)) }
+    AppOutlinedButton(onClick = onConfirm) { Text("💵 " + stringResource(R.string.pay_confirm_cash)) }
 }

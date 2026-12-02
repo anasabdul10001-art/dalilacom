@@ -318,7 +318,9 @@ async function hrInvite(btn, id) {
   const res = await uiBusy(btn, () => api("POST", `/hr/employees/${id}/invite`));
   if (!res.ok) return hrErr(res);
   // the code is shown once; it is also emailed when the employee has an email address
-  alert(t(res.data.emailed ? "hr.invite.emailed" : "hr.invite.code") + (res.data.emailed ? "" : "\n\n" + res.data.code));
+  let copied = false;
+  if (!res.data.emailed) { try { await navigator.clipboard.writeText(res.data.code); copied = true; } catch { /* the code is shown anyway */ } }
+  alert(t(res.data.emailed ? "hr.invite.emailed" : "hr.invite.code") + (res.data.emailed ? "" : "\n\n" + res.data.code + (copied ? "\n\n" + t("hr.invite.copied") : "")));
 }
 
 /* ---- departments ---- */

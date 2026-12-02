@@ -1,5 +1,7 @@
 package com.dalilacom.app.ui.merchantmode
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppTextButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -70,7 +72,7 @@ fun MarketingTeamScreen(container: AppContainer, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text(stringResource(R.string.affiliate_team_title), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
-            TextButton(onClick = onBack) { Text(stringResource(R.string.disc_back)) }
+            AppTextButton(onClick = onBack) { Text(stringResource(R.string.disc_back)) }
         }
         Text(stringResource(R.string.affiliate_team_intro), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(12.dp))
@@ -102,7 +104,7 @@ fun MarketingTeamScreen(container: AppContainer, onBack: () -> Unit) {
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
                     )
                     Spacer(Modifier.height(10.dp))
-                    Button(
+                    AppButton(
                         onClick = {
                             val value = amount.toIntOrNull()
                             when {
@@ -140,7 +142,7 @@ fun MarketingTeamScreen(container: AppContainer, onBack: () -> Unit) {
                         val commission = if (person.commissionType == "PERCENT") "${person.commissionValue}%" else person.commissionValue.toString()
                         Text(stringResource(R.string.affiliate_team_person_commission, commission), style = MaterialTheme.typography.bodySmall)
                         Text(stringResource(R.string.affiliate_team_person_stats, person.referredCount, person.totalCommissionCents / 100.0), style = MaterialTheme.typography.bodySmall)
-                        TextButton(
+                        AppTextButton(
                             enabled = !busy,
                             onClick = {
                                 busy = true

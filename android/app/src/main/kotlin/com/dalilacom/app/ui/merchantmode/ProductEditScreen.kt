@@ -1,5 +1,7 @@
 package com.dalilacom.app.ui.merchantmode
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppTextButton
 import com.dalilacom.app.ui.common.Hint
 
 import com.dalilacom.app.R
@@ -66,7 +68,7 @@ fun ProductEditScreen(
     com.dalilacom.app.ui.store.PhotoEditDialog(viewModel.editor, onOpenAiPlans)
 
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-        TextButton(onClick = onBack) { Text(AppStrings.get(R.string.s_69c86923)) }
+        AppTextButton(onClick = onBack) { Text(AppStrings.get(R.string.s_69c86923)) }
         Text(
             if (state.isNew) AppStrings.get(R.string.s_18d994f4) else AppStrings.get(R.string.s_a0b697cb),
             style = MaterialTheme.typography.headlineSmall,
@@ -149,7 +151,7 @@ fun ProductEditScreen(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
                 if (state.images.size < 6) {
-                    androidx.compose.material3.OutlinedButton(onClick = picker.openGallery, enabled = !state.uploadingPhoto) { Text("🖼️  " + androidx.compose.ui.res.stringResource(R.string.wiz_pick_photo)) }
+                    com.dalilacom.app.ui.common.AppOutlinedButton(onClick = picker.openGallery, enabled = !state.uploadingPhoto) { Text("🖼️  " + androidx.compose.ui.res.stringResource(R.string.wiz_pick_photo)) }
                 }
                 if (state.uploadingPhoto) CircularProgressIndicator(Modifier.size(24.dp))
             }
@@ -201,7 +203,7 @@ fun ProductEditScreen(
             }
 
             Spacer(Modifier.height(20.dp))
-            Button(onClick = viewModel::save, enabled = !state.isSaving, modifier = Modifier.fillMaxWidth()) {
+            AppButton(onClick = viewModel::save, enabled = !state.isSaving, modifier = Modifier.fillMaxWidth()) {
                 Text(AppStrings.get(R.string.s_56ee6e0d))
             }
         }

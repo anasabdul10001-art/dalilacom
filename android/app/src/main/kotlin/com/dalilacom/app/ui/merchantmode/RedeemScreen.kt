@@ -1,5 +1,7 @@
 package com.dalilacom.app.ui.merchantmode
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
 import com.dalilacom.app.ui.common.Hint
 
 import com.dalilacom.app.R
@@ -74,7 +76,7 @@ fun RedeemScreen(factory: ViewModelFactory, onExportReceipt: (String) -> Unit, o
 
         when (state.phase) {
             RedeemPhase.INPUT -> {
-                Button(onClick = ::launchScan, modifier = Modifier.fillMaxWidth()) { Text(AppStrings.get(R.string.s_f353c2e2)) }
+                AppButton(onClick = ::launchScan, modifier = Modifier.fillMaxWidth()) { Text(AppStrings.get(R.string.s_f353c2e2)) }
                 Spacer(Modifier.height(12.dp))
                 Text(AppStrings.get(R.string.s_9a2547dd), style = MaterialTheme.typography.bodySmall)
                 Spacer(Modifier.height(8.dp))
@@ -91,10 +93,10 @@ fun RedeemScreen(factory: ViewModelFactory, onExportReceipt: (String) -> Unit, o
                 if (state.isLoading) {
                     CircularProgressIndicator()
                 } else {
-                    Button(onClick = viewModel::verify, modifier = Modifier.fillMaxWidth()) { Text(AppStrings.get(R.string.s_fe79250b)) }
+                    AppButton(onClick = viewModel::verify, modifier = Modifier.fillMaxWidth()) { Text(AppStrings.get(R.string.s_fe79250b)) }
                 }
                 Spacer(Modifier.height(12.dp))
-                androidx.compose.material3.OutlinedButton(onClick = onOpenHistory, modifier = Modifier.fillMaxWidth()) { Text("🧾 " + androidx.compose.ui.res.stringResource(R.string.dh_title_shop)) }
+                com.dalilacom.app.ui.common.AppOutlinedButton(onClick = onOpenHistory, modifier = Modifier.fillMaxWidth()) { Text("🧾 " + androidx.compose.ui.res.stringResource(R.string.dh_title_shop)) }
             }
 
             RedeemPhase.VERIFIED -> {
@@ -133,9 +135,9 @@ fun RedeemScreen(factory: ViewModelFactory, onExportReceipt: (String) -> Unit, o
                 if (state.isLoading) {
                     CircularProgressIndicator()
                 } else {
-                    Button(onClick = viewModel::confirmRedeem, enabled = state.discounts.isEmpty() || state.selectedDiscountId != null, modifier = Modifier.fillMaxWidth()) { Text(AppStrings.get(R.string.s_0b149b76)) }
+                    AppButton(onClick = viewModel::confirmRedeem, enabled = state.discounts.isEmpty() || state.selectedDiscountId != null, modifier = Modifier.fillMaxWidth()) { Text(AppStrings.get(R.string.s_0b149b76)) }
                     Spacer(Modifier.height(8.dp))
-                    OutlinedButton(onClick = viewModel::reset, modifier = Modifier.fillMaxWidth()) { Text(AppStrings.get(R.string.s_e776b020)) }
+                    AppOutlinedButton(onClick = viewModel::reset, modifier = Modifier.fillMaxWidth()) { Text(AppStrings.get(R.string.s_e776b020)) }
                 }
             }
 
@@ -149,9 +151,9 @@ fun RedeemScreen(factory: ViewModelFactory, onExportReceipt: (String) -> Unit, o
                 Text(AppStrings.get(R.string.fmt_discount_amount, formatCents(receipt.discountAmountCents)))
                 Text(AppStrings.get(R.string.fmt_final_amount, formatCents(receipt.finalAmountCents)), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(20.dp))
-                OutlinedButton(onClick = { onExportReceipt(receipt.transactionRef) }, modifier = Modifier.fillMaxWidth()) { Text(AppStrings.get(R.string.s_064be38d)) }
+                AppOutlinedButton(onClick = { onExportReceipt(receipt.transactionRef) }, modifier = Modifier.fillMaxWidth()) { Text(AppStrings.get(R.string.s_064be38d)) }
                 Spacer(Modifier.height(8.dp))
-                Button(onClick = viewModel::reset, modifier = Modifier.fillMaxWidth()) { Text(AppStrings.get(R.string.s_e644dc4b)) }
+                AppButton(onClick = viewModel::reset, modifier = Modifier.fillMaxWidth()) { Text(AppStrings.get(R.string.s_e644dc4b)) }
             }
         }
 

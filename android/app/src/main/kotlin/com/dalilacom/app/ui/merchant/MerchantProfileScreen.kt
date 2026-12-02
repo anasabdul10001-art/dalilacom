@@ -1,5 +1,7 @@
 package com.dalilacom.app.ui.merchant
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppTextButton
 import com.dalilacom.app.ui.common.Hint
 
 import com.dalilacom.app.R
@@ -168,7 +170,7 @@ fun MerchantProfileScreen(factory: ViewModelFactory, onBack: () -> Unit) {
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text(AppStrings.get(R.string.s_69c86923)) }
+            AppTextButton(onClick = onBack) { Text(AppStrings.get(R.string.s_69c86923)) }
             Text(AppStrings.get(R.string.s_e2e9f99a), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
         }
         if (state.isLoading) {
@@ -224,7 +226,7 @@ fun MerchantProfileScreen(factory: ViewModelFactory, onBack: () -> Unit) {
             placeholder = { Hint(stringResource(R.string.ph_whatsapp)) },
         )
             Spacer(Modifier.height(16.dp))
-            Button(onClick = viewModel::save, enabled = !state.isSaving, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().height(52.dp)) {
+            AppButton(onClick = viewModel::save, enabled = !state.isSaving, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                 Text(AppStrings.get(R.string.s_56ee6e0d))
             }
             state.message?.let {

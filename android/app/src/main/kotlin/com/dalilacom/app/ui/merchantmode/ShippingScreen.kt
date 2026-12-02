@@ -1,5 +1,7 @@
 package com.dalilacom.app.ui.merchantmode
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppTextButton
 import com.dalilacom.app.ui.common.Hint
 
 import androidx.compose.foundation.horizontalScroll
@@ -71,7 +73,7 @@ fun ShippingScreen(container: AppContainer, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text(stringResource(R.string.ship_title), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
-            TextButton(onClick = onBack) { Text(stringResource(R.string.disc_back)) }
+            AppTextButton(onClick = onBack) { Text(stringResource(R.string.disc_back)) }
         }
         Text(stringResource(R.string.ship_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(10.dp))
@@ -96,18 +98,18 @@ fun ShippingScreen(container: AppContainer, onBack: () -> Unit) {
                     value = row.cost, onValueChange = { row.cost = it.filter { c -> c.isDigit() || c == '.' || c == ',' }.take(9) }, singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), placeholder = { Hint(stringResource(R.string.ship_cost_ph)) }, modifier = Modifier.weight(1f),
                 )
-                TextButton(onClick = { rows.removeAt(i) }) { Text("✕") }
+                AppTextButton(onClick = { rows.removeAt(i) }) { Text("✕") }
             }
         }
-        if (rows.size < 8) TextButton(onClick = { rows.add(ShipRow()) }) { Text("+  " + stringResource(R.string.ship_add)) }
+        if (rows.size < 8) AppTextButton(onClick = { rows.add(ShipRow()) }) { Text("+  " + stringResource(R.string.ship_add)) }
         Text(stringResource(R.string.ship_free_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp)) }
         Spacer(Modifier.height(12.dp))
-        Button(
+        AppButton(
             onClick = {
                 val filled = rows.filter { it.name.isNotBlank() || it.cost.isNotBlank() }
                 val methods = filled.map { ShippingItemRequest(it.name.trim(), Math.round((it.cost.replace(",", ".").toDoubleOrNull() ?: 0.0) * 100).toInt(), it.kind) }
-                if (methods.isEmpty() || methods.any { it.name.length < 2 }) { error = invalid; return@Button }
+                if (methods.isEmpty() || methods.any { it.name.length < 2 }) { error = invalid; return@AppButton }
                 busy = true; error = null
                 scope.launch {
                     container.merchantRepository.saveShippingMethods(methods)

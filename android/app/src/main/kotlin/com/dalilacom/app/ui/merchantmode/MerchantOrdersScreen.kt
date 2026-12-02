@@ -1,5 +1,8 @@
 package com.dalilacom.app.ui.merchantmode
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
+import com.dalilacom.app.ui.common.AppTextButton
 import androidx.compose.ui.res.stringResource
 
 import com.dalilacom.app.ui.common.Hint
@@ -97,7 +100,7 @@ fun MerchantOrdersScreen(factory: ViewModelFactory) {
             )
             },
             confirmButton = {
-                TextButton(onClick = {
+                AppTextButton(onClick = {
                     if (cancelReason.trim().length >= 3) {
                         viewModel.cancelWithReason(targetOrderId, cancelReason.trim())
                         cancellingOrderId = null
@@ -105,7 +108,7 @@ fun MerchantOrdersScreen(factory: ViewModelFactory) {
                 }) { Text(AppStrings.get(R.string.s_911aafd4)) }
             },
             dismissButton = {
-                TextButton(onClick = { cancellingOrderId = null }) { Text(AppStrings.get(R.string.s_98df46fb)) }
+                AppTextButton(onClick = { cancellingOrderId = null }) { Text(AppStrings.get(R.string.s_98df46fb)) }
             },
         )
     }
@@ -126,8 +129,8 @@ private fun MerchantOrderRow(order: OrderDto, onAdvance: (String, String?, Strin
                     androidx.compose.material3.OutlinedTextField(value = tracking, onValueChange = { tracking = it.take(60) }, singleLine = true, placeholder = { Text(androidx.compose.ui.res.stringResource(R.string.ord_ask_tracking)) })
                 }
             },
-            confirmButton = { TextButton(onClick = { if (company.trim().length >= 2 && tracking.trim().length >= 2) { askCourier = false; onAdvance("SHIPPED", company.trim(), tracking.trim()) } }) { Text(AppStrings.get(R.string.s_911aafd4)) } },
-            dismissButton = { TextButton(onClick = { askCourier = false }) { Text(AppStrings.get(R.string.s_98df46fb)) } },
+            confirmButton = { AppTextButton(onClick = { if (company.trim().length >= 2 && tracking.trim().length >= 2) { askCourier = false; onAdvance("SHIPPED", company.trim(), tracking.trim()) } }) { Text(AppStrings.get(R.string.s_911aafd4)) } },
+            dismissButton = { AppTextButton(onClick = { askCourier = false }) { Text(AppStrings.get(R.string.s_98df46fb)) } },
         )
     }
     Card(modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
@@ -139,7 +142,7 @@ private fun MerchantOrderRow(order: OrderDto, onAdvance: (String, String?, Strin
             order.user?.let { Text(it.fullName, style = MaterialTheme.typography.bodySmall) }
             order.customerRating?.takeIf { it.ratingCount > 0 }?.let { Text("${com.dalilacom.app.ui.common.starsText(it.rating)}  ${"%.1f".format(java.util.Locale.US, it.rating)} (${it.ratingCount})", color = androidx.compose.ui.graphics.Color(0xFFF0A30A), style = MaterialTheme.typography.bodySmall) }
             if (order.status == "DELIVERED" && order.user != null) {
-                OutlinedButton(onClick = onRateCustomer) { Text("⭐  " + androidx.compose.ui.res.stringResource(if (order.ratedCustomer) R.string.rv_edit else R.string.rv_rate_customer)) }
+                AppOutlinedButton(onClick = onRateCustomer) { Text("⭐  " + androidx.compose.ui.res.stringResource(if (order.ratedCustomer) R.string.rv_edit else R.string.rv_rate_customer)) }
             }
             Text(formatCents(order.totalCents), style = MaterialTheme.typography.bodyMedium)
             com.dalilacom.app.ui.common.OrderDeliveryInfo(order)
@@ -152,10 +155,10 @@ private fun MerchantOrderRow(order: OrderDto, onAdvance: (String, String?, Strin
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     nextStatuses.filter { it != "CANCELLED" }.forEach { next ->
-                        Button(onClick = { if (next == "SHIPPED" && order.shippingKind == "COURIER") askCourier = true else onAdvance(next, null, null) }) { Text(orderActionLabel(next)) }
+                        AppButton(onClick = { if (next == "SHIPPED" && order.shippingKind == "COURIER") askCourier = true else onAdvance(next, null, null) }) { Text(orderActionLabel(next)) }
                     }
                     if (nextStatuses.contains("CANCELLED")) {
-                        OutlinedButton(onClick = onRequestCancel) { Text(AppStrings.get(R.string.s_e776b020)) }
+                        AppOutlinedButton(onClick = onRequestCancel) { Text(AppStrings.get(R.string.s_e776b020)) }
                     }
                 }
             }

@@ -126,8 +126,8 @@ fun ProductCategoryPicker(
         Text(stringResource(R.string.pc_browse), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         // a long path wraps to the next line as whole names; a name is never squeezed into a column of letters
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            TextButton(onClick = { browsing = null }) { Text(stringResource(R.string.pc_all), maxLines = 1, softWrap = false) }
-            trail.forEach { n -> TextButton(onClick = { browsing = n.id }) { Text("\u203A " + n.name, maxLines = 1, softWrap = false) } }
+            AppTextButton(onClick = { browsing = null }) { Text(stringResource(R.string.pc_all), maxLines = 1, softWrap = false) }
+            trail.forEach { n -> AppTextButton(onClick = { browsing = n.id }) { Text("\u203A " + n.name, maxLines = 1, softWrap = false) } }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             level.forEach { n ->
@@ -135,7 +135,7 @@ fun ProductCategoryPicker(
             }
         }
 
-        TextButton(onClick = { adding = !adding; addError = null }) { Text("+ " + stringResource(R.string.pc_add)) }
+        AppTextButton(onClick = { adding = !adding; addError = null }) { Text("+ " + stringResource(R.string.pc_add)) }
         if (adding) {
             if (here == null) {
                 Text(stringResource(R.string.pc_add_need), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -143,8 +143,8 @@ fun ProductCategoryPicker(
                 Text(stringResource(R.string.pc_add_under, here.name), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedTextField(value = addName, onValueChange = { addName = it.take(40) }, label = { Text(stringResource(R.string.pc_add_ph)) }, singleLine = true, modifier = Modifier.fillMaxWidth(), placeholder = { Hint(stringResource(R.string.ph_pcat)) })
                 addError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-                OutlinedButton(onClick = {
-                    if (addName.trim().length < 2) { addError = short; return@OutlinedButton }
+                AppOutlinedButton(onClick = {
+                    if (addName.trim().length < 2) { addError = short; return@AppOutlinedButton }
                     scope.launch {
                         add(addName.trim(), here.id)
                             .onSuccess { id -> addName = ""; adding = false; addError = null; onSelect(id); browsing = id }

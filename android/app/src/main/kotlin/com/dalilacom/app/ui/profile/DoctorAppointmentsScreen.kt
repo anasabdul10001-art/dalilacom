@@ -1,5 +1,8 @@
 package com.dalilacom.app.ui.profile
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
+import com.dalilacom.app.ui.common.AppTextButton
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -71,7 +74,7 @@ fun DoctorAppointmentsScreen(
     LaunchedEffect(doctorId) { load() }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        TextButton(onClick = onBack) { Text(stringResource(R.string.care_back)) }
+        AppTextButton(onClick = onBack) { Text(stringResource(R.string.care_back)) }
         Text(stringResource(if (doctorId != null) R.string.appointment_book else R.string.appointment_my_title), style = MaterialTheme.typography.headlineSmall)
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         if (loading) CircularProgressIndicator()
@@ -103,7 +106,7 @@ fun DoctorAppointmentsScreen(
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         slots.forEach { slot -> FilterChip(selected = selectedSlot == slot.startsAt, onClick = { selectedSlot = slot.startsAt }, label = { Text(slot.time) }) }
                     }
-                    Button(enabled = selectedSlot != null, onClick = {
+                    AppButton(enabled = selectedSlot != null, onClick = {
                         scope.launch {
                             if (!container.authRepository.hasStoredSession()) { container.pendingDoctorBooking.value = doctorId; onLogin(); return@launch }
                             val id = doctorId
@@ -131,7 +134,7 @@ fun DoctorAppointmentsScreen(
                 else {
                     if (settings?.hasHours == false) {
                         Text(stringResource(R.string.appointment_hours_required), color = MaterialTheme.colorScheme.error)
-                        OutlinedButton(onClick = onManageHours) { Text(stringResource(R.string.appointment_set_hours)) }
+                        AppOutlinedButton(onClick = onManageHours) { Text(stringResource(R.string.appointment_set_hours)) }
                     }
                     Text(stringResource(R.string.appointment_enable_help), style = MaterialTheme.typography.bodySmall)
                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -144,7 +147,7 @@ fun DoctorAppointmentsScreen(
                     }
                     Text(stringResource(R.string.appointment_advance_label, advance))
                     Slider(value = advance.toFloat(), onValueChange = { advance = it.toInt() }, valueRange = 7f..90f, steps = 82)
-                    Button(enabled = settings != null, onClick = {
+                    AppButton(enabled = settings != null, onClick = {
                         scope.launch { container.doctorCareRepository.saveAppointmentSettings(DoctorAppointmentSettingsBody(enabled, duration, advance)).onSuccess { settings = it; android.widget.Toast.makeText(context, context.getString(R.string.appointment_settings_saved), android.widget.Toast.LENGTH_SHORT).show() }.onFailure { error = it.message } }
                     }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.appointment_save_settings)) }
                     if (clinicBookings.isEmpty()) Text(stringResource(R.string.appointment_empty))
@@ -172,7 +175,7 @@ private fun AppointmentCard(name: String, startsAt: String, status: String, canc
                 Text(stringResource(R.string.appointment_diagnosis), style = MaterialTheme.typography.labelLarge)
                 Text(diagnosis.orEmpty(), style = MaterialTheme.typography.bodySmall)
             } else if (detail.isNotBlank()) Text(stringResource(R.string.appointment_no_medical_share), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (cancellable) TextButton(onClick = onCancel) { Text(stringResource(R.string.appointment_cancel)) }
+            if (cancellable) AppTextButton(onClick = onCancel) { Text(stringResource(R.string.appointment_cancel)) }
         }
     }
 }

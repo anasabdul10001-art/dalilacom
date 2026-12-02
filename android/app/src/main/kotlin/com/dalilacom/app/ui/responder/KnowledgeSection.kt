@@ -1,5 +1,8 @@
 package com.dalilacom.app.ui.responder
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
+import com.dalilacom.app.ui.common.AppTextButton
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -52,8 +55,8 @@ internal fun KnowledgeSection(state: ResponderUiState, viewModel: ResponderViewM
                     Text(item.title, fontWeight = FontWeight.Bold)
                     Text(if (item.kind == "URL") item.url.orEmpty() else item.preview, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline, maxLines = 2)
                     androidx.compose.foundation.layout.Row {
-                        if (item.kind == "URL") TextButton(onClick = { viewModel.refreshKnowledge(item.id) }, enabled = !busy) { Text(stringResource(R.string.responder_know_refresh)) }
-                        TextButton(onClick = { viewModel.deleteKnowledge(item.id) }, enabled = !busy) { Text(AppStrings.get(R.string.s_2d2bbdc2), color = MaterialTheme.colorScheme.error) }
+                        if (item.kind == "URL") AppTextButton(onClick = { viewModel.refreshKnowledge(item.id) }, enabled = !busy) { Text(stringResource(R.string.responder_know_refresh)) }
+                        AppTextButton(onClick = { viewModel.deleteKnowledge(item.id) }, enabled = !busy) { Text(AppStrings.get(R.string.s_2d2bbdc2), color = MaterialTheme.colorScheme.error) }
                     }
                 }
             }
@@ -61,11 +64,11 @@ internal fun KnowledgeSection(state: ResponderUiState, viewModel: ResponderViewM
             OutlinedTextField(text, { text = it.take(MAX_CHARS) }, label = { Text(stringResource(R.string.responder_know_text)) }, modifier = Modifier.fillMaxWidth(), minLines = 3)
             Text(stringResource(R.string.responder_know_file_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
             androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { pickFile.launch("text/*") }, enabled = !busy) { Text(stringResource(R.string.responder_know_pick)) }
-                Button(onClick = { viewModel.addKnowledgeText(title, text) { title = ""; text = "" } }, enabled = !busy && title.isNotBlank() && text.isNotBlank()) { Text(stringResource(R.string.responder_know_save)) }
+                AppOutlinedButton(onClick = { pickFile.launch("text/*") }, enabled = !busy) { Text(stringResource(R.string.responder_know_pick)) }
+                AppButton(onClick = { viewModel.addKnowledgeText(title, text) { title = ""; text = "" } }, enabled = !busy && title.isNotBlank() && text.isNotBlank()) { Text(stringResource(R.string.responder_know_save)) }
             }
             OutlinedTextField(url, { url = it.take(500) }, label = { Text(stringResource(R.string.responder_know_url)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedButton(onClick = { viewModel.addKnowledgeUrl(url) { url = "" } }, enabled = !busy && url.isNotBlank()) { Text(stringResource(R.string.responder_know_read_button)) }
+            AppOutlinedButton(onClick = { viewModel.addKnowledgeUrl(url) { url = "" } }, enabled = !busy && url.isNotBlank()) { Text(stringResource(R.string.responder_know_read_button)) }
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.dalilacom.app.ui.merchantmode
 
+import com.dalilacom.app.ui.common.AppTextButton
 import com.dalilacom.app.R
 import com.dalilacom.app.ui.i18n.AppStrings
 import androidx.compose.foundation.BorderStroke
@@ -120,11 +121,11 @@ fun MerchantModeShell(rootNavController: NavHostController, container: AppContai
             Spacer(Modifier.height(8.dp))
             androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.shop_none_sub), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             Spacer(Modifier.height(20.dp))
-            androidx.compose.material3.Button(onClick = { rootNavController.navigate("merchantRegister") }, modifier = Modifier.fillMaxWidth()) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.shop_none_button)) }
+            com.dalilacom.app.ui.common.AppButton(onClick = { rootNavController.navigate("merchantRegister") }, modifier = Modifier.fillMaxWidth()) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.shop_none_button)) }
             Spacer(Modifier.height(8.dp))
-            androidx.compose.material3.OutlinedButton(onClick = { meLoaded = false; meTick++ }, modifier = Modifier.fillMaxWidth()) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.shop_refresh)) }
+            com.dalilacom.app.ui.common.AppOutlinedButton(onClick = { meLoaded = false; meTick++ }, modifier = Modifier.fillMaxWidth()) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.shop_refresh)) }
             Spacer(Modifier.height(8.dp))
-            androidx.compose.material3.OutlinedButton(onClick = { rootNavController.popBackStack() }, modifier = Modifier.fillMaxWidth()) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.shop_back_to_account)) }
+            com.dalilacom.app.ui.common.AppOutlinedButton(onClick = { rootNavController.popBackStack() }, modifier = Modifier.fillMaxWidth()) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.shop_back_to_account)) }
         }
         return
     }
@@ -149,7 +150,7 @@ fun MerchantModeShell(rootNavController: NavHostController, container: AppContai
     ) { padding ->
       Box(Modifier.padding(padding).fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            TextButton(onClick = { rootNavController.popBackStack() }) { Text(AppStrings.get(R.string.s_a24110f8)) }
+            AppTextButton(onClick = { rootNavController.popBackStack() }) { Text(AppStrings.get(R.string.s_a24110f8)) }
             onboarding?.takeUnless { it.complete || selectedTab == MerchantTab.Home }?.let { steps ->
                 SetupChecklist(
                     steps = steps,
@@ -405,8 +406,8 @@ private fun PendingApproval(refused: Boolean, reason: String?, onRefresh: () -> 
             androidx.compose.material3.Text(reason, color = MaterialTheme.colorScheme.error, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
         Spacer(Modifier.height(20.dp))
-        androidx.compose.material3.Button(onClick = onRefresh, modifier = Modifier.fillMaxWidth()) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.shop_refresh)) }
+        com.dalilacom.app.ui.common.AppButton(onClick = onRefresh, modifier = Modifier.fillMaxWidth()) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.shop_refresh)) }
         Spacer(Modifier.height(8.dp))
-        androidx.compose.material3.OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.shop_back_to_account)) }
+        com.dalilacom.app.ui.common.AppOutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.shop_back_to_account)) }
     }
 }

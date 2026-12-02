@@ -1,5 +1,8 @@
 package com.dalilacom.app.ui.places
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
+import com.dalilacom.app.ui.common.AppTextButton
 import com.dalilacom.app.R
 import com.dalilacom.app.ui.i18n.AppStrings
 import android.app.TimePickerDialog
@@ -91,7 +94,7 @@ fun FavoritesScreen(factory: ViewModelFactory, onBack: () -> Unit, onMerchantCli
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text(AppStrings.get(R.string.s_69c86923)) }
+            AppTextButton(onClick = onBack) { Text(AppStrings.get(R.string.s_69c86923)) }
             Text(AppStrings.get(R.string.s_0e1bedb9), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
         }
         when {
@@ -208,7 +211,7 @@ fun HoursScreen(factory: ViewModelFactory, onBack: () -> Unit) {
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text(AppStrings.get(R.string.s_69c86923)) }
+            AppTextButton(onClick = onBack) { Text(AppStrings.get(R.string.s_69c86923)) }
             Text(AppStrings.get(R.string.s_0be90459), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
         }
         if (state.isLoading) {
@@ -223,8 +226,8 @@ fun HoursScreen(factory: ViewModelFactory, onBack: () -> Unit) {
             )
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                OutlinedButton(onClick = viewModel::copyFirstOpenDayToAll, modifier = Modifier.weight(1f)) { Text(AppStrings.get(R.string.s_bb31982c), maxLines = 2) }
-                OutlinedButton(onClick = viewModel::alwaysOpen, modifier = Modifier.weight(1f)) { Text(androidx.compose.ui.res.stringResource(R.string.hours_always), maxLines = 2) }
+                AppOutlinedButton(onClick = viewModel::copyFirstOpenDayToAll, modifier = Modifier.weight(1f)) { Text(AppStrings.get(R.string.s_bb31982c), maxLines = 2) }
+                AppOutlinedButton(onClick = viewModel::alwaysOpen, modifier = Modifier.weight(1f)) { Text(androidx.compose.ui.res.stringResource(R.string.hours_always), maxLines = 2) }
             }
             Spacer(Modifier.height(8.dp))
             DAY_ORDER.forEach { day ->
@@ -247,8 +250,8 @@ fun HoursScreen(factory: ViewModelFactory, onBack: () -> Unit) {
                         }
                         if (x.on && x.open != x.close) {
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 6.dp)) {
-                                OutlinedButton(onClick = { pickTime(x.open) { viewModel.setOpen(day, it) } }, modifier = Modifier.weight(1f)) { Text(AppStrings.get(R.string.fmt_from, formatClock(x.open))) }
-                                OutlinedButton(onClick = { pickTime(x.close) { viewModel.setClose(day, it) } }, modifier = Modifier.weight(1f)) { Text(AppStrings.get(R.string.fmt_to, formatClock(x.close))) }
+                                AppOutlinedButton(onClick = { pickTime(x.open) { viewModel.setOpen(day, it) } }, modifier = Modifier.weight(1f)) { Text(AppStrings.get(R.string.fmt_from, formatClock(x.open))) }
+                                AppOutlinedButton(onClick = { pickTime(x.close) { viewModel.setClose(day, it) } }, modifier = Modifier.weight(1f)) { Text(AppStrings.get(R.string.fmt_to, formatClock(x.close))) }
                             }
                         } else if (!x.on) {
                             Text(AppStrings.get(R.string.s_d59687ba), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -257,7 +260,7 @@ fun HoursScreen(factory: ViewModelFactory, onBack: () -> Unit) {
                 }
             }
             Spacer(Modifier.height(12.dp))
-            Button(onClick = viewModel::save, enabled = !state.isSaving, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().height(52.dp)) {
+            AppButton(onClick = viewModel::save, enabled = !state.isSaving, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                 Text(AppStrings.get(R.string.s_222d012d))
             }
             state.message?.let {

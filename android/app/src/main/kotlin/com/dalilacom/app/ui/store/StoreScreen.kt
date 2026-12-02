@@ -1,5 +1,7 @@
 package com.dalilacom.app.ui.store
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
 import android.Manifest
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -331,7 +333,7 @@ fun StoreScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("🔨  " + stringResource(R.string.auc_sell_cta), fontWeight = FontWeight.ExtraBold)
                         Text(stringResource(R.string.auc_sell_cta_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Button(onClick = {
+                        AppButton(onClick = {
                             scope.launch {
                                 if (!container.authRepository.hasStoredSession()) { onLogin(); return@launch }
                                 container.merchantRepository.becomePersonalSeller().onSuccess { onAuctionSale() }.onFailure { e -> android.widget.Toast.makeText(context, e.message ?: "", android.widget.Toast.LENGTH_LONG).show() }
@@ -345,7 +347,7 @@ fun StoreScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("🛍️  " + stringResource(R.string.store_start_selling), fontWeight = FontWeight.ExtraBold)
                         Text(stringResource(R.string.profile_start_selling_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Button(onClick = onStartSelling, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.profile_register_merchant)) }
+                        AppButton(onClick = onStartSelling, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.profile_register_merchant)) }
                     }
                 }
             }
@@ -396,7 +398,7 @@ fun StoreScreen(
                             }
                             Text(title + if (ui.total > 0) "  ${ui.total}" else "", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
                             if (ui.byPhoto == null) Box {
-                                OutlinedButton(onClick = { sortOpen = true }, shape = RoundedCornerShape(6.dp)) { Text(stringResource(SORTS.first { it.first == ui.sort }.second), fontSize = 12.sp) }
+                                AppOutlinedButton(onClick = { sortOpen = true }, shape = RoundedCornerShape(6.dp)) { Text(stringResource(SORTS.first { it.first == ui.sort }.second), fontSize = 12.sp) }
                                 DropdownMenu(expanded = sortOpen, onDismissRequest = { sortOpen = false }) {
                                     SORTS.forEach { (key, res) -> DropdownMenuItem(text = { Text(stringResource(res)) }, onClick = { vm.setSort(key); sortOpen = false }) }
                                 }
@@ -417,7 +419,7 @@ fun StoreScreen(
                         else StoreProductGrid(ui.items, ui.justAdded, onOpenProduct, vm::addToCart)
                         if (ui.items.isNotEmpty() && ui.items.size < ui.total) {
                             Spacer(Modifier.height(16.dp))
-                            OutlinedButton(onClick = vm::loadMore, enabled = !ui.busy, shape = RoundedCornerShape(4.dp), modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.store_more)) }
+                            AppOutlinedButton(onClick = vm::loadMore, enabled = !ui.busy, shape = RoundedCornerShape(4.dp), modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.store_more)) }
                         }
                     }
                 }
@@ -520,7 +522,7 @@ private fun StoreTab(label: String, selected: Boolean, onClick: () -> Unit) {
 private fun UnitPicker(allLabel: String, options: List<Pair<String, String>>, selectedId: String?, onSelect: (String?) -> Unit, modifier: Modifier = Modifier) {
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
-        OutlinedButton(onClick = { open = true }, shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
+        AppOutlinedButton(onClick = { open = true }, shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
             Text(options.firstOrNull { it.first == selectedId }?.second ?: allLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {

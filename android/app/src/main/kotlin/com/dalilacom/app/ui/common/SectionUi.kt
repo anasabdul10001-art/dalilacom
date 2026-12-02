@@ -148,6 +148,6 @@ fun BusyButton(text: String, busy: Boolean, onClick: () -> Unit, modifier: Modif
         if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.5.dp, color = if (outlined) MaterialTheme.colorScheme.primary else Color.White)
         else Text(text, fontWeight = FontWeight.ExtraBold)
     }
-    if (outlined) OutlinedButton(onClick = onClick, enabled = enabled && !busy, shape = shape, modifier = modifier.height(46.dp), content = { content() })
-    else Button(onClick = onClick, enabled = enabled && !busy, shape = shape, modifier = modifier.height(46.dp), content = { content() })
+    if (outlined) AppOutlinedButton(onClick = onClick, enabled = enabled && !busy, shape = shape, modifier = modifier, content = { content() })
+    else AppButton(onClick = onClick, enabled = enabled && !busy, shape = shape, modifier = modifier, content = { content() })
 }

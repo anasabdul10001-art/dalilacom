@@ -1,5 +1,8 @@
 package com.dalilacom.app.ui.responder
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
+import com.dalilacom.app.ui.common.AppTextButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -76,13 +79,13 @@ internal fun FlowsSection(state: ResponderUiState, viewModel: ResponderViewModel
                         Text(flow.keywords.joinToString(separator), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
                         flow.steps.forEach { Text("• " + it.question, style = MaterialTheme.typography.bodySmall) }
                         Row {
-                            TextButton(onClick = { open(flow.id) }) { Text(stringResource(R.string.rule_edit)) }
-                            TextButton(onClick = { viewModel.toggleFlow(flow.id, !flow.isActive) }, enabled = !busy) { Text(stringResource(if (flow.isActive) R.string.responder_flow_turn_off else R.string.responder_flow_turn_on)) }
-                            TextButton(onClick = { viewModel.deleteFlow(flow.id) }, enabled = !busy) { Text(AppStrings.get(R.string.s_2d2bbdc2), color = MaterialTheme.colorScheme.error) }
+                            AppTextButton(onClick = { open(flow.id) }) { Text(stringResource(R.string.rule_edit)) }
+                            AppTextButton(onClick = { viewModel.toggleFlow(flow.id, !flow.isActive) }, enabled = !busy) { Text(stringResource(if (flow.isActive) R.string.responder_flow_turn_off else R.string.responder_flow_turn_on)) }
+                            AppTextButton(onClick = { viewModel.deleteFlow(flow.id) }, enabled = !busy) { Text(AppStrings.get(R.string.s_2d2bbdc2), color = MaterialTheme.colorScheme.error) }
                         }
                     }
                 }
-                Button(onClick = { open(null) }) { Text(stringResource(R.string.responder_flow_new)) }
+                AppButton(onClick = { open(null) }) { Text(stringResource(R.string.responder_flow_new)) }
                 if (state.flowRequests.isNotEmpty()) {
                     Text(stringResource(R.string.responder_flow_requests), fontWeight = FontWeight.Bold)
                     state.flowRequests.take(10).forEach { request ->
@@ -105,25 +108,25 @@ internal fun FlowsSection(state: ResponderUiState, viewModel: ResponderViewModel
                                 KIND_LABELS.forEach { (kind, label) -> FilterChip(selected = step.kind == kind, onClick = { steps[index] = step.copy(kind = kind) }, label = { Text(stringResource(label)) }) }
                             }
                             if (step.kind == "CHOICE") OutlinedTextField(step.options, { steps[index] = step.copy(options = it) }, label = { Text(stringResource(R.string.responder_flow_options)) }, modifier = Modifier.fillMaxWidth())
-                            if (steps.size > 1) TextButton(onClick = { steps.removeAt(index) }) { Text(stringResource(R.string.responder_flow_remove_step)) }
+                            if (steps.size > 1) AppTextButton(onClick = { steps.removeAt(index) }) { Text(stringResource(R.string.responder_flow_remove_step)) }
                         }
                     }
                 }
-                if (steps.size < 8) OutlinedButton(onClick = { steps.add(StepDraft()) }) { Text(stringResource(R.string.responder_flow_add_step)) }
+                if (steps.size < 8) AppOutlinedButton(onClick = { steps.add(StepDraft()) }) { Text(stringResource(R.string.responder_flow_add_step)) }
                 OutlinedTextField(done, { done = it.take(900) }, label = { Text(stringResource(R.string.responder_flow_done)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
                 if (invalid) Text(stringResource(R.string.responder_flow_invalid), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(
+                    AppButton(
                         enabled = !busy,
                         onClick = {
                             val words = split(keys)
                             val prepared = steps.map { FlowStepDto(it.question.trim(), it.kind, if (it.kind == "CHOICE") split(it.options) else emptyList()) }
-                            if (name.isBlank() || words.isEmpty() || prepared.any { it.question.isBlank() || (it.kind == "CHOICE" && it.options.size < 2) }) { invalid = true; return@Button }
+                            if (name.isBlank() || words.isEmpty() || prepared.any { it.question.isBlank() || (it.kind == "CHOICE" && it.options.size < 2) }) { invalid = true; return@AppButton }
                             invalid = false
                             viewModel.saveFlow(editingId, FlowSaveRequest(name.trim(), words, prepared, done.trim())) { editing = false }
                         },
                     ) { Text(stringResource(R.string.responder_flow_save)) }
-                    OutlinedButton(onClick = { editing = false }) { Text(stringResource(R.string.responder_bc_cancel)) }
+                    AppOutlinedButton(onClick = { editing = false }) { Text(stringResource(R.string.responder_bc_cancel)) }
                 }
             }
         }

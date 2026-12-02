@@ -85,10 +85,10 @@ fun UpdatePrompt(repository: StoreRepository) {
         title = { Text(stringResource(R.string.update_title)) },
         text = { Text(stringResource(R.string.update_text, version)) },
         confirmButton = {
-            TextButton(onClick = { openUpdate(context, playUrl); latest = null }) { Text(stringResource(R.string.update_now)) }
+            AppTextButton(onClick = { openUpdate(context, playUrl); latest = null }) { Text(stringResource(R.string.update_now)) }
         },
         dismissButton = {
-            TextButton(onClick = {
+            AppTextButton(onClick = {
                 context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_DISMISSED, version).apply()
                 latest = null
             }) { Text(stringResource(R.string.update_later)) }

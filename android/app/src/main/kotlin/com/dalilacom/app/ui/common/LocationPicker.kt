@@ -190,7 +190,7 @@ fun LocationPicker(
         }
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(
+            AppOutlinedButton(
                 onClick = {
                     if (LocationHelper.hasPermission(context)) useCurrentLocation() else permissionLauncher.launch(LocationHelper.PERMISSIONS)
                 },

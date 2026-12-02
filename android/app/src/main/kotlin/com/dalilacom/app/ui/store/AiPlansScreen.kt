@@ -1,5 +1,7 @@
 package com.dalilacom.app.ui.store
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppTextButton
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -58,7 +60,7 @@ fun AiPlansScreen(container: AppContainer, onBack: () -> Unit, onWallet: () -> U
             onDismissRequest = { confirm = null },
             text = { Text(stringResource(R.string.ai_confirm_buy, p.name, p.credits)) },
             confirmButton = {
-                TextButton(onClick = {
+                AppTextButton(onClick = {
                     confirm = null; busy = p.id; error = null
                     scope.launch {
                         container.storeRepository.buyAiPackage(p.id)
@@ -68,14 +70,14 @@ fun AiPlansScreen(container: AppContainer, onBack: () -> Unit, onWallet: () -> U
                     }
                 }) { Text(stringResource(R.string.disc_confirm)) }
             },
-            dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.disc_cancel)) } },
+            dismissButton = { AppTextButton(onClick = { confirm = null }) { Text(stringResource(R.string.disc_cancel)) } },
         )
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text("✨ " + stringResource(R.string.ai_plans_title), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
-            TextButton(onClick = onBack) { Text(stringResource(R.string.disc_back)) }
+            AppTextButton(onClick = onBack) { Text(stringResource(R.string.disc_back)) }
         }
         Text(stringResource(R.string.ai_plans_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (loading) { CircularProgressIndicator(); return@Column }
@@ -98,7 +100,7 @@ fun AiPlansScreen(container: AppContainer, onBack: () -> Unit, onWallet: () -> U
         quota?.let { q ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.ai_balance_line, q.balance), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                TextButton(onClick = onWallet) { Text(stringResource(R.string.ai_top_up)) }
+                AppTextButton(onClick = onWallet) { Text(stringResource(R.string.ai_top_up)) }
             }
         }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -110,7 +112,7 @@ fun AiPlansScreen(container: AppContainer, onBack: () -> Unit, onWallet: () -> U
                         Text(stringResource(R.string.ai_price, p.credits), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                     }
                     Text(stringResource(R.string.ai_pack_line, p.uses, p.days), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Button(onClick = { confirm = p }, enabled = busy == null, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                    AppButton(onClick = { confirm = p }, enabled = busy == null, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(if (busy == p.id) R.string.ai_buying else if (sub != null) R.string.ai_add_more else R.string.ai_buy))
                     }
                 }

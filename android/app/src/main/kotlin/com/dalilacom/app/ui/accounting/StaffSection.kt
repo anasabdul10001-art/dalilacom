@@ -1,5 +1,8 @@
 package com.dalilacom.app.ui.accounting
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
+import com.dalilacom.app.ui.common.AppTextButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -72,12 +75,12 @@ fun StaffSwitcher(workplaces: List<StaffWorkplaceDto>, actingId: String?, onSwit
     if (workplaces.isEmpty()) return
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (actingId == null) Button(onClick = { onSwitch(null) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.staff_switch_mine)) }
-            else OutlinedButton(onClick = { onSwitch(null) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.staff_switch_mine)) }
+            if (actingId == null) AppButton(onClick = { onSwitch(null) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.staff_switch_mine)) }
+            else AppOutlinedButton(onClick = { onSwitch(null) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.staff_switch_mine)) }
             workplaces.forEach { w ->
                 val label = stringResource(R.string.staff_working_at, w.businessName.orEmpty())
-                if (w.ownerId == actingId) Button(onClick = { onSwitch(w.ownerId) }, modifier = Modifier.fillMaxWidth()) { Text(label) }
-                else OutlinedButton(onClick = { onSwitch(w.ownerId) }, modifier = Modifier.fillMaxWidth()) { Text(label) }
+                if (w.ownerId == actingId) AppButton(onClick = { onSwitch(w.ownerId) }, modifier = Modifier.fillMaxWidth()) { Text(label) }
+                else AppOutlinedButton(onClick = { onSwitch(w.ownerId) }, modifier = Modifier.fillMaxWidth()) { Text(label) }
             }
         }
     }
@@ -120,7 +123,7 @@ fun StaffJoinCard(container: AppContainer, onJoined: (String) -> Unit) {
         Text(stringResource(R.string.staff_join_title), style = MaterialTheme.typography.titleSmall)
         Text(stringResource(R.string.staff_join_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedTextField(joinCode, { joinCode = it }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        OutlinedButton(
+        AppOutlinedButton(
             onClick = {
                 scope.launch {
                     container.staffRepository.accept(joinCode.trim()).fold({ joinCode = ""; message = AppStrings.get(R.string.staff_joined); onJoined(it.ownerId) }, { message = it.message.orEmpty() })
@@ -162,23 +165,23 @@ fun StaffOwnerSection(container: AppContainer, onJoined: (String) -> Unit) {
         if (code.isNotBlank()) {
             Text(stringResource(R.string.staff_invite_show), style = MaterialTheme.typography.bodySmall)
             Text(code, style = MaterialTheme.typography.titleSmall)
-            OutlinedButton(onClick = { clipboard.setText(AnnotatedString(code)); message = AppStrings.get(R.string.staff_copied) }) { Text(stringResource(R.string.staff_copy)) }
+            AppOutlinedButton(onClick = { clipboard.setText(AnnotatedString(code)); message = AppStrings.get(R.string.staff_copied) }) { Text(stringResource(R.string.staff_copy)) }
         }
         Text(stringResource(R.string.staff_add), style = MaterialTheme.typography.titleSmall)
         OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.staff_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         // six roles do not fit in one line on a phone: wrap them so none is cut off
-        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        com.dalilacom.app.ui.common.ButtonFlow(Modifier.fillMaxWidth()) {
             ROLES.forEach { r ->
-                if (r == role) Button(onClick = { role = r }, contentPadding = PaddingValues(horizontal = 8.dp)) { Text(staffRoleName(r), maxLines = 1) }
-                else OutlinedButton(onClick = { role = r }, contentPadding = PaddingValues(horizontal = 8.dp)) { Text(staffRoleName(r), maxLines = 1) }
+                if (r == role) AppButton(onClick = { role = r }, contentPadding = PaddingValues(horizontal = 8.dp)) { Text(staffRoleName(r), maxLines = 1) }
+                else AppOutlinedButton(onClick = { role = r }, contentPadding = PaddingValues(horizontal = 8.dp)) { Text(staffRoleName(r), maxLines = 1) }
             }
         }
         Text(staffRoleHelp(role), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedTextField(rate, { rate = it }, label = { Text(stringResource(R.string.staff_rate)) }, supportingText = { Text(stringResource(R.string.staff_rate_help)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(fixed, { fixed = it }, label = { Text(stringResource(R.string.staff_fixed)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        Button(
+        AppButton(
             onClick = {
-                if (name.trim().length < 2) { message = AppStrings.get(R.string.staff_name); return@Button }
+                if (name.trim().length < 2) { message = AppStrings.get(R.string.staff_name); return@AppButton }
                 scope.launch {
                     container.staffRepository.create(name.trim(), role, pct(rate), pct(fixed).toLong()).fold({ name = ""; message = AppStrings.get(R.string.staff_saved); reload() }, { message = it.message.orEmpty() })
                 }
@@ -200,16 +203,16 @@ fun StaffOwnerSection(container: AppContainer, onJoined: (String) -> Unit) {
                     s.unpaidCommissions.filter { it.cents > 0 }.forEach { o ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Text(stringResource(R.string.staff_unpaid) + ": " + cents(o.cents, o.currency))
-                            Button(onClick = { payTarget = s to o }) { Text(stringResource(R.string.staff_pay)) }
+                            AppButton(onClick = { payTarget = s to o }) { Text(stringResource(R.string.staff_pay)) }
                         }
                     }
-                    if (s.fixedPayCents > 0) OutlinedButton(onClick = { salaryTarget = s }) { Text(stringResource(R.string.staff_pay_salary)) }
+                    if (s.fixedPayCents > 0) AppOutlinedButton(onClick = { salaryTarget = s }) { Text(stringResource(R.string.staff_pay_salary)) }
                     // up to four buttons: they wrap onto a second line instead of being squeezed into slivers
-                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        if (s.inviteState != "LINKED") OutlinedButton(onClick = { scope.launch { container.staffRepository.invite(s.id).fold({ code = it; reload() }, { message = it.message.orEmpty() }) } }) { Text(stringResource(R.string.staff_invite)) }
-                        if (hrEmps.isNotEmpty()) OutlinedButton(onClick = { hrTarget = s }) { Text(if (s.hrEmployeeId != null) stringResource(R.string.staff_hr_linked, hrEmps.firstOrNull { it.id == s.hrEmployeeId }?.name.orEmpty()) else stringResource(R.string.staff_hr_link)) }
-                        OutlinedButton(onClick = { rateTarget = s; rateValue = (s.salesRateBp / 100.0).toString() }) { Text(stringResource(R.string.staff_edit_rate)) }
-                        OutlinedButton(onClick = { removeTarget = s }) { Text(stringResource(R.string.staff_remove)) }
+                    com.dalilacom.app.ui.common.ButtonFlow(Modifier.fillMaxWidth()) {
+                        if (s.inviteState != "LINKED") AppOutlinedButton(onClick = { scope.launch { container.staffRepository.invite(s.id).fold({ code = it; reload() }, { message = it.message.orEmpty() }) } }) { Text(stringResource(R.string.staff_invite)) }
+                        if (hrEmps.isNotEmpty()) AppOutlinedButton(onClick = { hrTarget = s }) { Text(if (s.hrEmployeeId != null) stringResource(R.string.staff_hr_linked, hrEmps.firstOrNull { it.id == s.hrEmployeeId }?.name.orEmpty()) else stringResource(R.string.staff_hr_link)) }
+                        AppOutlinedButton(onClick = { rateTarget = s; rateValue = (s.salesRateBp / 100.0).toString() }) { Text(stringResource(R.string.staff_edit_rate)) }
+                        AppOutlinedButton(onClick = { removeTarget = s }) { Text(stringResource(R.string.staff_remove)) }
                     }
                 }
             }
@@ -218,7 +221,7 @@ fun StaffOwnerSection(container: AppContainer, onJoined: (String) -> Unit) {
         Text(stringResource(R.string.staff_join_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
         Text(stringResource(R.string.staff_join_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedTextField(joinCode, { joinCode = it }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        OutlinedButton(
+        AppOutlinedButton(
             onClick = {
                 scope.launch {
                     container.staffRepository.accept(joinCode.trim()).fold({ joinCode = ""; message = AppStrings.get(R.string.staff_joined); onJoined(it.ownerId) }, { message = it.message.orEmpty() })
@@ -233,16 +236,16 @@ fun StaffOwnerSection(container: AppContainer, onJoined: (String) -> Unit) {
             onDismissRequest = { rateTarget = null },
             title = { Text(stringResource(R.string.staff_rate)) },
             text = { OutlinedTextField(rateValue, { rateValue = it }, singleLine = true) },
-            confirmButton = { TextButton(onClick = { scope.launch { container.staffRepository.setRate(s.id, pct(rateValue)).fold({ message = AppStrings.get(R.string.staff_saved); reload() }, { message = it.message.orEmpty() }); rateTarget = null } }) { Text(stringResource(R.string.staff_save)) } },
-            dismissButton = { TextButton(onClick = { rateTarget = null }) { Text(stringResource(R.string.staff_cancel)) } },
+            confirmButton = { AppTextButton(onClick = { scope.launch { container.staffRepository.setRate(s.id, pct(rateValue)).fold({ message = AppStrings.get(R.string.staff_saved); reload() }, { message = it.message.orEmpty() }); rateTarget = null } }) { Text(stringResource(R.string.staff_save)) } },
+            dismissButton = { AppTextButton(onClick = { rateTarget = null }) { Text(stringResource(R.string.staff_cancel)) } },
         )
     }
     removeTarget?.let { s ->
         AlertDialog(
             onDismissRequest = { removeTarget = null },
             text = { Text(stringResource(R.string.staff_remove_confirm, s.name)) },
-            confirmButton = { TextButton(onClick = { scope.launch { container.staffRepository.remove(s.id).fold({ reload() }, { message = it.message.orEmpty() }); removeTarget = null } }) { Text(stringResource(R.string.staff_remove)) } },
-            dismissButton = { TextButton(onClick = { removeTarget = null }) { Text(stringResource(R.string.staff_cancel)) } },
+            confirmButton = { AppTextButton(onClick = { scope.launch { container.staffRepository.remove(s.id).fold({ reload() }, { message = it.message.orEmpty() }); removeTarget = null } }) { Text(stringResource(R.string.staff_remove)) } },
+            dismissButton = { AppTextButton(onClick = { removeTarget = null }) { Text(stringResource(R.string.staff_cancel)) } },
         )
     }
     hrTarget?.let { s ->
@@ -251,28 +254,28 @@ fun StaffOwnerSection(container: AppContainer, onJoined: (String) -> Unit) {
             title = { Text(stringResource(R.string.staff_hr_pick)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    OutlinedButton(onClick = { scope.launch { container.staffRepository.linkHr(s.id, null).fold({ reload() }, { message = it.message.orEmpty() }); hrTarget = null } }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.staff_hr_none)) }
-                    hrEmps.forEach { e -> OutlinedButton(onClick = { scope.launch { container.staffRepository.linkHr(s.id, e.id).fold({ reload() }, { message = it.message.orEmpty() }); hrTarget = null } }, modifier = Modifier.fillMaxWidth()) { Text(e.name) } }
+                    AppOutlinedButton(onClick = { scope.launch { container.staffRepository.linkHr(s.id, null).fold({ reload() }, { message = it.message.orEmpty() }); hrTarget = null } }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.staff_hr_none)) }
+                    hrEmps.forEach { e -> AppOutlinedButton(onClick = { scope.launch { container.staffRepository.linkHr(s.id, e.id).fold({ reload() }, { message = it.message.orEmpty() }); hrTarget = null } }, modifier = Modifier.fillMaxWidth()) { Text(e.name) } }
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = { hrTarget = null }) { Text(stringResource(R.string.staff_cancel)) } },
+            dismissButton = { AppTextButton(onClick = { hrTarget = null }) { Text(stringResource(R.string.staff_cancel)) } },
         )
     }
     salaryTarget?.let { s ->
         AlertDialog(
             onDismissRequest = { salaryTarget = null },
             text = { Text(stringResource(R.string.staff_pay_salary_confirm, "%.2f".format(s.fixedPayCents / 100.0), s.name)) },
-            confirmButton = { TextButton(onClick = { scope.launch { container.staffRepository.paySalary(s.id).fold({ message = AppStrings.get(R.string.staff_paid) }, { message = it.message.orEmpty() }); salaryTarget = null } }) { Text(stringResource(R.string.staff_pay)) } },
-            dismissButton = { TextButton(onClick = { salaryTarget = null }) { Text(stringResource(R.string.staff_cancel)) } },
+            confirmButton = { AppTextButton(onClick = { scope.launch { container.staffRepository.paySalary(s.id).fold({ message = AppStrings.get(R.string.staff_paid) }, { message = it.message.orEmpty() }); salaryTarget = null } }) { Text(stringResource(R.string.staff_pay)) } },
+            dismissButton = { AppTextButton(onClick = { salaryTarget = null }) { Text(stringResource(R.string.staff_cancel)) } },
         )
     }
     payTarget?.let { (s, o) ->
         AlertDialog(
             onDismissRequest = { payTarget = null },
             text = { Text(stringResource(R.string.staff_pay_confirm, cents(o.cents, o.currency), s.name)) },
-            confirmButton = { TextButton(onClick = { scope.launch { container.staffRepository.pay(s.id, o.currency).fold({ message = AppStrings.get(R.string.staff_paid); reload() }, { message = it.message.orEmpty() }); payTarget = null } }) { Text(stringResource(R.string.staff_pay)) } },
-            dismissButton = { TextButton(onClick = { payTarget = null }) { Text(stringResource(R.string.staff_cancel)) } },
+            confirmButton = { AppTextButton(onClick = { scope.launch { container.staffRepository.pay(s.id, o.currency).fold({ message = AppStrings.get(R.string.staff_paid); reload() }, { message = it.message.orEmpty() }); payTarget = null } }) { Text(stringResource(R.string.staff_pay)) } },
+            dismissButton = { AppTextButton(onClick = { payTarget = null }) { Text(stringResource(R.string.staff_cancel)) } },
         )
     }
 }
@@ -287,7 +290,7 @@ fun StaffDriverOrders(container: AppContainer, workplace: StaffWorkplaceDto, onC
     LaunchedEffect(workplace.staffId) { reload() }
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (message.isNotBlank()) Text(message, color = MaterialTheme.colorScheme.primary)
-        OutlinedButton(onClick = { scope.launch { reload() } }) { Text(stringResource(R.string.staff_refresh)) }
+        AppOutlinedButton(onClick = { scope.launch { reload() } }) { Text(stringResource(R.string.staff_refresh)) }
         val list = rows
         if (list == null) Text("...") else if (list.isEmpty()) Text(stringResource(R.string.staff_no_deliveries), color = MaterialTheme.colorScheme.onSurfaceVariant)
         list.orEmpty().forEach { o ->
@@ -301,7 +304,7 @@ fun StaffDriverOrders(container: AppContainer, workplace: StaffWorkplaceDto, onC
                     o.deliveryAddress?.let { Text("\uD83D\uDCCD " + it, style = MaterialTheme.typography.bodyMedium) }
                     o.deliveryPhone?.let { Text("\u260E " + it, style = MaterialTheme.typography.bodyMedium) }
                     Text(o.items.joinToString(", ") { it.productName + " x" + it.quantity }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Button(
+                    AppButton(
                         onClick = {
                             scope.launch {
                                 val picking = o.status == "PREPARING"
@@ -340,10 +343,10 @@ fun StaffMarketing(container: AppContainer) {
         OutlinedTextField(title, { title = it }, label = { Text(stringResource(R.string.staff_offer_title)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(percent, { percent = it }, label = { Text(stringResource(R.string.staff_offer_percent)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Text(stringResource(R.string.staff_offer_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Button(
+        AppButton(
             onClick = {
                 val p = percent.toIntOrNull() ?: 0
-                if (title.trim().length < 2 || p !in 1..100) { message = AppStrings.get(R.string.staff_offer_title); return@Button }
+                if (title.trim().length < 2 || p !in 1..100) { message = AppStrings.get(R.string.staff_offer_title); return@AppButton }
                 scope.launch { container.staffRepository.marketerAddOffer(title.trim(), p).fold({ title = ""; percent = ""; message = AppStrings.get(R.string.staff_saved); reload() }, { message = it.message.orEmpty() }) }
             },
             modifier = Modifier.fillMaxWidth(),
@@ -357,7 +360,7 @@ fun StaffMarketing(container: AppContainer) {
                         Text(d.title, style = MaterialTheme.typography.titleSmall)
                         Text(d.percent.toString() + "% | " + d.state, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    OutlinedButton(onClick = { scope.launch { container.staffRepository.marketerToggleOffer(d.id, !d.isActive).fold({ reload() }, { message = it.message.orEmpty() }) } }) { Text(stringResource(if (d.isActive) R.string.staff_offer_stop else R.string.staff_offer_start)) }
+                    AppOutlinedButton(onClick = { scope.launch { container.staffRepository.marketerToggleOffer(d.id, !d.isActive).fold({ reload() }, { message = it.message.orEmpty() }) } }) { Text(stringResource(if (d.isActive) R.string.staff_offer_stop else R.string.staff_offer_start)) }
                 }
             }
         }
@@ -365,9 +368,9 @@ fun StaffMarketing(container: AppContainer) {
         Text(stringResource(R.string.staff_announce_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedTextField(aTitle, { aTitle = it }, label = { Text(stringResource(R.string.staff_offer_title)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(aBody, { aBody = it }, label = { Text(stringResource(R.string.staff_announce_body)) }, modifier = Modifier.fillMaxWidth())
-        Button(
+        AppButton(
             onClick = {
-                if (aTitle.isBlank() || aBody.isBlank()) { message = AppStrings.get(R.string.staff_announce_body); return@Button }
+                if (aTitle.isBlank() || aBody.isBlank()) { message = AppStrings.get(R.string.staff_announce_body); return@AppButton }
                 scope.launch { container.staffRepository.marketerAnnounce(aTitle.trim(), aBody.trim()).fold({ aTitle = ""; aBody = ""; message = AppStrings.get(R.string.staff_announce_sent) }, { message = it.message.orEmpty() }) }
             },
             modifier = Modifier.fillMaxWidth(),

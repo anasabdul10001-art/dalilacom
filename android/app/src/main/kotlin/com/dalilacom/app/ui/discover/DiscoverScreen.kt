@@ -1,5 +1,8 @@
 package com.dalilacom.app.ui.discover
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
+import com.dalilacom.app.ui.common.AppTextButton
 import android.content.Intent
 import android.speech.tts.TextToSpeech
 import androidx.compose.runtime.DisposableEffect
@@ -576,7 +579,7 @@ private fun SearchLocationPickerDialog(
                 ) {
                     Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            TextButton(onClick = onClose) { Text("‹") }
+                            AppTextButton(onClick = onClose) { Text("‹") }
                             Text(stringResource(R.string.location_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                             IconButton(onClick = onUseCurrent) { Icon(Icons.Filled.MyLocation, contentDescription = stringResource(R.string.location_my_location)) }
                         }
@@ -591,7 +594,7 @@ private fun SearchLocationPickerDialog(
                         if (suggestions.isNotEmpty()) {
                             androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth().heightIn(max = 190.dp)) {
                                 items(suggestions) { place ->
-                                    TextButton(onClick = { onChooseSuggestion(place) }, modifier = Modifier.fillMaxWidth()) {
+                                    AppTextButton(onClick = { onChooseSuggestion(place) }, modifier = Modifier.fillMaxWidth()) {
                                         Column(Modifier.fillMaxWidth()) {
                                             Text(place.label, maxLines = 1)
                                             place.city?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -608,7 +611,7 @@ private fun SearchLocationPickerDialog(
                         Slider(value = radiusKm, onValueChange = onRadius, valueRange = 1f..100f)
                     }
                 }
-                Button(onClick = onApply, enabled = selectedCenter != null, modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 18.dp, vertical = 20.dp)) {
+                AppButton(onClick = onApply, enabled = selectedCenter != null, modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 18.dp, vertical = 20.dp)) {
                     Text(stringResource(R.string.location_show_results))
                 }
             }
@@ -731,7 +734,7 @@ private fun LocationNotice(status: LocationStatus, onRetry: () -> Unit) {
     ) {
         Row(Modifier.padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(message, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 10.dp))
-            if (status != LocationStatus.Loading) TextButton(onClick = onRetry) { Text(stringResource(R.string.loc_enable)) }
+            if (status != LocationStatus.Loading) AppTextButton(onClick = onRetry) { Text(stringResource(R.string.loc_enable)) }
         }
     }
 }
@@ -783,7 +786,7 @@ private fun DirectorySheet(
             )
         } else {
             val ordered = if (pickedOnly) state.merchants.filter { it.id == state.selectedMerchantId } else state.merchants
-            if (pickedOnly) TextButton(onClick = onShowAll, modifier = Modifier.padding(horizontal = 12.dp)) { Text("↩  " + stringResource(R.string.sheet_show_all, state.merchants.size), fontWeight = FontWeight.Bold) }
+            if (pickedOnly) AppTextButton(onClick = onShowAll, modifier = Modifier.padding(horizontal = 12.dp)) { Text("↩  " + stringResource(R.string.sheet_show_all, state.merchants.size), fontWeight = FontWeight.Bold) }
             val categoryNames = remember(state.categories) { indexCategories(state.categories).mapValues { it.value.name } }
             LazyColumn(
                 modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp),
@@ -873,9 +876,9 @@ private fun MerchantCard(
             }
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onDetails, shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f)) { Text(stringResource(R.string.card_details)) }
+                AppButton(onClick = onDetails, shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f)) { Text(stringResource(R.string.card_details)) }
                 if (merchant.latitude != null && merchant.longitude != null) {
-                    OutlinedButton(onClick = onDirections, shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f)) {
+                    AppOutlinedButton(onClick = onDirections, shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f)) {
                         Icon(Icons.Filled.Directions, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(stringResource(R.string.card_directions))
@@ -912,11 +915,11 @@ private fun RouteBar(
                 RouteOption("🚶", stringResource(R.string.nav_walk), route.options["walking"], route.isLoading, route.mode == "walking") { onMode("walking") }
                 if (route.isLoading) Text(stringResource(R.string.route_calculating), style = MaterialTheme.typography.bodyMedium)
                 else if (route.data == null) Text(route.error ?: stringResource(R.string.route_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-                Button(onClick = onStart, enabled = route.data != null, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                AppButton(onClick = onStart, enabled = route.data != null, modifier = Modifier.fillMaxWidth()) {
                     Text("▶  " + stringResource(R.string.nav_start), fontWeight = FontWeight.Bold)
                 }
             }
-            TextButton(onClick = onOpenGoogle) { Text(stringResource(R.string.route_google)) }
+            AppTextButton(onClick = onOpenGoogle) { Text(stringResource(R.string.route_google)) }
         }
     }
 }
@@ -1048,12 +1051,12 @@ private fun BrowseOverlay(
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) { Text(stringResource(R.string.back)) }
+                AppTextButton(onClick = onBack) { Text(stringResource(R.string.back)) }
                 Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 IconButton(onClick = onClose) { Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.browse_close)) }
             }
             if (current != null) {
-                OutlinedButton(
+                AppOutlinedButton(
                     onClick = { onPick(current.id) },
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
@@ -1104,7 +1107,7 @@ private fun LandmarkDialog(place: com.dalilacom.app.data.network.LandmarkDto, on
                 Text(place.kind.name + sector, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 place.description?.takeIf { it.isNotBlank() }?.let { Text(it) }
                 place.address?.takeIf { it.isNotBlank() }?.let { Text("📍 $it") }
-                if (place.claimable) TextButton(onClick = onClaim) { Text("🏥 " + stringResource(R.string.lm_claim_btn)) }
+                if (place.claimable) AppTextButton(onClick = onClaim) { Text("🏥 " + stringResource(R.string.lm_claim_btn)) }
                 place.phone?.takeIf { it.isNotBlank() }?.let { phone ->
                     Text("📞 $phone", color = MaterialTheme.colorScheme.primary, modifier = Modifier.clickable {
                         runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_DIAL, android.net.Uri.parse("tel:" + phone.filter { it.isDigit() || it == '+' }))) }
@@ -1112,7 +1115,7 @@ private fun LandmarkDialog(place: com.dalilacom.app.data.network.LandmarkDto, on
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDirections) { Text("🧭 " + stringResource(R.string.lm_directions)) } },
-        dismissButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.browse_close)) } },
+        confirmButton = { AppTextButton(onClick = onDirections) { Text("🧭 " + stringResource(R.string.lm_directions)) } },
+        dismissButton = { AppTextButton(onClick = onClose) { Text(stringResource(R.string.browse_close)) } },
     )
 }

@@ -1,5 +1,8 @@
 package com.dalilacom.app.ui.profile
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
+import com.dalilacom.app.ui.common.AppTextButton
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -35,7 +38,7 @@ fun DoctorCareScreen(container: AppContainer, onBack: () -> Unit) {
     val doctorMode = data?.mode == "DOCTOR"
     val selectedConnection = if (doctorMode) data?.patients?.find { it.id == selected } else data?.doctors?.find { it.id == selected }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        TextButton(onClick = onBack) { Text(stringResource(R.string.care_back)) }
+        AppTextButton(onClick = onBack) { Text(stringResource(R.string.care_back)) }
         Text(stringResource(R.string.care_title), style = MaterialTheme.typography.headlineSmall)
         Text(stringResource(R.string.care_privacy), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -46,14 +49,14 @@ fun DoctorCareScreen(container: AppContainer, onBack: () -> Unit) {
                 if (care.doctor?.approved != true) Text(stringResource(R.string.care_approval_needed), color = MaterialTheme.colorScheme.error)
                 else {
                     OutlinedTextField(email, { email = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.care_patient_email)) }, singleLine = true)
-                    Button(enabled = email.contains('@') && !busy, onClick = { scope.launch { busy = true; container.doctorCareRepository.request(email.trim()).onSuccess { email = ""; refresh() }.onFailure { error = it.message }; busy = false } }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.care_send_request)) }
+                    AppButton(enabled = email.contains('@') && !busy, onClick = { scope.launch { busy = true; container.doctorCareRepository.request(email.trim()).onSuccess { email = ""; refresh() }.onFailure { error = it.message }; busy = false } }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.care_send_request)) }
                 }
                 care.patients.forEach { link ->
                     ElevatedCard(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(link.patient?.fullName.orEmpty(), style = MaterialTheme.typography.titleMedium)
                             Text(link.patient?.email.orEmpty() + " · " + statusText(context, link.status))
-                            if (link.status == "ACTIVE") OutlinedButton(onClick = { selected = link.id; scope.launch { container.doctorCareRepository.records(link.id).onSuccess { records = it.items }.onFailure { error = it.message } } }) { Text(stringResource(R.string.care_open_record)) }
+                            if (link.status == "ACTIVE") AppOutlinedButton(onClick = { selected = link.id; scope.launch { container.doctorCareRepository.records(link.id).onSuccess { records = it.items }.onFailure { error = it.message } } }) { Text(stringResource(R.string.care_open_record)) }
                         }
                     }
                 }
@@ -65,8 +68,8 @@ fun DoctorCareScreen(container: AppContainer, onBack: () -> Unit) {
                             Text(link.doctor?.businessName.orEmpty(), style = MaterialTheme.typography.titleMedium)
                             Text(stringResource(R.string.care_request_explain))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(onClick = { scope.launch { container.doctorCareRepository.respond(link.id, true).onSuccess { refresh() }.onFailure { error = it.message } } }) { Text(stringResource(R.string.care_accept)) }
-                                OutlinedButton(onClick = { scope.launch { container.doctorCareRepository.respond(link.id, false).onSuccess { refresh() }.onFailure { error = it.message } } }) { Text(stringResource(R.string.care_decline)) }
+                                AppButton(onClick = { scope.launch { container.doctorCareRepository.respond(link.id, true).onSuccess { refresh() }.onFailure { error = it.message } } }) { Text(stringResource(R.string.care_accept)) }
+                                AppOutlinedButton(onClick = { scope.launch { container.doctorCareRepository.respond(link.id, false).onSuccess { refresh() }.onFailure { error = it.message } } }) { Text(stringResource(R.string.care_decline)) }
                             }
                         }
                     }
@@ -77,8 +80,8 @@ fun DoctorCareScreen(container: AppContainer, onBack: () -> Unit) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(link.doctor?.businessName.orEmpty(), style = MaterialTheme.typography.titleMedium)
                             Text(statusText(context, link.status))
-                            if (link.status == "ACTIVE" || link.status == "REVOKED") OutlinedButton(onClick = { selected = link.id; scope.launch { container.doctorCareRepository.records(link.id).onSuccess { records = it.items }.onFailure { error = it.message } } }) { Text(stringResource(R.string.care_open_record)) }
-                            if (link.status == "ACTIVE") TextButton(onClick = { scope.launch { container.doctorCareRepository.revoke(link.id).onSuccess { refresh() }.onFailure { error = it.message } } }) { Text(stringResource(R.string.care_revoke)) }
+                            if (link.status == "ACTIVE" || link.status == "REVOKED") AppOutlinedButton(onClick = { selected = link.id; scope.launch { container.doctorCareRepository.records(link.id).onSuccess { records = it.items }.onFailure { error = it.message } } }) { Text(stringResource(R.string.care_open_record)) }
+                            if (link.status == "ACTIVE") AppTextButton(onClick = { scope.launch { container.doctorCareRepository.revoke(link.id).onSuccess { refresh() }.onFailure { error = it.message } } }) { Text(stringResource(R.string.care_revoke)) }
                         }
                     }
                 }
@@ -106,7 +109,7 @@ fun DoctorCareScreen(container: AppContainer, onBack: () -> Unit) {
                     }
                     OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.care_short_title)) }, singleLine = true)
                     OutlinedTextField(body, { body = it }, Modifier.fillMaxWidth().heightIn(min = 120.dp), label = { Text(stringResource(R.string.care_details)) }, minLines = 3)
-                    Button(enabled = title.length >= 2 && body.length >= 2 && !busy, onClick = { scope.launch { busy = true; container.doctorCareRepository.add(selectedConnection.id, DoctorCareRecordBody(kind, title.trim(), body.trim())).onSuccess { records = listOf(it) + records; title = ""; body = "" }.onFailure { error = it.message }; busy = false } }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.care_save)) }
+                    AppButton(enabled = title.length >= 2 && body.length >= 2 && !busy, onClick = { scope.launch { busy = true; container.doctorCareRepository.add(selectedConnection.id, DoctorCareRecordBody(kind, title.trim(), body.trim())).onSuccess { records = listOf(it) + records; title = ""; body = "" }.onFailure { error = it.message }; busy = false } }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.care_save)) }
                 }
             }
         }

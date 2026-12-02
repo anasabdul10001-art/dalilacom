@@ -1,5 +1,8 @@
 package com.dalilacom.app.ui.store
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
+import com.dalilacom.app.ui.common.AppTextButton
 import com.dalilacom.app.ui.common.formatCents
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -247,7 +250,7 @@ fun StoreProductScreen(
     LaunchedEffect(ui.auction?.status) { while (ui.auction?.status == "OPEN") { kotlinx.coroutines.delay(10_000); vm.refreshAuction() } }
 
     Column(Modifier.fillMaxSize()) {
-        TextButton(onClick = onBack, modifier = Modifier.padding(start = 8.dp, top = 8.dp)) { Text("‹  " + stringResource(R.string.store_back)) }
+        AppTextButton(onClick = onBack, modifier = Modifier.padding(start = 8.dp, top = 8.dp)) { Text("‹  " + stringResource(R.string.store_back)) }
         val product = ui.product
         when {
             ui.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
@@ -308,12 +311,12 @@ fun StoreProductScreen(
                             fontWeight = FontWeight.Bold,
                         )
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            OutlinedButton(onClick = { vm.change(-1) }) { Text("−") }
+                            AppOutlinedButton(onClick = { vm.change(-1) }) { Text("−") }
                             Text("${ui.quantity}", modifier = Modifier.padding(horizontal = 18.dp), fontWeight = FontWeight.Bold)
-                            OutlinedButton(onClick = { vm.change(1) }) { Text("+") }
+                            AppOutlinedButton(onClick = { vm.change(1) }) { Text("+") }
                         }
-                        Button(onClick = { vm.add(false) }, enabled = !ui.adding, shape = RoundedCornerShape(4.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onSurface, contentColor = MaterialTheme.colorScheme.surface), modifier = Modifier.fillMaxWidth().height(50.dp)) { Text("🛒  " + stringResource(R.string.store_add)) }
-                        OutlinedButton(onClick = { vm.add(true) }, enabled = !ui.adding, shape = RoundedCornerShape(4.dp), modifier = Modifier.fillMaxWidth().height(50.dp)) { Text(stringResource(R.string.store_buy_now)) }
+                        AppButton(onClick = { vm.add(false) }, enabled = !ui.adding, shape = RoundedCornerShape(4.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onSurface, contentColor = MaterialTheme.colorScheme.surface), modifier = Modifier.fillMaxWidth()) { Text("🛒  " + stringResource(R.string.store_add)) }
+                        AppOutlinedButton(onClick = { vm.add(true) }, enabled = !ui.adding, shape = RoundedCornerShape(4.dp), modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.store_buy_now)) }
                         if (ui.added) Text(stringResource(R.string.store_added_to_cart) + " ✓", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                     }
                     ui.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -325,7 +328,7 @@ fun StoreProductScreen(
                         com.dalilacom.app.ui.common.ReviewSummaryView(rv.summary)
                         com.dalilacom.app.ui.common.ReviewActionView(rv.canReview, rv.mine != null) { vm.openReview(product.name) }
                         com.dalilacom.app.ui.common.ReviewListView(rv.items)
-                        if (rv.items.size < rv.summary.count) OutlinedButton(onClick = vm::moreReviews, shape = RoundedCornerShape(6.dp)) { Text(stringResource(R.string.store_more)) }
+                        if (rv.items.size < rv.summary.count) AppOutlinedButton(onClick = vm::moreReviews, shape = RoundedCornerShape(6.dp)) { Text(stringResource(R.string.store_more)) }
                     }
                 }
                 StoreProductRow(stringResource(R.string.store_related), product.related, null, onOpenProduct) { onOpenProduct(it) }
@@ -350,7 +353,7 @@ private fun AuctionPanel(ui: StoreProductUi, product: StoreProductDto, vm: Store
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Button(onClick = vm::bid, enabled = !ui.bidding, shape = RoundedCornerShape(4.dp), modifier = Modifier.fillMaxWidth().height(50.dp)) { Text("🔨  " + stringResource(R.string.auc_bid_btn)) }
+                AppButton(onClick = vm::bid, enabled = !ui.bidding, shape = RoundedCornerShape(4.dp), modifier = Modifier.fillMaxWidth()) { Text("🔨  " + stringResource(R.string.auc_bid_btn)) }
                 if (ui.placed) Text(stringResource(R.string.auc_placed) + " ✓", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                 Text(stringResource(R.string.auc_rule), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
             }
@@ -377,7 +380,7 @@ private fun AuctionPanel(ui: StoreProductUi, product: StoreProductDto, vm: Store
                 }
                 androidx.compose.material3.OutlinedTextField(value = ui.address, onValueChange = vm::setAddress, label = { Text(stringResource(R.string.addr_title)) }, placeholder = { Text(stringResource(R.string.addr_ph)) }, minLines = 2, modifier = Modifier.fillMaxWidth())
                 androidx.compose.material3.OutlinedTextField(value = ui.phone, onValueChange = vm::setPhone, label = { Text(stringResource(R.string.addr_phone)) }, singleLine = true, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Phone), modifier = Modifier.fillMaxWidth())
-                Button(onClick = vm::buyAuction, enabled = !ui.buying, shape = RoundedCornerShape(4.dp), modifier = Modifier.fillMaxWidth().height(50.dp)) { Text(stringResource(R.string.auc_buy, formatCents(a.currentBidCents))) }
+                AppButton(onClick = vm::buyAuction, enabled = !ui.buying, shape = RoundedCornerShape(4.dp), modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.auc_buy, formatCents(a.currentBidCents))) }
             }
             a.youWon -> Text("✓ " + stringResource(R.string.auc_paid), color = androidx.compose.ui.graphics.Color(0xFF2E7D32), fontWeight = FontWeight.Bold)
             else -> Text(stringResource(if (a.bidCount > 0) R.string.auc_ended_sold else R.string.auc_ended_no_bids), color = MaterialTheme.colorScheme.onSurfaceVariant)

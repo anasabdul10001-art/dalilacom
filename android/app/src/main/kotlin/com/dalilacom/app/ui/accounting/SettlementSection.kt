@@ -1,5 +1,6 @@
 package com.dalilacom.app.ui.accounting
 
+import com.dalilacom.app.ui.common.AppButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -57,7 +58,7 @@ fun LocationCashBlock(container: AppContainer, locationId: String, canReceive: B
             if (canReceive && c.heldCents > 0) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(amount, { amount = it }, label = { Text(stringResource(R.string.accounting_cash_amount) + " (" + c.currency + ")") }, singleLine = true, modifier = Modifier.weight(1f))
-                    Button(onClick = {
+                    AppButton(onClick = {
                         val cents = Math.round((amount.replace(',', '.').toDoubleOrNull() ?: 0.0) * 100)
                         if (cents > 0) scope.launch { container.accountingRepository.handover(locationId, c.currency, cents).fold({ setMessage(""); reload++ }, { setMessage(it.message.orEmpty()) }) }
                     }) { Text(stringResource(R.string.accounting_cash_receive)) }
@@ -81,7 +82,7 @@ fun SellerReportCard(container: AppContainer) {
             OutlinedTextField(from, { from = it }, label = { Text(stringResource(R.string.accounting_rep_from)) }, singleLine = true, modifier = Modifier.weight(1f))
             OutlinedTextField(to, { to = it }, label = { Text(stringResource(R.string.accounting_rep_to)) }, singleLine = true, modifier = Modifier.weight(1f))
         }
-        Button(onClick = { scope.launch { report = container.accountingRepository.sellerReport(from.trim().ifBlank { null }, to.trim().ifBlank { null }); asked = true } }) { Text(stringResource(R.string.accounting_rep_show)) }
+        AppButton(onClick = { scope.launch { report = container.accountingRepository.sellerReport(from.trim().ifBlank { null }, to.trim().ifBlank { null }); asked = true } }) { Text(stringResource(R.string.accounting_rep_show)) }
         val r = report
         if (r != null) {
             if (r.channels.isEmpty() && asked) Text(stringResource(R.string.accounting_sellerrep_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)

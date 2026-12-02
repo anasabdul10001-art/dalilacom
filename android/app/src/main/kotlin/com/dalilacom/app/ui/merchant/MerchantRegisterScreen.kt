@@ -1,5 +1,7 @@
 package com.dalilacom.app.ui.merchant
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppTextButton
 import com.dalilacom.app.ui.common.Hint
 
 import com.dalilacom.app.R
@@ -113,9 +115,9 @@ fun MerchantRegisterScreen(factory: ViewModelFactory, onRegistered: () -> Unit, 
                     state.similar.take(3).forEach { Text("• " + it.name + (it.address?.let { a -> " — $a" } ?: ""), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) }
                 }
             },
-            confirmButton = { TextButton(onClick = { val id = state.similar.first().id; viewModel.dismissSimilar(); onClaimLandmark(id) }) { Text(stringResource(R.string.lm_claim_it)) } },
+            confirmButton = { AppTextButton(onClick = { val id = state.similar.first().id; viewModel.dismissSimilar(); onClaimLandmark(id) }) { Text(stringResource(R.string.lm_claim_it)) } },
             dismissButton = {
-                TextButton(onClick = {
+                AppTextButton(onClick = {
                     viewModel.dismissSimilar()
                     viewModel.register(businessName.trim(), selectedCategoryId, address.trim(), phone.trim(), whatsapp, if (online) null else location, suggestion, skipSimilar = true)
                 }) { Text(stringResource(R.string.lm_not_same)) }
@@ -124,7 +126,7 @@ fun MerchantRegisterScreen(factory: ViewModelFactory, onRegistered: () -> Unit, 
     }
 
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp)) {
-        TextButton(onClick = onBack) { Text(AppStrings.get(R.string.s_69c86923)) }
+        AppTextButton(onClick = onBack) { Text(AppStrings.get(R.string.s_69c86923)) }
         Text(if (storeOnly) stringResource(R.string.merchant_store_only_title) else AppStrings.get(R.string.s_749f9cfe), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
         Text(if (storeOnly) stringResource(R.string.merchant_store_only_intro) else AppStrings.get(R.string.s_c03965c6), style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(20.dp))
@@ -179,7 +181,7 @@ fun MerchantRegisterScreen(factory: ViewModelFactory, onRegistered: () -> Unit, 
             Card(Modifier.fillMaxWidth().padding(top = 4.dp)) {
                 Column(Modifier.padding(4.dp)) {
                     addressSuggestions.forEach { item ->
-                        TextButton(onClick = {
+                        AppTextButton(onClick = {
                             address = item.address.ifBlank { item.label }
                             autoAddress = address
                             addressSuggestions = emptyList()
@@ -234,7 +236,7 @@ fun MerchantRegisterScreen(factory: ViewModelFactory, onRegistered: () -> Unit, 
         if (state.isSubmitting) {
             CircularProgressIndicator()
         } else {
-            Button(
+            AppButton(
                 onClick = {
                     if (!storeOnly && !online && location == null && address.isBlank()) { localError = addressNeeded }
                     else { localError = null; viewModel.register(businessName.trim(), selectedCategoryId, if (storeOnly) "" else address.trim(), phone.trim(), whatsapp, if (storeOnly || online) null else location, suggestion, storeOnly = storeOnly) }

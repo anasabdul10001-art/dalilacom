@@ -97,7 +97,7 @@ fun PricingCard(currency: String?, rate: Int?, showBoth: Boolean, onSave: (Strin
                 Text(stringResource(R.string.price_show_both), style = MaterialTheme.typography.bodySmall)
             }
             Spacer(Modifier.height(2.dp))
-            Button(onClick = { onSave(money, rateText.toIntOrNull()?.takeIf { it >= 1 }, both) }) { Text(stringResource(R.string.price_save)) }
+            AppButton(onClick = { onSave(money, rateText.toIntOrNull()?.takeIf { it >= 1 }, both) }) { Text(stringResource(R.string.price_save)) }
         }
     }
 }

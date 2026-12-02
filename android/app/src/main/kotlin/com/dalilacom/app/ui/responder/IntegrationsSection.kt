@@ -1,5 +1,7 @@
 package com.dalilacom.app.ui.responder
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppTextButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -56,9 +58,9 @@ internal fun IntegrationsSection(state: ResponderUiState, viewModel: ResponderVi
                     Text(item.url, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline, maxLines = 2)
                     item.lastStatus?.let { Text(stringResource(R.string.responder_integ_last, it), style = MaterialTheme.typography.bodySmall) }
                     Row {
-                        TextButton(onClick = { viewModel.testIntegration(item.id) }, enabled = !busy) { Text(stringResource(R.string.responder_integ_test)) }
-                        TextButton(onClick = { viewModel.toggleIntegration(item.id, !item.isActive) }, enabled = !busy) { Text(stringResource(if (item.isActive) R.string.responder_flow_turn_off else R.string.responder_flow_turn_on)) }
-                        TextButton(onClick = { viewModel.deleteIntegration(item.id) }, enabled = !busy) { Text(AppStrings.get(R.string.s_2d2bbdc2), color = MaterialTheme.colorScheme.error) }
+                        AppTextButton(onClick = { viewModel.testIntegration(item.id) }, enabled = !busy) { Text(stringResource(R.string.responder_integ_test)) }
+                        AppTextButton(onClick = { viewModel.toggleIntegration(item.id, !item.isActive) }, enabled = !busy) { Text(stringResource(if (item.isActive) R.string.responder_flow_turn_off else R.string.responder_flow_turn_on)) }
+                        AppTextButton(onClick = { viewModel.deleteIntegration(item.id) }, enabled = !busy) { Text(AppStrings.get(R.string.s_2d2bbdc2), color = MaterialTheme.colorScheme.error) }
                     }
                 }
             }
@@ -70,8 +72,8 @@ internal fun IntegrationsSection(state: ResponderUiState, viewModel: ResponderVi
                     FilterChip(selected = event in events, onClick = { events = if (event in events) events - event else events + event }, label = { Text(stringResource(label)) })
                 }
             }
-            Button(onClick = { viewModel.addIntegration(name, url, events.toList()) { name = ""; url = "" } }, enabled = !busy && name.isNotBlank() && url.isNotBlank() && events.isNotEmpty()) { Text(stringResource(R.string.responder_integ_add)) }
-            TextButton(onClick = { showScript = !showScript }) { Text(stringResource(R.string.responder_integ_sheets)) }
+            AppButton(onClick = { viewModel.addIntegration(name, url, events.toList()) { name = ""; url = "" } }, enabled = !busy && name.isNotBlank() && url.isNotBlank() && events.isNotEmpty()) { Text(stringResource(R.string.responder_integ_add)) }
+            AppTextButton(onClick = { showScript = !showScript }) { Text(stringResource(R.string.responder_integ_sheets)) }
             if (showScript) {
                 Text(stringResource(R.string.responder_integ_step1), style = MaterialTheme.typography.bodySmall)
                 Text(stringResource(R.string.responder_integ_step2), style = MaterialTheme.typography.bodySmall)

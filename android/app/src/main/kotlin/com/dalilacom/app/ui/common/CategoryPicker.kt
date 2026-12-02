@@ -61,7 +61,7 @@ private fun CategoryDropdown(label: String, options: List<CategoryDto>, chosen: 
     var open by remember { mutableStateOf(false) }
     Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Box {
-        OutlinedButton(onClick = { open = true }, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+        AppOutlinedButton(onClick = { open = true }, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
             Text(chosen?.let { "${it.icon.orEmpty()} ${it.name}".trim() } ?: stringResource(R.string.picker_choose))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -136,7 +136,7 @@ fun ProfessionPicker(
         Spacer(Modifier.height(4.dp))
         CategoryPicker(tree = tree, selectedId = selectedId, onSelect = onSelect)
 
-        TextButton(onClick = { sugOpen = !sugOpen; if (!sugOpen) onSuggestion("") }) { Text(stringResource(R.string.cat_not_found)) }
+        AppTextButton(onClick = { sugOpen = !sugOpen; if (!sugOpen) onSuggestion("") }) { Text(stringResource(R.string.cat_not_found)) }
         if (sugOpen) {
             OutlinedTextField(
                 value = suggestion,
@@ -150,7 +150,7 @@ fun ProfessionPicker(
             Text(stringResource(R.string.cat_sug_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (onSendSuggestion != null) {
                 Spacer(Modifier.height(6.dp))
-                OutlinedButton(onClick = onSendSuggestion, enabled = suggestion.trim().length >= 2) { Text(stringResource(R.string.cat_sug_send)) }
+                AppOutlinedButton(onClick = onSendSuggestion, enabled = suggestion.trim().length >= 2) { Text(stringResource(R.string.cat_sug_send)) }
             }
         }
     }

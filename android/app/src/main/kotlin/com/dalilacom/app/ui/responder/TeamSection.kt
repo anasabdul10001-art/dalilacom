@@ -1,5 +1,7 @@
 package com.dalilacom.app.ui.responder
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppTextButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,13 +44,13 @@ internal fun TeamSection(state: ResponderUiState, viewModel: ResponderViewModel)
                     Text(member.name, fontWeight = FontWeight.Bold)
                     Text(stringResource(if (member.inviteState == "LINKED") R.string.responder_team_linked else R.string.responder_team_pending), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
                     Row {
-                        if (member.inviteState != "LINKED") TextButton(onClick = { viewModel.inviteTeamMember(member.id) }, enabled = !busy) { Text(stringResource(R.string.responder_team_new_code)) }
-                        TextButton(onClick = { viewModel.removeTeamMember(member.id) }, enabled = !busy) { Text(stringResource(R.string.responder_team_remove), color = MaterialTheme.colorScheme.error) }
+                        if (member.inviteState != "LINKED") AppTextButton(onClick = { viewModel.inviteTeamMember(member.id) }, enabled = !busy) { Text(stringResource(R.string.responder_team_new_code)) }
+                        AppTextButton(onClick = { viewModel.removeTeamMember(member.id) }, enabled = !busy) { Text(stringResource(R.string.responder_team_remove), color = MaterialTheme.colorScheme.error) }
                     }
                 }
             }
             OutlinedTextField(name, { name = it.take(80) }, label = { Text(stringResource(R.string.responder_team_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            Button(onClick = { viewModel.addTeamMember(name); name = "" }, enabled = !busy && name.trim().length >= 2) { Text(stringResource(R.string.responder_team_add)) }
+            AppButton(onClick = { viewModel.addTeamMember(name); name = "" }, enabled = !busy && name.trim().length >= 2) { Text(stringResource(R.string.responder_team_add)) }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.responder_team_auto), Modifier.weight(1f))
                 Switch(checked = state.status?.autoAssign == true, onCheckedChange = { viewModel.setAutoAssign(it) }, enabled = !busy)

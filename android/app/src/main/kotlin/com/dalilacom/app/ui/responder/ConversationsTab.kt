@@ -1,5 +1,8 @@
 package com.dalilacom.app.ui.responder
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
+import com.dalilacom.app.ui.common.AppTextButton
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -100,8 +103,8 @@ internal fun ConversationsTab(state: ResponderUiState, viewModel: ResponderViewM
         }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(onClick = { viewModel.searchConversations(query) }) { Text(stringResource(R.string.responder_chat_refresh)) }
-        if (!state.staffMode) OutlinedButton(onClick = { saveFile.launch("dalilacom-customers.csv") }, enabled = !state.isBusy) { Text(stringResource(R.string.responder_chat_export)) }
+        AppOutlinedButton(onClick = { viewModel.searchConversations(query) }) { Text(stringResource(R.string.responder_chat_refresh)) }
+        if (!state.staffMode) AppOutlinedButton(onClick = { saveFile.launch("dalilacom-customers.csv") }, enabled = !state.isBusy) { Text(stringResource(R.string.responder_chat_export)) }
     }
     Spacer(Modifier.height(8.dp))
     BroadcastCard(state, viewModel)
@@ -144,17 +147,17 @@ private fun Bubble(text: String, mine: Boolean, label: String? = null) {
 
 @Composable
 private fun ConversationThread(chat: ConversationDto, busy: Boolean, viewModel: ResponderViewModel, state: ResponderUiState) {
-    TextButton(onClick = viewModel::closeConversation) { Text(stringResource(R.string.responder_chat_back)) }
+    AppTextButton(onClick = viewModel::closeConversation) { Text(stringResource(R.string.responder_chat_back)) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(chat.shownName, style = MaterialTheme.typography.titleMedium)
             Text(chat.channel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
             StatusChip(stringResource(if (chat.paused) R.string.responder_chat_paused_here else R.string.responder_chat_active_here), if (chat.paused) "warn" else "ok")
             if (chat.paused && chat.pausedUntil != null) Text(stringResource(R.string.responder_chat_resumes, shownTime(chat.pausedUntil)), style = MaterialTheme.typography.bodySmall)
-            OutlinedButton(onClick = { viewModel.pauseConversation(chat.id, if (chat.paused) 0 else null) }, enabled = !busy) {
+            AppOutlinedButton(onClick = { viewModel.pauseConversation(chat.id, if (chat.paused) 0 else null) }, enabled = !busy) {
                 Text(stringResource(if (chat.paused) R.string.responder_chat_resume else R.string.responder_chat_pause))
             }
-            TextButton(onClick = { viewModel.openConversation(chat.id) }) { Text(stringResource(R.string.responder_chat_refresh_one)) }
+            AppTextButton(onClick = { viewModel.openConversation(chat.id) }) { Text(stringResource(R.string.responder_chat_refresh_one)) }
             AssignControl(chat, state, viewModel)
         }
     }
@@ -176,7 +179,7 @@ private fun ConversationThread(chat: ConversationDto, busy: Boolean, viewModel: 
         var reply by remember(chat.id) { mutableStateOf("") }
         OutlinedTextField(reply, { reply = it.take(2000) }, label = { Text(stringResource(R.string.responder_chat_reply)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
         // The text stays until the server accepted it.
-        Button(onClick = { viewModel.sendInConversation(chat.id, reply) { reply = "" } }, enabled = !busy && reply.isNotBlank()) { Text(stringResource(R.string.responder_chat_send)) }
+        AppButton(onClick = { viewModel.sendInConversation(chat.id, reply) { reply = "" } }, enabled = !busy && reply.isNotBlank()) { Text(stringResource(R.string.responder_chat_send)) }
     } else {
         Text(stringResource(R.string.responder_chat_window_closed), color = MaterialTheme.colorScheme.outline)
     }
@@ -195,17 +198,17 @@ private fun ConversationThread(chat: ConversationDto, busy: Boolean, viewModel: 
     OutlinedTextField(note, { note = it.take(1000) }, label = { Text(stringResource(R.string.responder_chat_note)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
     var confirmDelete by remember { mutableStateOf(false) }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(onClick = { viewModel.saveContact(chat.id, ContactDetailsRequest(name.trim(), phone.trim(), email.trim(), note.trim(), splitTags(tags))) }, enabled = !busy) {
+        AppButton(onClick = { viewModel.saveContact(chat.id, ContactDetailsRequest(name.trim(), phone.trim(), email.trim(), note.trim(), splitTags(tags))) }, enabled = !busy) {
             Text(stringResource(R.string.responder_chat_save))
         }
-        if (!state.staffMode) OutlinedButton(onClick = { confirmDelete = true }, enabled = !busy) { Text(stringResource(R.string.responder_chat_delete)) }
+        if (!state.staffMode) AppOutlinedButton(onClick = { confirmDelete = true }, enabled = !busy) { Text(stringResource(R.string.responder_chat_delete)) }
     }
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
             text = { Text(stringResource(R.string.responder_chat_delete_confirm)) },
-            confirmButton = { TextButton(onClick = { confirmDelete = false; viewModel.deleteContact(chat.id) }) { Text(stringResource(R.string.responder_chat_delete)) } },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.responder_chat_cancel)) } },
+            confirmButton = { AppTextButton(onClick = { confirmDelete = false; viewModel.deleteContact(chat.id) }) { Text(stringResource(R.string.responder_chat_delete)) } },
+            dismissButton = { AppTextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.responder_chat_cancel)) } },
         )
     }
 }
@@ -229,7 +232,7 @@ private fun BroadcastCard(state: ResponderUiState, viewModel: ResponderViewModel
                 if (state.conversationTag.isNotEmpty()) Text(stringResource(R.string.responder_bc_tag, state.conversationTag), style = MaterialTheme.typography.bodySmall)
                 OutlinedTextField(text, { if (it.length <= 1000) text = it }, label = { Text(stringResource(R.string.responder_bc_hint)) }, minLines = 3, modifier = Modifier.fillMaxWidth())
                 Text(stringResource(R.string.responder_bc_reaches, info.recipients), style = MaterialTheme.typography.bodySmall)
-                Button(onClick = { confirm = true }, enabled = !state.isBusy && text.isNotBlank() && info.recipients > 0) { Text(stringResource(R.string.responder_bc_send)) }
+                AppButton(onClick = { confirm = true }, enabled = !state.isBusy && text.isNotBlank() && info.recipients > 0) { Text(stringResource(R.string.responder_bc_send)) }
                 state.broadcastResult?.let { Text(stringResource(R.string.responder_bc_result, it.sent, it.failed, it.skipped), style = MaterialTheme.typography.bodySmall) }
             }
         }
@@ -237,8 +240,8 @@ private fun BroadcastCard(state: ResponderUiState, viewModel: ResponderViewModel
     if (confirm) AlertDialog(
         onDismissRequest = { confirm = false },
         text = { Text(stringResource(R.string.responder_bc_confirm)) },
-        confirmButton = { TextButton(onClick = { confirm = false; viewModel.sendBroadcast(text.trim()); text = "" }) { Text(stringResource(R.string.responder_bc_send)) } },
-        dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.responder_bc_cancel)) } },
+        confirmButton = { AppTextButton(onClick = { confirm = false; viewModel.sendBroadcast(text.trim()); text = "" }) { Text(stringResource(R.string.responder_bc_send)) } },
+        dismissButton = { AppTextButton(onClick = { confirm = false }) { Text(stringResource(R.string.responder_bc_cancel)) } },
     )
 }
 
@@ -352,7 +355,7 @@ internal fun AutoMessagesCard(status: ResponderStatusDto, busy: Boolean, onSave:
             OutlinedTextField(followHours, { followHours = it.filter { c -> c.isDigit() }.take(2) }, label = { Text(stringResource(R.string.responder_auto_follow_hours)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(followText, { followText = it.take(900) }, label = { Text(stringResource(R.string.responder_auto_follow_text)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
             Text(stringResource(R.string.responder_auto_follow_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
-            OutlinedButton(
+            AppOutlinedButton(
                 onClick = { onSave(AutoMessagesRequest(pauseHours, welcome.trim(), away.trim(), ask.trim(), WorkingHoursDto(days.sorted(), from.trim(), to.trim()), zone.trim().ifEmpty { "UTC" }, followOn, (followHours.toIntOrNull() ?: 3).coerceIn(1, 23), followText.trim(), story.trim())) },
                 enabled = !busy,
             ) { Text(stringResource(R.string.responder_chat_save)) }
@@ -372,8 +375,8 @@ private fun AssignControl(chat: ConversationDto, state: ResponderUiState, viewMo
     )
     if (team.me != null) {
         when {
-            chat.assignedStaffId == team.me -> OutlinedButton(onClick = { viewModel.assignConversation(chat.id, null) }, enabled = !state.isBusy) { Text(stringResource(R.string.responder_team_release)) }
-            chat.assignedStaffId == null -> Button(onClick = { viewModel.assignConversation(chat.id, team.me) }, enabled = !state.isBusy) { Text(stringResource(R.string.responder_team_take)) }
+            chat.assignedStaffId == team.me -> AppOutlinedButton(onClick = { viewModel.assignConversation(chat.id, null) }, enabled = !state.isBusy) { Text(stringResource(R.string.responder_team_release)) }
+            chat.assignedStaffId == null -> AppButton(onClick = { viewModel.assignConversation(chat.id, team.me) }, enabled = !state.isBusy) { Text(stringResource(R.string.responder_team_take)) }
         }
         return
     }

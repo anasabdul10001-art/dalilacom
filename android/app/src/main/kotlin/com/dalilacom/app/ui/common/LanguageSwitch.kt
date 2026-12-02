@@ -42,12 +42,12 @@ fun LanguageChips(modifier: Modifier = Modifier, onColor: Boolean = false) {
             val small = Modifier.height(36.dp)
             val padding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)
             if (language.code == current) {
-                Button(
+                AppButton(
                     onClick = pick, modifier = small, contentPadding = padding,
                     colors = if (onColor) ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = MaterialTheme.colorScheme.primary) else ButtonDefaults.buttonColors(),
                 ) { Text(language.nativeName) }
             } else {
-                OutlinedButton(
+                AppOutlinedButton(
                     onClick = pick, modifier = small, contentPadding = padding,
                     colors = if (onColor) ButtonDefaults.outlinedButtonColors(contentColor = Color.White) else ButtonDefaults.outlinedButtonColors(),
                     border = BorderStroke(1.dp, if (onColor) Color.White.copy(alpha = 0.7f) else MaterialTheme.colorScheme.outline),

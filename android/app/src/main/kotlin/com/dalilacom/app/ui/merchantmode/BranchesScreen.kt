@@ -1,5 +1,8 @@
 package com.dalilacom.app.ui.merchantmode
 
+import com.dalilacom.app.ui.common.AppButton
+import com.dalilacom.app.ui.common.AppOutlinedButton
+import com.dalilacom.app.ui.common.AppTextButton
 import com.dalilacom.app.ui.common.Hint
 
 import androidx.compose.foundation.layout.Arrangement
@@ -87,7 +90,7 @@ fun BranchesScreen(container: AppContainer, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text(stringResource(if (editing) (if (editId == null) R.string.br_add else R.string.br_edit) else R.string.br_title), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
-            TextButton(onClick = { if (editing) editing = false else onBack() }) { Text(stringResource(R.string.disc_back)) }
+            AppTextButton(onClick = { if (editing) editing = false else onBack() }) { Text(stringResource(R.string.disc_back)) }
         }
         if (loading) { CircularProgressIndicator(); return@Column }
 
@@ -102,14 +105,14 @@ fun BranchesScreen(container: AppContainer, onBack: () -> Unit) {
                         val sub = listOfNotNull(b.city, b.address, b.phone).filter { it.isNotBlank() }.joinToString(" • ")
                         if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Row {
-                            TextButton(onClick = { open(b) }) { Text(stringResource(R.string.br_edit)) }
-                            TextButton(onClick = { toDelete = b }) { Text(stringResource(R.string.br_delete), color = MaterialTheme.colorScheme.error) }
+                            AppTextButton(onClick = { open(b) }) { Text(stringResource(R.string.br_edit)) }
+                            AppTextButton(onClick = { toDelete = b }) { Text(stringResource(R.string.br_delete), color = MaterialTheme.colorScheme.error) }
                         }
                     }
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Button(onClick = { open(null) }, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("+ " + stringResource(R.string.br_add)) }
+            AppButton(onClick = { open(null) }, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) { Text("+ " + stringResource(R.string.br_add)) }
         } else {
             OutlinedTextField(value = name, onValueChange = { name = it.take(60) }, label = { Text(stringResource(R.string.br_name)) }, placeholder = { Hint(stringResource(R.string.br_name_ph)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(8.dp))
@@ -120,7 +123,7 @@ fun BranchesScreen(container: AppContainer, onBack: () -> Unit) {
                 Card(Modifier.fillMaxWidth().padding(top = 4.dp)) {
                     Column(Modifier.padding(4.dp)) {
                         addressSuggestions.forEach { item ->
-                            TextButton(onClick = {
+                            AppTextButton(onClick = {
                                 address = item.address.ifBlank { item.label }
                                 autoAddress = address
                                 if (item.city != null) { city = item.city; autoCity = item.city }
@@ -153,12 +156,12 @@ fun BranchesScreen(container: AppContainer, onBack: () -> Unit) {
             OutlinedTextField(value = phone, onValueChange = { phone = it.take(30) }, label = { Text(stringResource(R.string.br_phone)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), modifier = Modifier.fillMaxWidth(), placeholder = { Hint(stringResource(R.string.ph_phone)) })
             error?.let { Spacer(Modifier.height(8.dp)); Text(it, color = MaterialTheme.colorScheme.error) }
             Spacer(Modifier.height(12.dp))
-            Button(
+            AppButton(
                 enabled = !busy,
                 onClick = {
                     val pin = location
-                    if (name.trim().length < 2) { error = needName; return@Button }
-                    if (pin == null) { error = needPin; return@Button }
+                    if (name.trim().length < 2) { error = needName; return@AppButton }
+                    if (pin == null) { error = needPin; return@AppButton }
                     busy = true; error = null
                     scope.launch {
                         val result = container.merchantRepository.saveBranch(
@@ -171,7 +174,7 @@ fun BranchesScreen(container: AppContainer, onBack: () -> Unit) {
                 },
                 shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().height(52.dp),
             ) { Text(stringResource(if (busy) R.string.br_saving else R.string.br_save)) }
-            OutlinedButton(onClick = { editing = false }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text(stringResource(R.string.br_cancel)) }
+            AppOutlinedButton(onClick = { editing = false }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text(stringResource(R.string.br_cancel)) }
         }
         Spacer(Modifier.height(24.dp))
     }
@@ -182,9 +185,9 @@ fun BranchesScreen(container: AppContainer, onBack: () -> Unit) {
             title = { Text(stringResource(R.string.br_confirm_del)) },
             text = { Text(b.name) },
             confirmButton = {
-                TextButton(onClick = { toDelete = null; scope.launch { container.merchantRepository.deleteBranch(b.id); reload() } }) { Text(stringResource(R.string.br_delete), color = MaterialTheme.colorScheme.error) }
+                AppTextButton(onClick = { toDelete = null; scope.launch { container.merchantRepository.deleteBranch(b.id); reload() } }) { Text(stringResource(R.string.br_delete), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { toDelete = null }) { Text(stringResource(R.string.br_cancel)) } },
+            dismissButton = { AppTextButton(onClick = { toDelete = null }) { Text(stringResource(R.string.br_cancel)) } },
         )
     }
 }
