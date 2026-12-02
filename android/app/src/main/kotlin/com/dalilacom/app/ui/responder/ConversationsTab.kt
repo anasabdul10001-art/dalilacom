@@ -302,6 +302,7 @@ internal fun AutoMessagesCard(status: ResponderStatusDto, busy: Boolean, onSave:
     var welcome by remember(status.welcomeMessage) { mutableStateOf(status.welcomeMessage.orEmpty()) }
     var away by remember(status.awayMessage) { mutableStateOf(status.awayMessage.orEmpty()) }
     var ask by remember(status.contactQuestion) { mutableStateOf(status.contactQuestion.orEmpty()) }
+    var story by remember(status.storyMentionReply) { mutableStateOf(status.storyMentionReply.orEmpty()) }
     var followOn by remember(status.followUpEnabled) { mutableStateOf(status.followUpEnabled) }
     var followHours by remember(status.followUpHours) { mutableStateOf(status.followUpHours.toString()) }
     var followText by remember(status.followUpMessage) { mutableStateOf(status.followUpMessage.orEmpty()) }
@@ -340,6 +341,8 @@ internal fun AutoMessagesCard(status: ResponderStatusDto, busy: Boolean, onSave:
                 OutlinedTextField(to, { to = it.take(5) }, label = { Text(stringResource(R.string.responder_auto_to)) }, singleLine = true, modifier = Modifier.weight(1f))
             }
             OutlinedTextField(zone, { zone = it.take(64) }, label = { Text(stringResource(R.string.responder_auto_zone)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(story, { story = it.take(900) }, label = { Text(stringResource(R.string.responder_auto_story)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+            Text(stringResource(R.string.responder_auto_story_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
             OutlinedTextField(ask, { ask = it.take(900) }, label = { Text(stringResource(R.string.responder_auto_ask)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
             Text(stringResource(R.string.responder_auto_ask_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -350,7 +353,7 @@ internal fun AutoMessagesCard(status: ResponderStatusDto, busy: Boolean, onSave:
             OutlinedTextField(followText, { followText = it.take(900) }, label = { Text(stringResource(R.string.responder_auto_follow_text)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
             Text(stringResource(R.string.responder_auto_follow_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
             OutlinedButton(
-                onClick = { onSave(AutoMessagesRequest(pauseHours, welcome.trim(), away.trim(), ask.trim(), WorkingHoursDto(days.sorted(), from.trim(), to.trim()), zone.trim().ifEmpty { "UTC" }, followOn, (followHours.toIntOrNull() ?: 3).coerceIn(1, 23), followText.trim())) },
+                onClick = { onSave(AutoMessagesRequest(pauseHours, welcome.trim(), away.trim(), ask.trim(), WorkingHoursDto(days.sorted(), from.trim(), to.trim()), zone.trim().ifEmpty { "UTC" }, followOn, (followHours.toIntOrNull() ?: 3).coerceIn(1, 23), followText.trim(), story.trim())) },
                 enabled = !busy,
             ) { Text(stringResource(R.string.responder_chat_save)) }
         }

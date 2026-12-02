@@ -508,6 +508,16 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
   const aiLimit = hasAiPlan ? Math.max(...aiEntitlements.map((entitlement) => entitlement.plan.aiReplyLimit || 0)) : 0;
   // A picture or a voice note: when the owner lets the AI look and listen (and the quota is not used up) it becomes text and is
   // answered like a message; otherwise a person looks at it or listens to it.
+  // An Instagram story that mentions the account has no text: the owner's thank-you (if there is one) goes out and nothing waits for a person.
+  if (msg.story === "mention") {
+    const thanks = sub.storyMentionReply?.trim();
+    base.message = msg.text;
+    if (!thanks || !isDirect(msg.conversationRef)) return record({ status: "SKIPPED", reason: "story_mention" });
+    const text = thanks.replaceAll("{name}", msg.authorName);
+    try { await sendThroughConnection(connection, text, msg.conversationRef); }
+    catch (err) { return record({ status: "FAILED", reply: text, reason: err instanceof Error ? err.message : "send_failed" }); }
+    return record({ status: "SENT", reply: text, reason: "story_mention" });
+  }
   let languageText: string | null = null; // what the reply language is read from, when the message was not typed
   if (msg.unsupported) {
     const quotaLeft = aiLimit > 0 && (!sub.aiPeriodStart || Date.now() - sub.aiPeriodStart.getTime() > 30 * DAY || sub.aiRepliesUsed < aiLimit);
@@ -542,6 +552,9 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
       return record({ status: "SENT", reply: step.text, reason: step.done ? "flow_done" : "flow" });
     }
   }
+  // The AI is told what the message answers
+  const aiText = msg.story === "reply" ? `(The customer is replying to the business's Instagram story) ${msg.text}` : msg.text;
+  if (msg.story === "reply") base.message = `↩️ ${msg.text}`;
   const intent: string | null = looksLikeComplaint(msg.text) ? "complaint" : null;
   // Complaints are checked first. The free plan uses a holding reply; an AI plan handles
   // the apology and indirect-complaint decision with the same single call used to write it.
@@ -551,7 +564,7 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
       let answer: Awaited<ReturnType<typeof generateResponderReply>> = null;
       if (hasAiPlan && aiAvailable() && (await consumeAi(userId, aiLimit))) {
         answer = await generateResponderReply({
-          message: msg.text,
+          message: aiText,
           businessDescription: sub.businessDescription,
           tone: sub.tone,
           businessInfo: await factsFor(connection, sub, msg.text),
@@ -582,7 +595,7 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
   const writeWithAi = async (instructions: string): Promise<Awaited<ReturnType<typeof generateResponderReply>>> => {
     if (!hasAiPlan || !aiAvailable() || !(await consumeAi(userId, aiLimit))) return null;
     const answer = await generateResponderReply({
-      message: msg.text,
+      message: aiText,
       businessDescription: sub.businessDescription,
       tone: sub.tone,
       instructions,

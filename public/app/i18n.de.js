@@ -2297,6 +2297,10 @@ DICT.de = {
   "auc.sellCtaBtn": "Auktion starten",
 };
 PHRASES.de = {
+  "رد على من يذكرك في قصته على إنستغرام ({name} = اسم الزبون)": "Antwort an jemanden, der Sie in seiner Instagram-Story erwähnt ({name} = Name des Kunden)",
+  "مثال: شكرًا لك {name} على الإشارة إلينا!": "Beispiel: Danke {name} für die Erwähnung!",
+  "يُرسل مرة لكل إشارة، ولا يحتاج إلى ردك. اتركه فارغًا لإلغائه. ويظهر في المحادثة ما يكتبه من يرد على قصتك بعلامة ↩️.": "Sie wird einmal pro Erwähnung gesendet und braucht keine Antwort von Ihnen. Leer lassen zum Ausschalten. Was jemand als Antwort auf Ihre Story schreibt, erscheint im Gespräch mit dem Zeichen ↩️.",
+  "ذكرك في قصته": "Hat Sie in einer Story erwähnt",
   "الصور والرسائل الصوتية": "Bilder und Sprachnachrichten",
   "اسمح للذكاء الاصطناعي بقراءة الصور والاستماع إلى الرسائل الصوتية": "Der KI erlauben, Bilder anzusehen und Sprachnachrichten anzuhören",
   "عندما يرسل زبون صورة أو رسالة صوتية على الخاص، يصف الذكاء الاصطناعي الصورة أو يكتب الرسالة نصًا، ثم يرد عليها. يُرسَل الملف إلى مزوّد الذكاء الاصطناعي لحظة القراءة ولا نحفظه، ونحفظ النص الناتج فقط ويظهر لك في المحادثة. يُحسب رد ذكي واحد من حصتك. إن تعذّرت القراءة تبقى الرسالة بانتظارك.": "Wenn ein Kunde in einer Direktnachricht ein Bild oder eine Sprachnachricht sendet, beschreibt die KI das Bild oder schreibt die Sprachnachricht als Text aus und antwortet dann darauf. Die Datei wird für den Moment des Lesens an den KI-Anbieter gesendet und nicht gespeichert; wir speichern nur den entstandenen Text, den Sie im Gespräch sehen. Eine KI-Antwort wird von Ihrem Kontingent abgezogen. Kann sie nicht gelesen werden, wartet die Nachricht auf Sie.",

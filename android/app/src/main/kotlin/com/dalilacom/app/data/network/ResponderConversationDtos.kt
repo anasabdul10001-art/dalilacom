@@ -84,4 +84,5 @@ data class AutoMessagesRequest(
     val followUpEnabled: Boolean,
     val followUpHours: Int,
     val followUpMessage: String,
+    val storyMentionReply: String,
 )

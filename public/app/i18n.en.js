@@ -1189,6 +1189,10 @@ DICT.en = {
 // To add a language, copy this file (e.g. i18n.de.js), translate the values, keep the keys, and load it in index.html.
 // PHRASES = whole texts; PATTERNS = texts with numbers or names inside (regex -> replacement or function).
 PHRASES.en = {
+  "رد على من يذكرك في قصته على إنستغرام ({name} = اسم الزبون)": "Reply to someone who mentions you in their Instagram story ({name} = the customer's name)",
+  "مثال: شكرًا لك {name} على الإشارة إلينا!": "Example: Thank you {name} for the mention!",
+  "يُرسل مرة لكل إشارة، ولا يحتاج إلى ردك. اتركه فارغًا لإلغائه. ويظهر في المحادثة ما يكتبه من يرد على قصتك بعلامة ↩️.": "It is sent once per mention and needs no answer from you. Leave it empty to turn it off. What someone writes in reply to your story appears in the conversation marked with ↩️.",
+  "ذكرك في قصته": "Mentioned you in a story",
   "الصور والرسائل الصوتية": "Pictures and voice notes",
   "اسمح للذكاء الاصطناعي بقراءة الصور والاستماع إلى الرسائل الصوتية": "Let the AI look at pictures and listen to voice notes",
   "عندما يرسل زبون صورة أو رسالة صوتية على الخاص، يصف الذكاء الاصطناعي الصورة أو يكتب الرسالة نصًا، ثم يرد عليها. يُرسَل الملف إلى مزوّد الذكاء الاصطناعي لحظة القراءة ولا نحفظه، ونحفظ النص الناتج فقط ويظهر لك في المحادثة. يُحسب رد ذكي واحد من حصتك. إن تعذّرت القراءة تبقى الرسالة بانتظارك.": "When a customer sends a picture or a voice note in a direct message, the AI describes the picture or writes the voice note out as text, and then answers it. The file is sent to the AI provider for the moment of reading and is not kept; we keep only the resulting text, which you see in the conversation. One AI reply is counted from your quota. If it cannot be read, the message stays waiting for you.",

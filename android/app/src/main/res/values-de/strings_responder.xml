@@ -201,4 +201,7 @@
     <string name="responder_media_title" formatted="false">Bilder und Sprachnachrichten</string>
     <string name="responder_media_switch" formatted="false">Der KI erlauben, Bilder anzusehen und Sprachnachrichten anzuhören</string>
     <string name="responder_media_help" formatted="false">Wenn ein Kunde in einer Direktnachricht ein Bild oder eine Sprachnachricht sendet, beschreibt die KI das Bild oder schreibt die Sprachnachricht als Text aus und antwortet dann darauf. Die Datei wird für den Moment des Lesens an den KI-Anbieter gesendet und nicht gespeichert; wir speichern nur den entstandenen Text, den Sie im Gespräch sehen. Eine KI-Antwort wird von Ihrem Kontingent abgezogen. Kann sie nicht gelesen werden, wartet die Nachricht auf Sie.</string>
+    <string name="responder_auto_story" formatted="false">Antwort an jemanden, der Sie in seiner Instagram-Story erwähnt ({name} = Name des Kunden)</string>
+    <string name="responder_auto_story_help" formatted="false">Sie wird einmal pro Erwähnung gesendet und braucht keine Antwort von Ihnen. Leer lassen zum Ausschalten. Was jemand als Antwort auf Ihre Story schreibt, erscheint im Gespräch mit dem Zeichen ↩️.</string>
+    <string name="responder_reason_story" formatted="false">Hat Sie in einer Story erwähnt</string>
 </resources>

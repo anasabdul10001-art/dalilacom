@@ -1758,6 +1758,7 @@ model ResponderSubscription {
   // A customer who does not answer within followUpHours hears from the responder once (inside the platform's 24 hour window).
   // The AI looks at pictures and listens to voice notes customers send (the file is not kept, only the text it becomes). Off unless the owner turns it on.
   mediaUnderstanding  Boolean         @default(false)
+  storyMentionReply   String? // Instagram: what is said to someone who mentions the account in their story (nothing when empty)
   autoAssign          Boolean         @default(false) // a conversation that needs a person goes to the staff member with the fewest open ones
   followUpEnabled     Boolean         @default(false)
   followUpHours       Int             @default(3)

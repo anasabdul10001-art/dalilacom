@@ -11,6 +11,8 @@ export interface IncomingMessage {
   unsupported?: boolean;
   /** The picture or voice note itself, when the driver can fetch it (only used if the owner lets the AI look at and listen to them). */
   media?: MediaRef;
+  /** Instagram: the message answers one of the account's stories ("reply"), or is a story that mentions the account ("mention", no text). */
+  story?: "reply" | "mention";
 }
 
 export interface MediaRef {
@@ -22,6 +24,8 @@ export interface MediaRef {
 
 /** What [text] holds for a message that has no text of its own. */
 export const UNSUPPORTED_TEXT = "[مرفق بلا نص]";
+/** What stands for a story that mentions the account (it has no text of its own). */
+export const STORY_MENTION_TEXT = "[ذكر في قصة]";
 
 export interface PostSummary {
   id: string;

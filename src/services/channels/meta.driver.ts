@@ -1,5 +1,5 @@
 import crypto from "crypto";
-import { MediaRef, ChannelDriverImpl, DriverContext, IncomingMessage, PostSummary, UNSUPPORTED_TEXT } from "./types";
+import { MediaRef, ChannelDriverImpl, DriverContext, IncomingMessage, PostSummary, STORY_MENTION_TEXT, UNSUPPORTED_TEXT } from "./types";
 import { downloadCapped, isMetaMediaUrl, MAX_AUDIO_BYTES, MAX_IMAGE_BYTES } from "../../lib/mediaDownload";
 
 // WhatsApp still goes through Meta's review before it can read or send anything, so that channel stays
@@ -273,8 +273,11 @@ export function parseMetaWebhook(body: any): MetaEvent[] {
       if (m.message?.is_echo || !m.sender?.id || String(m.sender.id) === accountId) continue;
       // A tapped menu button or ice breaker arrives as a postback: its title is what the customer "said".
       const text: string | undefined = m.message?.text || m.postback?.title;
-      const unsupported = !text && Array.isArray(m.message?.attachments) && m.message.attachments.length > 0;
-      if (!text && !unsupported) continue;
+      // Instagram: someone answering a story of the account, or a story that mentions it (an attachment, no text)
+      const storyReply = isInstagram && Boolean(m.message?.reply_to?.story);
+      const storyMention = isInstagram && !text && Array.isArray(m.message?.attachments) && m.message.attachments.some((a: any) => a?.type === "story_mention");
+      const unsupported = !text && !storyMention && Array.isArray(m.message?.attachments) && m.message.attachments.length > 0;
+      if (!text && !unsupported && !storyMention) continue;
       const attached = unsupported ? (m.message.attachments as any[]).find((a) => (a?.type === "image" || a?.type === "audio") && typeof a?.payload?.url === "string") : undefined;
       const mid = m.message?.mid ?? m.postback?.mid;
       events.push({
@@ -282,8 +285,9 @@ export function parseMetaWebhook(body: any): MetaEvent[] {
         message: {
           conversationRef: `dm:${m.sender.id}`,
           authorName: isInstagram ? "Instagram user" : "Messenger user",
-          text: text || UNSUPPORTED_TEXT,
+          text: text || (storyMention ? STORY_MENTION_TEXT : UNSUPPORTED_TEXT),
           externalId: mid ? String(mid) : undefined,
+          ...(storyMention ? { story: "mention" as const } : storyReply ? { story: "reply" as const } : {}),
           ...(unsupported ? { unsupported: true } : {}),
           ...(attached ? { media: { kind: attached.type, ref: attached.payload.url } } : {}),
         },

@@ -3,6 +3,7 @@ import type { LanguagePack } from "./index";
 /** Deutsch — translation pack of the server texts. Keys are the Arabic source texts. */
 export const pack: LanguagePack = {
   phrases: {
+    "[ذكر في قصة]": "[Erwähnung in einer Story]",
     "الرابط يجب أن يبدأ بـ https": "Der Link muss mit https beginnen",
     "لا يمكن إرسال الأحداث إلى هذا الرابط": "An diesen Link können keine Ereignisse gesendet werden",
     "وصلت إلى الحد الأقصى من الربط": "Sie haben die maximale Anzahl an Verbindungen erreicht",

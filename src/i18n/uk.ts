@@ -3,6 +3,7 @@ import type { LanguagePack } from "./index";
 /** Українська — translation pack of the server texts. Keys are the Arabic source texts. */
 export const pack: LanguagePack = {
   phrases: {
+    "[ذكر في قصة]": "[згадка в історії]",
     "الرابط يجب أن يبدأ بـ https": "Посилання має починатися з https",
     "لا يمكن إرسال الأحداث إلى هذا الرابط": "На це посилання не можна надсилати події",
     "وصلت إلى الحد الأقصى من الربط": "Досягнуто максимальної кількості підключень",

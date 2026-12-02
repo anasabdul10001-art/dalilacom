@@ -28,6 +28,7 @@ data class ResponderStatusDto(
     val contactQuestion: String? = null,
     val autoAssign: Boolean = false,
     val mediaUnderstanding: Boolean = false,
+    val storyMentionReply: String? = null,
     val canUnderstandMedia: Boolean = false,
     val followUpEnabled: Boolean = false,
     val followUpHours: Int = 3,
