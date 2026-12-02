@@ -9,6 +9,11 @@ import type { LanguagePack } from "./index";
  */
 export const en: LanguagePack = {
   phrases: {
+    "يمكنك اختيار الوقت المناسب وحجز موعدك من هذا الرابط:": "You can choose a time that suits you and book your appointment here:",
+    "تحتاج إلى حساب في دليلكم لتأكيد الحجز.": "You need a Dalilacom account to confirm the booking.",
+    "يمكنك طلب هذا المنتج من متجرنا في دليلكم:": "You can order this product from our shop on Dalilacom:",
+    "يمكنك اختيار ما تريد وطلبه من متجرنا في دليلكم:": "You can choose what you want and order it from our shop on Dalilacom:",
+    "تحتاج إلى حساب في دليلكم لإتمام الطلب.": "You need a Dalilacom account to complete the order.",
     "المنطقة الزمنية غير صالحة": "Invalid time zone",
     "المحادثة غير موجودة": "Conversation not found",
     "مرّ أكثر من 24 ساعة على آخر رسالة من هذا الزبون، ولا تسمح المنصة بالإرسال قبل أن يكتب من جديد": "More than 24 hours have passed since this customer’s last message, and the platform does not allow sending until they write again",

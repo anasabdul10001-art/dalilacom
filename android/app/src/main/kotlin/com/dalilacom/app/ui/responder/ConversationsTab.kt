@@ -213,6 +213,29 @@ internal fun StoreFactsCard(on: Boolean, busy: Boolean, onChange: (Boolean) -> U
     }
 }
 
+/** A direct message asking to order or book gets the link of the owner's Dalilacom page. */
+@Composable
+internal fun OrderLinksCard(status: ResponderStatusDto, busy: Boolean, onChange: (Boolean, Boolean) -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.responder_links_title), style = MaterialTheme.typography.titleSmall)
+            if (status.canLinkOrders || status.orderLinks) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(R.string.responder_links_orders), Modifier.weight(1f))
+                    Switch(checked = status.orderLinks, onCheckedChange = { onChange(it, status.bookingLinks) }, enabled = !busy)
+                }
+            }
+            if (status.canLinkBooking || status.bookingLinks) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(R.string.responder_links_booking), Modifier.weight(1f))
+                    Switch(checked = status.bookingLinks, onCheckedChange = { onChange(status.orderLinks, it) }, enabled = !busy)
+                }
+            }
+            Text(stringResource(R.string.responder_links_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+        }
+    }
+}
+
 /** Stepping back when the owner writes, the welcome and away texts with the working hours, and asking for a number. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

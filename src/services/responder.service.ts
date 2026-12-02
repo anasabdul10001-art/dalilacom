@@ -12,6 +12,7 @@ import { creditsChargeFor } from "./plan.service";
 import { detectCustomerLanguage } from "../lib/customerLanguage";
 import { translateText } from "../i18n";
 import { storeFactsFor } from "./responderStoreFacts.service";
+import { linkOfferFor } from "./responderLinks.service";
 import { AWAY_EVERY_MS, isDirect, isPaused, isWithinHours, noteCustomerMessage, rememberSent, WELCOME_AFTER_SILENCE_MS } from "./responderConversation.service";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -546,7 +547,24 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
     return answer;
   };
 
+  // A direct message asking to order or book gets the link of the owner's Dalilacom page (when the owner switched it on).
+  const offer = person
+    ? await linkOfferFor(sub, connection.id, msg.conversationRef, msg.text, customerLanguage)
+        .catch((err) => { console.warn("Preparing an order or booking link failed:", err instanceof Error ? err.message : err); return undefined; })
+    : undefined;
+  /** Beside a rule's own answer (or while that waits for a person): the link goes as a message of its own. */
+  const sendLinkToo = async () => {
+    if (!offer) return;
+    try {
+      await sendThroughConnection(connection, offer.text, msg.conversationRef);
+      greetings.push(offer.text);
+    } catch (err) {
+      console.warn("An order or booking link could not be sent:", err instanceof Error ? err.message : err);
+    }
+  };
+
   let reply: string | null = null;
+  let linkReason: string | undefined; // the link is the whole answer
   let replyIntent = intent;
   let heldBack = hasAiPlan ? "ai_unavailable" : "ai_requires_plan";
   if (rule) {
@@ -573,6 +591,10 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
       }
     }
     if (!reply && rule.mode === "AI" && hasAiPlan && sub.aiRepliesUsed >= aiLimit) heldBack = "ai_quota_exhausted";
+  } else if (offer) {
+    // No rule of the owner's covers it: the link answers, ahead of the general fallback (and without using the AI quota).
+    reply = offer.text;
+    linkReason = offer.kind;
   } else if (sub.fallbackMode === "TEMPLATE" && sub.fallbackReply?.trim()) {
     reply = personalise(sub.fallbackReply);
   } else if (sub.fallbackMode === "AI") {
@@ -592,7 +614,10 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
   } else {
     return record({ status: "SKIPPED", intent, reason: "no_matching_rule", ...matchTracking });
   }
-  if (!reply) return record({ status: "NEEDS_REVIEW", intent: replyIntent, reason: heldBack, ...matchTracking });
+  if (!reply) {
+    await sendLinkToo();
+    return record({ status: "NEEDS_REVIEW", intent: replyIntent, reason: heldBack, ...matchTracking });
+  }
   reply = withBadge(reply);
 
   try {
@@ -611,8 +636,9 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
       return record({ status: "SENT", intent: replyIntent, reply, reason: "private_reply_failed", ...matchTracking });
     }
   }
+  if (!linkReason) await sendLinkToo();
   await askForContact();
-  return record({ status: "SENT", intent: replyIntent, reply, ...matchTracking });
+  return record({ status: "SENT", intent: replyIntent, reply, ...(linkReason ? { reason: linkReason } : {}), ...matchTracking });
 }
 
 /** Tells the owner a message is waiting for a person (a complaint, a failed send, no AI): at most once an hour per conversation. */

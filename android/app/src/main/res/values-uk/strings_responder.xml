@@ -85,4 +85,10 @@
     <string name="responder_store_title" formatted="false">Ваш магазин у Dalilacom</string>
     <string name="responder_store_allow" formatted="false">Дозволити ШІ відповідати за даними мого магазину</string>
     <string name="responder_store_help" formatted="false">ШІ читає те, що клієнт бачить на сторінці магазину: товари й ціни, адресу, телефон і години роботи, чинні знижки. Собівартість і залишки він не читає. Працює на тарифах із ШІ.</string>
+    <string name="responder_links_title" formatted="false">Замовлення та запис із листування</string>
+    <string name="responder_links_orders" formatted="false">Надсилати посилання для замовлення тим, хто хоче купити</string>
+    <string name="responder_links_booking" formatted="false">Надсилати посилання для запису тим, хто хоче записатися</string>
+    <string name="responder_links_help" formatted="false">Коли клієнт пише в особистому повідомленні, що хоче замовити або записатися, автовідповідач надсилає посилання на вашу сторінку в Dalilacom, і клієнт завершує все там зі своїм обліковим записом. У листуванні не приймаються ні замовлення, ні оплата. Якщо повідомлення відповідає одному з ваших правил, спочатку надійде відповідь за правилом, а потім посилання.</string>
+    <string name="responder_reason_order_link" formatted="false">Надіслано посилання для замовлення</string>
+    <string name="responder_reason_booking_link" formatted="false">Надіслано посилання для запису</string>
 </resources>

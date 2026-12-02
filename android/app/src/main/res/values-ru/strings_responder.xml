@@ -85,4 +85,10 @@
     <string name="responder_store_title" formatted="false">Ваш магазин в Dalilacom</string>
     <string name="responder_store_allow" formatted="false">Разрешить ИИ отвечать по данным моего магазина</string>
     <string name="responder_store_help" formatted="false">ИИ читает то, что клиент видит на странице магазина: товары и цены, адрес, телефон и часы работы, действующие скидки. Себестоимость и остатки он не читает. Работает на тарифах с ИИ.</string>
+    <string name="responder_links_title" formatted="false">Заказ и запись из переписки</string>
+    <string name="responder_links_orders" formatted="false">Отправлять ссылку для заказа тем, кто хочет купить</string>
+    <string name="responder_links_booking" formatted="false">Отправлять ссылку для записи тем, кто хочет записаться</string>
+    <string name="responder_links_help" formatted="false">Когда клиент пишет в личном сообщении, что хочет сделать заказ или записаться, автоответчик отправляет ссылку на вашу страницу в Dalilacom, и клиент завершает всё там со своей учётной записью. В переписке не принимаются ни заказы, ни оплата. Если сообщение подходит под одно из ваших правил, сначала придёт ответ по правилу, затем ссылка.</string>
+    <string name="responder_reason_order_link" formatted="false">Отправлена ссылка для заказа</string>
+    <string name="responder_reason_booking_link" formatted="false">Отправлена ссылка для записи</string>
 </resources>

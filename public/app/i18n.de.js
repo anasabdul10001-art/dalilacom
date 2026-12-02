@@ -2294,6 +2294,12 @@ DICT.de = {
   "auc.sellCtaBtn": "Auktion starten",
 };
 PHRASES.de = {
+  "الطلب والحجز من المحادثة": "Bestellen und Buchen aus der Unterhaltung",
+  "أرسل رابط الطلب لمن يريد الشراء": "Den Bestelllink an Kaufinteressenten senden",
+  "أرسل رابط الحجز لمن يريد موعدًا": "Den Buchungslink an Terminanfragen senden",
+  "عندما يكتب زبون في رسالة مباشرة أنه يريد الطلب أو الحجز، يرسل المجيب رابط صفحتك في دليلكم، ويُكمل الزبون من هناك بحسابه. لا يأخذ المجيب طلبًا ولا دفعًا داخل المحادثة. إذا طابقت الرسالة قاعدة من قواعدك، يصل ردها أولًا ثم الرابط.": "Schreibt ein Kunde in einer Direktnachricht, dass er bestellen oder buchen möchte, sendet der Antwortassistent den Link zu Ihrer Seite bei Dalilacom, und der Kunde schließt dort mit seinem eigenen Konto ab. In der Unterhaltung werden weder Bestellungen noch Zahlungen angenommen. Passt eine Ihrer Regeln zur Nachricht, kommt zuerst deren Antwort und dann der Link.",
+  "أُرسل رابط الطلب": "Bestelllink gesendet",
+  "أُرسل رابط الحجز": "Buchungslink gesendet",
   "متجرك في دليلكم": "Dein Shop bei Dalilacom",
   "اسمح للذكاء الاصطناعي بالإجابة من متجري": "Die KI darf aus meinem Shop antworten",
   "يقرأ ما يراه الزبون في صفحة متجرك: المنتجات وأسعارها، والعنوان والهاتف وأوقات الدوام، والخصومات الجارية. لا يقرأ التكلفة ولا أعداد المخزون. يعمل مع الباقات التي تتضمن الذكاء الاصطناعي.": "Sie liest, was Kunden auf deiner Shopseite sehen: Produkte und Preise, Adresse, Telefon und Öffnungszeiten sowie laufende Rabatte. Einkaufspreise und Lagerbestände liest sie nicht. Funktioniert mit Tarifen, die KI enthalten.",

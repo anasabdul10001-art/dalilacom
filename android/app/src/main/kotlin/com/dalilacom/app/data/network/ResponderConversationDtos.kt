@@ -44,6 +44,9 @@ data class ConversationListDto(val conversations: List<ConversationDto> = emptyL
 @Serializable
 data class StoreFactsRequest(val storeFacts: Boolean) // no default, so false is sent too
 
+@Serializable
+data class ResponderLinksRequest(val orderLinks: Boolean, val bookingLinks: Boolean) // no defaults, as above
+
 // No defaults below: a default is not sent, and the server must receive every one of these (null pause = until resumed).
 @Serializable
 data class ConversationPauseRequest(val hours: Int?)

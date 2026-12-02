@@ -30,6 +30,10 @@ data class ResponderStatusDto(
     val timezone: String? = null,
     val storeFacts: Boolean = false,
     val hasShop: Boolean = false,
+    val orderLinks: Boolean = false,
+    val bookingLinks: Boolean = false,
+    val canLinkOrders: Boolean = false,
+    val canLinkBooking: Boolean = false,
 )
 
 @Serializable

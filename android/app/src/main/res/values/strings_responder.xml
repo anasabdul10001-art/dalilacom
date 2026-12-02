@@ -85,4 +85,10 @@
     <string name="responder_store_title" formatted="false">متجرك في دليلكم</string>
     <string name="responder_store_allow" formatted="false">اسمح للذكاء الاصطناعي بالإجابة من متجري</string>
     <string name="responder_store_help" formatted="false">يقرأ ما يراه الزبون في صفحة متجرك: المنتجات وأسعارها، والعنوان والهاتف وأوقات الدوام، والخصومات الجارية. لا يقرأ التكلفة ولا أعداد المخزون. يعمل مع الباقات التي تتضمن الذكاء الاصطناعي.</string>
+    <string name="responder_links_title" formatted="false">الطلب والحجز من المحادثة</string>
+    <string name="responder_links_orders" formatted="false">أرسل رابط الطلب لمن يريد الشراء</string>
+    <string name="responder_links_booking" formatted="false">أرسل رابط الحجز لمن يريد موعدًا</string>
+    <string name="responder_links_help" formatted="false">عندما يكتب زبون في رسالة مباشرة أنه يريد الطلب أو الحجز، يرسل المجيب رابط صفحتك في دليلكم، ويُكمل الزبون من هناك بحسابه. لا يأخذ المجيب طلبًا ولا دفعًا داخل المحادثة. إذا طابقت الرسالة قاعدة من قواعدك، يصل ردها أولًا ثم الرابط.</string>
+    <string name="responder_reason_order_link" formatted="false">أُرسل رابط الطلب</string>
+    <string name="responder_reason_booking_link" formatted="false">أُرسل رابط الحجز</string>
 </resources>

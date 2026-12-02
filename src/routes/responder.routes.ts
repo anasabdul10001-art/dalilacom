@@ -17,6 +17,7 @@ import { getCatalog } from "../services/plan.service";
 import { RESPONDER_TEMPLATES } from "../data/responderTemplates";
 import { metaOAuthRouter } from "./metaOAuth.routes";
 import { responderConversationRouter } from "./responderConversation.routes";
+import { linkAbilities } from "../services/responderLinks.service";
 import { isDirect, isTimezone, pauseAfterOwnerWrote } from "../services/responderConversation.service";
 import { isMetaDriver, META_NOT_OPEN_MESSAGE, META_WHATSAPP_NOT_OPEN_MESSAGE, metaOpenFor } from "../lib/metaAccess";
 import { whatsappBlockedFor } from "../lib/whatsappAvailability";
@@ -60,6 +61,8 @@ const conversationSettings = (sub: ResponderSubscription) => ({
   awayMessage: sub.awayMessage,
   contactQuestion: sub.contactQuestion,
   storeFacts: sub.storeFacts,
+  orderLinks: sub.orderLinks,
+  bookingLinks: sub.bookingLinks,
   workingHours: sub.workingHours,
   timezone: sub.timezone,
 });
@@ -77,6 +80,8 @@ responderRouter.get("/status", requireAuth, route(async (req, res) => {
   const entitlements = await getActiveResponderEntitlements(req.user!.id);
   // the shop switch is offered only to an account that has a shop of its own
   const shop = await prisma.merchantProfile.findUnique({ where: { userId: req.user!.id }, select: { approvalStatus: true } });
+  // the ordering and booking switches are offered only to an account that can take an order or a booking right now
+  const can = await linkAbilities(req.user!.id);
   // Looking at the service is a natural moment to warn that it is about to end (once per ending).
   await maybeNotifyEnding(sub).catch(() => null);
   const price = req.user!.role === "MERCHANT" ? settings.responder.priceMerchant : settings.responder.priceCustomer;
@@ -100,6 +105,8 @@ responderRouter.get("/status", requireAuth, route(async (req, res) => {
     maxConnections: connectionLimit(entitlements),
     hideWords: sub.hideWords,
     hasShop: shop?.approvalStatus === "APPROVED",
+    canLinkOrders: can.orders,
+    canLinkBooking: can.booking,
     ...conversationSettings(sub),
     businessDescription: sub.businessDescription,
     tone: sub.tone,
@@ -203,6 +210,8 @@ const profileSchema = z.object({
   awayMessage: z.string().trim().max(900).optional(),
   contactQuestion: z.string().trim().max(900).optional(),
   storeFacts: z.boolean().optional(),
+  orderLinks: z.boolean().optional(),
+  bookingLinks: z.boolean().optional(),
   workingHours: z.object({
     days: z.array(z.number().int().min(0).max(6)).max(7),
     from: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),

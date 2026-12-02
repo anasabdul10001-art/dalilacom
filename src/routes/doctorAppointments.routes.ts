@@ -8,35 +8,12 @@ import { prisma } from "../prisma";
 import { notify } from "../services/notification.service";
 import { openingHoursSchema, DAY_KEYS } from "../services/hours.service";
 import { decryptJson, encryptJson } from "../services/crypto.service";
-import { isFitnessProviderCategory } from "../services/fitnessProfile.service";
+import { type Doctor, findDoctor, hasOfficeHours } from "../services/appointmentProvider.service";
 
 export const doctorAppointmentsRouter = Router();
 
 const slotSizes = [10, 15, 20, 30, 45, 60] as const;
 const settingSchema = z.object({ enabled: z.boolean(), slotMinutes: z.enum(["10", "15", "20", "30", "45", "60"]).or(z.number().refine((n) => slotSizes.includes(n as (typeof slotSizes)[number]))).transform(Number), advanceDays: z.number().int().min(7).max(90) });
-
-type Doctor = {
-  id: string; userId: string; businessName: string; address: string | null; phone: string | null; openingHours: unknown;
-  user: { countryCode: string | null };
-  category: { id: string; slug: string; parentId: string | null };
-};
-
-async function findDoctor(id: string): Promise<Doctor | null> {
-  const doctor = await prisma.merchantProfile.findUnique({
-    where: { id },
-    select: { id: true, userId: true, businessName: true, address: true, phone: true, openingHours: true, user: { select: { countryCode: true } }, category: { select: { id: true, slug: true, parentId: true } } },
-  }) as Doctor | null;
-  if (!doctor) return null;
-  let category: { id: string; slug: string; parentId: string | null } | null = doctor.category;
-  let isDoctor = false;
-  while (category) {
-    if (category.slug === "health-doctors") { isDoctor = true; break; }
-    category = category.parentId ? await prisma.category.findUnique({ where: { id: category.parentId }, select: { id: true, slug: true, parentId: true } }) : null;
-  }
-  if (!isDoctor && !(await isFitnessProviderCategory(doctor.category.id))) return null;
-  const approved = await prisma.merchantProfile.findUnique({ where: { id }, select: { approvalStatus: true } });
-  return approved?.approvalStatus === "APPROVED" ? doctor : null;
-}
 
 async function doctorTimezone(doctor: Doctor) {
   if (doctor.user.countryCode) {
@@ -83,11 +60,6 @@ function localToUtc(date: string, minuteOfDay: number, timezone: string): Date {
 }
 
 function dayOfWeek(key: string) { const p = dateKeyParts(key)!; return DAY_KEYS[new Date(Date.UTC(p.year, p.month - 1, p.day, 12)).getUTCDay()]; }
-
-function hasOfficeHours(raw: unknown) {
-  const parsed = openingHoursSchema.safeParse(raw);
-  return parsed.success && DAY_KEYS.some((day) => (parsed.data[day] || []).some((range) => range.open !== range.close));
-}
 
 async function scheduleSlots(doctor: Doctor, key: string, setting: { enabled: boolean; slotMinutes: number; advanceDays: number }, timezone: string) {
   if (!setting.enabled) return [];

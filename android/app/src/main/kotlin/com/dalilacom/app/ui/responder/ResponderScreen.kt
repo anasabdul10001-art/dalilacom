@@ -91,6 +91,8 @@ private fun reasonText(reason: String?): Int? = when (reason) {
     "private_reply_failed" -> R.string.responder_reason_private_failed
     "paused" -> R.string.responder_reason_paused
     "handled_by_owner" -> R.string.responder_reason_handled
+    "order_link" -> R.string.responder_reason_order_link
+    "booking_link" -> R.string.responder_reason_booking_link
     else -> null
 }
 
@@ -160,6 +162,11 @@ fun ResponderScreen(
                         Spacer(Modifier.height(16.dp))
                         if (it.hasShop) {
                             StoreFactsCard(it.storeFacts, state.isBusy, viewModel::setStoreFacts)
+                            Spacer(Modifier.height(16.dp))
+                        }
+                        // only what the account can take right now; a switch already on stays, so it can be turned off
+                        if (it.canLinkOrders || it.canLinkBooking || it.orderLinks || it.bookingLinks) {
+                            OrderLinksCard(it, state.isBusy, viewModel::setOrderLinks)
                             Spacer(Modifier.height(16.dp))
                         }
                         AutoMessagesCard(it, state.isBusy, viewModel::saveAutoMessages)

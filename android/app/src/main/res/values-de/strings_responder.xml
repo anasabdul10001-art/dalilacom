@@ -85,4 +85,10 @@
     <string name="responder_store_title" formatted="false">Dein Shop bei Dalilacom</string>
     <string name="responder_store_allow" formatted="false">Die KI darf aus meinem Shop antworten</string>
     <string name="responder_store_help" formatted="false">Sie liest, was Kunden auf deiner Shopseite sehen: Produkte und Preise, Adresse, Telefon und Öffnungszeiten sowie laufende Rabatte. Einkaufspreise und Lagerbestände liest sie nicht. Funktioniert mit Tarifen, die KI enthalten.</string>
+    <string name="responder_links_title" formatted="false">Bestellen und Buchen aus der Unterhaltung</string>
+    <string name="responder_links_orders" formatted="false">Den Bestelllink an Kaufinteressenten senden</string>
+    <string name="responder_links_booking" formatted="false">Den Buchungslink an Terminanfragen senden</string>
+    <string name="responder_links_help" formatted="false">Schreibt ein Kunde in einer Direktnachricht, dass er bestellen oder buchen möchte, sendet der Antwortassistent den Link zu Ihrer Seite bei Dalilacom, und der Kunde schließt dort mit seinem eigenen Konto ab. In der Unterhaltung werden weder Bestellungen noch Zahlungen angenommen. Passt eine Ihrer Regeln zur Nachricht, kommt zuerst deren Antwort und dann der Link.</string>
+    <string name="responder_reason_order_link" formatted="false">Bestelllink gesendet</string>
+    <string name="responder_reason_booking_link" formatted="false">Buchungslink gesendet</string>
 </resources>

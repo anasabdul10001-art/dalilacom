@@ -800,6 +800,9 @@ interface ApiService {
     @PATCH("responder/profile")
     suspend fun saveResponderStoreFacts(@Body body: StoreFactsRequest): Response<kotlinx.serialization.json.JsonElement>
 
+    @PATCH("responder/profile")
+    suspend fun saveResponderLinks(@Body body: ResponderLinksRequest): Response<kotlinx.serialization.json.JsonElement>
+
     @GET("responder/conversations")
     suspend fun getConversations(@retrofit2.http.Query("q") q: String?, @retrofit2.http.Query("tag") tag: String?): Response<ConversationListDto>
 

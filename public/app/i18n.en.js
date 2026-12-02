@@ -1186,6 +1186,12 @@ DICT.en = {
 // To add a language, copy this file (e.g. i18n.de.js), translate the values, keep the keys, and load it in index.html.
 // PHRASES = whole texts; PATTERNS = texts with numbers or names inside (regex -> replacement or function).
 PHRASES.en = {
+  "الطلب والحجز من المحادثة": "Ordering and booking from the conversation",
+  "أرسل رابط الطلب لمن يريد الشراء": "Send the ordering link to whoever wants to buy",
+  "أرسل رابط الحجز لمن يريد موعدًا": "Send the booking link to whoever wants an appointment",
+  "عندما يكتب زبون في رسالة مباشرة أنه يريد الطلب أو الحجز، يرسل المجيب رابط صفحتك في دليلكم، ويُكمل الزبون من هناك بحسابه. لا يأخذ المجيب طلبًا ولا دفعًا داخل المحادثة. إذا طابقت الرسالة قاعدة من قواعدك، يصل ردها أولًا ثم الرابط.": "When a customer writes in a direct message that they want to order or book, the auto-reply sends the link to your page on Dalilacom, and the customer finishes there with their own account. It takes no order and no payment inside the conversation. If the message matches one of your rules, the rule's reply arrives first, then the link.",
+  "أُرسل رابط الطلب": "Ordering link sent",
+  "أُرسل رابط الحجز": "Booking link sent",
   "متجرك في دليلكم": "Your shop on Dalilacom",
   "اسمح للذكاء الاصطناعي بالإجابة من متجري": "Let the AI answer from my shop",
   "يقرأ ما يراه الزبون في صفحة متجرك: المنتجات وأسعارها، والعنوان والهاتف وأوقات الدوام، والخصومات الجارية. لا يقرأ التكلفة ولا أعداد المخزون. يعمل مع الباقات التي تتضمن الذكاء الاصطناعي.": "It reads what a customer sees on your shop page: products and prices, address, phone and opening hours, and running discounts. It does not read costs or stock counts. Works with plans that include AI.",

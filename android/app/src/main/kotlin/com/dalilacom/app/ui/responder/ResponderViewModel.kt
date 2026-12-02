@@ -163,6 +163,7 @@ class ResponderViewModel(private val repository: ResponderRepository) : ViewMode
         }
     }
 
+    fun setOrderLinks(orders: Boolean, booking: Boolean) = act(AppStrings.get(R.string.s_a1ec84ae)) { repository.setOrderLinks(orders, booking) }
     fun setStoreFacts(on: Boolean) = act(AppStrings.get(R.string.s_a1ec84ae)) { repository.setStoreFacts(on) }
 
     fun saveAutoMessages(request: com.dalilacom.app.data.network.AutoMessagesRequest) =

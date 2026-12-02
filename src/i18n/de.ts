@@ -3,6 +3,11 @@ import type { LanguagePack } from "./index";
 /** Deutsch — translation pack of the server texts. Keys are the Arabic source texts. */
 export const pack: LanguagePack = {
   phrases: {
+    "يمكنك اختيار الوقت المناسب وحجز موعدك من هذا الرابط:": "Hier können Sie eine passende Zeit wählen und Ihren Termin buchen:",
+    "تحتاج إلى حساب في دليلكم لتأكيد الحجز.": "Zum Bestätigen der Buchung benötigen Sie ein Konto bei Dalilacom.",
+    "يمكنك طلب هذا المنتج من متجرنا في دليلكم:": "Dieses Produkt können Sie in unserem Shop bei Dalilacom bestellen:",
+    "يمكنك اختيار ما تريد وطلبه من متجرنا في دليلكم:": "In unserem Shop bei Dalilacom können Sie auswählen und bestellen:",
+    "تحتاج إلى حساب في دليلكم لإتمام الطلب.": "Zum Abschließen der Bestellung benötigen Sie ein Konto bei Dalilacom.",
     "المنطقة الزمنية غير صالحة": "Ungültige Zeitzone",
     "المحادثة غير موجودة": "Unterhaltung nicht gefunden",
     "مرّ أكثر من 24 ساعة على آخر رسالة من هذا الزبون، ولا تسمح المنصة بالإرسال قبل أن يكتب من جديد": "Seit der letzten Nachricht dieses Kunden sind mehr als 24 Stunden vergangen. Die Plattform erlaubt erst wieder das Senden, wenn er erneut schreibt",

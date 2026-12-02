@@ -63,6 +63,7 @@ class ResponderRepository(private val api: ApiService) {
     // ---- Direct conversations (the customer list) and the automatic messages ----
     suspend fun saveAutoMessages(request: com.dalilacom.app.data.network.AutoMessagesRequest) = call(AppStrings.get(R.string.s_98bd1e1e)) { api.saveResponderAuto(request) }
     suspend fun setStoreFacts(on: Boolean) = call(AppStrings.get(R.string.s_98bd1e1e)) { api.saveResponderStoreFacts(com.dalilacom.app.data.network.StoreFactsRequest(on)) }
+    suspend fun setOrderLinks(orders: Boolean, booking: Boolean) = call(AppStrings.get(R.string.s_98bd1e1e)) { api.saveResponderLinks(com.dalilacom.app.data.network.ResponderLinksRequest(orders, booking)) }
     suspend fun conversations(q: String?, tag: String?) = call(AppStrings.get(R.string.responder_chat_load_failed)) { api.getConversations(q, tag) }
     suspend fun conversation(id: String) = call(AppStrings.get(R.string.responder_chat_load_failed)) { api.getConversation(id) }
     suspend fun sendInConversation(id: String, reply: String) = call(AppStrings.get(R.string.s_0c05c599)) { api.sendInConversation(id, SendReplyRequest(reply)) }

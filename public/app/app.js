@@ -238,15 +238,24 @@ function reset(screen) {
 
 function resumeAfterAuthentication() {
   const next = S._afterLogin;
+  try { sessionStorage.removeItem("dlk_after_login"); } catch (e) {}
   if (!next) return false;
   S._afterLogin = null;
   S.stack = [];
   S.screen = next.screen;
   S.params = next.params || {};
+  if (next.screen === "productDetail") S._productDetail = null; // loaded again, now as a signed-in shopper
+  if (next.screen !== "doctorAppointments") { render(); return true; }
   S._appointmentUi = { loading: true, doctorId: S.params.doctorId };
   render();
   if (S.params.doctorId) loadDoctorSlots(S.params.doctorId); else loadAppointmentDashboard();
   return true;
+}
+
+/** Where to return after signing in. Also kept for the tab: signing in with Google or Facebook reloads the page. */
+function setAfterLogin(screen, params) {
+  S._afterLogin = { screen, params };
+  try { sessionStorage.setItem("dlk_after_login", JSON.stringify(S._afterLogin)); } catch (e) {}
 }
 
 /** A plan length for people: 30 days is "month", 365 is "year", anything else stays in days. */
@@ -788,6 +797,7 @@ async function bootSocialReturn() {
   const pending = q.get("social_pending");
   if (!ticket && !failure && !pending) return false;
   try { history.replaceState(null, "", location.pathname); } catch (e) {}
+  try { S._afterLogin = JSON.parse(sessionStorage.getItem("dlk_after_login")) || null; } catch (e) {}
   if (pending) {
     // Facebook shared no email: ask for one instead of turning the person away
     S.stack = [];
@@ -3923,7 +3933,7 @@ function screenDoctorAppointments() {
 async function bookDoctorAppointment(doctorId) {
   const startsAt = S._appointmentUi?.selectedStart;
   if (!startsAt) return;
-  if (!S.token) { S._afterLogin = { screen: "doctorAppointments", params: { doctorId } }; toast(t("appointment.loginRequired")); return go("login"); }
+  if (!S.token) { setAfterLogin("doctorAppointments", { doctorId }); toast(t("appointment.loginRequired")); return go("login"); }
   const { ok, data } = await api("POST", `/appointments/doctors/${encodeURIComponent(doctorId)}/book`, { startsAt, kind: S._appointmentUi.kind || "VISIT", shareMedicalFile: S._appointmentUi.shareMedical === true, visitReason: S._appointmentUi.visitReason || "" });
   if (!ok) { toast(errMsg(data, t("appointment.bookFailed"))); loadDoctorSlots(doctorId); return; }
   toast(t("appointment.booked")); S._appointmentUi.selectedStart = null; loadDoctorSlots(doctorId);
@@ -6156,7 +6166,7 @@ function changeProductQty(delta) {
 }
 
 async function addProductToCart(thenCart) {
-  if (!S.token) return go("login");
+  if (!S.token) { setAfterLogin("productDetail", { productId: S.params.productId }); return go("login"); }
   const p = S._productDetail;
   p.adding = true; render();
   const { ok, data } = await addToCart(p.id, p.qty);
@@ -9266,6 +9276,7 @@ function respOverview() {
       <button class="btn small" onclick="respSaveProfile()">حفظ</button>
     </div>
     ${st.hasShop ? respStoreCard(st) : ""}
+    ${respLinksCard(st)}
     ${respAutoCard(st)}`;
 }
 
@@ -9277,6 +9288,27 @@ function respStoreCard(st) {
       <label class="resp-switch"><input type="checkbox" ${st.storeFacts ? "checked" : ""} onchange="respSetStoreFacts(this.checked)" /> <span>اسمح للذكاء الاصطناعي بالإجابة من متجري</span></label>
       <p class="muted">يقرأ ما يراه الزبون في صفحة متجرك: المنتجات وأسعارها، والعنوان والهاتف وأوقات الدوام، والخصومات الجارية. لا يقرأ التكلفة ولا أعداد المخزون. يعمل مع الباقات التي تتضمن الذكاء الاصطناعي.</p>
     </div>`;
+}
+
+/** Only what the account can take right now is offered: orders for a shop with products, booking for a doctor or a trainer who opened it. A switch already on stays, so it can be turned off. */
+function respLinksCard(st) {
+  const orders = st.canLinkOrders || st.orderLinks;
+  const booking = st.canLinkBooking || st.bookingLinks;
+  if (!orders && !booking) return "";
+  return `
+    <div class="card">
+      <div class="section-title" style="margin-top:0">الطلب والحجز من المحادثة</div>
+      ${orders ? `<label class="resp-switch"><input type="checkbox" ${st.orderLinks ? "checked" : ""} onchange="respSetLinks('orderLinks', this.checked)" /> <span>أرسل رابط الطلب لمن يريد الشراء</span></label>` : ""}
+      ${booking ? `<label class="resp-switch"><input type="checkbox" ${st.bookingLinks ? "checked" : ""} onchange="respSetLinks('bookingLinks', this.checked)" /> <span>أرسل رابط الحجز لمن يريد موعدًا</span></label>` : ""}
+      <p class="muted">عندما يكتب زبون في رسالة مباشرة أنه يريد الطلب أو الحجز، يرسل المجيب رابط صفحتك في دليلكم، ويُكمل الزبون من هناك بحسابه. لا يأخذ المجيب طلبًا ولا دفعًا داخل المحادثة. إذا طابقت الرسالة قاعدة من قواعدك، يصل ردها أولًا ثم الرابط.</p>
+    </div>`;
+}
+
+async function respSetLinks(key, on) {
+  const { ok, data } = await api("PATCH", "/responder/profile", { [key]: on });
+  if (!ok) { toast(errMsg(data, "تعذّر الحفظ")); return render(); }
+  S._resp.status[key] = data[key];
+  toast("تم الحفظ ✅");
 }
 
 async function respSetStoreFacts(on) {
@@ -9728,7 +9760,7 @@ function respUseTemplate(key, index) {
 function respInbox() {
   const r = S._resp;
   const label = { SENT: ["success", "تم الرد"], NEEDS_REVIEW: ["warning", "بانتظار ردك"], FAILED: ["danger", "فشل الإرسال"], SKIPPED: ["neutral", "تجاهلناها"] };
-  const reason = { complaint: "شكوى", paused: "المجيب متوقف في هذه المحادثة", handled_by_owner: "رددت عليها بنفسك", ai_unavailable: "الذكاء الاصطناعي غير متاح", ai_requires_plan: "تحتاج إلى خطة فيها ذكاء اصطناعي", ai_quota_exhausted: "انتهت حصة الذكاء الاصطناعي", empty_template: "نص الرد فارغ", no_matching_rule: "لا توجد قاعدة مطابقة", subscription_inactive: "الاشتراك منتهي", basic_plan_required: "لا توجد خطة فعّالة", responder_disabled: "المجيب متوقف من الإعدادات", comment_hidden: "تعليق مخفي", hide_failed: "تعذّر إخفاء التعليق", unsupported_content: "صورة أو صوت أو مرفق", plan_connection_limit: "حساب خارج حد الباقة", private_reply_failed: "تعذّر إرسال الرسالة الخاصة" };
+  const reason = { complaint: "شكوى", paused: "المجيب متوقف في هذه المحادثة", handled_by_owner: "رددت عليها بنفسك", ai_unavailable: "الذكاء الاصطناعي غير متاح", ai_requires_plan: "تحتاج إلى خطة فيها ذكاء اصطناعي", ai_quota_exhausted: "انتهت حصة الذكاء الاصطناعي", empty_template: "نص الرد فارغ", no_matching_rule: "لا توجد قاعدة مطابقة", subscription_inactive: "الاشتراك منتهي", basic_plan_required: "لا توجد خطة فعّالة", responder_disabled: "المجيب متوقف من الإعدادات", comment_hidden: "تعليق مخفي", hide_failed: "تعذّر إخفاء التعليق", unsupported_content: "صورة أو صوت أو مرفق", plan_connection_limit: "حساب خارج حد الباقة", private_reply_failed: "تعذّر إرسال الرسالة الخاصة", order_link: "أُرسل رابط الطلب", booking_link: "أُرسل رابط الحجز" };
   return `
     ${errorBanner()}
     ${r.inbox.length === 0 ? uiEmpty("💬", "لم تصل رسائل بعد") : r.inbox.map((i) => {
@@ -9984,6 +10016,26 @@ async function bootReferralCapture() {
   return true;
 }
 
+// The links the auto-responder sends a customer: "...?book=SHOP" opens the booking times, "...?product=ID&shop=SHOP" the
+// product (or the shop's page when the product cannot be shown any more). Both open for visitors; an account is asked for
+// only at the last step. A link carrying "ref" is a marketer's and is handled by bootReferralCapture.
+async function bootResponderOrderLink() {
+  const q = new URLSearchParams(location.search);
+  const book = q.get("book");
+  const productId = q.get("ref") ? null : q.get("product");
+  if (!book && !productId) return false;
+  try { history.replaceState(null, "", location.pathname); } catch (e) {}
+  S.stack = [];
+  S.screen = "home";
+  S.homeTab = "discover";
+  S.params = {};
+  if (book) { openDoctorAppointments(book); return true; }
+  const shop = q.get("shop");
+  if (shop && !(await api("GET", "/store/products/" + encodeURIComponent(productId))).ok) go("merchantDetail", { merchantId: shop });
+  else go("productDetail", { productId });
+  return true;
+}
+
 // A shared place link ("...?merchant=ID") opens that place's page directly — works for guests too.
 function bootMerchantLink() {
   const id = new URLSearchParams(location.search).get("merchant");
@@ -10062,8 +10114,8 @@ Promise.all([bootSocialReturn(), scriptsLoaded]).then(([social]) => {
   if (social) return;
   if (bootMetaReturn()) return;
   if (bootResponderPlansLink()) return;
-  bootReferralCapture().then((handled) => {
-    if (!handled && !bootMerchantLink()) { render(); chooseLanding(); }
+  bootReferralCapture().then(async (handled) => {
+    if (!handled && !(await bootResponderOrderLink()) && !bootMerchantLink()) { render(); chooseLanding(); }
   });
 });
 async function requestFitnessOffer(offerId) {

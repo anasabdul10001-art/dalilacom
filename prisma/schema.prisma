@@ -1755,6 +1755,9 @@ model ResponderSubscription {
   contactQuestion     String? // asked once after an answer, while the customer's phone number is unknown
   // The owner lets the AI read their Dalilacom shop page (products, prices, hours, discounts). Off unless they turn it on.
   storeFacts          Boolean         @default(false)
+  // A direct message asking to order a product or to book an appointment gets the link to finish it on Dalilacom.
+  orderLinks          Boolean         @default(false)
+  bookingLinks        Boolean         @default(false)
   // The end date (trial end or period end) the owner was last warned about, so each ending is announced once.
   expiryNoticeFor     DateTime?
   weeklyReportSentAt  DateTime?

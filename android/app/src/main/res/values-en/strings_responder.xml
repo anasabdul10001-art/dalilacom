@@ -85,4 +85,10 @@
     <string name="responder_store_title" formatted="false">Your shop on Dalilacom</string>
     <string name="responder_store_allow" formatted="false">Let the AI answer from my shop</string>
     <string name="responder_store_help" formatted="false">It reads what a customer sees on your shop page: products and prices, address, phone and opening hours, and running discounts. It does not read costs or stock counts. Works with plans that include AI.</string>
+    <string name="responder_links_title" formatted="false">Ordering and booking from the conversation</string>
+    <string name="responder_links_orders" formatted="false">Send the ordering link to whoever wants to buy</string>
+    <string name="responder_links_booking" formatted="false">Send the booking link to whoever wants an appointment</string>
+    <string name="responder_links_help" formatted="false">When a customer writes in a direct message that they want to order or book, the auto-reply sends the link to your page on Dalilacom, and the customer finishes there with their own account. It takes no order and no payment inside the conversation. If the message matches one of your rules, the rule\'s reply arrives first, then the link.</string>
+    <string name="responder_reason_order_link" formatted="false">Ordering link sent</string>
+    <string name="responder_reason_booking_link" formatted="false">Booking link sent</string>
 </resources>
