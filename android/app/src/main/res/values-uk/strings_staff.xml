@@ -92,4 +92,7 @@
     <string name="rcpt_shop_accepted">Клієнт підтвердив отримання</string>
     <string name="rcpt_shop_accepted_auto">Прийнято автоматично через 10 днів</string>
     <string name="rcpt_shop_rejected">Клієнт відхилив замовлення</string>
+    <string name="staff_role_support" formatted="false">Співробітник для відповідей</string>
+    <string name="staff_help_support" formatted="false">Відповідає вашим клієнтам у діалогах автовідповідача зі свого акаунта, без бухгалтерії, грошей і налаштувань.</string>
+    <string name="staff_replies_title" formatted="false">Відповіді клієнтам</string>
 </resources>

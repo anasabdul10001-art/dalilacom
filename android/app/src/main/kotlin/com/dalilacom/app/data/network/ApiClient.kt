@@ -30,7 +30,7 @@ private class AuthInterceptor(private val tokenStore: TokenStore) : Interceptor 
                 if (chain.request().url.encodedPath.startsWith("/hr/me")) PhoneIdentity.id?.let { addHeader("X-Device-Id", it); addHeader("X-Device-Name", PhoneIdentity.name) }
                 // the staff member works inside the owner's accounting
                 val path = chain.request().url.encodedPath
-                if (acting != null && (path.startsWith("/accounting") || (ActingBusiness.marketing && (path.startsWith("/merchant/discounts") || path.startsWith("/broadcasts"))))) addHeader("X-Business-Owner", acting)
+                if (acting != null && (path.startsWith("/accounting") || (ActingBusiness.marketing && (path.startsWith("/merchant/discounts") || path.startsWith("/broadcasts"))) || (ActingBusiness.replies && path.startsWith("/responder/")))) addHeader("X-Business-Owner", acting)
             }
         }.build()
         return chain.proceed(request)

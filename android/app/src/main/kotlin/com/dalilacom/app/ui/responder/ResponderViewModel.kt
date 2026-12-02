@@ -41,6 +41,11 @@ data class ResponderUiState(
     val conversationQuery: String = "",
     val conversationTag: String = "",
     val conversationsLoading: Boolean = false,
+    val staffMode: Boolean = false,
+    val team: com.dalilacom.app.data.network.TeamDto? = null,
+    val teamStaff: List<com.dalilacom.app.data.network.StaffDto> = emptyList(),
+    val teamCode: String? = null,
+    val conversationAssigned: String = "",
     val knowledge: List<com.dalilacom.app.data.network.KnowledgeDto> = emptyList(),
     val flows: List<com.dalilacom.app.data.network.ResponderFlowDto> = emptyList(),
     val flowRequests: List<com.dalilacom.app.data.network.FlowRequestDto> = emptyList(),
@@ -69,13 +74,57 @@ data class RuleExtras(val appliesTo: String = "ALL", val privateReply: String = 
 /** The place of the conversations among the screen's tabs. */
 const val CONVERSATIONS_TAB = 3
 
-class ResponderViewModel(private val repository: ResponderRepository) : ViewModel() {
+class ResponderViewModel(private val repository: ResponderRepository, private val staffMode: Boolean = false) : ViewModel() {
     private val _uiState = MutableStateFlow(ResponderUiState())
     val uiState: StateFlow<ResponderUiState> = _uiState.asStateFlow()
 
     init {
-        refresh()
+        // a staff member answering the owner's customers sees the conversations only, not the owner's settings
+        if (staffMode) { _uiState.update { it.copy(staffMode = true, tab = CONVERSATIONS_TAB) }; loadConversations(); loadTeam() } else refresh()
     }
+
+    private fun loadTeam() {
+        viewModelScope.launch {
+            val team = repository.team().getOrNull()
+            val staff = if (staffMode) null else repository.supportStaff().getOrNull()?.filter { it.role == "SUPPORT" }
+            _uiState.update { it.copy(team = team ?: it.team, teamStaff = staff ?: it.teamStaff) }
+        }
+    }
+
+    fun filterByAssigned(value: String) {
+        _uiState.update { it.copy(conversationAssigned = if (it.conversationAssigned == value) "" else value) }
+        loadConversations()
+    }
+
+    fun assignConversation(id: String, staffId: String?) {
+        viewModelScope.launch {
+            val result = repository.assign(id, staffId)
+            _uiState.update { it.copy(error = result.exceptionOrNull()?.message, info = if (result.isSuccess) AppStrings.get(R.string.s_14737605) else null) }
+            if (result.isSuccess) { openConversation(id); loadConversations() }
+        }
+    }
+
+    fun addTeamMember(name: String) = act(null) {
+        val made = repository.addSupportStaff(name.trim())
+        val id = made.getOrNull()?.id
+        if (id != null) {
+            val invite = repository.inviteStaff(id)
+            _uiState.update { it.copy(teamCode = invite.getOrNull()?.code) }
+        }
+        loadTeam()
+        made
+    }
+
+    fun inviteTeamMember(id: String) = act(null) {
+        val invite = repository.inviteStaff(id)
+        _uiState.update { it.copy(teamCode = invite.getOrNull()?.code) }
+        loadTeam()
+        invite
+    }
+
+    fun removeTeamMember(id: String) = act(null) { repository.removeStaff(id).also { loadTeam() } }
+
+    fun setAutoAssign(on: Boolean) = act(AppStrings.get(R.string.s_14737605)) { repository.setAutoAssign(on).also { if (it.isSuccess) refresh() } }
 
     fun setTab(tab: Int) {
         _uiState.update { it.copy(tab = tab, error = null, info = null) }
@@ -96,7 +145,7 @@ class ResponderViewModel(private val repository: ResponderRepository) : ViewMode
         viewModelScope.launch {
             _uiState.update { it.copy(conversationsLoading = true) }
             val state = _uiState.value
-            val result = repository.conversations(state.conversationQuery.ifEmpty { null }, state.conversationTag.ifEmpty { null })
+            val result = repository.conversations(state.conversationQuery.ifEmpty { null }, state.conversationTag.ifEmpty { null }, state.conversationAssigned.ifEmpty { null })
             _uiState.update {
                 it.copy(
                     conversationsLoading = false,
@@ -105,8 +154,11 @@ class ResponderViewModel(private val repository: ResponderRepository) : ViewMode
                     error = result.exceptionOrNull()?.message ?: it.error,
                 )
             }
-            val info = repository.broadcastInfo(state.conversationTag.ifEmpty { null }).getOrNull()
-            _uiState.update { it.copy(broadcastInfo = info ?: it.broadcastInfo) }
+            // a staff member does not send broadcasts: that stays with the owner
+            if (!staffMode) {
+                val info = repository.broadcastInfo(state.conversationTag.ifEmpty { null }).getOrNull()
+                _uiState.update { it.copy(broadcastInfo = info ?: it.broadcastInfo) }
+            }
         }
     }
 
@@ -207,6 +259,7 @@ class ResponderViewModel(private val repository: ResponderRepository) : ViewMode
             val templates = repository.templates().getOrNull().orEmpty()
             val flows = repository.flows().getOrNull().orEmpty()
             val knowledge = repository.knowledge().getOrNull().orEmpty()
+            loadTeam()
             val flowRequests = repository.flowRequests().getOrNull().orEmpty()
             _uiState.update {
                 it.copy(

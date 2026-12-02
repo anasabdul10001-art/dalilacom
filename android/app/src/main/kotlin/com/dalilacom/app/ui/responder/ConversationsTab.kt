@@ -71,7 +71,7 @@ private fun splitTags(text: String) = text.split(",", ARABIC_COMMA, "\n").map { 
 internal fun ConversationsTab(state: ResponderUiState, viewModel: ResponderViewModel) {
     val open = state.openConversation
     if (open != null) {
-        ConversationThread(open, state.isBusy, viewModel)
+        ConversationThread(open, state.isBusy, viewModel, state)
         return
     }
     val context = LocalContext.current
@@ -91,9 +91,17 @@ internal fun ConversationsTab(state: ResponderUiState, viewModel: ResponderViewM
             }
         }
     }
+    val team = state.team
+    if (team != null && team.staff.isNotEmpty()) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected = state.conversationAssigned == "none", onClick = { viewModel.filterByAssigned("none") }, label = { Text(stringResource(R.string.responder_team_unassigned)) })
+            if (team.me != null) FilterChip(selected = state.conversationAssigned == team.me, onClick = { viewModel.filterByAssigned(team.me) }, label = { Text(stringResource(R.string.responder_team_mine)) })
+            else team.staff.forEach { member -> FilterChip(selected = state.conversationAssigned == member.id, onClick = { viewModel.filterByAssigned(member.id) }, label = { Text(member.name) }) }
+        }
+    }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(onClick = { viewModel.searchConversations(query) }) { Text(stringResource(R.string.responder_chat_refresh)) }
-        OutlinedButton(onClick = { saveFile.launch("dalilacom-customers.csv") }, enabled = !state.isBusy) { Text(stringResource(R.string.responder_chat_export)) }
+        if (!state.staffMode) OutlinedButton(onClick = { saveFile.launch("dalilacom-customers.csv") }, enabled = !state.isBusy) { Text(stringResource(R.string.responder_chat_export)) }
     }
     Spacer(Modifier.height(8.dp))
     BroadcastCard(state, viewModel)
@@ -107,6 +115,7 @@ internal fun ConversationsTab(state: ResponderUiState, viewModel: ResponderViewM
                     Text(item.shownName, fontWeight = FontWeight.ExtraBold)
                     Text("${item.channel} · ${shownTime(item.lastMessageAt)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
                     Text(item.preview, maxLines = 2)
+                    item.assignedName?.let { StatusChip(stringResource(R.string.responder_team_assigned_to, it), "neutral") }
                     if (item.waiting > 0) StatusChip(stringResource(R.string.responder_chat_waiting), "warn")
                     if (item.paused) StatusChip(stringResource(R.string.responder_chat_paused_here), "neutral")
                     val details = listOfNotNull(item.phone) + item.tags
@@ -134,7 +143,7 @@ private fun Bubble(text: String, mine: Boolean, label: String? = null) {
 }
 
 @Composable
-private fun ConversationThread(chat: ConversationDto, busy: Boolean, viewModel: ResponderViewModel) {
+private fun ConversationThread(chat: ConversationDto, busy: Boolean, viewModel: ResponderViewModel, state: ResponderUiState) {
     TextButton(onClick = viewModel::closeConversation) { Text(stringResource(R.string.responder_chat_back)) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -146,6 +155,7 @@ private fun ConversationThread(chat: ConversationDto, busy: Boolean, viewModel: 
                 Text(stringResource(if (chat.paused) R.string.responder_chat_resume else R.string.responder_chat_pause))
             }
             TextButton(onClick = { viewModel.openConversation(chat.id) }) { Text(stringResource(R.string.responder_chat_refresh_one)) }
+            AssignControl(chat, state, viewModel)
         }
     }
     Spacer(Modifier.height(10.dp))
@@ -153,7 +163,7 @@ private fun ConversationThread(chat: ConversationDto, busy: Boolean, viewModel: 
         if (m.message.isNotEmpty()) Bubble(m.message, mine = false)
         m.greetings.forEach { Bubble(it, mine = true, label = stringResource(R.string.responder_chat_automatic)) }
         m.reply?.let {
-            Bubble(it, mine = true, label = stringResource(when {
+            Bubble(it, mine = true, label = if (m.status != "FAILED" && m.byOwner && m.staffName != null) m.staffName else stringResource(when {
                 m.status == "FAILED" -> R.string.responder_chat_not_sent
                 m.byOwner -> R.string.responder_chat_you
                 else -> R.string.responder_chat_bot
@@ -188,7 +198,7 @@ private fun ConversationThread(chat: ConversationDto, busy: Boolean, viewModel: 
         Button(onClick = { viewModel.saveContact(chat.id, ContactDetailsRequest(name.trim(), phone.trim(), email.trim(), note.trim(), splitTags(tags))) }, enabled = !busy) {
             Text(stringResource(R.string.responder_chat_save))
         }
-        OutlinedButton(onClick = { confirmDelete = true }, enabled = !busy) { Text(stringResource(R.string.responder_chat_delete)) }
+        if (!state.staffMode) OutlinedButton(onClick = { confirmDelete = true }, enabled = !busy) { Text(stringResource(R.string.responder_chat_delete)) }
     }
     if (confirmDelete) {
         AlertDialog(
@@ -331,3 +341,28 @@ internal fun AutoMessagesCard(status: ResponderStatusDto, busy: Boolean, onSave:
         }
     }
 }
+
+/** In one conversation: the owner picks who answers it; a staff member takes it or lets it go. Nothing when the business has no staff for it. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AssignControl(chat: ConversationDto, state: ResponderUiState, viewModel: ResponderViewModel) {
+    val team = state.team ?: return
+    if (team.staff.isEmpty()) return
+    Text(
+        chat.assignedName?.let { stringResource(R.string.responder_team_assigned_to, it) } ?: stringResource(R.string.responder_team_unassigned),
+        style = MaterialTheme.typography.bodySmall,
+    )
+    if (team.me != null) {
+        when {
+            chat.assignedStaffId == team.me -> OutlinedButton(onClick = { viewModel.assignConversation(chat.id, null) }, enabled = !state.isBusy) { Text(stringResource(R.string.responder_team_release)) }
+            chat.assignedStaffId == null -> Button(onClick = { viewModel.assignConversation(chat.id, team.me) }, enabled = !state.isBusy) { Text(stringResource(R.string.responder_team_take)) }
+        }
+        return
+    }
+    Text(stringResource(R.string.responder_team_who), style = MaterialTheme.typography.bodySmall)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(selected = chat.assignedStaffId == null, onClick = { viewModel.assignConversation(chat.id, null) }, label = { Text(stringResource(R.string.responder_team_nobody)) })
+        team.staff.forEach { member -> FilterChip(selected = chat.assignedStaffId == member.id, onClick = { viewModel.assignConversation(chat.id, member.id) }, label = { Text(member.name) }) }
+    }
+}
+

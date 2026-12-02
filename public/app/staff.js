@@ -3,7 +3,7 @@
    invitation was accepted (AGENTS.md: no empty profession sections); then the accounting opens for them as the owner's,
    with the tabs their role allows. ---- */
 
-const STAFF_ROLES = ["CASHIER", "STOCK", "ASSISTANT", "MANAGER", "DRIVER", "MARKETER"];
+const STAFF_ROLES = ["CASHIER", "STOCK", "ASSISTANT", "MANAGER", "DRIVER", "MARKETER", "SUPPORT"];
 /** The accounting tabs each kind of permission opens (the server enforces the same list). */
 const ACC_TAB_TAG = { summary: "reports", reports: "reports", entry: "money", recurring: "money", sale: "sell", purchases: "money", parties: "partiesRead", invoices: "money", stock: "productsRead", locations: "productsRead", tax: "admin", statements: "reports" };
 
@@ -27,6 +27,7 @@ function staffSwitch(ownerId) {
   S._actAs = ownerId || null;
   try { if (ownerId) localStorage.setItem("dlk_actas", ownerId); else localStorage.removeItem("dlk_actas"); } catch (e) { /* storage may be blocked */ }
   S._accounting = null;
+  S._resp = null; // the responder's lists belong to one business
   S._site = S._site || {};
   S._site.accounting = "home";
   render();
@@ -35,7 +36,7 @@ function staffSwitch(ownerId) {
 function accTabs() {
   const all = SITES.accounting.tabs;
   const wp = staffActing();
-  if (wp) return [...(wp.role === "DRIVER" ? ["deliveries"] : []), ...(wp.role === "MARKETER" ? ["marketing"] : []), ...all.filter((id) => (wp.allowed || []).includes(ACC_TAB_TAG[id])), "mywork"];
+  if (wp) return [...(wp.role === "DRIVER" ? ["deliveries"] : []), ...(wp.role === "MARKETER" ? ["marketing"] : []), ...(wp.role === "SUPPORT" ? ["replies"] : []), ...all.filter((id) => (wp.allowed || []).includes(ACC_TAB_TAG[id])), "mywork"];
   return S._actAs ? ["mywork"] : [...all, "staff"];
 }
 
@@ -206,6 +207,14 @@ async function staffOrderAct(btn, staffId, orderId, action) {
 }
 
 /* ---- the marketer's tab: the shop's offers and announcements to its followers (no ads, no money) ---- */
+/** A support staff member answers the owner's customers: the conversations of the responder, as the owner's (server: header X-Business-Owner). */
+function staffReplies() {
+  const wp = staffActing();
+  if (!wp) return uiEmpty("💬", t("staff.noWorkplace"));
+  if (!S._resp) S._resp = { loading: false, tab: "chats" };
+  return respChats();
+}
+
 function staffMarketing() {
   const wp = staffActing();
   if (!wp) return uiEmpty("📣", t("staff.noWorkplace"));

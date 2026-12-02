@@ -40,6 +40,7 @@ export const ROLE_TAGS: Record<BusinessStaffRole, Tag[]> = {
   MANAGER: ALL,
   DRIVER: [], // works on deliveries, not in accounting
   MARKETER: [], // works on offers and announcements, not in accounting
+  SUPPORT: [], // answers the customers of the auto-responder, not in accounting
 };
 
 /** What a request to the accounting router needs. Anything not listed is "money". */
@@ -111,6 +112,8 @@ export async function removeStaff(ownerId: string, id: string) {
   const cur = await prisma.businessStaff.findFirst({ where: { id, ownerId, status: { not: "REMOVED" } } });
   if (!cur) throw notFound();
   await prisma.businessStaff.update({ where: { id }, data: { status: "REMOVED", userId: null, codeHash: null, codeExpiresAt: null } });
+  // the conversations that were theirs go back to nobody
+  await prisma.responderContact.updateMany({ where: { userId: ownerId, assignedStaffId: id }, data: { assignedStaffId: null, assignedAt: null } });
 }
 
 /** A fresh invitation code; an earlier one stops working. */

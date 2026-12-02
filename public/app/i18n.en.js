@@ -2,6 +2,9 @@
 // PHRASES / PATTERNS / WORDS (the gettext-style table for everything else). See docs/I18N.md.
 LANGS.en = { name: "English", dir: "ltr" };
 DICT.en = {
+  "staff.role.SUPPORT": "Reply staff",
+  "staff.roleHelp.SUPPORT": "Answers your customers in the auto-responder conversations from their own account, without accounting, money or settings.",
+  "site.accounting.tab.replies": "Customer replies",
   "staff.hr.link": "Link to payroll",
   "staff.hr.linked": "Linked to payroll: {name}",
   "staff.hr.pick": "Choose the payroll employee whose payslip gets these commissions",
@@ -1186,6 +1189,26 @@ DICT.en = {
 // To add a language, copy this file (e.g. i18n.de.js), translate the values, keep the keys, and load it in index.html.
 // PHRASES = whole texts; PATTERNS = texts with numbers or names inside (regex -> replacement or function).
 PHRASES.en = {
+  "الكل": "All",
+  "غير مسندة": "Unassigned",
+  "محادثاتي": "My conversations",
+  "مسندة إلى": "Assigned to",
+  "المسؤول عن المحادثة": "Who answers this conversation",
+  "لا أحد": "Nobody",
+  "أعد المحادثة": "Let go of this conversation",
+  "خذ هذه المحادثة": "Take this conversation",
+  "فريق الردود": "Reply team",
+  "يرد موظفوك على زبائنك من حساباتهم، ويرون المحادثات فقط: لا يرون القواعد ولا الإعدادات ولا الباقات ولا تنزيل قائمة الزبائن. يدخل الموظف رمز الدعوة في الصفحة الرئيسية للمحاسبة، فيظهر له مكان العمل.": "Your staff answer your customers from their own accounts and see the conversations only: not the rules, the settings, the plans or the customer list download. The staff member enters the invitation code on the home page of accounting, and the workplace appears for them.",
+  "رمز الدعوة (صالح لمرة واحدة ولمدة 7 أيام)": "Invitation code (valid once, for 7 days)",
+  "مرتبط": "Linked",
+  "بانتظار قبول الدعوة": "Waiting for the invitation to be accepted",
+  "رمز دعوة جديد": "New invitation code",
+  "إزالة": "Remove",
+  "اسم الموظف": "Staff member's name",
+  "أضف موظف ردود": "Add a reply staff member",
+  "أسند المحادثة التي تحتاج ردًا إلى الموظف الأقل انشغالًا تلقائيًا": "Automatically give a conversation that needs an answer to the least busy staff member",
+  "اكتب اسم الموظف": "Write the staff member's name",
+  "هل تريد إزالة هذا الموظف؟": "Remove this staff member?",
   "ما تعلّمه للذكاء الاصطناعي": "What you teach the AI",
   "يستخدم الذكاء الاصطناعي هذه المعلومات فقط عند كتابة الرد، فيختار منها ما يناسب سؤال الزبون. أضف ملاحظات (سياسة الإرجاع، التوصيل، الأسئلة المتكررة) أو رابط صفحة من موقعك. لا يقرأ منها الرد الثابت شيئًا.": "The AI uses this information only when it writes a reply, and picks what fits the customer's question. Add notes (returns policy, delivery, frequent questions) or the link of a page of your website. A fixed reply reads nothing from it.",
   "آخر قراءة": "Last read",

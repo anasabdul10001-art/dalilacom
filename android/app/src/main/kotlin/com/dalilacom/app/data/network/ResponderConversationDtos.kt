@@ -18,6 +18,8 @@ data class ConversationDto(
     val pausedUntil: String? = null,
     val canReply: Boolean = true,
     val lastMessageAt: String = "",
+    val assignedStaffId: String? = null,
+    val assignedName: String? = null,
     // only in the list
     val preview: String = "",
     val waiting: Int = 0,
@@ -34,6 +36,7 @@ data class ConversationMessageDto(
     val reply: String? = null,
     val status: String = "",
     val byOwner: Boolean = false,
+    val staffName: String? = null,
     val greetings: List<String> = emptyList(),
     val createdAt: String = "",
 )

@@ -9,6 +9,7 @@ import type { LanguagePack } from "./index";
  */
 export const en: LanguagePack = {
   phrases: {
+    "محادثة أُسندت إليك": "A conversation was assigned to you",
     "لم نجد نصًا في هذه الصفحة": "We found no text on this page",
     "الرابط غير صالح": "The link is not valid",
     "لا يمكن قراءة هذا الرابط": "This link cannot be read",

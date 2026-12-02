@@ -159,4 +159,21 @@
     <string name="responder_know_read_button" formatted="false">Read the page</string>
     <string name="responder_know_read" formatted="false">The page was read</string>
     <string name="responder_know_failed" formatted="false">This link could not be opened</string>
+    <string name="responder_team_unassigned" formatted="false">Unassigned</string>
+    <string name="responder_team_mine" formatted="false">My conversations</string>
+    <string name="responder_team_assigned_to">Assigned to %1$s</string>
+    <string name="responder_team_who" formatted="false">Who answers this conversation</string>
+    <string name="responder_team_nobody" formatted="false">Nobody</string>
+    <string name="responder_team_release" formatted="false">Let go of this conversation</string>
+    <string name="responder_team_take" formatted="false">Take this conversation</string>
+    <string name="responder_team_title" formatted="false">Reply team</string>
+    <string name="responder_team_help" formatted="false">Your staff answer your customers from their own accounts and see the conversations only: not the rules, the settings, the plans or the customer list download. The staff member enters the invitation code on the home page of accounting, and the workplace appears for them.</string>
+    <string name="responder_team_code_help" formatted="false">Invitation code (valid once, for 7 days)</string>
+    <string name="responder_team_linked" formatted="false">Linked</string>
+    <string name="responder_team_pending" formatted="false">Waiting for the invitation to be accepted</string>
+    <string name="responder_team_new_code" formatted="false">New invitation code</string>
+    <string name="responder_team_remove" formatted="false">Remove</string>
+    <string name="responder_team_name" formatted="false">Staff member\'s name</string>
+    <string name="responder_team_add" formatted="false">Add a reply staff member</string>
+    <string name="responder_team_auto" formatted="false">Automatically give a conversation that needs an answer to the least busy staff member</string>
 </resources>

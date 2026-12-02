@@ -159,4 +159,21 @@
     <string name="responder_know_read_button" formatted="false">Прочитати сторінку</string>
     <string name="responder_know_read" formatted="false">Сторінку прочитано</string>
     <string name="responder_know_failed" formatted="false">Не вдалося відкрити це посилання</string>
+    <string name="responder_team_unassigned" formatted="false">Не призначені</string>
+    <string name="responder_team_mine" formatted="false">Мої діалоги</string>
+    <string name="responder_team_assigned_to">Призначено: %1$s</string>
+    <string name="responder_team_who" formatted="false">Хто відповідає в цьому діалозі</string>
+    <string name="responder_team_nobody" formatted="false">Ніхто</string>
+    <string name="responder_team_release" formatted="false">Відмовитися від діалогу</string>
+    <string name="responder_team_take" formatted="false">Взяти цей діалог</string>
+    <string name="responder_team_title" formatted="false">Команда відповідей</string>
+    <string name="responder_team_help" formatted="false">Ваші співробітники відповідають клієнтам зі своїх акаунтів і бачать лише діалоги: не бачать правила, налаштування, тарифи та вивантаження списку клієнтів. Співробітник вводить код запрошення на головній сторінці бухгалтерії, і в нього з\'являється робоче місце.</string>
+    <string name="responder_team_code_help" formatted="false">Код запрошення (одноразовий, 7 днів)</string>
+    <string name="responder_team_linked" formatted="false">Підключено</string>
+    <string name="responder_team_pending" formatted="false">Чекає на прийняття запрошення</string>
+    <string name="responder_team_new_code" formatted="false">Новий код запрошення</string>
+    <string name="responder_team_remove" formatted="false">Видалити</string>
+    <string name="responder_team_name" formatted="false">Ім\'я співробітника</string>
+    <string name="responder_team_add" formatted="false">Додати співробітника для відповідей</string>
+    <string name="responder_team_auto" formatted="false">Автоматично призначати діалог, що потребує відповіді, найменш завантаженому співробітнику</string>
 </resources>

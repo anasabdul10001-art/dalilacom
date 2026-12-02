@@ -92,4 +92,7 @@
     <string name="rcpt_shop_accepted">The customer confirmed receiving</string>
     <string name="rcpt_shop_accepted_auto">Accepted automatically after 10 days</string>
     <string name="rcpt_shop_rejected">The customer rejected the order</string>
+    <string name="staff_role_support" formatted="false">Reply staff</string>
+    <string name="staff_help_support" formatted="false">Answers your customers in the auto-responder conversations from their own account, without accounting, money or settings.</string>
+    <string name="staff_replies_title" formatted="false">Customer replies</string>
 </resources>

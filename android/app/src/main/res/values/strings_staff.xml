@@ -92,4 +92,7 @@
     <string name="rcpt_shop_accepted">الزبون أكّد الاستلام</string>
     <string name="rcpt_shop_accepted_auto">يُقبل تلقائيًا بعد 10 أيام</string>
     <string name="rcpt_shop_rejected">الزبون رفض الاستلام</string>
+    <string name="staff_role_support" formatted="false">موظف ردود</string>
+    <string name="staff_help_support" formatted="false">يرد على زبائنك في محادثات المجيب الآلي من حسابه، دون المحاسبة أو المال أو الإعدادات.</string>
+    <string name="staff_replies_title" formatted="false">ردود الزبائن</string>
 </resources>

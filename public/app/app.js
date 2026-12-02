@@ -138,7 +138,7 @@ async function api(method, path, body) {
   if (path.startsWith("/hr/me")) { // the phone lock: this browser is one "phone" for the employee
     try { let id = localStorage.getItem("dlc_device_id"); if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)); localStorage.setItem("dlc_device_id", id); } headers["X-Device-Id"] = id; headers["X-Device-Name"] = "Web"; } catch (e) { /* storage blocked: the server asks for the id */ }
   }
-  if (S._actAs && (path.startsWith("/accounting") || (/^\/(merchant\/discounts|broadcasts)/.test(path) && S._site && S._site.accounting === "marketing"))) headers["X-Business-Owner"] = S._actAs; // offers and announcements only from the marketer tab
+  if (S._actAs && (path.startsWith("/accounting") || (/^\/(merchant\/discounts|broadcasts)/.test(path) && S._site && S._site.accounting === "marketing") || (path.startsWith("/responder/") && S._site && S._site.accounting === "replies"))) headers["X-Business-Owner"] = S._actAs; // offers and announcements only from the marketer tab
   try {
     const res = await fetch(API_BASE + path, {
       method,
@@ -2720,6 +2720,7 @@ function screenAccounting() {
   if (tab === "mywork") return siteShell("accounting", tab, staffMyWork());
   if (tab === "deliveries") return siteShell("accounting", tab, staffDeliveries());
   if (tab === "marketing") return siteShell("accounting", tab, staffMarketing());
+  if (tab === "replies") return siteShell("accounting", tab, staffReplies());
   if (S._actAs && !staffActing()) return siteShell("accounting", tab, skeleton("tiles")); // the workplaces are still loading
   if (S._actAs && !accTabs().includes(tab)) return siteShell("accounting", accTabs()[0], staffMyWork());
   if (!S._accounting || S._accounting.loading) {
@@ -9278,8 +9279,69 @@ function respOverview() {
     </div>
     ${st.hasShop ? respStoreCard(st) : ""}
     ${respKnowledgeCard()}
+    ${respTeamCard(st)}
     ${respLinksCard(st)}
     ${respAutoCard(st)}`;
+}
+
+/* ---- the team: staff who answer the customers (server: /business-staff with the role SUPPORT) ---- */
+
+async function loadRespTeamList() {
+  const { ok, data } = await api("GET", "/business-staff");
+  S._resp.teamList = { loading: false, list: ok && Array.isArray(data) ? data.filter((m) => m.role === "SUPPORT") : [], code: (S._resp.teamList && S._resp.teamList.code) || null };
+  render();
+}
+
+function respTeamCard(st) {
+  const r = S._resp;
+  if (S._actAs) return "";
+  if (!r.teamList) { r.teamList = { loading: true, list: [], code: null }; loadRespTeamList(); }
+  const tl = r.teamList;
+  if (tl.loading) return "";
+  return `
+    <div class="card">
+      <div class="section-title" style="margin-top:0">فريق الردود</div>
+      <p class="muted">يرد موظفوك على زبائنك من حساباتهم، ويرون المحادثات فقط: لا يرون القواعد ولا الإعدادات ولا الباقات ولا تنزيل قائمة الزبائن. يدخل الموظف رمز الدعوة في الصفحة الرئيسية للمحاسبة، فيظهر له مكان العمل.</p>
+      ${tl.code ? `<div class="badge success">رمز الدعوة (صالح لمرة واحدة ولمدة 7 أيام)</div><p><bdi><code style="font-size:15px;user-select:all">${esc(tl.code)}</code></bdi></p>` : ""}
+      ${tl.list.map((m) => `<div class="item"><div class="item-main">
+        <div class="item-title"><bdi>${esc(m.name)}</bdi></div>
+        <div class="item-sub">${m.inviteState === "LINKED" ? "<span>مرتبط</span>" : "<span>بانتظار قبول الدعوة</span>"}</div>
+        ${m.inviteState === "LINKED" ? "" : `<button class="btn small outline" style="width:auto" onclick="respTeamInvite('${m.id}')">رمز دعوة جديد</button>`}
+        <button class="btn small outline" style="width:auto" onclick="respTeamRemove('${m.id}')">إزالة</button>
+      </div></div>`).join("")}
+      <div class="field"><label>اسم الموظف</label><input id="tm-name" maxlength="80" /></div>
+      <button class="btn small" style="width:auto" onclick="respTeamAdd()">أضف موظف ردود</button>
+      <label class="resp-switch" style="margin-top:10px"><input type="checkbox" ${st.autoAssign ? "checked" : ""} onchange="respTeamAuto(this.checked)" /> <span>أسند المحادثة التي تحتاج ردًا إلى الموظف الأقل انشغالًا تلقائيًا</span></label>
+    </div>`;
+}
+
+async function respTeamAdd() {
+  const name = qs("tm-name").value.trim();
+  if (name.length < 2) return toast("اكتب اسم الموظف");
+  const { ok, data } = await api("POST", "/business-staff", { name, role: "SUPPORT" });
+  if (!ok) { S.error = errMsg(data, "تعذّر الحفظ"); toast(S.error); return render(); }
+  await respTeamInvite(data.id);
+}
+async function respTeamInvite(id) {
+  const { ok, data } = await api("POST", `/business-staff/${id}/invite`);
+  if (!ok) { S.error = errMsg(data, "تعذّر الحفظ"); toast(S.error); return render(); }
+  S._resp.teamList = { loading: true, list: [], code: data.code };
+  S._resp.team = null; // the chat filters know the new staff member
+  loadRespTeamList();
+}
+async function respTeamRemove(id) {
+  if (!confirm("هل تريد إزالة هذا الموظف؟")) return;
+  const { ok, data } = await api("DELETE", "/business-staff/" + id);
+  if (!ok) { S.error = errMsg(data, "تعذّر الحذف"); toast(S.error); return render(); }
+  S._resp.teamList = { loading: true, list: [], code: null };
+  S._resp.team = null;
+  loadRespTeamList();
+}
+async function respTeamAuto(on) {
+  const { ok, data } = await api("PATCH", "/responder/profile", { autoAssign: on });
+  if (!ok) { S.error = errMsg(data, "تعذّر الحفظ"); toast(S.error); return render(); }
+  S._resp.status.autoAssign = data.autoAssign;
+  toast("تم الحفظ ✅");
 }
 
 /* ---- what the owner taught the AI: typed notes, a text file, the text of a page of their site ---- */
@@ -9486,7 +9548,8 @@ function respReportDetails(sx) {
 
 function respChats() {
   const r = S._resp;
-  if (!r.chats) { r.chats = { loading: true, q: "", tag: "" }; loadRespChats(); }
+  if (!r.chats) { r.chats = { loading: true, q: "", tag: "", assigned: "" }; loadRespChats(); }
+  if (!r.team) { r.team = { staff: [], me: null, isOwner: true, loading: true }; loadRespTeam(); }
   const c = r.chats;
   if (c.open) return respChatThread();
   if (c.loading) return skeleton("list", 4);
@@ -9498,7 +9561,8 @@ function respChats() {
       ${c.tags.length ? `<div class="chips-row">${c.tags.map((tag) => `<button class="chip ${c.tag === tag ? "active" : ""}" onclick="respChatTag(${esc(JSON.stringify(tag))})"><bdi>${esc(tag)}</bdi></button>`).join("")}</div>` : ""}
       <div style="height:8px"></div>
       <button class="btn small outline" style="width:auto" onclick="loadRespChats()">تحديث القائمة</button>
-      <button class="btn small outline" style="width:auto" onclick="respExportCustomers()">تنزيل قائمة الزبائن</button>
+      ${S._actAs ? "" : `<button class="btn small outline" style="width:auto" onclick="respExportCustomers()">تنزيل قائمة الزبائن</button>`}
+      ${respAssignFilter(r)}
     </div>
     ${respBroadcastCard(c)}
     ${c.list.length === 0 ? uiEmpty("👥", "لا توجد محادثات بعد") : c.list.map((x) => `
@@ -9506,7 +9570,7 @@ function respChats() {
         <div class="item-title"><bdi>${esc(respWho(x))}</bdi></div>
         <div class="item-sub">${esc(x.channel)} · <bdi>${esc(respWhen(x.lastMessageAt))}</bdi></div>
         <p style="margin:6px 0 0"><bdi>${esc(x.preview)}</bdi></p>
-        <div class="chips">${x.waiting ? `<span class="chip warn">بانتظار ردك</span>` : ""}${x.paused ? `<span class="chip">المجيب متوقف هنا</span>` : ""}${x.phone ? `<span class="chip"><bdi>${esc(x.phone)}</bdi></span>` : ""}${x.tags.map((tag) => `<span class="chip"><bdi>${esc(tag)}</bdi></span>`).join("")}</div>
+        <div class="chips">${x.assignedName ? `<span class="chip"><span>مسندة إلى</span> <bdi>${esc(x.assignedName)}</bdi></span>` : ""}${x.waiting ? `<span class="chip warn">بانتظار ردك</span>` : ""}${x.paused ? `<span class="chip">المجيب متوقف هنا</span>` : ""}${x.phone ? `<span class="chip"><bdi>${esc(x.phone)}</bdi></span>` : ""}${x.tags.map((tag) => `<span class="chip"><bdi>${esc(tag)}</bdi></span>`).join("")}</div>
       </div></div>`).join("")}`;
 }
 
@@ -9550,7 +9614,7 @@ function respChatThread() {
   const thread = x.messages.map((m) => `
     ${m.message ? bubble(false, m.message) : ""}
     ${(m.greetings || []).map((g) => bubble(true, g, "رسالة تلقائية")).join("")}
-    ${m.reply ? (m.status === "FAILED" ? bubble(true, m.reply, "لم يُرسل") : bubble(true, m.reply, m.byOwner ? "أنت" : "المجيب")) : ""}
+    ${m.reply ? (m.status === "FAILED" ? bubble(true, m.reply, "لم يُرسل") : bubble(true, m.reply, m.byOwner ? (m.staffName || "أنت") : "المجيب")) : ""}
     <div class="resp-when"><bdi>${esc(respWhen(m.createdAt))}</bdi></div>`).join("");
   return `
     ${errorBanner()}
@@ -9561,6 +9625,7 @@ function respChatThread() {
       ${x.paused && x.pausedUntil ? `<p class="muted">يعود المجيب تلقائيًا في <bdi>${esc(respWhen(x.pausedUntil))}</bdi></p>` : ""}
       <button class="btn small ${x.paused ? "" : "outline"}" style="width:auto" onclick="respChatPause('${x.id}', ${x.paused ? 0 : "null"})">${x.paused ? "شغّل المجيب لهذا الزبون" : "أوقف المجيب لهذا الزبون"}</button>
       <button class="btn small outline" style="width:auto" onclick="respChatOpen('${x.id}')">تحديث المحادثة</button>
+      ${respAssignControl(x)}
     </div>
     <div class="card resp-thread">${thread || `<p class="muted">لا توجد رسائل</p>`}</div>
     <div class="card">
@@ -9587,14 +9652,52 @@ async function loadRespChats() {
   const query = new URLSearchParams();
   if (c.q) query.set("q", c.q);
   if (c.tag) query.set("tag", c.tag);
+  if (c.assigned) query.set("assigned", c.assigned);
   const { ok, data } = await api("GET", "/responder/conversations?" + query);
   c.loading = false;
   c.list = ok ? data.conversations : [];
   c.tags = ok ? data.tags : [];
-  const bc = await api("GET", "/responder/broadcasts" + (c.tag ? "?tag=" + encodeURIComponent(c.tag) : ""));
+  // a staff member does not send broadcasts: that stays with the owner
+  const bc = S._actAs ? { ok: false } : await api("GET", "/responder/broadcasts" + (c.tag ? "?tag=" + encodeURIComponent(c.tag) : ""));
   c.bc = bc.ok ? bc.data : null;
   if (!ok) S.error = errMsg(data, "تعذّر تحميل المحادثات");
   render();
+}
+
+async function loadRespTeam() {
+  const { ok, data } = await api("GET", "/responder/team");
+  S._resp.team = ok ? { ...data, loading: false } : { staff: [], me: null, isOwner: true, loading: false };
+  render();
+}
+
+/** Who is answering which conversations: shown only when the business has staff who can take them. */
+function respAssignFilter(r) {
+  const team = r.team;
+  if (!team || team.loading || !(team.staff || []).length) return "";
+  const c = r.chats;
+  const chip = (value, label) => `<button class="chip ${c.assigned === value ? "active" : ""}" onclick="respChatAssigned(${esc(JSON.stringify(value))})"><bdi>${esc(label)}</bdi></button>`;
+  return `<div class="chips-row" style="margin-top:8px">${chip("", "الكل")}${chip("none", "غير مسندة")}${team.me ? chip(team.me, "محادثاتي") : team.staff.map((m) => chip(m.id, m.name)).join("")}</div>`;
+}
+function respChatAssigned(value) { const c = S._resp.chats; c.assigned = c.assigned === value ? "" : value; loadRespChats(); }
+
+/** In one conversation: the owner picks who answers it; a staff member takes it or lets it go. */
+function respAssignControl(x) {
+  const team = S._resp.team;
+  if (!team || team.loading || !(team.staff || []).length) return "";
+  if (!team.isOwner) {
+    const mine = x.assignedStaffId === team.me;
+    return `<p class="muted" style="margin-bottom:4px">${x.assignedName ? `<span>مسندة إلى</span> <bdi>${esc(x.assignedName)}</bdi>` : `<span>غير مسندة</span>`}</p>
+      ${mine ? `<button class="btn small outline" style="width:auto" onclick="respChatAssign('${x.id}', null)">أعد المحادثة</button>`
+        : !x.assignedStaffId ? `<button class="btn small" style="width:auto" onclick="respChatAssign('${x.id}', '${team.me}')">خذ هذه المحادثة</button>` : ""}`;
+  }
+  return `<div class="field" style="margin-top:8px"><label>المسؤول عن المحادثة</label>
+    <select onchange="respChatAssign('${x.id}', this.value || null)"><option value="">لا أحد</option>${team.staff.map((m) => `<option value="${m.id}" ${x.assignedStaffId === m.id ? "selected" : ""}>${esc(m.name)}</option>`).join("")}</select></div>`;
+}
+async function respChatAssign(id, staffId) {
+  const { ok, data } = await api("POST", `/responder/conversations/${id}/assign`, { staffId });
+  if (!ok) { S.error = errMsg(data, "تعذّر الحفظ"); toast(S.error); return render(); }
+  toast("تم الحفظ ✅");
+  respChatOpen(id);
 }
 
 function respChatSearch(q) { S._resp.chats.q = q.trim(); loadRespChats(); }

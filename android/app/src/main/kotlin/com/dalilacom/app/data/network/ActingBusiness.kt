@@ -11,6 +11,8 @@ object ActingBusiness {
         private set
     /** True only while the marketer tab is on screen: then the offers and announcements calls name the business too. */
     @Volatile var marketing: Boolean = false
+    /** True only while a support staff member answers the owner's customers: the responder's conversation calls name the business too. */
+    @Volatile var replies: Boolean = false
     private var appContext: Context? = null
     private const val PREFS = "dalilacom_staff"
 

@@ -159,4 +159,21 @@
     <string name="responder_know_read_button" formatted="false">Seite lesen</string>
     <string name="responder_know_read" formatted="false">Die Seite wurde gelesen</string>
     <string name="responder_know_failed" formatted="false">Dieser Link konnte nicht geöffnet werden</string>
+    <string name="responder_team_unassigned" formatted="false">Nicht zugewiesen</string>
+    <string name="responder_team_mine" formatted="false">Meine Gespräche</string>
+    <string name="responder_team_assigned_to">Zugewiesen an %1$s</string>
+    <string name="responder_team_who" formatted="false">Wer dieses Gespräch beantwortet</string>
+    <string name="responder_team_nobody" formatted="false">Niemand</string>
+    <string name="responder_team_release" formatted="false">Gespräch abgeben</string>
+    <string name="responder_team_take" formatted="false">Dieses Gespräch übernehmen</string>
+    <string name="responder_team_title" formatted="false">Antwort-Team</string>
+    <string name="responder_team_help" formatted="false">Ihre Mitarbeiter beantworten Ihre Kunden mit ihren eigenen Konten und sehen nur die Gespräche: nicht die Regeln, die Einstellungen, die Tarife und nicht den Download der Kundenliste. Der Mitarbeiter gibt den Einladungscode auf der Startseite der Buchhaltung ein, danach erscheint der Arbeitsplatz.</string>
+    <string name="responder_team_code_help" formatted="false">Einladungscode (einmal gültig, 7 Tage)</string>
+    <string name="responder_team_linked" formatted="false">Verknüpft</string>
+    <string name="responder_team_pending" formatted="false">Wartet auf die Annahme der Einladung</string>
+    <string name="responder_team_new_code" formatted="false">Neuer Einladungscode</string>
+    <string name="responder_team_remove" formatted="false">Entfernen</string>
+    <string name="responder_team_name" formatted="false">Name des Mitarbeiters</string>
+    <string name="responder_team_add" formatted="false">Antwort-Mitarbeiter hinzufügen</string>
+    <string name="responder_team_auto" formatted="false">Ein Gespräch, das eine Antwort braucht, automatisch dem am wenigsten beschäftigten Mitarbeiter zuweisen</string>
 </resources>

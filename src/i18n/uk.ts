@@ -3,6 +3,7 @@ import type { LanguagePack } from "./index";
 /** Українська — translation pack of the server texts. Keys are the Arabic source texts. */
 export const pack: LanguagePack = {
   phrases: {
+    "محادثة أُسندت إليك": "Вам призначено діалог",
     "لم نجد نصًا في هذه الصفحة": "На цій сторінці не знайдено тексту",
     "الرابط غير صالح": "Посилання недійсне",
     "لا يمكن قراءة هذا الرابط": "Це посилання не можна прочитати",

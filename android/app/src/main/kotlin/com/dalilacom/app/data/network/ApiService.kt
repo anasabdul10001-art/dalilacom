@@ -804,7 +804,7 @@ interface ApiService {
     suspend fun saveResponderLinks(@Body body: ResponderLinksRequest): Response<kotlinx.serialization.json.JsonElement>
 
     @GET("responder/conversations")
-    suspend fun getConversations(@retrofit2.http.Query("q") q: String?, @retrofit2.http.Query("tag") tag: String?): Response<ConversationListDto>
+    suspend fun getConversations(@retrofit2.http.Query("q") q: String?, @retrofit2.http.Query("tag") tag: String?, @retrofit2.http.Query("assigned") assigned: String?): Response<ConversationListDto>
 
     @GET("responder/broadcasts")
     suspend fun getBroadcastInfo(@retrofit2.http.Query("tag") tag: String?): Response<ResponderBroadcastInfoDto>
@@ -847,6 +847,15 @@ interface ApiService {
 
     @DELETE("responder/knowledge/{id}")
     suspend fun deleteKnowledge(@Path("id") id: String): Response<kotlinx.serialization.json.JsonElement>
+
+    @GET("responder/team")
+    suspend fun getResponderTeam(): Response<TeamDto>
+
+    @POST("responder/conversations/{id}/assign")
+    suspend fun assignConversation(@Path("id") id: String, @Body body: AssignRequest): Response<kotlinx.serialization.json.JsonElement>
+
+    @PATCH("responder/profile")
+    suspend fun saveResponderAutoAssign(@Body body: AutoAssignRequest): Response<kotlinx.serialization.json.JsonElement>
 
     @GET("responder/conversations/export.csv")
     suspend fun exportCustomers(): Response<okhttp3.ResponseBody>

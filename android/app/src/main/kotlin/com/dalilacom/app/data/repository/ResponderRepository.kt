@@ -64,7 +64,14 @@ class ResponderRepository(private val api: ApiService) {
     suspend fun saveAutoMessages(request: com.dalilacom.app.data.network.AutoMessagesRequest) = call(AppStrings.get(R.string.s_98bd1e1e)) { api.saveResponderAuto(request) }
     suspend fun setStoreFacts(on: Boolean) = call(AppStrings.get(R.string.s_98bd1e1e)) { api.saveResponderStoreFacts(com.dalilacom.app.data.network.StoreFactsRequest(on)) }
     suspend fun setOrderLinks(orders: Boolean, booking: Boolean) = call(AppStrings.get(R.string.s_98bd1e1e)) { api.saveResponderLinks(com.dalilacom.app.data.network.ResponderLinksRequest(orders, booking)) }
-    suspend fun conversations(q: String?, tag: String?) = call(AppStrings.get(R.string.responder_chat_load_failed)) { api.getConversations(q, tag) }
+    suspend fun conversations(q: String?, tag: String?, assigned: String?) = call(AppStrings.get(R.string.responder_chat_load_failed)) { api.getConversations(q, tag, assigned) }
+    suspend fun team() = call(AppStrings.get(R.string.responder_chat_load_failed)) { api.getResponderTeam() }
+    suspend fun assign(id: String, staffId: String?) = call(AppStrings.get(R.string.s_98bd1e1e)) { api.assignConversation(id, com.dalilacom.app.data.network.AssignRequest(staffId)) }
+    suspend fun setAutoAssign(on: Boolean) = call(AppStrings.get(R.string.s_98bd1e1e)) { api.saveResponderAutoAssign(com.dalilacom.app.data.network.AutoAssignRequest(on)) }
+    suspend fun supportStaff() = call(AppStrings.get(R.string.responder_chat_load_failed)) { api.staffList() }
+    suspend fun addSupportStaff(name: String) = call(AppStrings.get(R.string.s_98bd1e1e)) { api.staffCreate(com.dalilacom.app.data.network.StaffCreateRequest(name, "SUPPORT")) }
+    suspend fun inviteStaff(id: String) = call(AppStrings.get(R.string.s_98bd1e1e)) { api.staffInvite(id) }
+    suspend fun removeStaff(id: String) = call(AppStrings.get(R.string.s_47228890)) { api.staffRemove(id) }
     suspend fun broadcastInfo(tag: String?) = call(AppStrings.get(R.string.responder_chat_load_failed)) { api.getBroadcastInfo(tag) }
     suspend fun sendBroadcast(text: String, tag: String?) = call(AppStrings.get(R.string.responder_bc_failed)) {
         if (tag.isNullOrEmpty()) api.sendResponderBroadcast(com.dalilacom.app.data.network.ResponderBroadcastRequest(text))

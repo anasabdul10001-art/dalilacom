@@ -6,6 +6,7 @@ import { route } from "../lib/asyncRoute";
 import { sendError, sendValidationError } from "../lib/apiError";
 import { requireAuth } from "../middleware/auth";
 import { getActiveResponderEntitlements, getSubscription, sendThroughConnection } from "../services/responder.service";
+import { assignConversation, staffNames, supportStaff } from "../services/responderTeam.service";
 import { MAX_BROADCASTS_PER_DAY, previewBroadcast, sendBroadcast } from "../services/responderBroadcast.service";
 import { isPaused, PAUSE_FOREVER, pauseAfterOwnerWrote, replyWindowEnds, settleWaiting } from "../services/responderConversation.service";
 
@@ -35,23 +36,26 @@ const view = (c: Contact) => {
     canReply: !windowEnds || windowEnds.getTime() > Date.now(),
     lastCustomerAt: c.lastCustomerAt,
     lastMessageAt: c.lastMessageAt,
+    assignedStaffId: c.assignedStaffId,
   };
 };
 
 const own = (userId: string, id: string) => prisma.responderContact.findFirst({ where: { id, userId }, include: withChannel });
 const notFound = (res: any) => sendError(res, 404, "NOT_FOUND", "المحادثة غير موجودة");
 
-const listQuery = z.object({ q: z.string().trim().max(80).optional(), tag: z.string().trim().max(40).optional() });
+const listQuery = z.object({ q: z.string().trim().max(80).optional(), tag: z.string().trim().max(40).optional(), assigned: z.string().trim().max(40).optional() });
 
 responderConversationRouter.get("/conversations", requireAuth, route(async (req, res) => {
   const parsed = listQuery.safeParse(req.query);
   if (!parsed.success) return sendValidationError(res, parsed.error);
-  const { q, tag } = parsed.data;
+  const { q, tag, assigned } = parsed.data;
   const userId = req.user!.id;
   const contains = q ? { contains: q, mode: "insensitive" as const } : undefined;
   const where: Prisma.ResponderContactWhereInput = {
     userId,
     ...(tag ? { tags: { has: tag } } : {}),
+    // "none" = nobody has it; anything else is a staff member's id
+    ...(assigned === "none" ? { assignedStaffId: null } : assigned ? { assignedStaffId: assigned } : {}),
     ...(contains ? { OR: [{ authorName: contains }, { name: contains }, { phone: contains }, { email: contains }] } : {}),
   };
   const [contacts, waiting, tagRows] = await Promise.all([
@@ -68,12 +72,14 @@ responderConversationRouter.get("/conversations", requireAuth, route(async (req,
       })
     : [];
   const same = (a: { connectionId: string; conversationRef: string }, b: { connectionId: string; conversationRef: string }) => a.connectionId === b.connectionId && a.conversationRef === b.conversationRef;
+  const names = await staffNames(userId, contacts.map((c) => c.assignedStaffId));
   res.json({
     tags: [...new Set(tagRows.flatMap((r) => r.tags))].sort(),
     conversations: contacts.map((c) => {
       const row = last.find((i) => same(i, c));
       return {
         ...view(c),
+        assignedName: c.assignedStaffId ? names.get(c.assignedStaffId) ?? null : null,
         preview: (row ? (row.byOwner ? row.reply ?? "" : row.message) : "").slice(0, 120),
         waiting: waiting.find((w) => same(w, c))?._count._all ?? 0,
       };
@@ -106,9 +112,14 @@ responderConversationRouter.get("/conversations/:id", requireAuth, route(async (
     where: { connectionId: contact.connectionId, conversationRef: contact.conversationRef },
     orderBy: { createdAt: "desc" },
     take: 200,
-    select: { id: true, message: true, reply: true, status: true, reason: true, byOwner: true, greetings: true, createdAt: true },
+    select: { id: true, message: true, reply: true, status: true, reason: true, byOwner: true, staffId: true, greetings: true, createdAt: true },
   });
-  res.json({ ...view(contact), messages: messages.reverse() });
+  const names = await staffNames(req.user!.id, [contact.assignedStaffId, ...messages.map((m) => m.staffId)]);
+  res.json({
+    ...view(contact),
+    assignedName: contact.assignedStaffId ? names.get(contact.assignedStaffId) ?? null : null,
+    messages: messages.reverse().map(({ staffId, ...m }) => ({ ...m, staffName: staffId ? names.get(staffId) ?? null : null })),
+  });
 }));
 
 const replySchema = z.object({ reply: z.string().trim().min(1).max(2000) });
@@ -130,7 +141,7 @@ responderConversationRouter.post("/conversations/:id/send", requireAuth, route(a
   }
   await settleWaiting(contact.connectionId, contact.conversationRef);
   await prisma.responderInteraction.create({
-    data: { userId, connectionId: contact.connectionId, conversationRef: contact.conversationRef, authorName: contact.authorName, message: "", reply: parsed.data.reply, status: "SENT", byOwner: true },
+    data: { userId, connectionId: contact.connectionId, conversationRef: contact.conversationRef, authorName: contact.authorName, message: "", reply: parsed.data.reply, status: "SENT", byOwner: true, staffId: req.staffActor?.staff.id ?? null },
   });
   await prisma.responderContact.update({ where: { id: contact.id }, data: { lastMessageAt: new Date() } });
   await pauseAfterOwnerWrote(contact, sub.pauseHours, "REPLY");
@@ -209,3 +220,38 @@ responderConversationRouter.post("/broadcasts", requireAuth, route(async (req, r
   }
   res.status(201).json(result);
 }));
+
+/* ---------------- the team: who answers besides the owner ---------------- */
+
+// The staff members who can take conversations (and, for a staff member, which one is them).
+responderConversationRouter.get("/team", requireAuth, route(async (req, res) => {
+  const team = await supportStaff(req.user!.id);
+  const open = await prisma.responderContact.groupBy({ by: ["assignedStaffId"], where: { userId: req.user!.id, assignedStaffId: { not: null } }, _count: { _all: true } });
+  res.json({
+    me: req.staffActor?.staff.id ?? null,
+    isOwner: !req.staffActor,
+    staff: team.map((m) => ({ id: m.id, name: m.name, assigned: open.find((o) => o.assignedStaffId === m.id)?._count._all ?? 0 })),
+  });
+}));
+
+// null = nobody. The owner gives it to any staff member; a staff member only takes it for themselves or lets it go.
+responderConversationRouter.post("/conversations/:id/assign", requireAuth, route(async (req, res) => {
+  const parsed = z.object({ staffId: z.string().uuid().nullable() }).safeParse(req.body);
+  if (!parsed.success) return sendValidationError(res, parsed.error);
+  const userId = req.user!.id;
+  const contact = await own(userId, req.params.id);
+  if (!contact) return notFound(res);
+  const target = parsed.data.staffId;
+  if (req.staffActor) {
+    const me = req.staffActor.staff.id;
+    if (target !== null && target !== me) return sendError(res, 403, "FORBIDDEN", "دورك لا يسمح لك بهذه العملية");
+    if (target === null && contact.assignedStaffId && contact.assignedStaffId !== me) return sendError(res, 403, "FORBIDDEN", "دورك لا يسمح لك بهذه العملية");
+  } else if (target && !(await supportStaff(userId)).some((m) => m.id === target)) {
+    return sendError(res, 400, "BAD_REQUEST", "الموظف غير موجود");
+  }
+  // a staff member taking one for themselves does not need telling
+  if (req.staffActor && target) await prisma.responderContact.update({ where: { id: contact.id }, data: { assignedStaffId: target, assignedAt: new Date() } });
+  else await assignConversation(userId, contact.id, target, { authorName: contact.name || contact.authorName });
+  res.json(view((await own(userId, contact.id))!));
+}));
+

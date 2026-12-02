@@ -92,4 +92,7 @@
     <string name="rcpt_shop_accepted">Der Kunde hat den Erhalt bestätigt</string>
     <string name="rcpt_shop_accepted_auto">Nach 10 Tagen automatisch angenommen</string>
     <string name="rcpt_shop_rejected">Der Kunde hat die Bestellung abgelehnt</string>
+    <string name="staff_role_support" formatted="false">Antwort-Mitarbeiter</string>
+    <string name="staff_help_support" formatted="false">Beantwortet Ihre Kunden in den Gesprächen der Autoantwort mit dem eigenen Konto, ohne Buchhaltung, Geld oder Einstellungen.</string>
+    <string name="staff_replies_title" formatted="false">Kundenantworten</string>
 </resources>

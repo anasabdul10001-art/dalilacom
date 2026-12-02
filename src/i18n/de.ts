@@ -3,6 +3,7 @@ import type { LanguagePack } from "./index";
 /** Deutsch — translation pack of the server texts. Keys are the Arabic source texts. */
 export const pack: LanguagePack = {
   phrases: {
+    "محادثة أُسندت إليك": "Ihnen wurde ein Gespräch zugewiesen",
     "لم نجد نصًا في هذه الصفحة": "Auf dieser Seite wurde kein Text gefunden",
     "الرابط غير صالح": "Der Link ist ungültig",
     "لا يمكن قراءة هذا الرابط": "Dieser Link kann nicht gelesen werden",

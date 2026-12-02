@@ -65,6 +65,7 @@ const conversationSettings = (sub: ResponderSubscription) => ({
   welcomeMessage: sub.welcomeMessage,
   awayMessage: sub.awayMessage,
   contactQuestion: sub.contactQuestion,
+  autoAssign: sub.autoAssign,
   followUpEnabled: sub.followUpEnabled,
   followUpHours: sub.followUpHours,
   followUpMessage: sub.followUpMessage,
@@ -217,6 +218,7 @@ const profileSchema = z.object({
   welcomeMessage: z.string().trim().max(900).optional(),
   awayMessage: z.string().trim().max(900).optional(),
   contactQuestion: z.string().trim().max(900).optional(),
+  autoAssign: z.boolean().optional(),
   followUpEnabled: z.boolean().optional(),
   followUpHours: z.number().int().min(1).max(23).optional(),
   followUpMessage: z.string().trim().max(900).optional(),
@@ -527,7 +529,7 @@ responderRouter.post("/inbox/:id/send", requireAuth, route(async (req, res) => {
   }
   const updated = await prisma.responderInteraction.update({
     where: { id: item.id },
-    data: { status: "SENT", reply: parsed.data.reply, reason: null },
+    data: { status: "SENT", reply: parsed.data.reply, reason: null, staffId: req.staffActor?.staff.id ?? null },
   });
   if (isDirect(item.conversationRef)) {
     const contact = await prisma.responderContact.findUnique({ where: { connectionId_conversationRef: { connectionId: item.connectionId, conversationRef: item.conversationRef } } });

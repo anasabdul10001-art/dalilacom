@@ -26,6 +26,7 @@ data class ResponderStatusDto(
     val welcomeMessage: String? = null,
     val awayMessage: String? = null,
     val contactQuestion: String? = null,
+    val autoAssign: Boolean = false,
     val followUpEnabled: Boolean = false,
     val followUpHours: Int = 3,
     val followUpMessage: String? = null,

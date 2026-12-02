@@ -37,7 +37,7 @@ import com.dalilacom.app.ui.common.StatusChip
 import com.dalilacom.app.ui.i18n.AppStrings
 import kotlinx.coroutines.launch
 
-private val ROLES = listOf("CASHIER", "STOCK", "ASSISTANT", "MANAGER", "DRIVER", "MARKETER")
+private val ROLES = listOf("CASHIER", "STOCK", "ASSISTANT", "MANAGER", "DRIVER", "MARKETER", "SUPPORT")
 private fun cents(c: Long, currency: String) = "%.2f %s".format(c / 100.0, currency)
 
 @Composable
@@ -48,6 +48,7 @@ fun staffRoleName(role: String): String = stringResource(
         "MANAGER" -> R.string.staff_role_manager
         "DRIVER" -> R.string.staff_role_driver
         "MARKETER" -> R.string.staff_role_marketer
+        "SUPPORT" -> R.string.staff_role_support
         else -> R.string.staff_role_cashier
     },
 )
@@ -60,6 +61,7 @@ private fun staffRoleHelp(role: String): String = stringResource(
         "MANAGER" -> R.string.staff_help_manager
         "DRIVER" -> R.string.staff_help_driver
         "MARKETER" -> R.string.staff_help_marketer
+        "SUPPORT" -> R.string.staff_help_support
         else -> R.string.staff_help_cashier
     },
 )

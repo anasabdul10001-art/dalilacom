@@ -6,6 +6,7 @@ import { requireAuth } from "../middleware/auth";
 import { prisma } from "../prisma";
 import { hrInviteRateLimiter } from "../middleware/rateLimit";
 import * as staff from "../services/businessStaff.service";
+import { getActiveResponderEntitlements } from "../services/responder.service";
 
 export const businessStaffRouter = Router();
 businessStaffRouter.use(requireAuth);
@@ -27,11 +28,13 @@ businessStaffRouter.post("/driver/:staffId/orders/:orderId/deliver", route(async
 // ---- the owner's side: needs the accounting plan (the staff work inside the accounting)
 businessStaffRouter.use(route(async (req, res, next) => {
   const active = await prisma.platformSubscription.findFirst({ where: { userId: req.user!.id, status: "ACTIVE", OR: [{ currentPeriodEnd: null }, { currentPeriodEnd: { gt: new Date() } }], plan: { service: "ACCOUNTING" } }, select: { id: true } });
-  if (!active) return sendError(res, 402, "ACCOUNTING_PLAN_REQUIRED", "يعمل موظفو النشاط داخل المحاسبة، وهي تحتاج إلى باقة فعّالة أو فترة تجربة.");
+  // an owner who only uses the auto-responder may have staff too (answering its conversations)
+  const responder = active ? null : await getActiveResponderEntitlements(req.user!.id);
+  if (!active && !responder?.length) return sendError(res, 402, "ACCOUNTING_PLAN_REQUIRED", "يعمل موظفو النشاط داخل المحاسبة، وهي تحتاج إلى باقة فعّالة أو فترة تجربة.");
   next();
 }));
 
-const roleEnum = z.enum(["CASHIER", "STOCK", "ASSISTANT", "MANAGER", "DRIVER", "MARKETER"]);
+const roleEnum = z.enum(["CASHIER", "STOCK", "ASSISTANT", "MANAGER", "DRIVER", "MARKETER", "SUPPORT"]);
 const rate = z.number().int().min(0).max(staff.MAX_RATE_BP);
 const pay = z.number().int().min(0).max(2_000_000_000);
 

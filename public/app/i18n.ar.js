@@ -1,6 +1,9 @@
 // Arabic — the source language of the app. Every key here must exist in every other language's DICT.
 LANGS.ar = { name: "العربية", dir: "rtl" };
 DICT.ar = {
+  "staff.role.SUPPORT": "موظف ردود",
+  "staff.roleHelp.SUPPORT": "يرد على زبائنك في محادثات المجيب الآلي من حسابه، دون المحاسبة أو المال أو الإعدادات.",
+  "site.accounting.tab.replies": "ردود الزبائن",
   "staff.hr.link": "ربط بكشف الرواتب",
   "staff.hr.linked": "مربوط بالرواتب: {name}",
   "staff.hr.pick": "اختر موظف الرواتب الذي ستُضاف عمولاته إلى كشف راتبه",

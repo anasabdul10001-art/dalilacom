@@ -159,4 +159,21 @@
     <string name="responder_know_read_button" formatted="false">قراءة الصفحة</string>
     <string name="responder_know_read" formatted="false">تمت قراءة الصفحة</string>
     <string name="responder_know_failed" formatted="false">تعذّر فتح هذا الرابط</string>
+    <string name="responder_team_unassigned" formatted="false">غير مسندة</string>
+    <string name="responder_team_mine" formatted="false">محادثاتي</string>
+    <string name="responder_team_assigned_to">مسندة إلى %1$s</string>
+    <string name="responder_team_who" formatted="false">المسؤول عن المحادثة</string>
+    <string name="responder_team_nobody" formatted="false">لا أحد</string>
+    <string name="responder_team_release" formatted="false">أعد المحادثة</string>
+    <string name="responder_team_take" formatted="false">خذ هذه المحادثة</string>
+    <string name="responder_team_title" formatted="false">فريق الردود</string>
+    <string name="responder_team_help" formatted="false">يرد موظفوك على زبائنك من حساباتهم، ويرون المحادثات فقط: لا يرون القواعد ولا الإعدادات ولا الباقات ولا تنزيل قائمة الزبائن. يدخل الموظف رمز الدعوة في الصفحة الرئيسية للمحاسبة، فيظهر له مكان العمل.</string>
+    <string name="responder_team_code_help" formatted="false">رمز الدعوة (صالح لمرة واحدة ولمدة 7 أيام)</string>
+    <string name="responder_team_linked" formatted="false">مرتبط</string>
+    <string name="responder_team_pending" formatted="false">بانتظار قبول الدعوة</string>
+    <string name="responder_team_new_code" formatted="false">رمز دعوة جديد</string>
+    <string name="responder_team_remove" formatted="false">إزالة</string>
+    <string name="responder_team_name" formatted="false">اسم الموظف</string>
+    <string name="responder_team_add" formatted="false">أضف موظف ردود</string>
+    <string name="responder_team_auto" formatted="false">أسند المحادثة التي تحتاج ردًا إلى الموظف الأقل انشغالًا تلقائيًا</string>
 </resources>

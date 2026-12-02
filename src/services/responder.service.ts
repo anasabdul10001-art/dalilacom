@@ -15,6 +15,7 @@ import { storeFactsFor } from "./responderStoreFacts.service";
 import { linkOfferFor } from "./responderLinks.service";
 import { scheduleFollowUp } from "./responderFollowUp.service";
 import { advanceFlow } from "./responderFlow.service";
+import { routeToTeam } from "./responderTeam.service";
 import { knowledgeFor } from "./responderKnowledge.service";
 import { AWAY_EVERY_MS, isDirect, isStopRequest, isPaused, isWithinHours, noteCustomerMessage, rememberSent, WELCOME_AFTER_SILENCE_MS } from "./responderConversation.service";
 
@@ -407,7 +408,7 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
   const record = async (data: Outcome) => {
     const row = await prisma.responderInteraction.create({ data: { ...base, ...data, greetings } });
     // A complaint always reaches the owner, even when it was answered; anything else only when it waits for a person.
-    if (!ownerIsThere && (data.status === "NEEDS_REVIEW" || data.status === "FAILED" || data.reason === "complaint")) await tellAboutMessage(userId, msg, data);
+    if (!ownerIsThere && (data.status === "NEEDS_REVIEW" || data.status === "FAILED" || data.reason === "complaint")) await tellAboutMessage(userId, msg, data, connection.id);
     return row;
   };
 
@@ -674,7 +675,7 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
 }
 
 /** Tells the owner a message is waiting for a person (a complaint, a failed send, no AI): at most once an hour per conversation. */
-async function tellAboutMessage(userId: string, msg: IncomingMessage, outcome: Outcome) {
+async function tellAboutMessage(userId: string, msg: IncomingMessage, outcome: Outcome, connectionId: string) {
   const recent = await prisma.notification.findFirst({
     where: {
       userId,
@@ -692,6 +693,9 @@ async function tellAboutMessage(userId: string, msg: IncomingMessage, outcome: O
         ? outcome.status === "SENT" ? "وصلتك شكوى وتم الرد عليها تلقائيًا" : "شكوى بانتظار ردّك"
         : "رسالة تحتاج ردّك";
   await tell(userId, title, `${msg.authorName}: ${msg.text.slice(0, 90)}`, { reason: "review", conversationRef: msg.conversationRef });
+  // staff who answer the customers hear about it too (the one it is assigned to, or the least loaded one, or all of them)
+  const settings = await prisma.responderSubscription.findUnique({ where: { userId }, select: { autoAssign: true } });
+  await routeToTeam(userId, connectionId, msg.conversationRef, msg.authorName, msg.text.slice(0, 90), !!settings?.autoAssign).catch(() => undefined);
 }
 
 function driverContext(connection: ConnectionWithChannel) {

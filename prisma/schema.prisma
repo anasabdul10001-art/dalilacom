@@ -1754,6 +1754,7 @@ model ResponderSubscription {
   timezone            String? // IANA name the working hours are written in
   contactQuestion     String? // asked once after an answer, while the customer's phone number is unknown
   // A customer who does not answer within followUpHours hears from the responder once (inside the platform's 24 hour window).
+  autoAssign          Boolean         @default(false) // a conversation that needs a person goes to the staff member with the fewest open ones
   followUpEnabled     Boolean         @default(false)
   followUpHours       Int             @default(3)
   followUpMessage     String? // empty = a standard question in the customer's language
@@ -1860,6 +1861,7 @@ model ResponderInteraction {
   matchedRuleId   String?
   noMatchingRule  Boolean           @default(false)
   byOwner         Boolean           @default(false) // written by the owner in the conversation: [message] is empty
+  staffId         String? // when a staff member wrote it (BusinessStaff id); byOwner stays true
   greetings       String[]          @default([]) // the welcome, away or contact-question texts sent with this message
   createdAt       DateTime          @default(now())
 
@@ -3327,6 +3329,7 @@ enum BusinessStaffRole {
   MANAGER // everything in accounting
   DRIVER // takes the shop's store orders to the customers (no accounting)
   MARKETER // the shop's offers and announcements (no money, no accounting)
+  SUPPORT // answers the shop's customers in the auto-responder conversations (no money, no accounting)
 }
 
 enum BusinessStaffStatus {
@@ -3513,6 +3516,8 @@ model ResponderContact {
   welcomedAt      DateTime?
   awaySentAt      DateTime?
   askedAt         DateTime? // when the contact question went out
+  assignedStaffId String? // the staff member (BusinessStaff id) who answers this customer
+  assignedAt      DateTime?
   followUpAt      DateTime? // when the follow-up is due; cleared when they write again, when the owner writes, or once sent
   lastCustomerAt  DateTime? // their latest message: what the 24 hour reply window of Meta counts from
   lastMessageAt   DateTime  @default(now())
@@ -3522,4 +3527,5 @@ model ResponderContact {
 
   @@unique([connectionId, conversationRef])
   @@index([userId, lastMessageAt])
+  @@index([userId, assignedStaffId])
 }

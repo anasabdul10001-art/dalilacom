@@ -18,6 +18,15 @@ function marketerMayUse(method: string, path: string): boolean {
   return /^\/merchant\/discounts(\/[^/]+)?$/.test(path) || /^\/broadcasts(\/preview)?$/.test(path) && ["GET", "POST"].includes(method.toUpperCase());
 }
 
+/** What a business support staff member may reach: the owner's direct conversations and the inbox (no settings, no export, no deleting). */
+function supportMayUse(method: string, path: string): boolean {
+  const m = method.toUpperCase();
+  if (m === "GET") return /^\/responder\/(conversations|team|inbox)$/.test(path) || /^\/responder\/conversations\/(?!export\.csv$)[^/]+$/.test(path);
+  if (m === "POST") return /^\/responder\/conversations\/[^/]+\/(send|pause|assign)$/.test(path) || /^\/responder\/inbox\/[^/]+\/send$/.test(path);
+  if (m === "PATCH") return /^\/responder\/conversations\/[^/]+$/.test(path);
+  return false;
+}
+
 export async function requireAuth(req: Request, res: Response, next: NextFunction) {
   const header = req.headers.authorization;
   if (!header?.startsWith("Bearer ")) {
@@ -41,11 +50,14 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     req.user = { id: user.id, role: user.role };
     // a business marketer works on the owner's offers and announcements, and on nothing else
     const owner = req.headers["x-business-owner"];
-    if (typeof owner === "string" && owner && owner !== user.id && marketerMayUse(req.method, req.originalUrl.split("?")[0])) {
-      const staff = await prisma.businessStaff.findFirst({ where: { ownerId: owner, userId: user.id, role: "MARKETER", status: "ACTIVE" }, select: { id: true } });
-      const boss = staff ? await prisma.user.findUnique({ where: { id: owner }, select: { id: true, role: true, isDisabled: true } }) : null;
+    const path = req.originalUrl.split("?")[0];
+    const staffRole = typeof owner === "string" && owner && owner !== user.id ? (marketerMayUse(req.method, path) ? "MARKETER" : supportMayUse(req.method, path) ? "SUPPORT" : null) : null;
+    if (staffRole) {
+      const staff = await prisma.businessStaff.findFirst({ where: { ownerId: owner as string, userId: user.id, role: staffRole, status: "ACTIVE" } });
+      const boss = staff ? await prisma.user.findUnique({ where: { id: owner as string }, select: { id: true, role: true, isDisabled: true } }) : null;
       if (!staff || !boss || boss.isDisabled) return sendError(res, 403, "FORBIDDEN", "ليست لديك صلاحية على هذا النشاط");
       req.user = { id: boss.id, role: boss.role };
+      req.staffActor = { staff, userId: user.id };
     }
     next();
   } catch {

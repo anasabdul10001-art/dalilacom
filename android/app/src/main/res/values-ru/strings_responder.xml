@@ -159,4 +159,21 @@
     <string name="responder_know_read_button" formatted="false">Прочитать страницу</string>
     <string name="responder_know_read" formatted="false">Страница прочитана</string>
     <string name="responder_know_failed" formatted="false">Не удалось открыть эту ссылку</string>
+    <string name="responder_team_unassigned" formatted="false">Не назначены</string>
+    <string name="responder_team_mine" formatted="false">Мои диалоги</string>
+    <string name="responder_team_assigned_to">Назначен: %1$s</string>
+    <string name="responder_team_who" formatted="false">Кто отвечает в этом диалоге</string>
+    <string name="responder_team_nobody" formatted="false">Никто</string>
+    <string name="responder_team_release" formatted="false">Отказаться от диалога</string>
+    <string name="responder_team_take" formatted="false">Взять этот диалог</string>
+    <string name="responder_team_title" formatted="false">Команда ответов</string>
+    <string name="responder_team_help" formatted="false">Ваши сотрудники отвечают клиентам со своих аккаунтов и видят только диалоги: не видят правила, настройки, тарифы и выгрузку списка клиентов. Сотрудник вводит код приглашения на главной странице бухгалтерии, и у него появляется рабочее место.</string>
+    <string name="responder_team_code_help" formatted="false">Код приглашения (одноразовый, 7 дней)</string>
+    <string name="responder_team_linked" formatted="false">Подключён</string>
+    <string name="responder_team_pending" formatted="false">Ждёт принятия приглашения</string>
+    <string name="responder_team_new_code" formatted="false">Новый код приглашения</string>
+    <string name="responder_team_remove" formatted="false">Удалить</string>
+    <string name="responder_team_name" formatted="false">Имя сотрудника</string>
+    <string name="responder_team_add" formatted="false">Добавить сотрудника для ответов</string>
+    <string name="responder_team_auto" formatted="false">Автоматически назначать диалог, требующий ответа, наименее загруженному сотруднику</string>
 </resources>
