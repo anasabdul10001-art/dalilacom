@@ -122,6 +122,12 @@
     requestAnimationFrame(() => { queued = false; scan(root || document.body); });
   }
   function start() {
+    if (!document.getElementById('ico-style')) {
+      const st = document.createElement('style');
+      st.id = 'ico-style';
+      st.textContent = '.ico{display:inline-block;width:1.15em;height:1.15em;vertical-align:-0.2em;line-height:1}.ico svg{width:100%;height:100%;display:block}.ico-wrap{display:contents}';
+      document.head.appendChild(st);
+    }
     scan(document.body);
     new MutationObserver((list) => {
       for (const m of list) for (const n of m.addedNodes) if (n.nodeType === 1 || n.nodeType === 3) { later(document.body); return; }
