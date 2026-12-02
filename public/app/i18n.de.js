@@ -1,5 +1,6 @@
 LANGS.de = { name: "Deutsch", dir: "ltr" };
 DICT.de = {
+  "site.offerDays": "Einführungsangebot: {label}",
   "promo.free1m": "1 Monat gratis",
   "promo.free2m": "2 Monate gratis",
   "promo.freeMonths": "{n} Monate gratis",

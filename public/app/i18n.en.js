@@ -2,6 +2,7 @@
 // PHRASES / PATTERNS / WORDS (the gettext-style table for everything else). See docs/I18N.md.
 LANGS.en = { name: "English", dir: "ltr" };
 DICT.en = {
+  "site.offerDays": "Launch offer: {label}",
   "promo.free1m": "1 month free",
   "promo.free2m": "2 months free",
   "promo.freeMonths": "{n} months free",

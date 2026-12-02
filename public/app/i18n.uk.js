@@ -1,5 +1,6 @@
 LANGS.uk = { name: "Українська", dir: "ltr" };
 DICT.uk = {
+  "site.offerDays": "Пропозиція до запуску: {label}",
   "promo.free1m": "1 місяць безкоштовно",
   "promo.free2m": "2 місяці безкоштовно",
   "promo.freeMonths": "{n} міс. безкоштовно",

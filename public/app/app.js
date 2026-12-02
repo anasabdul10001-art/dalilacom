@@ -2664,7 +2664,14 @@ function siteLanding(kind) {
     </div>`).join("");
   return `
     <section class="site-slider" data-i="0">${slides}<div class="site-dots">${[0, 1, 2].map((i) => `<button class="${i === 0 ? "on" : ""}" onclick="siteSlideTo(this,${i})" aria-label="${i + 1}"></button>`).join("")}</div></section>
-    ${!S._actAs && ["accounting", "responder", "hr"].includes(kind) ? `<div class="site-offer"><span aria-hidden="true">🎁</span><div><b>${esc(t("site.offerTitle"))}</b><small>${esc(t("site.offerSub"))}</small></div></div>` : ""}
+    ${(() => {
+      if (S._actAs || !["accounting", "responder", "hr"].includes(kind)) return "";
+      // the responder's free days come from its plans; the other sections keep the fixed launch offer
+      const days = kind === "responder" ? responderOfferDays() : -1;
+      if (days === 0) return "";
+      const title = days > 0 ? t("site.offerDays", { label: freeDaysLabel(days) }) : t("site.offerTitle");
+      return `<div class="site-offer"><span aria-hidden="true">🎁</span><div><b>${esc(title)}</b><small>${esc(t("site.offerSub"))}</small></div></div>`;
+    })()}
     <div class="site-stats">${[1, 2, 3].map((n) => `<div><b>${esc(t(k + "st" + n + ".n"))}</b><span>${esc(t(k + "st" + n + ".l"))}</span></div>`).join("")}</div>
     <h2 class="site-h">${esc(t("site.featuresTitle"))}</h2>
     <div class="site-grid">${SITES[kind].features.map((icon, n) => `<div class="site-feat"><span>${icon}</span><b>${esc(t("sec." + kind + ".f" + (n + 1) + ".t"))}</b><p>${esc(t("sec." + kind + ".f" + (n + 1) + ".d"))}</p></div>`).join("")}</div>
@@ -9335,7 +9342,7 @@ function respPlanBanner(st) {
   return `
     <div class="card">
       <div class="title-line"><strong>أنت على الباقة المجانية المحدودة</strong><span class="badge neutral">مجانية</span></div>
-      <p class="muted">${l.repliesPerMonth === null || l.repliesPerMonth === undefined ? "" : `<span>ردود آلية بالشهر</span>: <bdi>${l.repliesPerMonth}</bdi> · `}${l.rules === null || l.rules === undefined ? "" : `<span>عدد القواعد</span>: <bdi>${l.rules}</bdi>`}</p>
+      <p class="muted">${[["ردود آلية بالشهر", l.repliesPerMonth], ["عدد القواعد", l.rules]].filter(([, v]) => v !== null && v !== undefined).map(([k, v]) => `<span>${k}</span>: <bdi>${v}</bdi>`).join(" · ")}</p>
       <div class="chips">${has("الذكاء الاصطناعي", false)}${has("رسائل جماعية", !no(l.broadcasts))}${has("نافذة محادثة للموقع", !no(l.widget))}${has("فريق الردود", !no(l.team))}${has("محادثات متعددة الخطوات", !no(l.flows))}${has("ربط البرامج الخارجية", !no(l.integrations))}${has("متابعة الزبائن", !no(l.followUps))}</div>
       <p class="muted">تظهر سطر «دليلكم» تحت الردود. اختر باقة مدفوعة لتفتح الذكاء الاصطناعي وباقي الميزات.</p>
     </div>`;

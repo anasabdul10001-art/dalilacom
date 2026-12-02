@@ -1,6 +1,7 @@
 // Arabic — the source language of the app. Every key here must exist in every other language's DICT.
 LANGS.ar = { name: "العربية", dir: "rtl" };
 DICT.ar = {
+  "site.offerDays": "عرض الإطلاق: {label}",
   "promo.free1m": "شهر مجانًا",
   "promo.free2m": "شهران مجانًا",
   "promo.freeMonths": "{n} أشهر مجانًا",

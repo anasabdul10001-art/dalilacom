@@ -702,7 +702,7 @@ private fun InviteSlide(onClick: () -> Unit) {
 
 /** "A month free", "14 days free"... for a number of free days. */
 @Composable
-private fun freeDaysText(days: Int): String = when {
+internal fun freeDaysText(days: Int): String = when {
     days == 30 -> stringResource(R.string.promo_free_1m)
     days == 60 -> stringResource(R.string.promo_free_2m)
     days > 0 && days % 30 == 0 -> stringResource(R.string.promo_free_months, days / 30)

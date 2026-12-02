@@ -996,4 +996,5 @@
     <string name="barcode_counted">%1$s — пораховано: %2$d</string>
     <string name="barcode_chosen">%1$s — обрана кількість: %2$d</string>
     <string name="barcode_edit_hint">Відскануйте код або введіть його. Залиште порожнім, щоб видалити.</string>
+    <string name="site_offerDays">Пропозиція до запуску: %1$s</string>
 </resources>

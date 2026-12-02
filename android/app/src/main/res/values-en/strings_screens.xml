@@ -996,4 +996,5 @@
     <string name="barcode_counted">%1$s — counted: %2$d</string>
     <string name="barcode_chosen">%1$s — chosen quantity: %2$d</string>
     <string name="barcode_edit_hint">Scan the code or type it. Leave empty to remove it.</string>
+    <string name="site_offerDays">Launch offer: %1$s</string>
 </resources>

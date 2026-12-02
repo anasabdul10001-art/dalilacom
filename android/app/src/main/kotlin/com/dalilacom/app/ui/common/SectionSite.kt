@@ -176,14 +176,18 @@ private fun SiteHome(kind: SiteKind, signedIn: Boolean, onLogin: () -> Unit, onR
     val secondaryLabel = if (onOpenExternal == null && !signedIn) stringResource(R.string.site_register) else null
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SiteSlider(kind, primaryLabel, primary, secondaryLabel, onRegister)
-        // the launch offer, on the paid sections: the first months are free
-        Row(
+        // the launch offer, on the paid sections: the first months are free (the responder's days come from its plans)
+        val offerDays = if (kind == SiteKind.Responder) com.dalilacom.app.data.network.ResponderOffer.days else -1
+        if (offerDays != 0) Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)).border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f), RoundedCornerShape(20.dp)).padding(14.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text("🎁", fontSize = 28.sp)
             Column {
-                Text(stringResource(R.string.site_offerTitle), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                Text(
+                    if (offerDays > 0) stringResource(R.string.site_offerDays, com.dalilacom.app.ui.store.freeDaysText(offerDays)) else stringResource(R.string.site_offerTitle),
+                    fontWeight = FontWeight.ExtraBold, fontSize = 15.sp,
+                )
                 Text(stringResource(R.string.site_offerSub), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.5.sp, lineHeight = 19.sp)
             }
         }

@@ -1,5 +1,6 @@
 LANGS.ru = { name: "Русский", dir: "ltr" };
 DICT.ru = {
+  "site.offerDays": "Предложение к запуску: {label}",
   "promo.free1m": "1 месяц бесплатно",
   "promo.free2m": "2 месяца бесплатно",
   "promo.freeMonths": "{n} мес. бесплатно",

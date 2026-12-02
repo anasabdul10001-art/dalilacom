@@ -996,4 +996,5 @@
     <string name="barcode_counted">%1$s — المعدود: %2$d</string>
     <string name="barcode_chosen">%1$s — الكمية المختارة: %2$d</string>
     <string name="barcode_edit_hint">امسح الرمز أو اكتبه. اترك الخانة فارغة لإزالته.</string>
+    <string name="site_offerDays">عرض الإطلاق: %1$s</string>
 </resources>
