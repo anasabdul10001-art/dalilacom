@@ -304,7 +304,7 @@ const FAB_TAG_SVG = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none"
 
 /** The Dalilacom mark (the letter D with its arrows) stays in the top corner of every page, so people always see whose site this is. */
 function brandMarkHtml() {
-  if (["login", "register"].includes(S.screen)) return "";
+  if (["login", "register", "responder"].includes(S.screen)) return "";
   return `<button class="brand-mark" onclick="go('home')" aria-label="DALILACOM"><img class="bm-d" src="/brand/logo.png" alt="" /><img class="on-light" src="${logoSrc("horizontal", "color")}" alt="" /><img class="on-dark" src="${logoSrc("horizontal", "white")}" alt="" aria-hidden="true" /></button>`;
 }
 
@@ -489,7 +489,8 @@ function socialDockHtml() {
   const apk = APP_DOWNLOAD ? icon("/download.html", t("follow.download"), '<path d="M12 4v10m0 0-4-4m4 4 4-4M5 19h14" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>') : "";
   dockStartTimer(); // shown open for a few seconds when it first appears, then it folds to a small arrow
   const arrow = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  return `<nav class="social-dock${S._dockOpen !== false ? " open" : ""}" id="social-dock" aria-label="${esc(t("follow.us"))}">
+  // on the auto-responder page the bar stays open and never folds away
+  return `<nav class="social-dock${S._dockOpen !== false || S.screen === "responder" ? " open" : ""}" id="social-dock" aria-label="${esc(t("follow.us"))}">
     <div class="dock-icons">${SOCIAL_LINKS.map((l) => icon(l.url, SOCIAL_NAME[l.platform] || l.platform, SOCIAL_GLYPH[l.platform] || "")).join("")}${apk}</div>
     <button class="dock-tab" onclick="dockToggle()" aria-label="${esc(t("follow.us"))}" title="${esc(t("follow.us"))}">${arrow}</button>
   </nav>`;
@@ -500,9 +501,9 @@ let _dockTimer = null;
 function dockSet(open) {
   S._dockOpen = open;
   const el = document.getElementById("social-dock");
-  if (el) el.classList.toggle("open", open);
+  if (el) el.classList.toggle("open", open || S.screen === "responder");
   clearTimeout(_dockTimer);
-  if (open) _dockTimer = setTimeout(() => dockSet(false), 5000);
+  if (open && S.screen !== "responder") _dockTimer = setTimeout(() => dockSet(false), 5000);
 }
 function dockToggle() { dockSet(!(S._dockOpen !== false)); }
 function dockStartTimer() {
