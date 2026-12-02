@@ -147,4 +147,16 @@
     <string name="responder_flow_invalid" formatted="false">Вкажіть назву діалогу, слово для запуску та запитання для кожного кроку (для вибору щонайменше два варіанти)</string>
     <string name="responder_reason_flow" formatted="false">Багатокроковий діалог</string>
     <string name="responder_reason_flow_done" formatted="false">Багатокроковий діалог завершено</string>
+    <string name="responder_know_title" formatted="false">Чого ви навчаєте ШІ</string>
+    <string name="responder_know_help" formatted="false">ШІ використовує ці відомості лише під час написання відповіді й обирає те, що підходить до запитання клієнта. Додайте нотатки (умови повернення, доставка, часті запитання) або посилання на сторінку вашого сайту. Фіксована відповідь нічого з цього не читає.</string>
+    <string name="responder_know_refresh" formatted="false">Оновити</string>
+    <string name="responder_know_note_title" formatted="false">Заголовок нотатки</string>
+    <string name="responder_know_text" formatted="false">Текст (до 20000 символів)</string>
+    <string name="responder_know_file_help" formatted="false">Приймаються лише прості текстові файли. Скопіюйте текст будь-якого іншого файлу й вставте сюди.</string>
+    <string name="responder_know_pick" formatted="false">Завантажити з текстового файлу</string>
+    <string name="responder_know_save" formatted="false">Зберегти нотатку</string>
+    <string name="responder_know_url" formatted="false">Посилання на сторінку вашого сайту</string>
+    <string name="responder_know_read_button" formatted="false">Прочитати сторінку</string>
+    <string name="responder_know_read" formatted="false">Сторінку прочитано</string>
+    <string name="responder_know_failed" formatted="false">Не вдалося відкрити це посилання</string>
 </resources>

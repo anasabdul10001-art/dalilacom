@@ -833,6 +833,21 @@ interface ApiService {
     @DELETE("responder/flows/{id}")
     suspend fun deleteFlow(@Path("id") id: String): Response<kotlinx.serialization.json.JsonElement>
 
+    @GET("responder/knowledge")
+    suspend fun getKnowledge(): Response<List<KnowledgeDto>>
+
+    @POST("responder/knowledge")
+    suspend fun addKnowledgeText(@Body body: KnowledgeTextRequest): Response<KnowledgeDto>
+
+    @POST("responder/knowledge")
+    suspend fun addKnowledgeUrl(@Body body: KnowledgeUrlRequest): Response<KnowledgeDto>
+
+    @POST("responder/knowledge/{id}/refresh")
+    suspend fun refreshKnowledge(@Path("id") id: String): Response<KnowledgeDto>
+
+    @DELETE("responder/knowledge/{id}")
+    suspend fun deleteKnowledge(@Path("id") id: String): Response<kotlinx.serialization.json.JsonElement>
+
     @GET("responder/conversations/export.csv")
     suspend fun exportCustomers(): Response<okhttp3.ResponseBody>
 

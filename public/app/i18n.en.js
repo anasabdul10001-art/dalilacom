@@ -1186,6 +1186,21 @@ DICT.en = {
 // To add a language, copy this file (e.g. i18n.de.js), translate the values, keep the keys, and load it in index.html.
 // PHRASES = whole texts; PATTERNS = texts with numbers or names inside (regex -> replacement or function).
 PHRASES.en = {
+  "ما تعلّمه للذكاء الاصطناعي": "What you teach the AI",
+  "يستخدم الذكاء الاصطناعي هذه المعلومات فقط عند كتابة الرد، فيختار منها ما يناسب سؤال الزبون. أضف ملاحظات (سياسة الإرجاع، التوصيل، الأسئلة المتكررة) أو رابط صفحة من موقعك. لا يقرأ منها الرد الثابت شيئًا.": "The AI uses this information only when it writes a reply, and picks what fits the customer's question. Add notes (returns policy, delivery, frequent questions) or the link of a page of your website. A fixed reply reads nothing from it.",
+  "آخر قراءة": "Last read",
+  "تحديث": "Refresh",
+  "عنوان الملاحظة": "Title of the note",
+  "النص (حتى 20000 حرف)": "Text (up to 20000 characters)",
+  "نقبل الملفات النصية العادية فقط. انسخ نص أي ملف آخر والصقه هنا.": "Only plain text files are accepted. Copy the text of any other file and paste it here.",
+  "حفظ الملاحظة": "Save the note",
+  "أو أضف رابط صفحة من موقعك": "Or add the link of a page of your website",
+  "قراءة الصفحة": "Read the page",
+  "الملف كبير. الحد 20000 حرف": "The file is large. The limit is 20000 characters",
+  "اكتب عنوانًا ونصًا": "Write a title and a text",
+  "اكتب رابط الصفحة": "Write the page link",
+  "تمت قراءة الصفحة ✅": "The page was read ✅",
+  "هل تريد حذف هذا المصدر؟": "Delete this source?",
   "المحادثات متعددة الخطوات": "Multi-step conversations",
   "أسئلة متتابعة يطرحها المجيب على الزبون، وتُحفظ إجاباته معًا وتصلك عند اكتمالها. مثال: طلب منتج أو حجز. يكتب الزبون «إلغاء» للخروج منها.": "Questions the auto-reply asks the customer one after the other; the answers are kept together and reach you when complete. Example: ordering a product or booking. The customer writes \"cancel\" to leave it.",
   "متوقفة": "Stopped",

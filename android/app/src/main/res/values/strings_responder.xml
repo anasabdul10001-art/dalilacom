@@ -147,4 +147,16 @@
     <string name="responder_flow_invalid" formatted="false">اكتب اسم المحادثة وكلمة تبدؤها وسؤالًا لكل خطوة (وخيارين على الأقل للاختيار)</string>
     <string name="responder_reason_flow" formatted="false">محادثة متعددة الخطوات</string>
     <string name="responder_reason_flow_done" formatted="false">اكتملت محادثة متعددة الخطوات</string>
+    <string name="responder_know_title" formatted="false">ما تعلّمه للذكاء الاصطناعي</string>
+    <string name="responder_know_help" formatted="false">يستخدم الذكاء الاصطناعي هذه المعلومات فقط عند كتابة الرد، فيختار منها ما يناسب سؤال الزبون. أضف ملاحظات (سياسة الإرجاع، التوصيل، الأسئلة المتكررة) أو رابط صفحة من موقعك. لا يقرأ منها الرد الثابت شيئًا.</string>
+    <string name="responder_know_refresh" formatted="false">تحديث</string>
+    <string name="responder_know_note_title" formatted="false">عنوان الملاحظة</string>
+    <string name="responder_know_text" formatted="false">النص (حتى 20000 حرف)</string>
+    <string name="responder_know_file_help" formatted="false">نقبل الملفات النصية العادية فقط. انسخ نص أي ملف آخر والصقه هنا.</string>
+    <string name="responder_know_pick" formatted="false">تحميل من ملف نصي</string>
+    <string name="responder_know_save" formatted="false">حفظ الملاحظة</string>
+    <string name="responder_know_url" formatted="false">رابط صفحة من موقعك</string>
+    <string name="responder_know_read_button" formatted="false">قراءة الصفحة</string>
+    <string name="responder_know_read" formatted="false">تمت قراءة الصفحة</string>
+    <string name="responder_know_failed" formatted="false">تعذّر فتح هذا الرابط</string>
 </resources>

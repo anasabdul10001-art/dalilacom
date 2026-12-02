@@ -9277,8 +9277,94 @@ function respOverview() {
       <button class="btn small" onclick="respSaveProfile()">حفظ</button>
     </div>
     ${st.hasShop ? respStoreCard(st) : ""}
+    ${respKnowledgeCard()}
     ${respLinksCard(st)}
     ${respAutoCard(st)}`;
+}
+
+/* ---- what the owner taught the AI: typed notes, a text file, the text of a page of their site ---- */
+
+async function loadRespKnowledge() {
+  const { ok, data } = await api("GET", "/responder/knowledge");
+  S._resp.knowledge = { loading: false, list: ok ? data : [], busy: false };
+  render();
+}
+
+function respKnowledgeCard() {
+  const r = S._resp;
+  if (!r.knowledge) { r.knowledge = { loading: true }; loadRespKnowledge(); }
+  const k = r.knowledge;
+  if (k.loading) return "";
+  return `
+    <div class="card">
+      <div class="section-title" style="margin-top:0">ما تعلّمه للذكاء الاصطناعي</div>
+      <p class="muted">يستخدم الذكاء الاصطناعي هذه المعلومات فقط عند كتابة الرد، فيختار منها ما يناسب سؤال الزبون. أضف ملاحظات (سياسة الإرجاع، التوصيل، الأسئلة المتكررة) أو رابط صفحة من موقعك. لا يقرأ منها الرد الثابت شيئًا.</p>
+      ${k.list.map((x) => `
+        <div class="item"><div class="item-main">
+          <div class="item-title"><bdi>${esc(x.title)}</bdi></div>
+          <div class="item-sub">${x.kind === "URL" ? `<bdi dir="ltr">${esc(x.url || "")}</bdi> · <span>آخر قراءة</span> <bdi>${esc(respWhen(x.fetchedAt))}</bdi>` : `<bdi>${esc(x.preview)}</bdi>`}</div>
+          ${x.kind === "URL" ? `<button class="btn small outline" style="width:auto" ${k.busy ? "disabled" : ""} onclick="respKnowledgeRefresh('${x.id}')">تحديث</button>` : ""}
+          <button class="btn small outline" style="width:auto" onclick="respKnowledgeDelete('${x.id}')">حذف</button>
+        </div></div>`).join("")}
+      <div class="field"><label>عنوان الملاحظة</label><input id="kn-title" maxlength="80" /></div>
+      <div class="field"><label>النص (حتى 20000 حرف)</label><textarea id="kn-text" rows="4" maxlength="20000"></textarea>
+        <p class="muted">نقبل الملفات النصية العادية فقط. انسخ نص أي ملف آخر والصقه هنا.</p>
+        <input id="kn-file" type="file" accept=".txt,.md,.csv,text/plain" onchange="respKnowledgeFile(this)" /></div>
+      <button class="btn small" style="width:auto" ${k.busy ? "disabled" : ""} onclick="respKnowledgeAddText()">حفظ الملاحظة</button>
+      <div class="field" style="margin-top:12px"><label>أو أضف رابط صفحة من موقعك</label><input id="kn-url" type="url" dir="ltr" placeholder="https://" /></div>
+      <button class="btn small outline" style="width:auto" ${k.busy ? "disabled" : ""} onclick="respKnowledgeAddUrl()">قراءة الصفحة</button>
+    </div>`;
+}
+
+/** Puts the text of a chosen file into the box (read here, nothing is uploaded as a file). */
+function respKnowledgeFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  if (file.size > 200000) { input.value = ""; return toast("الملف كبير. الحد 20000 حرف"); }
+  const reader = new FileReader();
+  reader.onload = () => {
+    qs("kn-text").value = String(reader.result || "").slice(0, 20000);
+    if (!qs("kn-title").value.trim()) qs("kn-title").value = file.name.replace(/\.[^.]+$/, "").slice(0, 80);
+  };
+  reader.readAsText(file);
+}
+
+async function respKnowledgeSend(body, okText) {
+  const k = S._resp.knowledge;
+  k.busy = true; render();
+  const { ok, data } = await api("POST", "/responder/knowledge", body);
+  if (!ok) { k.busy = false; S.error = errMsg(data, "تعذّر الحفظ"); toast(S.error); return render(); }
+  S.error = null;
+  toast(okText);
+  loadRespKnowledge();
+}
+
+function respKnowledgeAddText() {
+  const title = qs("kn-title").value.trim(), text = qs("kn-text").value.trim();
+  if (!title || !text) return toast("اكتب عنوانًا ونصًا");
+  respKnowledgeSend({ title, text }, "تم الحفظ ✅");
+}
+
+function respKnowledgeAddUrl() {
+  const url = qs("kn-url").value.trim();
+  if (!url) return toast("اكتب رابط الصفحة");
+  respKnowledgeSend({ url }, "تمت قراءة الصفحة ✅");
+}
+
+async function respKnowledgeRefresh(id) {
+  const k = S._resp.knowledge;
+  k.busy = true; render();
+  const { ok, data } = await api("POST", `/responder/knowledge/${id}/refresh`);
+  if (!ok) { k.busy = false; S.error = errMsg(data, "تعذّر فتح هذا الرابط"); toast(S.error); return render(); }
+  toast("تمت قراءة الصفحة ✅");
+  loadRespKnowledge();
+}
+
+async function respKnowledgeDelete(id) {
+  if (!confirm("هل تريد حذف هذا المصدر؟")) return;
+  const { ok, data } = await api("DELETE", "/responder/knowledge/" + id);
+  if (!ok) { S.error = errMsg(data, "تعذّر الحذف"); return render(); }
+  loadRespKnowledge();
 }
 
 /** Only for an account with a shop: the AI reads its public shop page when the owner turns this on. */

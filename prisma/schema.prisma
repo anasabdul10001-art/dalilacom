@@ -3482,6 +3482,20 @@ model ResponderFlowRun {
   @@index([userId, finishedAt])
 }
 
+// What the owner taught the AI: typed notes, a text file, or the text of a page of their own website.
+model ResponderKnowledge {
+  id        String    @id @default(uuid())
+  userId    String
+  title     String
+  kind      String // TEXT or URL
+  url       String?
+  content   String
+  fetchedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
 model ResponderContact {
   id              String    @id @default(uuid())
   userId          String

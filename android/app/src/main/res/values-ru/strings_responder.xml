@@ -147,4 +147,16 @@
     <string name="responder_flow_invalid" formatted="false">Укажите название диалога, слово для запуска и вопрос для каждого шага (для выбора не менее двух вариантов)</string>
     <string name="responder_reason_flow" formatted="false">Многошаговый диалог</string>
     <string name="responder_reason_flow_done" formatted="false">Многошаговый диалог завершён</string>
+    <string name="responder_know_title" formatted="false">Чему вы учите ИИ</string>
+    <string name="responder_know_help" formatted="false">ИИ использует эти сведения только при написании ответа и выбирает то, что подходит к вопросу клиента. Добавьте заметки (условия возврата, доставка, частые вопросы) или ссылку на страницу вашего сайта. Фиксированный ответ ничего из этого не читает.</string>
+    <string name="responder_know_refresh" formatted="false">Обновить</string>
+    <string name="responder_know_note_title" formatted="false">Заголовок заметки</string>
+    <string name="responder_know_text" formatted="false">Текст (до 20000 символов)</string>
+    <string name="responder_know_file_help" formatted="false">Принимаются только простые текстовые файлы. Скопируйте текст любого другого файла и вставьте сюда.</string>
+    <string name="responder_know_pick" formatted="false">Загрузить из текстового файла</string>
+    <string name="responder_know_save" formatted="false">Сохранить заметку</string>
+    <string name="responder_know_url" formatted="false">Ссылка на страницу вашего сайта</string>
+    <string name="responder_know_read_button" formatted="false">Прочитать страницу</string>
+    <string name="responder_know_read" formatted="false">Страница прочитана</string>
+    <string name="responder_know_failed" formatted="false">Не удалось открыть эту ссылку</string>
 </resources>

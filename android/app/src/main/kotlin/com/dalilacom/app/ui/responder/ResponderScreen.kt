@@ -174,6 +174,8 @@ fun ResponderScreen(
                             OrderLinksCard(it, state.isBusy, viewModel::setOrderLinks)
                             Spacer(Modifier.height(16.dp))
                         }
+                        KnowledgeSection(state, viewModel)
+                        Spacer(Modifier.height(16.dp))
                         AutoMessagesCard(it, state.isBusy, viewModel::saveAutoMessages)
                     }
                 }

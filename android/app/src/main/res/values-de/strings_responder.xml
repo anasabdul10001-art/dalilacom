@@ -147,4 +147,16 @@
     <string name="responder_flow_invalid" formatted="false">Geben Sie den Namen des Gesprächs, ein Startwort und eine Frage für jeden Schritt an (bei einer Auswahl mindestens zwei Möglichkeiten)</string>
     <string name="responder_reason_flow" formatted="false">Mehrstufiges Gespräch</string>
     <string name="responder_reason_flow_done" formatted="false">Mehrstufiges Gespräch abgeschlossen</string>
+    <string name="responder_know_title" formatted="false">Was Sie der KI beibringen</string>
+    <string name="responder_know_help" formatted="false">Die KI verwendet diese Informationen nur beim Schreiben einer Antwort und wählt aus, was zur Frage des Kunden passt. Fügen Sie Notizen hinzu (Rückgaberegeln, Lieferung, häufige Fragen) oder den Link einer Seite Ihrer Website. Eine feste Antwort liest nichts davon.</string>
+    <string name="responder_know_refresh" formatted="false">Aktualisieren</string>
+    <string name="responder_know_note_title" formatted="false">Titel der Notiz</string>
+    <string name="responder_know_text" formatted="false">Text (bis zu 20000 Zeichen)</string>
+    <string name="responder_know_file_help" formatted="false">Es werden nur einfache Textdateien akzeptiert. Kopieren Sie den Text jeder anderen Datei und fügen Sie ihn hier ein.</string>
+    <string name="responder_know_pick" formatted="false">Aus Textdatei laden</string>
+    <string name="responder_know_save" formatted="false">Notiz speichern</string>
+    <string name="responder_know_url" formatted="false">Link einer Seite Ihrer Website</string>
+    <string name="responder_know_read_button" formatted="false">Seite lesen</string>
+    <string name="responder_know_read" formatted="false">Die Seite wurde gelesen</string>
+    <string name="responder_know_failed" formatted="false">Dieser Link konnte nicht geöffnet werden</string>
 </resources>

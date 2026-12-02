@@ -9,6 +9,14 @@ import type { LanguagePack } from "./index";
  */
 export const en: LanguagePack = {
   phrases: {
+    "لم نجد نصًا في هذه الصفحة": "We found no text on this page",
+    "الرابط غير صالح": "The link is not valid",
+    "لا يمكن قراءة هذا الرابط": "This link cannot be read",
+    "هذا الرابط ليس صفحة نصية": "This link is not a text page",
+    "تعذّر فتح هذا الرابط": "This link could not be opened",
+    "وصلت إلى الحد الأقصى من المصادر": "You have reached the maximum number of sources",
+    "المصدر غير موجود": "The source was not found",
+    "هذا المصدر ليس رابطًا": "This source is not a link",
     "حدث خطأ في هذه المحادثة. اكتب رسالتك من جديد.": "Something went wrong in this conversation. Please write your message again.",
     "تم إلغاء الطلب.": "The request has been cancelled.",
     "لم أفهم إجابتك. حاول مرة أخرى.": "I did not understand your answer. Please try again.",

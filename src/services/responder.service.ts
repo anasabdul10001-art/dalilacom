@@ -15,6 +15,7 @@ import { storeFactsFor } from "./responderStoreFacts.service";
 import { linkOfferFor } from "./responderLinks.service";
 import { scheduleFollowUp } from "./responderFollowUp.service";
 import { advanceFlow } from "./responderFlow.service";
+import { knowledgeFor } from "./responderKnowledge.service";
 import { AWAY_EVERY_MS, isDirect, isStopRequest, isPaused, isWithinHours, noteCustomerMessage, rememberSent, WELCOME_AFTER_SILENCE_MS } from "./responderConversation.service";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -349,11 +350,12 @@ export async function businessInfoFor(connection: ConnectionWithChannel): Promis
 
 /** The facts an AI reply may state: the connected account's own, and the owner's shop page if they allowed it. */
 async function factsFor(connection: ConnectionWithChannel, sub: ResponderSubscription, question: string): Promise<string | undefined> {
-  const [account, store] = await Promise.all([
+  const [account, store, notes] = await Promise.all([
     businessInfoFor(connection),
     sub.storeFacts ? storeFactsFor(connection.userId, question).catch((err) => { console.warn("Reading the shop for the AI failed:", err instanceof Error ? err.message : err); return undefined; }) : undefined,
+    knowledgeFor(connection.userId, question).catch((err) => { console.warn("Reading the owner's notes for the AI failed:", err instanceof Error ? err.message : err); return undefined; }),
   ]);
-  return [account, store].filter(Boolean).join("\n\n") || undefined;
+  return [account, store, notes].filter(Boolean).join("\n\n") || undefined;
 }
 
 /** The last few turns of this conversation (within a day), oldest first. */

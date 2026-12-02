@@ -147,4 +147,16 @@
     <string name="responder_flow_invalid" formatted="false">Write the conversation\'s name, a word that starts it and a question for every step (and two choices at least for a choice)</string>
     <string name="responder_reason_flow" formatted="false">Multi-step conversation</string>
     <string name="responder_reason_flow_done" formatted="false">Multi-step conversation completed</string>
+    <string name="responder_know_title" formatted="false">What you teach the AI</string>
+    <string name="responder_know_help" formatted="false">The AI uses this information only when it writes a reply, and picks what fits the customer\'s question. Add notes (returns policy, delivery, frequent questions) or the link of a page of your website. A fixed reply reads nothing from it.</string>
+    <string name="responder_know_refresh" formatted="false">Refresh</string>
+    <string name="responder_know_note_title" formatted="false">Title of the note</string>
+    <string name="responder_know_text" formatted="false">Text (up to 20000 characters)</string>
+    <string name="responder_know_file_help" formatted="false">Only plain text files are accepted. Copy the text of any other file and paste it here.</string>
+    <string name="responder_know_pick" formatted="false">Load from a text file</string>
+    <string name="responder_know_save" formatted="false">Save the note</string>
+    <string name="responder_know_url" formatted="false">Link of a page of your website</string>
+    <string name="responder_know_read_button" formatted="false">Read the page</string>
+    <string name="responder_know_read" formatted="false">The page was read</string>
+    <string name="responder_know_failed" formatted="false">This link could not be opened</string>
 </resources>

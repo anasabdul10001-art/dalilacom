@@ -41,6 +41,7 @@ data class ResponderUiState(
     val conversationQuery: String = "",
     val conversationTag: String = "",
     val conversationsLoading: Boolean = false,
+    val knowledge: List<com.dalilacom.app.data.network.KnowledgeDto> = emptyList(),
     val flows: List<com.dalilacom.app.data.network.ResponderFlowDto> = emptyList(),
     val flowRequests: List<com.dalilacom.app.data.network.FlowRequestDto> = emptyList(),
     val broadcastInfo: com.dalilacom.app.data.network.ResponderBroadcastInfoDto? = null,
@@ -205,6 +206,7 @@ class ResponderViewModel(private val repository: ResponderRepository) : ViewMode
             val stats = repository.stats().getOrNull()
             val templates = repository.templates().getOrNull().orEmpty()
             val flows = repository.flows().getOrNull().orEmpty()
+            val knowledge = repository.knowledge().getOrNull().orEmpty()
             val flowRequests = repository.flowRequests().getOrNull().orEmpty()
             _uiState.update {
                 it.copy(
@@ -219,6 +221,7 @@ class ResponderViewModel(private val repository: ResponderRepository) : ViewMode
                     inbox = inbox,
                     templates = templates,
                     flows = flows,
+                    knowledge = knowledge,
                     flowRequests = flowRequests,
                     metaStatus = metaStatus ?: it.metaStatus,
                 )
@@ -330,6 +333,21 @@ class ResponderViewModel(private val repository: ResponderRepository) : ViewMode
     fun togglePost(id: String) = _uiState.update {
         it.copy(selectedPostIds = if (id in it.selectedPostIds) it.selectedPostIds - id else it.selectedPostIds + id)
     }
+
+    private suspend fun reloadKnowledge() {
+        val list = repository.knowledge().getOrNull()
+        _uiState.update { it.copy(knowledge = list ?: it.knowledge) }
+    }
+
+    fun addKnowledgeText(title: String, text: String, onDone: () -> Unit) =
+        act(AppStrings.get(R.string.s_14737605)) { repository.addKnowledgeText(title.trim(), text.trim()).also { if (it.isSuccess) { reloadKnowledge(); onDone() } } }
+
+    fun addKnowledgeUrl(url: String, onDone: () -> Unit) =
+        act(AppStrings.get(R.string.responder_know_read)) { repository.addKnowledgeUrl(url.trim()).also { if (it.isSuccess) { reloadKnowledge(); onDone() } } }
+
+    fun refreshKnowledge(id: String) = act(AppStrings.get(R.string.responder_know_read)) { repository.refreshKnowledge(id).also { reloadKnowledge() } }
+
+    fun deleteKnowledge(id: String) = act(AppStrings.get(R.string.s_d3f3e653)) { repository.deleteKnowledge(id).also { reloadKnowledge() } }
 
     private suspend fun reloadFlows() {
         val flows = repository.flows().getOrNull()
