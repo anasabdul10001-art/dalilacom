@@ -1654,7 +1654,7 @@ function renderMerchants() {
       <td>${m.latitude != null && m.longitude != null
         ? `<a href="https://www.google.com/maps?q=${Number(m.latitude)},${Number(m.longitude)}" target="_blank" rel="noopener">📍 عرض</a>`
         : `<span class="muted" title="بدون موقع لا يظهر المحل على الخريطة">⚠️ غير محدد</span>`}</td>
-      <td><select onchange="assignMerchantPlan('${m.id}', this.value)">
+      <td><select style="min-width:150px" onchange="assignMerchantPlan('${m.id}', this.value)">
         <option value="">— الافتراضي —</option>
         ${(state.plans || []).filter(p => p.service === 'MERCHANT_ACCOUNT').map(p => `<option value="${p.id}" ${m.planId === p.id ? 'selected' : ''}>${esc(p.name)}${p.monthlyBroadcastLimit != null ? ' (' + esc(p.monthlyBroadcastLimit) + ' إعلان/شهر)' : ''}</option>`).join('')}
       </select></td>
