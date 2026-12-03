@@ -22,8 +22,8 @@ How to test:
    Log in with the Facebook test user <test user>, choose "Only current Pages", select the test Page "Dalilacom" and continue.
    The permission screen lists: pages_show_list, pages_read_engagement, pages_manage_metadata, pages_messaging, pages_read_user_content,
    pages_manage_engagement, business_management.
-3. The next screen lists the Pages owned by your business portfolio (business_management, read only). Press the connect button under the Page name.
-   The Page appears under "My connections" as Running.
+3. The next screen lists the Pages the person granted, including Pages owned through a business portfolio (business_management, read only).
+   Press "Connect the page" under the Page name. The Page appears under "My connections" as Active.
 4. Open "Rules" and add a rule: name "Price question", keyword "price", reply "Our prices start at 5 dollars.",
    private message "Hi {name}, we sent you the details here." Press "Add rule".
 5. Press "Load my posts" in the same form to see the Page's recent posts (pages_read_engagement).
