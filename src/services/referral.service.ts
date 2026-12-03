@@ -139,7 +139,7 @@ export async function listMarketers() {
   const rows = await prisma.marketer.findMany({ orderBy: [{ kind: "asc" }, { createdAt: "asc" }], include: { user: { select: { fullName: true, email: true } }, parent: { include: { user: { select: { fullName: true } } } } } });
   const stats = await statsOf(rows.map((r) => r.id));
   return rows.map((r) => ({
-    id: r.id, kind: r.kind, channel: r.channel, name: r.user.fullName, email: r.user.email, code: r.code, link: referralLink(r.code), isActive: r.isActive,
+    id: r.id, kind: r.kind, channel: r.channel, name: r.user.fullName, email: r.user.email, code: r.code, link: referralLink(r.code), isActive: r.isActive, createdAt: r.createdAt,
     parentId: r.parentId, parentName: r.parent?.user.fullName ?? null,
     percent: r.percent, signupCredits: r.signupCredits, teamPercent: r.teamPercent, teamSignupCredits: r.teamSignupCredits,
     ...stats(r.id),

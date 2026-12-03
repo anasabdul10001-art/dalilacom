@@ -126,6 +126,9 @@ let homeTimer = null;
 
 function gotoSection(name) { const el = document.querySelector('.nav-item[data-section="' + name + '"]'); if (el) el.click(); }
 const fmt = (n) => Number(n || 0).toLocaleString('en');
+// The date column every admin list carries (owner's rule): day/month/year and time, e.g. 03/12/2026, 19:06.
+const fmtDateTime = (v) => v ? new Date(v).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+const dateCell = (v) => `<td class="date-col">${fmtDateTime(v)}</td>`;
 const fmtMoney = (cents) => Number((cents || 0) / 100).toLocaleString('en', { maximumFractionDigits: 2 });
 
 function trendHtml(t) {
@@ -416,8 +419,9 @@ async function loadMarketerRequests() {
     <tr>
       <td>${esc(r.name)}<br><small class="muted" style="direction:ltr">${esc(r.email)}</small></td>
       <td>${r.channel === 'FIELD' ? 'ميداني' : 'إلكتروني'}</td>
-      <td style="direction:ltr;text-align:right">${esc(r.phone || '—')}</td>
+      <td>${esc(r.phone || '—')}</td>
       <td>${esc(r.note || '—')}</td>
+      ${dateCell(r.createdAt)}
       <td style="white-space:nowrap"><button class="small" onclick="decideMarketerRequest('${esc(r.id)}', true)">قبول</button> <button class="small" style="background:#777" onclick="decideMarketerRequest('${esc(r.id)}', false)">رفض</button></td>
     </tr>`).join('');
 }
@@ -447,13 +451,14 @@ async function loadMarketers() {
       <td>${esc(x.name)}<br><small class="muted" style="direction:ltr">${esc(x.email)}</small></td>
       <td>${x.kind === 'MANAGER' ? 'مدير تسويق' : 'مسوّق'}</td>
       <td>${x.channel === 'FIELD' ? 'ميداني' : 'إلكتروني'}</td>
-      <td style="direction:ltr;text-align:right"><b>${esc(x.code)}</b></td>
+      <td><b>${esc(x.code)}</b></td>
       <td>${esc(x.parentName || '—')}</td>
       <td><small>نسبة: ${val(x.percent, '%')} / مبلغ: ${val(x.signupCredits, '')}${x.kind === 'MANAGER' ? `<br>على فريقه — نسبة: ${val(x.teamPercent, '%')} / مبلغ: ${val(x.teamSignupCredits, '')}` : ''}</small></td>
       <td>${x.people}</td>
       <td>${x.earned}</td>
+      ${dateCell(x.createdAt)}
       <td style="white-space:nowrap"><button class="small" onclick="copyMarketerLink('${esc(x.id)}')">نسخ الرابط</button> <button class="small" onclick="editMarketer('${esc(x.id)}')">✏️</button> <button class="small" style="${x.isActive ? 'background:#777' : ''}" onclick="toggleMarketer('${esc(x.id)}', ${!x.isActive})">${x.isActive ? 'تعطيل' : 'تفعيل'}</button></td>
-    </tr>`).join('') : '<tr><td colspan="9" class="muted">لا يوجد مسوّقين بعد</td></tr>';
+    </tr>`).join('') : '<tr><td colspan="10" class="muted">لا يوجد مسوّقين بعد</td></tr>';
   mkKindChanged();
 }
 
@@ -547,7 +552,7 @@ async function loadUsers(keepPage) {
       <td><span dir="auto">${esc(u.fullName)}</span></td>
       <td class="muted">${esc(u.email)}${u.isEmailVerified ? '' : ' <small title="البريد الإلكتروني غير مؤكَّد">⚠️</small>'}</td>
       <td class="muted">${esc(u.phone || '—')}</td>
-      <td class="muted" style="white-space:nowrap">${u.createdAt ? new Date(u.createdAt).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'}</td>
+      ${dateCell(u.createdAt)}
       <td><span class="badge ${u.role === 'ADMIN' ? 'APPROVED' : 'inactive'}">${esc(ROLE_LABEL[u.role] || u.role)}</span></td>
       <td><span class="badge ${u.isDisabled ? 'REJECTED' : 'active'}">${u.isDisabled ? 'معطّل' : 'فعّال'}</span></td>
       <td style="white-space:nowrap">${u.role === 'ADMIN' && u.id !== state.myId ? '<span class="muted" title="حساب أدمن محمي: لا يعدّله إلا صاحبه">🔒 محمي</span>' : `<button class="small" onclick="openUserEdit('${esc(u.id)}')">✏️ تعديل</button> <button class="small" style="${u.isDisabled ? '' : 'background:#777'}" onclick="toggleUser('${esc(u.id)}', ${!u.isDisabled})">${u.isDisabled ? 'تفعيل' : 'تعطيل'}</button>`}</td>
@@ -772,15 +777,16 @@ async function loadBroadcasts() {
       <td><b>${esc(b.title)}</b><br>${esc(b.body)}${b.productId ? '<br><small class="muted">🛍️ مرفق منتج</small>' : ''}${b.discountId ? '<br><small class="muted">🏷️ مرفق عرض</small>' : ''}</td>
       <td>${verdict}</td>
       <td>${where} — نحو ${esc(b.targeted)}</td>
+      ${dateCell(b.createdAt)}
       <td style="white-space:nowrap"><button class="small" onclick="bcApprove('${esc(b.id)}')">✓ نشر</button> <button class="small" style="background:#777" onclick="bcReject('${esc(b.id)}')">✕ رفض</button></td>
     </tr>`;
-  }).join('') : '<tr><td colspan="5" class="muted">لا شيءء بانتظار المراجعة</td></tr>';
+  }).join('') : '<tr><td colspan="6" class="muted">لا شيء بانتظار المراجعة</td></tr>';
 
   if (all.ok) {
     document.getElementById('bc-history-body').innerHTML = all.data.length ? all.data.map(b => {
       const st = BC_STATUS[b.status] || ['inactive', b.status];
       const sender = (b.sender && b.sender.merchantProfile && b.sender.merchantProfile.businessName) || (b.senderRole === 'ADMIN' ? 'الإدارة' : '—');
-      return `<tr><td>${new Date(b.createdAt).toLocaleString()}</td><td>${esc(sender)}</td><td>${esc(b.title)}</td><td><span class="badge ${st[0]}">${st[1]}</span>${b.reviewNote ? '<br><small class="muted">' + esc(b.reviewNote) + '</small>' : ''}</td><td>${b.status === 'SENT' ? esc(b.delivered) + ' / ' + esc(b.targeted) : '—'}${b.creditsCharged ? '<br><small class="muted">💰 ' + esc(b.creditsCharged) + '</small>' : ''}</td></tr>`;
+      return `<tr>${dateCell(b.createdAt)}<td>${esc(sender)}</td><td>${esc(b.title)}</td><td><span class="badge ${st[0]}">${st[1]}</span>${b.reviewNote ? '<br><small class="muted">' + esc(b.reviewNote) + '</small>' : ''}</td><td>${b.status === 'SENT' ? esc(b.delivered) + ' / ' + esc(b.targeted) : '—'}${b.creditsCharged ? '<br><small class="muted">💰 ' + esc(b.creditsCharged) + '</small>' : ''}</td></tr>`;
     }).join('') : '<tr><td colspan="5" class="muted">لا إعلانات بعد</td></tr>';
   }
 
@@ -942,7 +948,7 @@ async function loadDiscounts(status) {
   document.querySelectorAll('[data-dstatus]').forEach(b => b.classList.toggle('active', b.dataset.dstatus === discStatus));
   const { ok, data } = await api('GET', '/admin/discounts?status=' + discStatus);
   const body = document.getElementById('disc-body');
-  if (!ok) { body.innerHTML = '<tr><td colspan="8">تعذّر التحميل</td></tr>'; return; }
+  if (!ok) { body.innerHTML = '<tr><td colspan="9">تعذّر التحميل</td></tr>'; return; }
   const day = d => d ? new Date(d).toLocaleDateString('ar', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
   body.innerHTML = data.length ? data.map(d => `<tr>
     <td>${esc(d.merchant.businessName)}${d.merchant.phone ? `<br><small class="muted">${esc(d.merchant.phone)}</small>` : ''}</td>
@@ -951,9 +957,10 @@ async function loadDiscounts(status) {
     <td>${day(d.startDate)} → ${d.endDate ? day(d.endDate) : 'بدون نهاية'}</td>
     <td>${d.perCustomerLimit ? d.perCustomerLimit + ' مرات لكل زبون' : 'بدون حد للمرات'}<br>${d.maxCustomers ? 'حتى ' + d.maxCustomers + ' شخص' : 'بدون حد للأشخاص'}</td>
     <td style="max-width:220px">${esc(d.description || '')}${d.rejectionReason ? `<br><small class="muted">رُفض: ${esc(d.rejectionReason)}</small>` : ''}</td>
+    ${dateCell(d.createdAt)}
     <td><span class="badge ${d.status === 'APPROVED' ? 'APPROVED' : d.status === 'PENDING' ? 'PENDING' : 'REJECTED'}">${esc(DISC_STATE_AR[d.state] || d.state)}</span></td>
     <td style="white-space:nowrap">${d.status !== 'APPROVED' ? `<button class="small" onclick="reviewDiscount('${d.id}','approve')">موافقة</button>` : ''}${d.status !== 'REJECTED' ? `<button class="small danger" onclick="reviewDiscount('${d.id}','reject')">رفض</button>` : ''}</td></tr>`).join('')
-    : '<tr><td colspan="8" class="muted">لا يوجد حسومات</td></tr>';
+    : '<tr><td colspan="9" class="muted">لا يوجد حسومات</td></tr>';
   refreshDiscBadge();
 }
 
@@ -975,15 +982,16 @@ async function reviewDiscount(id, action) {
 async function loadProductCats() {
   const body = document.getElementById('pcats-body');
   const { ok, data } = await api('GET', '/admin/product-categories');
-  if (!ok) { body.innerHTML = '<tr><td colspan="6">تعذّر التحميل</td></tr>'; return; }
+  if (!ok) { body.innerHTML = '<tr><td colspan="7">تعذّر التحميل</td></tr>'; return; }
   body.innerHTML = data.length ? data.map(c => `<tr>
     <td><input placeholder="مثال: ملابس" id="pc-ar-${c.id}" value="${esc(c.name)}" style="width:150px" /></td>
     <td><input id="pc-en-${c.id}" value="${esc(c.nameEn || '')}" dir="ltr" style="width:150px" placeholder="English" /></td>
     <td class="muted">${esc(c.parentName || '—')}</td>
     <td class="muted">${esc(c.shop || '—')}</td>
     <td>${c.productCount}</td>
+    ${dateCell(c.createdAt)}
     <td style="white-space:nowrap"><button class="small" onclick="savePcat('${c.id}')">حفظ</button> <button class="small danger" onclick="deletePcat('${c.id}')">حذف</button></td>
-  </tr>`).join('') : '<tr><td colspan="6" class="muted">لم يضف أحد تصنيفًا بعد</td></tr>';
+  </tr>`).join('') : '<tr><td colspan="7" class="muted">لم يضف أحد تصنيفًا بعد</td></tr>';
 }
 
 async function savePcat(id) {
@@ -1272,18 +1280,18 @@ async function loadBannerBookings(status) {
   document.querySelectorAll('[data-bbstatus]').forEach(b => b.classList.toggle('active', b.dataset.bbstatus === bbStatus));
   const { ok, data } = await api('GET', '/admin/banner-bookings?status=' + bbStatus);
   const body = document.getElementById('bb-body');
-  if (!ok) { body.innerHTML = '<tr><td colspan="7">تعذّر التحميل</td></tr>'; return; }
+  if (!ok) { body.innerHTML = '<tr><td colspan="8">تعذّر التحميل</td></tr>'; return; }
   bbCache = data;
   const day = d => new Date(d).toLocaleDateString('ar', { day: 'numeric', month: 'short' });
   const wa = n => (n || '').replace(/\D/g, '');
   body.innerHTML = data.length ? data.map(b => `<tr>
     <td>${esc(b.merchant.businessName)}${b.hasImage ? `<br><a href="#" onclick="viewCreative('banner','${b.id}');return false">🖼️ صورة الزبون</a>` : ''}</td>
     <td style="white-space:nowrap"><a href="tel:${esc(b.phone)}">📞 ${esc(b.phone)}</a>${b.whatsapp ? `<br><a href="https://wa.me/${wa(b.whatsapp)}" target="_blank" rel="noopener">💬 ${esc(b.whatsapp)}</a>` : ''}</td>
-    <td>${b.days} يوم</td><td>${b.credits}</td><td>${day(b.requestedStart)}</td><td style="max-width:220px">${esc(b.note || '')}</td>
+    <td>${b.days} يوم</td><td>${b.credits}</td><td>${day(b.requestedStart)}</td><td style="max-width:220px">${esc(b.note || '')}</td>${dateCell(b.createdAt)}
     <td style="white-space:nowrap">
       ${b.status === 'PENDING' ? `<button class="small" onclick="bannerBookingContacted('${b.id}')">تم التواصل</button>` : ''}
       ${b.status === 'PENDING' || b.status === 'CONTACTED' ? `<button class="small" onclick="makeBannerFor('${b.id}')">جهّز البانر</button><button class="small danger" onclick="bannerBookingReject('${b.id}')">رفض</button>` : `<span class="badge ${b.status === 'SCHEDULED' ? 'APPROVED' : 'REJECTED'}">${esc(BB_STATE[b.status])}</span>`}
-    </td></tr>`).join('') : '<tr><td colspan="7" class="muted">لا يوجد حجوزات</td></tr>';
+    </td></tr>`).join('') : '<tr><td colspan="8" class="muted">لا يوجد حجوزات</td></tr>';
   const pending = await api('GET', '/admin/banner-bookings?status=PENDING');
   const badge = document.getElementById('bb-count');
   if (pending.ok && pending.data.length) { badge.textContent = pending.data.length; badge.style.display = ''; } else badge.style.display = 'none';
@@ -1337,14 +1345,14 @@ async function loadAdBookings(status) {
   document.querySelectorAll('[data-adstatus]').forEach(b => b.classList.toggle('active', b.dataset.adstatus === adStatus));
   const { ok, data } = await api('GET', '/admin/ads?status=' + adStatus);
   const body = document.getElementById('ads-body');
-  if (!ok) { body.innerHTML = '<tr><td colspan="10">تعذّر التحميل</td></tr>'; return; }
+  if (!ok) { body.innerHTML = '<tr><td colspan="11">تعذّر التحميل</td></tr>'; return; }
   const day = d => new Date(d).toLocaleDateString('ar', { day: 'numeric', month: 'short' });
   body.innerHTML = data.length ? data.map(a => `<tr>
     <td>${esc(a.merchant.businessName)}${a.hasImage ? `<br><a href="#" onclick="viewCreative('space','${a.id}');return false">🖼️ صورة الزبون</a>` : ''}</td><td>${esc(a.product.icon || '')} ${esc(a.product.name)}</td><td>${esc(a.country)}</td><td>${a.slot}</td><td>${a.days} يوم</td><td>${a.credits}</td>
     <td><span class="badge ${a.status === 'ACTIVE' ? 'APPROVED' : a.status === 'PENDING' ? 'PENDING' : 'REJECTED'}">${esc(AD_STATE[a.state] || a.state)}</span></td>
-    <td>${day(a.startsAt)} → ${day(a.endsAt)}</td><td>${a.impressions} / ${a.clicks}</td>
+    <td>${day(a.startsAt)} → ${day(a.endsAt)}</td><td>${a.impressions} / ${a.clicks}</td>${dateCell(a.createdAt)}
     <td>${a.status === 'PENDING' ? `<button class="small" onclick="reviewAd('${a.id}','approve')">موافقة</button><button class="small danger" onclick="reviewAd('${a.id}','reject')">رفض</button>` : ''}</td></tr>`).join('')
-    : '<tr><td colspan="10" class="muted">لا يوجد حجوزات</td></tr>';
+    : '<tr><td colspan="11" class="muted">لا يوجد حجوزات</td></tr>';
   refreshAdsBadge();
 }
 
@@ -1372,11 +1380,11 @@ async function loadBanners() {
   const box = document.getElementById('banners-list');
   if (!ok) { box.innerHTML = 'تعذّر التحميل'; return; }
   bannersCache = data;
-  box.innerHTML = data.length ? '<table><thead><tr><th></th><th>العنوان</th><th>الدولة</th><th>الفترة</th><th>الحالة</th><th>مشاهدات / نقرات</th><th></th></tr></thead><tbody>' + data.map((b, i) => `<tr>
+  box.innerHTML = data.length ? '<table><thead><tr><th></th><th>العنوان</th><th>الدولة</th><th>الفترة</th><th>الحالة</th><th>مشاهدات / نقرات</th><th>تاريخ الإضافة</th><th></th></tr></thead><tbody>' + data.map((b, i) => `<tr>
     <td style="white-space:nowrap"><button class="small secondary" ${i === 0 ? 'disabled' : ''} onclick="moveBanner(${i},-1)">▲</button><button class="small secondary" ${i === data.length - 1 ? 'disabled' : ''} onclick="moveBanner(${i},1)">▼</button></td>
     <td>${b.imageUrl ? '<img src="' + esc(b.imageUrl) + '" style="width:64px;height:24px;object-fit:cover;border-radius:4px;vertical-align:middle"> ' : ''}${esc(b.title)}</td>
     <td>${esc(b.countryCode || 'الكل')}</td><td>${b.startsAt ? new Date(b.startsAt).toLocaleDateString('ar') : '—'} → ${b.endsAt ? new Date(b.endsAt).toLocaleDateString('ar') : '—'}</td>
-    <td><span class="badge ${b.isActive ? 'active' : 'inactive'}">${b.isActive ? 'ظاهر' : 'مخفي'}</span></td><td>${b.views} / ${b.clicks}</td>
+    <td><span class="badge ${b.isActive ? 'active' : 'inactive'}">${b.isActive ? 'ظاهر' : 'مخفي'}</span></td><td>${b.views} / ${b.clicks}</td>${dateCell(b.createdAt)}
     <td style="white-space:nowrap"><button class="small" onclick="editBanner('${b.id}')">تعديل</button><button class="small danger" onclick="deleteBanner('${b.id}')">حذف</button></td></tr>`).join('') + '</tbody></table>' : '<p class="muted">لا توجد بانرات — يظهر البانر الافتراضي.</p>';
 }
 
@@ -1463,7 +1471,7 @@ async function loadMarketplaceAdmin() {
     document.getElementById('mp-new-enabled').checked = !!m.allowNewProducts;
   }
   const rows = listings.ok ? listings.data : [];
-  document.getElementById('mp-review-body').innerHTML = rows.length ? rows.map(x => `<tr><td>${esc(x.title)}<br><small>${esc(x.description || '')}</small></td><td>${money(x.priceCents)} ${esc(x.currency)}</td><td>${esc(x.condition === 'USED' ? 'مستعمل' : 'جديد')}</td><td>${esc(x.user?.fullName || '')}<br><small>${esc(x.user?.email || '')}</small></td><td>${x.reviewNote ? `<small class="muted">ملاحظة الذكاء الاصطناعي: ${esc(x.reviewNote)}</small><br>` : ''}<button class="small" onclick="reviewMarketplace('${esc(x.id)}','ACTIVE')">موافقة</button> <button class="small danger" onclick="reviewMarketplace('${esc(x.id)}','HIDDEN')">إخفاء</button></td></tr>`).join('') : '<tr><td colspan="5" class="muted">لا يوجد إعلانات بانتظار المراجعة</td></tr>';
+  document.getElementById('mp-review-body').innerHTML = rows.length ? rows.map(x => `<tr><td>${esc(x.title)}<br><small>${esc(x.description || '')}</small></td><td>${money(x.priceCents)} ${esc(x.currency)}</td><td>${esc(x.condition === 'USED' ? 'مستعمل' : 'جديد')}</td><td>${esc(x.user?.fullName || '')}<br><small>${esc(x.user?.email || '')}</small></td>${dateCell(x.createdAt)}<td>${x.reviewNote ? `<small class="muted">ملاحظة الذكاء الاصطناعي: ${esc(x.reviewNote)}</small><br>` : ''}<button class="small" onclick="reviewMarketplace('${esc(x.id)}','ACTIVE')">موافقة</button> <button class="small danger" onclick="reviewMarketplace('${esc(x.id)}','HIDDEN')">إخفاء</button></td></tr>`).join('') : '<tr><td colspan="6" class="muted">لا يوجد إعلانات بانتظار المراجعة</td></tr>';
 }
 
 async function saveMarketplaceSettings() {
@@ -1640,6 +1648,7 @@ function renderMerchants() {
       <td>${m.businessName}</td>
       <td>${m.user.fullName}</td>
       <td class="muted">${m.user.email}</td>
+      ${dateCell(m.createdAt)}
       <td>${m.category ? m.category.name : '—'}</td>
       <td><span class="badge ${m.approvalStatus}">${statusLabel(m.approvalStatus)}</span>${m.approvalStatus === 'PENDING' && m.reviewNote ? `<br><small class="muted">🤖 ${esc(m.reviewNote)}</small>` : ''}${m.approvalStatus === 'REJECTED' && m.rejectionReason ? `<br><small class="muted">${m.reviewSource === 'ADMIN' ? '' : '🤖 '}${esc(m.rejectionReason)}</small>` : ''}${m.approvalStatus === 'APPROVED' && m.reviewSource === 'AI' ? '<br><small class="muted">🤖 وافق عليه الذكاء الاصطناعي</small>' : ''}</td>
       <td>${m.latitude != null && m.longitude != null
@@ -1653,7 +1662,7 @@ function renderMerchants() {
         <button class="small" onclick="approveMerchant('${m.id}')">✅ موافقة</button>
         <button class="small danger" onclick="rejectMerchant('${m.id}')">❌ رفض</button>
       ` : ''}</td>
-    </tr>`).join('') || `<tr><td colspan="9" class="muted">لا يوجد أصحاب أنشطة بهذه الحالة</td></tr>`;
+    </tr>`).join('') || `<tr><td colspan="10" class="muted">لا يوجد أصحاب أنشطة بهذه الحالة</td></tr>`;
 }
 async function assignMerchantPlan(id, planId) {
   const { ok, data } = await api('PUT', '/admin/merchants/' + id + '/plan', { planId: planId || null });
@@ -2200,8 +2209,8 @@ async function toggleChannel(id, isEnabled) { await api('PATCH', '/admin/channel
 async function loadSubs() {
   const { ok, data } = await api('GET', '/admin/responder/subscriptions');
   if (!ok) return;
-  document.getElementById('subs-body').innerHTML = data.map(s => `<tr><td>${esc(s.user.fullName)} <span class="muted">${esc(s.user.email)}</span></td><td>${s.user.role}</td><td>${s.status}</td>
-    <td class="muted">${String((s.status === 'TRIAL' ? s.trialEndsAt : s.periodEnd) || '').slice(0, 10)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">لا اشتراكات بعد</td></tr>';
+  document.getElementById('subs-body').innerHTML = data.map(s => `<tr><td>${esc(s.user.fullName)} <span class="muted">${esc(s.user.email)}</span></td><td>${s.user.role}</td><td>${s.status}</td>${dateCell(s.createdAt)}
+    <td class="muted">${String((s.status === 'TRIAL' ? s.trialEndsAt : s.periodEnd) || '').slice(0, 10)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">لا اشتراكات بعد</td></tr>';
 }
 let topupFilter = 'PENDING';
 async function loadTopups(status) {
@@ -2211,10 +2220,10 @@ async function loadTopups(status) {
   if (!ok) return;
   document.getElementById('topups-body').innerHTML = data.map(t => `<tr>
     <td>${esc(t.user.fullName)} <span class="muted">${esc(t.user.email)}</span></td><td>${esc(t.method)}</td>
-    <td class="muted" style="max-width:140px;overflow-wrap:anywhere">${esc(t.reference)}</td><td>${t.amountClaimed ?? '—'}</td>
+    <td class="muted" style="max-width:140px;overflow-wrap:anywhere">${esc(t.reference)}</td><td>${t.amountClaimed ?? '—'}</td>${dateCell(t.createdAt)}
     <td><span class="badge ${t.status === 'PENDING' ? 'PENDING' : t.status === 'APPROVED' ? 'APPROVED' : 'REJECTED'}">${t.status}${t.verifiedBy === 'AUTO' ? ' (تلقائي)' : ''}</span></td>
     <td>${t.status === 'PENDING' ? `<button class="small" onclick="approveTopup('${t.id}')">✅ قبول</button><button class="small danger" onclick="rejectTopup('${t.id}')">❌ رفض</button>` : (t.amountCredits ? t.amountCredits + ' وحدة' : '')}</td></tr>`).join('')
-    || '<tr><td colspan="6" class="muted">لا يوجد طلبات</td></tr>';
+    || '<tr><td colspan="7" class="muted">لا يوجد طلبات</td></tr>';
 }
 async function approveTopup(id) {
   const v = prompt('كم وحدة من عملة دليلكم تريد إضافتها إلى رصيده؟');
@@ -2283,12 +2292,12 @@ async function lmLoad(page) {
   if (status) params.set('status', status);
   if (kind) params.set('kind', kind);
   if (q) params.set('q', q);
-  document.getElementById('lm-body').innerHTML = '<tr><td colspan="6" class="muted">جاري البحث…</td></tr>';
+  document.getElementById('lm-body').innerHTML = '<tr><td colspan="7" class="muted">جاري البحث…</td></tr>';
   const r = await api('GET', '/admin/landmarks?' + params.toString());
   // Searches can overlap (for example, pressing Enter and then the search button).
   // Never let a slower, older response replace the results for the latest query.
   if (requestId !== lm.listRequestId) return;
-  if (!r.ok) { document.getElementById('lm-body').innerHTML = `<tr><td colspan="6" class="muted">${esc(errText(r.data, 'تعذّر التحميل'))}</td></tr>`; return; }
+  if (!r.ok) { document.getElementById('lm-body').innerHTML = `<tr><td colspan="7" class="muted">${esc(errText(r.data, 'تعذّر التحميل'))}</td></tr>`; return; }
   const d = r.data;
   lm.items = {};
   d.items.forEach(l => { lm.items[l.id] = l; });
@@ -2310,6 +2319,7 @@ async function lmLoad(page) {
       <td><b>${esc(l.name)}</b>${hasArabicText(l.name) ? '' : ' <span class="badge PENDING" title="الاسم ليس بالعربية، عدّله">⚠️ بدون اسم عربي</span>'}${l.nameEn ? `<br><small class="muted" dir="ltr">${esc(l.nameEn)}</small>` : ''}</td>
       <td>${esc(l.kind.icon)} ${esc(l.kind.nameAr)}${l.sector ? ` <small class="muted">· ${l.sector === 'PUBLIC' ? 'عام' : 'خاص'}</small>` : ''}</td>
       <td class="muted">${esc(l.address || '—')}</td>
+      ${dateCell(l.createdAt)}
       <td><span class="badge ${LM_STATUS[l.status][1]}">${LM_STATUS[l.status][0]}</span>${l.source === 'OSM' ? ' <small class="muted">OSM</small>' : ''}</td>
       <td style="white-space:nowrap">
         <button class="small secondary" onclick="lmEdit('${l.id}')">✏️ تعديل</button>
@@ -2317,7 +2327,7 @@ async function lmLoad(page) {
         ${l.status === 'ACTIVE' ? `<button class="small secondary" onclick="lmSetStatus('${l.id}','HIDDEN')">🙈 إخفاء</button>` : ''}
         ${l.status !== 'CLAIMED' ? `<button class="small danger" onclick="lmDelete('${l.id}')">🗑️</button>` : ''}
       </td>
-    </tr>`).join('') : '<tr><td colspan="6" class="muted">لا يوجد أماكن بهالفلتر</td></tr>';
+    </tr>`).join('') : '<tr><td colspan="7" class="muted">لا يوجد أماكن بهالفلتر</td></tr>';
   document.getElementById('lm-pager').innerHTML = pagerHtml('lmLoad', lm.page, d.total);
 }
 
@@ -2640,7 +2650,7 @@ async function lmLoadClaims(page) {
       <table style="margin-top:10px"><tbody>
         <tr><td class="muted" style="width:120px">مقدّم الطلب</td><td><b>${esc(c.user.fullName)}</b> · <span dir="ltr">${esc(c.user.email)}</span>${c.user.merchantProfile ? ` · <span class="badge APPROVED">عنده محل: ${esc(c.user.merchantProfile.businessName)}</span>` : ''}</td></tr>
         <tr><td class="muted">صفته</td><td>${esc(LC_ROLE[c.claimantRole] || c.claimantRole)}</td></tr>
-        <tr><td class="muted">هاتف للتواصل</td><td dir="ltr" style="text-align:right"><a href="tel:${esc(c.contactPhone)}">${esc(c.contactPhone)}</a></td></tr>
+        <tr><td class="muted">هاتف للتواصل</td><td><a href="tel:${esc(c.contactPhone)}">${esc(c.contactPhone)}</a></td></tr>
         ${c.note ? `<tr><td class="muted">ملاحظته</td><td>${esc(c.note)}</td></tr>` : ''}
         ${c.adminMessage ? `<tr><td class="muted">ردّك</td><td>${esc(c.adminMessage)}</td></tr>` : ''}
         <tr><td class="muted">تاريخ الطلب</td><td>${day(c.createdAt)}</td></tr>

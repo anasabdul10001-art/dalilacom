@@ -106,6 +106,10 @@
   .filters button.active { background: var(--red); color: #fff; border-color: var(--red); }
 
   table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  /* Owner's rule: every list in the panel reads from the left (first column on the left). Text typed into a table keeps Arabic direction. */
+  table { direction: ltr; }
+  table input:not([dir]), table textarea:not([dir]) { direction: rtl; }
+  td.date-col { white-space: nowrap; color: var(--muted); font-size: 12.5px; }
   th { text-align: start; color: var(--muted); font-weight: 700; padding: 10px 10px; border-bottom: 1px solid var(--line); font-size: 12px; white-space: nowrap; background: var(--surface-2); }
   th:first-child { border-start-start-radius: 10px; } th:last-child { border-start-end-radius: 10px; }
   td { padding: 12px 10px; border-bottom: 1px solid var(--line-2); vertical-align: middle; }
@@ -318,7 +322,7 @@
           </div>
           <div id="lm-bulk" style="margin-top:12px;display:none"></div>
           <table style="margin-top:14px">
-            <thead><tr><th class="rownum">#</th><th>الاسم</th><th>النوع</th><th>العنوان</th><th>الحالة</th><th></th></tr></thead>
+            <thead><tr><th class="rownum">#</th><th>الاسم</th><th>النوع</th><th>العنوان</th><th>تاريخ الإضافة</th><th>الحالة</th><th></th></tr></thead>
             <tbody id="lm-body"></tbody>
           </table>
           <div id="lm-pager" style="margin-top:10px"></div>
@@ -466,7 +470,7 @@
       </div>
       <div class="card">
         <table>
-          <thead><tr><th class="rownum">#</th><th>اسم المحل</th><th>المالك</th><th>البريد الإلكتروني</th><th>التصنيف</th><th>الحالة</th><th>الموقع على الخريطة</th><th>الباقة</th><th>إجراءات</th></tr></thead>
+          <thead><tr><th class="rownum">#</th><th>اسم المحل</th><th>المالك</th><th>البريد الإلكتروني</th><th>تاريخ التسجيل</th><th>التصنيف</th><th>الحالة</th><th>الموقع على الخريطة</th><th>الباقة</th><th>إجراءات</th></tr></thead>
           <tbody id="merchants-body"></tbody>
         </table>
         <div id="merchants-pager" style="margin-top:10px"></div>
@@ -641,7 +645,7 @@
       </div>
       <div class="card">
         <h3>الاشتراكات</h3>
-        <table><thead><tr><th>المستخدم</th><th>الدور</th><th>الحالة</th><th>ينتهي</th></tr></thead><tbody id="subs-body"></tbody></table>
+        <table><thead><tr><th>المستخدم</th><th>الدور</th><th>الحالة</th><th>تاريخ البدء</th><th>ينتهي</th></tr></thead><tbody id="subs-body"></tbody></table>
       </div>
     </div>
 
@@ -660,8 +664,6 @@
           </select>
           <button onclick="loadUsers()">🔍 بحث</button>
         </div>
-        <!-- Owner's wish: this list reads from the left (# and name first on the left side). -->
-        <style>#users-table th, #users-table td { text-align: left; }</style>
         <table id="users-table" dir="ltr" style="margin-top:14px">
           <thead><tr><th class="rownum">#</th><th>الاسم</th><th>البريد الإلكتروني</th><th>الهاتف</th><th>تاريخ التسجيل</th><th>الدور</th><th>الحالة</th><th></th></tr></thead>
           <tbody id="users-body"></tbody>
@@ -774,7 +776,7 @@
         <h3>إعلانات أصحاب الأنشطة بانتظار المراجعة</h3>
         <p class="muted">لا يصل أي إعلان من صاحب نشاط لأحد قبل موافقتك. الفحص الآلي توصية فقط — القرار لك.</p>
         <table style="margin-top:12px">
-          <thead><tr><th>المتجر</th><th>الإعلان</th><th>الفحص الآلي</th><th>الجمهور</th><th></th></tr></thead>
+          <thead><tr><th>المتجر</th><th>الإعلان</th><th>الفحص الآلي</th><th>الجمهور</th><th>تاريخ الطلب</th><th></th></tr></thead>
           <tbody id="bc-pending-body"></tbody>
         </table>
       </div>
@@ -914,7 +916,7 @@
       </div>
       <div class="card">
         <h3>إعلانات بانتظار المراجعة</h3><p class="muted">الإعلان المعتمد فقط يظهر للناس.</p>
-        <table><thead><tr><th>المنتج</th><th>السعر</th><th>الحالة</th><th>صاحب الإعلان</th><th></th></tr></thead><tbody id="mp-review-body"></tbody></table>
+        <table><thead><tr><th>المنتج</th><th>السعر</th><th>الحالة</th><th>صاحب الإعلان</th><th>تاريخ الإضافة</th><th></th></tr></thead><tbody id="mp-review-body"></tbody></table>
       </div>
       <div class="card">
         <h3>منتجات تجريبية</h3>
@@ -930,7 +932,7 @@
       <h2>تصنيفات المنتجات التي أضافها أصحاب الأنشطة</h2>
       <p class="subtitle">القائمة الأساسية جاهزة، ويستطيع صاحب النشاط إضافة تصنيف ينفع فورًا. هنا ترى ما أضافوه، وتعدّل اسمه أو ترجمته، أو تحذفه فتنتقل منتجاته إلى التصنيف الأعلى منه.</p>
       <div class="card">
-        <table><thead><tr><th>التصنيف</th><th>بالإنكليزي</th><th>تحت</th><th>المحل</th><th>منتجات</th><th></th></tr></thead><tbody id="pcats-body"></tbody></table>
+        <table><thead><tr><th>التصنيف</th><th>بالإنكليزي</th><th>تحت</th><th>المحل</th><th>منتجات</th><th>تاريخ الإضافة</th><th></th></tr></thead><tbody id="pcats-body"></tbody></table>
         <p id="pcats-msg" class="muted"></p>
       </div>
     </div>
@@ -993,7 +995,7 @@
       <p class="subtitle">المسوّق يجلب الناس إلى دليلكم برابطه. مدير التسويق تحته مسوّقون ويربح من كل من يجلبهم فريقه. يدخل الربح إلى محفظة الشخص: مبلغ ثابت عن كل تسجيل مؤكَّد، ونسبة مما يدفعه الشخص من محفظته (باقات، إعلانات، ذكاء اصطناعي). صفر يعني بلا ربح.</p>
       <div class="card" id="mkreq-card" style="display:none">
         <h3>طلبات التحويل إلى مسوّق</h3>
-        <table><thead><tr><th>الاسم</th><th>النوع</th><th>الهاتف</th><th>ملاحظة</th><th></th></tr></thead><tbody id="mkreq-body"></tbody></table>
+        <table><thead><tr><th>الاسم</th><th>النوع</th><th>الهاتف</th><th>ملاحظة</th><th>تاريخ الطلب</th><th></th></tr></thead><tbody id="mkreq-body"></tbody></table>
       </div>
       <div class="card">
         <h3>الأرقام العامة (لمن ما يكون له أرقام خاصة)</h3>
@@ -1020,7 +1022,7 @@
         <button onclick="saveMarketer()">حفظ</button> <button class="small" style="background:#777" onclick="resetMarketerForm()">جديد</button> <span id="mk-msg" class="muted"></span>
       </div>
       <div class="card">
-        <table><thead><tr><th>الاسم</th><th>النوع</th><th>الطريقة</th><th>الكود</th><th>تحت</th><th>الأرقام</th><th>جابهم</th><th>ربح</th><th></th></tr></thead><tbody id="mk-body"></tbody></table>
+        <table><thead><tr><th>الاسم</th><th>النوع</th><th>الطريقة</th><th>الكود</th><th>تحت</th><th>الأرقام</th><th>جابهم</th><th>ربح</th><th>تاريخ الإضافة</th><th></th></tr></thead><tbody id="mk-body"></tbody></table>
       </div>
     </div>
 
@@ -1047,7 +1049,7 @@
         <button data-dstatus="REJECTED" onclick="loadDiscounts('REJECTED')">مرفوضة</button>
       </div>
       <div class="card">
-        <table><thead><tr><th>المتجر</th><th>الحسم</th><th>على ماذا</th><th>المدة</th><th>الحدود</th><th>ملاحظاته</th><th>الحالة</th><th></th></tr></thead><tbody id="disc-body"></tbody></table>
+        <table><thead><tr><th>المتجر</th><th>الحسم</th><th>على ماذا</th><th>المدة</th><th>الحدود</th><th>ملاحظاته</th><th>تاريخ الطلب</th><th>الحالة</th><th></th></tr></thead><tbody id="disc-body"></tbody></table>
       </div>
     </div>
 
@@ -1083,7 +1085,7 @@
           <button data-adstatus="REJECTED" onclick="loadAdBookings('REJECTED')">مرفوضة</button>
           <button data-adstatus="CANCELLED" onclick="loadAdBookings('CANCELLED')">ملغاة</button>
         </div>
-        <table><thead><tr><th>المتجر</th><th>المنتج</th><th>الدولة</th><th>المساحة</th><th>المدة</th><th>السعر</th><th>الحالة</th><th>الفترة</th><th>مشاهدات / نقرات</th><th></th></tr></thead><tbody id="ads-body"></tbody></table>
+        <table><thead><tr><th>المتجر</th><th>المنتج</th><th>الدولة</th><th>المساحة</th><th>المدة</th><th>السعر</th><th>الحالة</th><th>الفترة</th><th>مشاهدات / نقرات</th><th>تاريخ الطلب</th><th></th></tr></thead><tbody id="ads-body"></tbody></table>
       </div>
 
       <div class="card">
@@ -1096,7 +1098,7 @@
           <button data-bbstatus="REJECTED" onclick="loadBannerBookings('REJECTED')">مرفوضة</button>
           <button data-bbstatus="CANCELLED" onclick="loadBannerBookings('CANCELLED')">ملغاة</button>
         </div>
-        <table><thead><tr><th>المتجر</th><th>للتواصل</th><th>المدة</th><th>السعر</th><th>يبدأ</th><th>ملاحظته</th><th></th></tr></thead><tbody id="bb-body"></tbody></table>
+        <table><thead><tr><th>المتجر</th><th>للتواصل</th><th>المدة</th><th>السعر</th><th>يبدأ</th><th>ملاحظته</th><th>تاريخ الطلب</th><th></th></tr></thead><tbody id="bb-body"></tbody></table>
       </div>
 
       <div class="card">
@@ -1140,7 +1142,7 @@
         <button data-tstatus="REJECTED" onclick="loadTopups('REJECTED')">مرفوض</button>
       </div>
       <div class="card">
-        <table><thead><tr><th>المستخدم</th><th>الطريقة</th><th>رقم العملية</th><th>المبلغ المُعلن</th><th>الحالة</th><th></th></tr></thead><tbody id="topups-body"></tbody></table>
+        <table><thead><tr><th>المستخدم</th><th>الطريقة</th><th>رقم العملية</th><th>المبلغ المُعلن</th><th>تاريخ الطلب</th><th>الحالة</th><th></th></tr></thead><tbody id="topups-body"></tbody></table>
       </div>
       <div class="card">
         <h3>تعديل رصيد يدويًا</h3>

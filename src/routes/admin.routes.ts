@@ -1111,7 +1111,7 @@ adminRouter.get("/discounts", route(async (req, res) => {
   const scopeOf = await discountScopeInfo(rows);
   res.json(rows.map((d) => ({
     id: d.id, merchant: d.merchant, title: d.title, percent: d.percent, description: d.description, startDate: d.startDate, endDate: d.endDate,
-    maxCustomers: d.maxCustomers, perCustomerLimit: d.perCustomerLimit, status: d.status, state: discountState(d), rejectionReason: d.rejectionReason, ...scopeOf(d),
+    maxCustomers: d.maxCustomers, perCustomerLimit: d.perCustomerLimit, status: d.status, state: discountState(d), rejectionReason: d.rejectionReason, createdAt: d.createdAt, ...scopeOf(d),
   })));
 }));
 
