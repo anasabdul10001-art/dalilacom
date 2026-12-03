@@ -238,7 +238,7 @@
     <div class="brand"><img class="badge-logo" src="/brand/logo-full-horizontal-white.png" alt="DALILACOM"><small>لوحة التحكم</small></div>
     <nav class="nav-scroll">
       <div class="nav-item active" data-section="home" onclick="showSection('home'); loadHome()"><span class="ni">🏠</span><span class="nt">الرئيسية</span></div>
-      <div class="nav-group"><div class="nav-title" role="button" tabindex="0" onclick="toggleAdminGroup(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAdminGroup(this)}">العمل اليومي</div>
+      <div class="nav-group collapsed"><div class="nav-title" role="button" tabindex="0" onclick="toggleAdminGroup(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAdminGroup(this)}">العمل اليومي</div>
         <div class="nav-item" data-section="merchants" onclick="showSection('merchants')"><span class="ni">🏪</span><span class="nt">أصحاب الأنشطة</span></div>
         <div class="nav-item" data-section="discounts" onclick="showSection('discounts'); loadDiscounts()"><span class="ni">🏷️</span><span class="nt">الحسومات</span><span id="disc-pending-count" class="badge PENDING" style="display:none"></span></div>
         <div class="nav-item" data-section="prodreview" onclick="showSection('prodreview'); loadProductReview()"><span class="ni">🛍️</span><span class="nt">إدارة المنتجات</span><span id="prev-pending-count" class="badge PENDING" style="display:none"></span></div>
@@ -247,7 +247,7 @@
         <div class="nav-item" data-section="suggestions" onclick="showSection('suggestions'); loadSuggestions()"><span class="ni">💡</span><span class="nt">اقتراحات المهن</span><span id="sug-pending-count" class="badge PENDING" style="display:none"></span></div>
         <div class="nav-item" data-section="broadcasts" onclick="showSection('broadcasts')"><span class="ni">📣</span><span class="nt">الإعلانات</span><span id="bc-pending-count" class="badge PENDING" style="display:none"></span></div>
       </div>
-      <div class="nav-group"><div class="nav-title" role="button" tabindex="0" onclick="toggleAdminGroup(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAdminGroup(this)}">المحتوى والكتالوج</div>
+      <div class="nav-group collapsed"><div class="nav-title" role="button" tabindex="0" onclick="toggleAdminGroup(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAdminGroup(this)}">المحتوى والكتالوج</div>
         <div class="nav-item" data-section="categories" onclick="showSection('categories')"><span class="ni">🗂️</span><span class="nt">التصنيفات</span></div>
         <div class="nav-item" data-section="pcats" onclick="showSection('pcats'); loadProductCats()"><span class="ni">🏷️</span><span class="nt">تصنيفات المنتجات</span></div>
         <div class="nav-item" data-section="store" onclick="showSection('store'); loadMarketplaceAdmin()"><span class="ni">🛍️</span><span class="nt">المتجر</span></div>
@@ -255,13 +255,13 @@
         <div class="nav-item" data-section="geo" onclick="showSection('geo')"><span class="ni">🗺️</span><span class="nt">المدن والأحياء</span></div>
         <div class="nav-item" data-section="landmarks" onclick="showSection('landmarks'); lmOpen()"><span class="ni">📍</span><span class="nt">المعالم العامة</span></div>
       </div>
-      <div class="nav-group"><div class="nav-title" role="button" tabindex="0" onclick="toggleAdminGroup(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAdminGroup(this)}">المستخدمون والتسويق</div>
+      <div class="nav-group collapsed"><div class="nav-title" role="button" tabindex="0" onclick="toggleAdminGroup(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAdminGroup(this)}">المستخدمون والتسويق</div>
         <div class="nav-item" data-section="users" onclick="showSection('users'); loadUsers()"><span class="ni">👥</span><span class="nt">المستخدمون</span></div>
         <div class="nav-item" data-section="marketers" onclick="showSection('marketers'); loadMarketers()"><span class="ni">📣</span><span class="nt">المسوّقون</span></div>
         <div class="nav-item" data-section="responder" onclick="showSection('responder')"><span class="ni">🤖</span><span class="nt">المجيب الآلي</span></div>
         <div class="nav-item" data-section="push" onclick="showSection('push')"><span class="ni">🔔</span><span class="nt">الإشعارات</span></div>
       </div>
-      <div class="nav-group"><div class="nav-title" role="button" tabindex="0" onclick="toggleAdminGroup(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAdminGroup(this)}">النظام</div>
+      <div class="nav-group collapsed"><div class="nav-title" role="button" tabindex="0" onclick="toggleAdminGroup(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAdminGroup(this)}">النظام</div>
         <div class="nav-item" data-section="ai" onclick="showSection('ai')"><span class="ni">🧠</span><span class="nt">حالة الذكاء الاصطناعي</span></div>
         <div class="nav-item" data-section="appfile" onclick="showSection('appfile'); loadAppDownload()"><span class="ni">📱</span><span class="nt">تحميل التطبيق (APK)</span></div>
         <div class="nav-item" data-section="social" onclick="showSection('social'); loadSocialLinks()"><span class="ni">🔗</span><span class="nt">روابط التواصل الاجتماعي</span></div>
