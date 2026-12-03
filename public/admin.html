@@ -657,8 +657,10 @@
           </select>
           <button onclick="loadUsers()">🔍 بحث</button>
         </div>
-        <table style="margin-top:14px">
-          <thead><tr><th class="rownum">#</th><th>الاسم</th><th>البريد الإلكتروني</th><th>الهاتف</th><th>الدور</th><th>الحالة</th><th></th></tr></thead>
+        <!-- Owner's wish: this list reads from the left (# and name first on the left side). -->
+        <style>#users-table th, #users-table td { text-align: left; }</style>
+        <table id="users-table" dir="ltr" style="margin-top:14px">
+          <thead><tr><th class="rownum">#</th><th>الاسم</th><th>البريد الإلكتروني</th><th>الهاتف</th><th>تاريخ التسجيل</th><th>الدور</th><th>الحالة</th><th></th></tr></thead>
           <tbody id="users-body"></tbody>
         </table>
         <p id="users-msg" class="muted" style="margin-top:8px"></p>

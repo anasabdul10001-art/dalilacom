@@ -544,13 +544,14 @@ async function loadUsers(keepPage) {
   body.innerHTML = data.length ? data.map((u, i) => `
     <tr>
       <td class="rownum">${(usersPage - 1) * PAGE_SIZE + i + 1}</td>
-      <td>${esc(u.fullName)}</td>
-      <td class="muted" style="direction:ltr;text-align:right">${esc(u.email)}${u.isEmailVerified ? '' : ' <small title="البريد الإلكتروني غير مؤكَّد">⚠️</small>'}</td>
-      <td class="muted" style="direction:ltr;text-align:right">${esc(u.phone || '—')}</td>
+      <td><span dir="auto">${esc(u.fullName)}</span></td>
+      <td class="muted">${esc(u.email)}${u.isEmailVerified ? '' : ' <small title="البريد الإلكتروني غير مؤكَّد">⚠️</small>'}</td>
+      <td class="muted">${esc(u.phone || '—')}</td>
+      <td class="muted" style="white-space:nowrap">${u.createdAt ? new Date(u.createdAt).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'}</td>
       <td><span class="badge ${u.role === 'ADMIN' ? 'APPROVED' : 'inactive'}">${esc(ROLE_LABEL[u.role] || u.role)}</span></td>
       <td><span class="badge ${u.isDisabled ? 'REJECTED' : 'active'}">${u.isDisabled ? 'معطّل' : 'فعّال'}</span></td>
       <td style="white-space:nowrap">${u.role === 'ADMIN' && u.id !== state.myId ? '<span class="muted" title="حساب أدمن محمي: لا يعدّله إلا صاحبه">🔒 محمي</span>' : `<button class="small" onclick="openUserEdit('${esc(u.id)}')">✏️ تعديل</button> <button class="small" style="${u.isDisabled ? '' : 'background:#777'}" onclick="toggleUser('${esc(u.id)}', ${!u.isDisabled})">${u.isDisabled ? 'تفعيل' : 'تعطيل'}</button>`}</td>
-    </tr>`).join('') : '<tr><td colspan="7" class="muted">لا يوجد نتائج</td></tr>';
+    </tr>`).join('') : '<tr><td colspan="8" class="muted">لا يوجد نتائج</td></tr>';
 }
 
 let editingUserId = null;
