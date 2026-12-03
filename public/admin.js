@@ -1676,7 +1676,8 @@ function currentMerchantFilter() {
 
 // ---- categories ----
 async function loadCategories() {
-  const { data } = await api('GET', '/categories');
+  // Always Arabic: the admin browser's own language (German here) made the names come back in English.
+  const { data } = await api('GET', '/categories?lang=ar');
   const top = data || [];
   // sections > professions > specialties: flatten the whole tree, remembering how deep each node is
   state.categoriesFlat = [];
