@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -672,41 +673,101 @@ private fun AttendanceTab(repo: com.dalilacom.app.data.repository.HrRepository, 
 }
 
 /* ---- leave ---- */
+/** A plain white card with a thin border, the look shared by the HR lists. */
+@Composable
+private fun HrPanel(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface, border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), modifier = Modifier.fillMaxWidth()) {
+        Column(content = content)
+    }
+}
+
+/** A section title with an optional count beside it. */
+@Composable
+private fun HrTitle(text: String, count: Int? = null) {
+    Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(text, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+        if (count != null && count > 0) Text(count.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+    }
+}
+
+/** Figures as small label-over-value cells, two per row: lighter than tall tiles inside a card. */
+@Composable
+private fun FigGrid(cells: List<Pair<String, String>>) {
+    cells.chunked(2).forEach { row ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            row.forEach { (label, value) ->
+                Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)).padding(horizontal = 12.dp, vertical = 8.dp)) {
+                    Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, maxLines = 1)
+                    Text(value, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, maxLines = 1)
+                }
+            }
+            if (row.size == 1) androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+        }
+    }
+}
+
+/** Approve / reject under a request. */
+@Composable
+private fun DecideRow(onApprove: () -> Unit, onReject: () -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+        AppButton(shape = RoundedCornerShape(12.dp), onClick = onApprove) { Text(stringResource(R.string.hr_approve)) }
+        AppOutlinedButton(shape = RoundedCornerShape(12.dp), onClick = onReject) { Text(stringResource(R.string.hr_reject)) }
+    }
+}
+
+/* ---- leave: requests waiting for a decision, then the leave types as lines with an inline add ---- */
 @Composable
 private fun LeaveTab(repo: com.dalilacom.app.data.repository.HrRepository, version: Int, act: Act) {
     var typeName by remember { mutableStateOf("") }; var typeDays by remember { mutableStateOf("14") }
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Load(repo, "hr/leave-requests", version) { data ->
         val open = data.rows().filter { it.s("status") == "PENDING_MANAGER" || it.s("status") == "PENDING_HR" }
-        Box(stringResource(R.string.hr_leave_pending)) {
-            if (open.isEmpty()) EmptyHint("🏖️", stringResource(R.string.hr_leave_none))
-            open.forEach { r ->
+        HrTitle(stringResource(R.string.hr_leave_pending), open.size)
+        if (open.isEmpty()) EmptyHint("🏖️", stringResource(R.string.hr_leave_none))
+        else HrPanel {
+            open.forEachIndexed { i, r ->
+                if (i > 0) androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 val emp = fullName(r.o("employee"))
                 val nDays = runCatching { java.time.temporal.ChronoUnit.DAYS.between(java.time.LocalDate.parse(day(r.s("startDate"))), java.time.LocalDate.parse(day(r.s("endDate")))) + 1 }.getOrDefault(1L).toInt()
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
-                    PersonAvatar(emp)
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(emp, fontWeight = FontWeight.ExtraBold)
-                        Text("${r.o("leaveType")?.s("name").orEmpty()} · ${day(r.s("startDate"))} → ${day(r.s("endDate"))}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.5.sp)
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            StatusChip(stringResource(R.string.hr_leave_days, nDays), "info")
-                            StatusChip(stringResource(if (r.s("status") == "PENDING_HR") R.string.hr_leave_waitHr else R.string.hr_leave_waitManager), "warn")
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+                    PersonAvatar(emp, 38)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(emp, fontWeight = FontWeight.Bold, maxLines = 1)
+                        Text(r.o("leaveType")?.s("name").orEmpty(), color = muted, fontSize = 12.5.sp, maxLines = 1)
+                        Text("${day(r.s("startDate"))} → ${day(r.s("endDate"))}", color = muted, fontSize = 12.5.sp, maxLines = 1)
+                        r.s("reason")?.takeIf { it.isNotBlank() }?.let { Text(it, fontSize = 13.sp) }
+                        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                            StateDot("info", stringResource(R.string.hr_leave_days, nDays))
+                            StateDot("warn", stringResource(if (r.s("status") == "PENDING_HR") R.string.hr_leave_waitHr else R.string.hr_leave_waitManager))
                         }
-                        if (hrCan("leaveEdit")) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            AppButton(shape = RoundedCornerShape(12.dp), onClick = { act(R.string.hr_decided, { repo.post("hr/leave-requests/${r.s("id")}/decision", buildJsonObject { put("decision", "APPROVE") }) }, {}) }) { Text(stringResource(R.string.hr_approve)) }
-                            AppOutlinedButton(shape = RoundedCornerShape(12.dp), onClick = { act(R.string.hr_decided, { repo.post("hr/leave-requests/${r.s("id")}/decision", buildJsonObject { put("decision", "REJECT") }) }, {}) }) { Text(stringResource(R.string.hr_reject)) }
-                        }
+                        if (hrCan("leaveEdit")) DecideRow(
+                            { act(R.string.hr_decided, { repo.post("hr/leave-requests/${r.s("id")}/decision", buildJsonObject { put("decision", "APPROVE") }) }, {}) },
+                            { act(R.string.hr_decided, { repo.post("hr/leave-requests/${r.s("id")}/decision", buildJsonObject { put("decision", "REJECT") }) }, {}) },
+                        )
                     }
                 }
             }
         }
     }
-    Load(repo, "hr/leave-types", version) { data ->
+    if (hrCan("leaveEdit")) Load(repo, "hr/leave-types", version) { data ->
         val types = data.rows()
-        Box(stringResource(R.string.hr_leave_types)) {
-            if (types.isEmpty()) Text(stringResource(R.string.hr_leave_noTypes), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            types.forEach { Text("${it.s("name").orEmpty()} · ${stringResource(R.string.hr_leave_days, (it.n("defaultBalance") ?: 0.0).toInt())}") }
-            if (hrCan("leaveEdit")) Field(typeName, { typeName = it }, stringResource(R.string.hr_leave_typeName)); if (hrCan("leaveEdit")) Field(typeDays, { typeDays = it }, stringResource(R.string.hr_leave_typeDays))
-            if (hrCan("leaveEdit")) AppButton(onClick = {
+        HrTitle(stringResource(R.string.hr_leave_types), types.size)
+        HrPanel {
+            if (types.isEmpty()) Text(stringResource(R.string.hr_leave_noTypes), color = muted, modifier = Modifier.padding(16.dp))
+            types.forEach { x ->
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.foundation.layout.Box(Modifier.size(10.dp).clip(androidx.compose.foundation.shape.CircleShape).background(MaterialTheme.colorScheme.primary))
+                    androidx.compose.foundation.layout.Spacer(Modifier.size(10.dp))
+                    Text(x.s("name").orEmpty(), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1)
+                    Text(stringResource(R.string.hr_leave_days, (x.n("defaultBalance") ?: 0.0).toInt()), color = muted, fontSize = 13.sp)
+                }
+                androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            }
+            Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Field(typeName, { typeName = it }, stringResource(R.string.hr_leave_typeName), Modifier.weight(1f))
+                Field(typeDays, { typeDays = it.filter(Char::isDigit).take(3) }, stringResource(R.string.hr_leave_typeDays), Modifier.width(140.dp))
+            }
+            AppButton(shape = RoundedCornerShape(12.dp), modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp), onClick = {
                 val d = typeDays.toIntOrNull()
                 if (typeName.isNotBlank() && d != null && d >= 0) act(R.string.hr_leave_typeAdded, { repo.post("hr/leave-types", buildJsonObject { put("name", typeName.trim()); put("defaultBalance", d); put("isPaid", true) }) }, { typeName = "" })
             }) { Text(stringResource(R.string.hr_leave_addType)) }
@@ -717,35 +778,41 @@ private fun LeaveTab(repo: com.dalilacom.app.data.repository.HrRepository, versi
 /* ---- payroll: paying a run books an expense in this owner's accounting ---- */
 @Composable
 private fun PayrollTab(repo: com.dalilacom.app.data.repository.HrRepository, cur: String, owner: Boolean, version: Int, act: Act) {
-    var from by remember { mutableStateOf("") }; var to by remember { mutableStateOf("") }
+    val month = remember { java.time.YearMonth.now() }
+    var from by remember { mutableStateOf(month.atDay(1).toString()) }; var to by remember { mutableStateOf(month.atEndOfMonth().toString()) }
     var revertId by remember { mutableStateOf<String?>(null) }
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Load(repo, "hr/payroll-runs", version) { data ->
         val runs = data.rows()
-        Box(stringResource(R.string.hr_pay_runs)) {
-            Text(stringResource(R.string.hr_pay_note), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(stringResource(R.string.hr_pay_attNote), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            val paidCost = runs.filter { it.s("status") == "PAID" }.sumOf { it.o("totals")?.n("cost") ?: 0.0 }
-            if (paidCost > 0) MetricTile(stringResource(R.string.hr_pay_paidTotalLabel), money(paidCost, cur), "payroll", Modifier.fillMaxWidth())
-            if (owner) com.dalilacom.app.ui.common.UnifiedSummaryCard(repo, "hr/unified-summary", version)
-            if (runs.isEmpty()) EmptyHint("💵", stringResource(R.string.hr_pay_none))
-            runs.forEach { r ->
-                val id = r.s("id").orEmpty(); val st = r.s("status").orEmpty()
-                val steps = listOf(stringResource(R.string.hr_run_DRAFT), stringResource(R.string.hr_run_PROCESSED), stringResource(R.string.hr_run_PAID))
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("${day(r.s("periodStart"))} → ${day(r.s("periodEnd"))}", fontWeight = FontWeight.ExtraBold)
-                        StatusChip(steps[if (st == "PAID") 2 else if (st == "PROCESSED") 1 else 0], if (st == "PAID") "ok" else if (st == "PROCESSED") "info" else "neutral")
+        HrTitle(stringResource(R.string.hr_pay_runs))
+        // the two explanations as one quiet note, not two paragraphs
+        Text(
+            stringResource(R.string.hr_pay_note) + " " + stringResource(R.string.hr_pay_attNote),
+            color = muted, fontSize = 13.sp, lineHeight = 20.sp,
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)).padding(12.dp),
+        )
+        val paidCost = runs.filter { it.s("status") == "PAID" }.sumOf { it.o("totals")?.n("cost") ?: 0.0 }
+        if (paidCost > 0) MetricTile(stringResource(R.string.hr_pay_paidTotalLabel), money(paidCost, cur), "payroll", Modifier.fillMaxWidth())
+        if (owner) com.dalilacom.app.ui.common.UnifiedSummaryCard(repo, "hr/unified-summary", version)
+        if (runs.isEmpty()) EmptyHint("💵", stringResource(R.string.hr_pay_none))
+        val steps = listOf(stringResource(R.string.hr_run_DRAFT), stringResource(R.string.hr_run_PROCESSED), stringResource(R.string.hr_run_PAID))
+        runs.forEach { r ->
+            val id = r.s("id").orEmpty(); val st = r.s("status").orEmpty()
+            val reached = if (st == "PAID") 2 else if (st == "PROCESSED") 1 else 0
+            HrPanel {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text("${day(r.s("periodStart"))} → ${day(r.s("periodEnd"))}", fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f), maxLines = 1)
+                        StateDot(if (st == "PAID") "ok" else if (st == "PROCESSED") "info" else "neutral", steps[reached])
                     }
-                    StepBar(steps, if (st == "PAID") 2 else if (st == "PROCESSED") 1 else 0)
+                    StepBar(steps, reached)
                     r.o("totals")?.takeIf { st != "DRAFT" }?.let { tt ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            MetricTile(stringResource(R.string.hr_pay_gross), money(tt.n("grossPay"), cur), "net", Modifier.weight(1f))
-                            MetricTile(stringResource(R.string.hr_pay_deductions), money(tt.n("totalDeductions"), cur), "expense", Modifier.weight(1f))
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            MetricTile(stringResource(R.string.hr_pay_net), money(tt.n("netPay"), cur), "income", Modifier.weight(1f))
-                            MetricTile(stringResource(R.string.hr_pay_cost), money(tt.n("cost"), cur), "payroll", Modifier.weight(1f))
-                        }
+                        FigGrid(listOf(
+                            stringResource(R.string.hr_pay_gross) to money(tt.n("grossPay"), cur),
+                            stringResource(R.string.hr_pay_deductions) to money(tt.n("totalDeductions"), cur),
+                            stringResource(R.string.hr_pay_net) to money(tt.n("netPay"), cur),
+                            stringResource(R.string.hr_pay_cost) to money(tt.n("cost"), cur),
+                        ))
                     }
                     when {
                         st == "DRAFT" -> AppButton(shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth(), onClick = { act(R.string.hr_pay_processed, { repo.post("hr/payroll-runs/$id/process") }, {}) }) { Text(stringResource(R.string.hr_pay_process), fontWeight = FontWeight.ExtraBold) }
@@ -754,20 +821,40 @@ private fun PayrollTab(repo: com.dalilacom.app.data.repository.HrRepository, cur
                     }
                 }
             }
-            Field(from, { from = it }, stringResource(R.string.hr_pay_from)); Field(to, { to = it }, stringResource(R.string.hr_pay_to))
-            AppButton(onClick = { if (from.isNotBlank() && to.isNotBlank()) act(R.string.hr_pay_created, { repo.post("hr/payroll-runs", buildJsonObject { put("periodStart", from.trim()); put("periodEnd", to.trim()) }) }, {}) }) { Text(stringResource(R.string.hr_pay_create)) }
+        }
+        // a new run: the dates start on this month, so most owners only press the button
+        HrPanel {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(stringResource(R.string.hr_pay_create), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Field(from, { from = it }, stringResource(R.string.hr_pay_from), Modifier.weight(1f))
+                    Field(to, { to = it }, stringResource(R.string.hr_pay_to), Modifier.weight(1f))
+                }
+                AppButton(shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth(), onClick = { if (from.isNotBlank() && to.isNotBlank()) act(R.string.hr_pay_created, { repo.post("hr/payroll-runs", buildJsonObject { put("periodStart", from.trim()); put("periodEnd", to.trim()) }) }, {}) }) { Text(stringResource(R.string.hr_pay_create), fontWeight = FontWeight.ExtraBold) }
+            }
         }
     }
     Load(repo, "hr/advances", version) { data ->
         val pending = data.rows().filter { it.s("status") == "PENDING_MANAGER" || it.s("status") == "PENDING_HR" }
-        if (pending.isNotEmpty()) Box(stringResource(R.string.hr_adv_pending)) {
-            pending.forEach { a ->
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(fullName(a.o("employee")), style = MaterialTheme.typography.titleSmall)
-                    Text("${money(a.n("amount"), cur)} · ${stringResource(R.string.hr_adv_installments, (a.n("installmentsCount") ?: 0.0).toInt())}", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        AppButton(onClick = { act(R.string.hr_decided, { repo.post("hr/advances/${a.s("id")}/decision", buildJsonObject { put("decision", "APPROVE") }) }, {}) }) { Text(stringResource(R.string.hr_approve)) }
-                        AppOutlinedButton(onClick = { act(R.string.hr_decided, { repo.post("hr/advances/${a.s("id")}/decision", buildJsonObject { put("decision", "REJECT") }) }, {}) }) { Text(stringResource(R.string.hr_reject)) }
+        if (pending.isNotEmpty()) {
+            HrTitle(stringResource(R.string.hr_adv_pending), pending.size)
+            HrPanel {
+                pending.forEachIndexed { i, a ->
+                    if (i > 0) androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    val emp = fullName(a.o("employee"))
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+                        PersonAvatar(emp, 38)
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(emp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.weight(1f))
+                                Text(money(a.n("amount"), cur), fontWeight = FontWeight.ExtraBold)
+                            }
+                            Text(stringResource(R.string.hr_adv_installments, (a.n("installmentsCount") ?: 0.0).toInt()), color = muted, fontSize = 12.5.sp)
+                            DecideRow(
+                                { act(R.string.hr_decided, { repo.post("hr/advances/${a.s("id")}/decision", buildJsonObject { put("decision", "APPROVE") }) }, {}) },
+                                { act(R.string.hr_decided, { repo.post("hr/advances/${a.s("id")}/decision", buildJsonObject { put("decision", "REJECT") }) }, {}) },
+                            )
+                        }
                     }
                 }
             }
