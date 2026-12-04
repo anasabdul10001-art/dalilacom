@@ -7,15 +7,39 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -132,49 +156,134 @@ fun CityGate(container: AppContainer, signedInKey: Boolean) {
     }
 
     val guess = detected
-    AlertDialog(
-        onDismissRequest = {},
-        title = { Text(stringResource(R.string.city_title)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text(stringResource(R.string.city_sub), style = MaterialTheme.typography.bodyMedium)
-                Spacer(Modifier.height(12.dp))
-                LanguageChips()
-                Spacer(Modifier.height(12.dp))
+    Dialog(onDismissRequest = {}, properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)) {
+        Surface(
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surface,
+            shadowElevation = 12.dp,
+            modifier = Modifier.padding(horizontal = 22.dp).fillMaxWidth().widthIn(max = 420.dp),
+        ) {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                // the head: a soft round mark, the title and one short line, all centred
+                Box(
+                    Modifier.size(56.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
+                    contentAlignment = Alignment.Center,
+                ) { Icon(Icons.Rounded.LocationOn, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp)) }
+                Spacer(Modifier.height(14.dp))
+                Text(stringResource(R.string.city_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    stringResource(R.string.city_sub), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(18.dp))
+                LanguageChips(fill = true, modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(18.dp))
                 if (guess != null) {
-                    // the place is isolated (U+2068 ... U+2069), so a Latin city name keeps its own order inside an Arabic sentence
-                    val placeText = "⁨" + guess.name + " - " + (country?.let { name(it) } ?: "") + "⁩"
-                    Text(stringResource(R.string.city_detected, placeText), style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.height(12.dp))
-                    AppButton(onClick = { pick(guess) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.city_yes)) }
-                    AppOutlinedButton(onClick = { detected = null }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.city_change)) }
-                } else {
-                    Text(stringResource(R.string.city_country), style = MaterialTheme.typography.labelMedium)
-                    AppOutlinedButton(onClick = { menu = true }, modifier = Modifier.fillMaxWidth()) { Text(country?.let { name(it) } ?: "") }
-                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        countries.forEach { c -> DropdownMenuItem(text = { Text(name(c)) }, onClick = { country = c; query = ""; menu = false }) }
+                    // the guessed place in its own soft card: the question small, the place big
+                    Surface(
+                        shape = RoundedCornerShape(18.dp),
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.07f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Rounded.Place, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(stringResource(R.string.city_here), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Spacer(Modifier.height(2.dp))
+                                Text(guess.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                country?.let { Text(name(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                            }
+                        }
                     }
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(18.dp))
+                    AppButton(onClick = { pick(guess) }, enabled = !busy, modifier = Modifier.fillMaxWidth().height(50.dp)) { Text(stringResource(R.string.city_yes), fontWeight = FontWeight.SemiBold) }
+                    Spacer(Modifier.height(10.dp))
+                    AppOutlinedButton(
+                        onClick = { detected = null }, modifier = Modifier.fillMaxWidth().height(50.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                    ) { Text(stringResource(R.string.city_change)) }
+                } else {
+                    Text(
+                        stringResource(R.string.city_country), style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
+                    )
+                    Box(Modifier.fillMaxWidth()) {
+                        Surface(
+                            onClick = { menu = true },
+                            shape = RoundedCornerShape(14.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            modifier = Modifier.fillMaxWidth().height(50.dp),
+                        ) {
+                            Row(Modifier.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Rounded.Public, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                                Spacer(Modifier.width(10.dp))
+                                Text(country?.let { name(it) } ?: "", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                                Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                        MaterialTheme(shapes = MaterialTheme.shapes.copy(extraSmall = RoundedCornerShape(18.dp))) {
+                            DropdownMenu(
+                                expanded = menu, onDismissRequest = { menu = false }, offset = DpOffset(0.dp, 6.dp),
+                                modifier = Modifier.heightIn(max = 360.dp).background(MaterialTheme.colorScheme.surface),
+                            ) {
+                                countries.forEach { c ->
+                                    val chosen = c.isoCode2 == country?.isoCode2
+                                    DropdownMenuItem(
+                                        text = { Text(name(c), fontWeight = if (chosen) FontWeight.Bold else FontWeight.Normal, color = if (chosen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface) },
+                                        trailingIcon = if (chosen) ({ Icon(Icons.Rounded.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }) else null,
+                                        onClick = { country = c; query = ""; menu = false },
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
                     OutlinedTextField(
                         value = query,
                         onValueChange = { query = it },
-                        label = { Text(stringResource(R.string.city_search)) },
+                        placeholder = { Text(stringResource(R.string.city_search)) },
+                        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                         singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    Column(Modifier.heightIn(max = 220.dp).verticalScroll(rememberScrollState())) {
-                        if (searching) Text(stringResource(R.string.city_searching), style = MaterialTheme.typography.bodySmall)
+                    Column(Modifier.fillMaxWidth().heightIn(max = 240.dp).verticalScroll(rememberScrollState())) {
+                        if (searching) Text(stringResource(R.string.city_searching), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 10.dp))
                         else if (results.isNotEmpty()) results.forEach { r ->
-                            AppTextButton(onClick = { pick(r) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-                                Text(r.name + (r.detail?.let { " ($it)" } ?: ""), modifier = Modifier.fillMaxWidth())
+                            Row(
+                                Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(14.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                                    .clickable(enabled = !busy) { pick(r) }
+                                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(Icons.Rounded.Place, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                                Spacer(Modifier.width(10.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(r.name, fontWeight = FontWeight.SemiBold)
+                                    r.detail?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                                }
                             }
-                        } else if (searched) Text(stringResource(R.string.city_none), style = MaterialTheme.typography.bodySmall)
+                        } else if (searched) Text(stringResource(R.string.city_none), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 10.dp))
                     }
                 }
-                if (failed) Text(stringResource(R.string.city_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                if (failed) Text(
+                    stringResource(R.string.city_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall,
+                    textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp),
+                )
+                Spacer(Modifier.height(8.dp))
+                AppTextButton(onClick = { open = false }) {
+                    Text(stringResource(R.string.city_later), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
-        },
-        confirmButton = {},
-        dismissButton = { AppTextButton(onClick = { open = false }) { Text(stringResource(R.string.city_later)) } },
-    )
+        }
+    }
 }

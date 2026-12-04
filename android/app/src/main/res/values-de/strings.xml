@@ -1064,6 +1064,7 @@
     <string name="city_searching">Suche läuft…</string>
     <string name="city_none">Kein Ergebnis gefunden, versuchen Sie den Namen anders zu schreiben</string>
     <string name="city_later">Später</string>
+    <string name="city_here">Ist das Ihr Ort?</string>
     <string name="loc_title">Legen Sie Ihren Standort fest</string>
     <string name="loc_hint">Tippen Sie auf die Karte oder ziehen Sie die Nadel an Ihren Ort und drücken Sie dann „Festlegen“. Shops in der Nähe erfahren nur Ihre ungefähre Position (etwa einen Kilometer).</string>
     <string name="loc_set">Festlegen</string>

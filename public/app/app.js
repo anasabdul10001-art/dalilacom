@@ -332,9 +332,20 @@ function showLangFab() { return !S.token && !FAB_HIDDEN.includes(S.screen); }
 function langFabButton(cls) {
   return `<button class="${cls}" title="${esc(t("acct.language"))}" aria-label="${esc(t("acct.language"))}" onclick="toggleLangMenu()">${FAB_LANG_SVG}</button>`;
 }
-/** The language buttons as a row: on the sign-in pages and the city question, where the visitor starts. */
+/** The language as one button that opens a list: on the sign-in pages and the city question, where the visitor starts. */
+const LANG_DD_CHEVRON = `<svg class="lang-dd-chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`;
+const LANG_DD_CHECK = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
 function langChipsHtml() {
-  return `<div class="chip-row lang-row">${Object.entries(LANGS).map(([code, l]) => `<button class="chip ${code === LANG ? "active" : ""}" onclick="setLang('${code}')">${esc(l.name)}</button>`).join("")}</div>`;
+  const key = langMenuKey() + ":dd";
+  const open = S._langMenu === key;
+  const cur = LANGS[LANG] || {};
+  return `<div class="lang-dd${open ? " open" : ""}">
+    <button type="button" class="lang-dd-btn" aria-haspopup="listbox" aria-expanded="${open}" onclick="S._langMenu=S._langMenu==='${key}'?false:'${key}';render()">
+      <span class="lang-dd-globe">${FAB_LANG_SVG}</span><span class="lang-dd-name">${esc(cur.name || LANG)}</span>${LANG_DD_CHEVRON}
+    </button>
+    ${open ? `<div class="lang-dd-shade" onclick="S._langMenu=false;render()"></div>
+    <div class="lang-dd-menu" role="listbox">${Object.entries(LANGS).map(([code, l]) => `<button type="button" role="option" aria-selected="${code === LANG}" class="${code === LANG ? "active" : ""}" onclick="setLang('${code}')"><span class="lang-dd-code">${esc(code.toUpperCase())}</span><span class="lang-dd-label">${esc(l.name)}</span>${code === LANG ? LANG_DD_CHECK : ""}</button>`).join("")}</div>` : ""}
+  </div>`;
 }
 
 /** On every other page they stand in a column; the discount menu and the hints open beside the discount button. */
@@ -10365,31 +10376,36 @@ function cityGateAutoGps(g) {
   }, () => {}, { timeout: 15000, maximumAge: 600000 });
 }
 
+const CITY_PIN_SVG = `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg>`;
 function cityGateHtml() {
   const g = S._cityGate;
   if (!g) return "";
-  const place = (c) => esc(c.name + (c.detail ? " (" + c.detail + ")" : ""));
   let body;
   if (g.mode === "confirm" && g.detected) {
-    body = `<p class="city-guess">${esc(t("city.detected", { place: g.detected.name + " - " + geoName(g.country) }))}</p>
-      <button class="btn" ${g.busy ? "disabled" : ""} onclick="cityGatePick('${g.detected.token}')">${esc(t("city.yes"))}</button>
-      <button class="btn outline" style="margin-top:8px" onclick="S._cityGate.mode='search';render()">${esc(t("city.change"))}</button>`;
+    body = `<div class="city-guess-card">
+        <span class="city-guess-pin">${CITY_PIN_SVG}</span>
+        <span class="city-guess-text"><small>${esc(t("city.here"))}</small><b>${esc(g.detected.name)}</b><em>${esc(geoName(g.country))}</em></span>
+      </div>
+      <div class="city-actions">
+        <button class="btn" ${g.busy ? "disabled" : ""} onclick="cityGatePick('${g.detected.token}')">${esc(t("city.yes"))}</button>
+        <button class="btn secondary" onclick="S._cityGate.mode='search';render()">${esc(t("city.change"))}</button>
+      </div>`;
   } else {
-    body = `<label class="city-label">${esc(t("city.country"))}</label>
-      <select id="city-country" onchange="cityGateCountry(this.value)">${g.countries.map((c) => `<option value="${c.isoCode2}" ${c.isoCode2 === g.country.isoCode2 ? "selected" : ""}>${esc(geoName(c))}</option>`).join("")}</select>
+    body = `<label class="city-label" for="city-country">${esc(t("city.country"))}</label>
+      <div class="city-select"><select id="city-country" onchange="cityGateCountry(this.value)">${g.countries.map((c) => `<option value="${c.isoCode2}" ${c.isoCode2 === g.country.isoCode2 ? "selected" : ""}>${esc(geoName(c))}</option>`).join("")}</select>${LANG_DD_CHEVRON}</div>
       <input id="city-q" class="city-q" autocomplete="off" placeholder="${esc(t("city.search"))}" value="${esc(g.query)}" oninput="cityGateType(this.value)" />
-      <div class="city-results">${g.searching ? `<p class="muted">${esc(t("city.searching"))}</p>` : g.results.length ? g.results.map((r) => `<button class="city-result" ${g.busy ? "disabled" : ""} onclick="cityGatePick('${r.token}')">📍 ${place(r)}</button>`).join("") : g.searched ? `<p class="muted">${esc(t("city.none"))}</p>` : ""}</div>
-      <button class="btn outline" style="margin-top:8px" onclick="cityGateGps()">🎯 ${esc(t("city.useGps"))}</button>`;
+      <div class="city-results">${g.searching ? `<p class="muted">${esc(t("city.searching"))}</p>` : g.results.length ? g.results.map((r) => `<button class="city-result" ${g.busy ? "disabled" : ""} onclick="cityGatePick('${r.token}')"><span class="city-result-pin">${CITY_PIN_SVG}</span><span><b>${esc(r.name)}</b>${r.detail ? `<em>${esc(r.detail)}</em>` : ""}</span></button>`).join("") : g.searched ? `<p class="muted">${esc(t("city.none"))}</p>` : ""}</div>
+      <div class="city-actions"><button class="btn secondary" onclick="cityGateGps()">${esc(t("city.useGps"))}</button></div>`;
   }
   return `<div class="deals-intro">
     <div class="deals-box city-gate">
-      <div class="city-ico">📍</div>
+      <div class="city-ico">${CITY_PIN_SVG}</div>
       <h3>${esc(t("city.title"))}</h3>
-      <p class="muted">${esc(t("city.sub"))}</p>
+      <p class="city-sub">${esc(t("city.sub"))}</p>
       ${S.token ? "" : langChipsHtml()}
       ${body}
       ${g.error ? `<div class="error-banner" style="margin-top:8px">${esc(g.error)}</div>` : ""}
-      <button class="link-btn" style="margin-top:10px" onclick="S._citySkipped=true;S._cityGate=null;render()">${esc(t("city.later"))}</button>
+      <button class="link-btn city-later" onclick="S._citySkipped=true;S._cityGate=null;render()">${esc(t("city.later"))}</button>
     </div>
   </div>`;
 }

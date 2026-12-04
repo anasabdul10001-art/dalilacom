@@ -1149,6 +1149,7 @@
     <string name="city_searching">Searching…</string>
     <string name="city_none">No result found, try writing the name another way</string>
     <string name="city_later">Later</string>
+    <string name="city_here">Is this your place?</string>
     <string name="loc_title">Set your location</string>
     <string name="loc_hint">Tap the map or drag the pin to your place, then press “Set”. Nearby shops only learn your approximate position (about a kilometre).</string>
     <string name="loc_set">Set</string>

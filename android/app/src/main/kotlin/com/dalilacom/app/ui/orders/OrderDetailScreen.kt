@@ -191,9 +191,12 @@ private fun ReceiptCard(order: com.dalilacom.app.data.network.OrderDto, onAnswer
         Text(stringResource(R.string.rcpt_pending, due), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (rejecting) {
             OutlinedTextField(note, { note = it }, label = { Text(stringResource(R.string.rcpt_reason_prompt)) }, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(10.dp))
             AppButton(onClick = { onAnswer("REJECT", note.trim()) }, enabled = note.trim().length >= 3, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.rcpt_reject)) }
         } else {
+            Spacer(Modifier.height(10.dp))
             AppButton(onClick = { onAnswer("ACCEPT", null) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.rcpt_accept)) }
+            Spacer(Modifier.height(10.dp))
             AppOutlinedButton(onClick = { rejecting = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.rcpt_reject)) }
         }
     } else {

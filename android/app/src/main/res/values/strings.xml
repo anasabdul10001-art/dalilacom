@@ -1153,6 +1153,7 @@
     <string name="city_searching">نبحث…</string>
     <string name="city_none">لم نجد نتيجة، جرّب كتابة الاسم بطريقة أخرى</string>
     <string name="city_later">لاحقاً</string>
+    <string name="city_here">هل هذا مكانك؟</string>
     <string name="loc_title">حدّد موقعك</string>
     <string name="loc_hint">اضغط على الخريطة أو اسحب الدبوس إلى مكانك، ثم اضغط «تحديد». المتاجر القريبة تعرف موقعك التقريبي فقط (نحو كيلومتر).</string>
     <string name="loc_set">تحديد</string>

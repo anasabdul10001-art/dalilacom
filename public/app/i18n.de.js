@@ -1203,6 +1203,7 @@ DICT.de = {
   "city.useGps": "Meinen aktuellen Standort verwenden",
   "city.gpsFailed": "Wir konnten Ihren Standort nicht finden, geben Sie den Namen Ihrer Stadt ein",
   "city.later": "Später",
+  "city.here": "Ist das Ihr Ort?",
   "loc.hint": "Tippen Sie auf die Karte oder ziehen Sie die Nadel an Ihren Ort und drücken Sie dann „Festlegen“. Shops in der Nähe erfahren nur Ihre ungefähre Position (etwa einen Kilometer).",
   "loc.mapLabel": "Ihr Ort auf der Karte",
   "loc.set": "Festlegen",

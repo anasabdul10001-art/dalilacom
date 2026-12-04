@@ -1149,6 +1149,7 @@
     <string name="city_searching">Ищем…</string>
     <string name="city_none">Ничего не найдено, попробуйте написать название иначе</string>
     <string name="city_later">Позже</string>
+    <string name="city_here">Это ваше место?</string>
     <string name="loc_title">Задайте своё местоположение</string>
     <string name="loc_hint">Нажмите на карту или перетащите маркер на своё место, затем нажмите «Задать». Ближайшие магазины узнают лишь ваше приблизительное положение (около километра).</string>
     <string name="loc_set">Задать</string>

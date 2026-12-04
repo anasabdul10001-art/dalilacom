@@ -1513,7 +1513,22 @@ html[dir="rtl"] .store-slide.has-img::before { background: linear-gradient(270de
 .rfab { width: 46px; height: 46px; border-radius: 50%; border: none; background: var(--surface); box-shadow: 0 4px 14px rgba(0, 0, 0, .3); cursor: pointer; padding: 0; }
 .rfab:active, .map-fab.card-fab:active, .map-fab.disc-fab:active, .map-fab.globe-fab:active { transform: scale(.94); }
 .lang-menu.in-stack { position: fixed; z-index: 600; inset-inline-start: 70px; bottom: calc(142px + env(safe-area-inset-bottom, 0px)); }
-.lang-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+.lang-dd { position: relative; display: flex; justify-content: center; margin: 4px 0 12px; }
+.lang-dd-btn { display: inline-flex; align-items: center; gap: 10px; min-width: 180px; height: 46px; padding: 0 14px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-weight: 700; font-size: 14.5px; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.lang-dd-btn:hover, .lang-dd.open .lang-dd-btn { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent); }
+.lang-dd-globe { display: flex; color: var(--primary); }
+.lang-dd-globe svg { width: 20px; height: 20px; }
+.lang-dd-name { flex: 1; text-align: start; }
+.lang-dd-chev { color: var(--text-muted); transition: transform .2s; }
+.lang-dd.open .lang-dd-btn .lang-dd-chev { transform: rotate(180deg); }
+.lang-dd-shade { position: fixed; inset: 0; z-index: 70; }
+.lang-dd-menu { position: absolute; z-index: 71; top: calc(100% + 6px); inset-inline: 0; margin: 0 auto; max-width: 300px; padding: 6px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 18px 40px -12px rgba(30, 10, 10, 0.35); display: flex; flex-direction: column; gap: 2px; animation: dealsFade .15s ease; }
+.lang-dd-menu button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 10px; border: none; border-radius: 12px; background: transparent; color: var(--text); font: inherit; font-size: 14.5px; font-weight: 600; text-align: start; cursor: pointer; }
+.lang-dd-menu button:hover { background: var(--surface-alt); }
+.lang-dd-menu button.active { background: color-mix(in srgb, var(--primary) 10%, transparent); color: var(--primary); font-weight: 800; }
+.lang-dd-code { flex: none; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; background: var(--surface-alt); color: var(--text-muted); }
+.lang-dd-menu button.active .lang-dd-code { background: var(--primary); color: #fff; }
+.lang-dd-label { flex: 1; }
 @media (min-width: 900px) { .lang-menu.in-stack { inset-inline-start: 150px; bottom: 80px; } }
 .fab-stack { position: fixed; inset-inline-start: 12px; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 500; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; width: max-content; pointer-events: none; } /* the box can be wider than its two buttons: only the buttons take taps, never the page area around them */
 .fab-stack > * { pointer-events: auto; }
@@ -1756,15 +1771,35 @@ html[dir="ltr"] .setup-step .s-go { transform: scaleX(-1); }
 .quick .q-ico { flex: none; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; font-size: 18px; background: color-mix(in srgb, var(--primary, #f48050) 10%, transparent); }
 
 /* the city question (first use / first sign-in) and the "set my place" card */
-.city-gate { text-align: center; }
-.city-gate .city-ico { font-size: 38px; margin-bottom: 4px; }
-.city-gate h3 { margin: 0 0 6px; }
-.city-gate select { width: 100%; margin-top: 10px; padding: 12px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface, #fff); color: inherit; font: inherit; }
-.city-gate .city-label { display: block; text-align: start; font-size: 12.5px; font-weight: 700; margin-top: 8px; }
-.city-gate .city-q { width: 100%; box-sizing: border-box; margin-top: 8px; padding: 12px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface, #fff); color: inherit; font: inherit; }
-.city-gate .city-guess { font-weight: 800; font-size: 16px; margin: 10px 0 12px; }
-.city-gate .city-results { max-height: 190px; overflow-y: auto; margin-top: 6px; }
-.city-gate .city-result { display: block; width: 100%; text-align: start; padding: 10px 12px; margin-top: 6px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface, #fff); color: inherit; font: inherit; cursor: pointer; }
+.city-gate { text-align: center; max-width: 380px; padding: 26px 22px 14px; }
+.city-gate .city-ico { width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary); background: color-mix(in srgb, var(--primary) 13%, transparent); }
+.city-gate .city-ico svg { width: 28px; height: 28px; }
+.city-gate h3 { margin: 0 0 6px; font-size: 20px; }
+.city-gate .city-sub { margin: 0 0 16px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); opacity: 1; }
+.city-gate .lang-dd { margin: 0 0 14px; }
+.city-gate .lang-dd-btn { width: 100%; }
+.city-gate .city-label { display: block; text-align: start; font-size: 12.5px; font-weight: 700; color: var(--text-muted); margin: 2px 0 6px; }
+.city-gate .city-select { position: relative; }
+.city-gate .city-select select { appearance: none; -webkit-appearance: none; width: 100%; height: 48px; padding: 0 14px; padding-inline-end: 40px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--surface); color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.city-gate .city-select .lang-dd-chev { position: absolute; inset-inline-end: 12px; top: 14px; pointer-events: none; color: var(--text-muted); }
+.city-gate .city-q { width: 100%; box-sizing: border-box; height: 48px; margin-top: 10px; padding: 0 14px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--surface); color: inherit; font: inherit; }
+.city-gate .city-q:focus, .city-gate .city-select select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent); }
+.city-gate .city-guess-card { display: flex; align-items: center; gap: 12px; text-align: start; padding: 14px 16px; border-radius: 18px; background: color-mix(in srgb, var(--primary) 7%, transparent); border: 1px solid color-mix(in srgb, var(--primary) 24%, transparent); }
+.city-gate .city-guess-pin { flex: none; color: var(--primary); display: flex; }
+.city-gate .city-guess-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.city-gate .city-guess-text small { font-size: 12.5px; color: var(--text-muted); }
+.city-gate .city-guess-text b { font-size: 17px; }
+.city-gate .city-guess-text em { font-style: normal; font-size: 12.5px; color: var(--text-muted); }
+.city-gate .city-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.city-gate .city-actions .btn { height: 48px; padding: 0 16px; font-size: 14.5px; }
+.city-gate .city-later { display: block; margin: 10px auto 0; padding: 10px 18px; color: var(--text-muted); font-weight: 600; }
+.city-gate .city-results { max-height: 210px; overflow-y: auto; margin-top: 4px; }
+.city-gate .city-result { display: flex; align-items: center; gap: 10px; width: 100%; text-align: start; padding: 11px 14px; margin-top: 8px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-alt); color: inherit; font: inherit; cursor: pointer; }
+.city-gate .city-result:hover { border-color: var(--primary); }
+.city-gate .city-result span:last-child { display: flex; flex-direction: column; }
+.city-gate .city-result em { font-style: normal; font-size: 12px; color: var(--text-muted); }
+.city-gate .city-result-pin { color: var(--primary); display: flex; }
+.city-gate .city-result-pin svg { width: 20px; height: 20px; }
 .loc-saved { margin: 8px 0 0; color: #1e8e3e; font-weight: 700; font-size: 13px; }
 
 /* what a search found on the map: the places drawn bigger with their name; the best one has a ring that pulses */

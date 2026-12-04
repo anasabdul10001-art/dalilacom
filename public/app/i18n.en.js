@@ -995,6 +995,7 @@ DICT.en = {
   "city.useGps": "Use my current location",
   "city.gpsFailed": "We could not find your location, type the name of your city",
   "city.later": "Later",
+  "city.here": "Is this your place?",
   "loc.title": "Set your location",
   "loc.hint": "Tap the map or drag the pin to your place, then press “Set”. Nearby shops only learn your approximate position (about a kilometre).",
   "loc.mapLabel": "Your place on the map",

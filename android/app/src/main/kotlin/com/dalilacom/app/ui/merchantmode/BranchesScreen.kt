@@ -174,7 +174,8 @@ fun BranchesScreen(container: AppContainer, onBack: () -> Unit) {
                 },
                 shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().height(52.dp),
             ) { Text(stringResource(if (busy) R.string.br_saving else R.string.br_save)) }
-            AppOutlinedButton(onClick = { editing = false }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text(stringResource(R.string.br_cancel)) }
+            androidx.compose.foundation.layout.Spacer(Modifier.height(10.dp))
+            AppOutlinedButton(onClick = { editing = false }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.br_cancel)) }
         }
         Spacer(Modifier.height(24.dp))
     }

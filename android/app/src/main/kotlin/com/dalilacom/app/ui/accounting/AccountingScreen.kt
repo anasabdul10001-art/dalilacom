@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -285,8 +287,10 @@ fun AccountingScreen(container: AppContainer, onOpenPlans: () -> Unit = {}) {
     if (container.accountingRepository.requiresPlan) {
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
             Text(stringResource(R.string.site_planNeeded), style = MaterialTheme.typography.titleMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-            AppButton(onClick = onOpenPlans, modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) { Text(stringResource(R.string.site_plans)) }
-            AppOutlinedButton(onClick = { scope.launch { reload() } }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text(stringResource(R.string.billing_refresh_status)) }
+            Spacer(Modifier.height(16.dp))
+            AppButton(onClick = onOpenPlans, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.site_plans)) }
+            Spacer(Modifier.height(10.dp))
+            AppOutlinedButton(onClick = { scope.launch { reload() } }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.billing_refresh_status)) }
             StaffJoinCard(container) { id -> switchWorkplace(id); scope.launch { reload() } }
         }
         return
