@@ -130,7 +130,7 @@ fun HomeShell(rootNavController: NavHostController, container: AppContainer) {
     val homeScope = androidx.compose.runtime.rememberCoroutineScope()
     val homeButtons: @Composable androidx.compose.foundation.layout.BoxScope.(androidx.compose.ui.unit.Dp) -> Unit = { bottom ->
         FloatingButtons(
-            route = "home", inHome = true, bottomPadding = bottom, merchant = isMerchant,
+            route = "home", inHome = true, bottomPadding = bottom, merchant = isMerchant && selectedTab == HomeTab.Deals, // the discount button lives in the deals section only (owner, 2026-12-04)
             onCard = { rootNavController.navigate("card") },
             onAddDiscount = { rootNavController.navigate("discounts") },
             onGiveDiscount = { rootNavController.navigate("merchantMode/redeem") },
@@ -309,7 +309,7 @@ onOpenDoctorCare = { rootNavController.navigate("doctorCare") },
         }
         // the other tabs: the buttons stand in the corner (the map tabs draw theirs above the locate button)
         // the work tools (accounting, HR) are dense forms and lists: the round buttons would sit on top of their fields and buttons, so they are not drawn there
-        if (selectedTab != HomeTab.Discover && selectedTab != HomeTab.Deals && selectedTab != HomeTab.Accounting && selectedTab != HomeTab.Hr) homeButtons(this, 16.dp)
+        if (selectedTab != HomeTab.Discover && selectedTab != HomeTab.Accounting && selectedTab != HomeTab.Hr) homeButtons(this, 16.dp)
         SocialDock()
         }
     }

@@ -84,7 +84,7 @@ fun DealsScreen(container: AppContainer, onMap: () -> Unit, onMerchant: (String)
     val rows = buildList {
         merchants.forEach { merchant ->
                 merchant.discounts.forEach { discount ->
-                add(DealRow(merchant, title = discount.title, subtitle = discount.description ?: discount.scope, percent = discount.percent,
+                add(DealRow(merchant, title = discount.title, subtitle = discount.description ?: com.dalilacom.app.ui.merchantmode.discountScopeText(discount.scope, discount.section, discount.productNames), percent = discount.percent,
                     distance = merchant.distanceFrom(location)))
             }
         }
@@ -105,7 +105,7 @@ fun DealsScreen(container: AppContainer, onMap: () -> Unit, onMerchant: (String)
             (category.isBlank() || p?.section?.id == category)
     }.sortedWith(if (sort == "discount") compareByDescending<DealRow> { it.percent }.thenBy { it.distance ?: Double.MAX_VALUE } else compareBy<DealRow> { it.distance ?: Double.MAX_VALUE }.thenByDescending { it.percent })
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {

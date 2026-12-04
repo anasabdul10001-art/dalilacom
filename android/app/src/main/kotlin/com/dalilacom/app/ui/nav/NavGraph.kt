@@ -486,7 +486,7 @@ fun DalilacomNavGraph(
     val tipsScope = androidx.compose.runtime.rememberCoroutineScope()
     FloatingButtons(
         route = currentRoute,
-        merchant = isMerchant,
+        merchant = false, // the discount button lives in the deals section only (owner, 2026-12-04)
         tipsOff = tipsOff,
         onTipsOff = { tipsScope.launch { container.sessionStore.saveFabTipsOff(true) } },
         onCard = { navController.navigate("card") },
