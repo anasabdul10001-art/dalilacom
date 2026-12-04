@@ -88,7 +88,7 @@ fun PersonAvatar(name: String, size: Int = 44) {
 fun StatusChip(text: String, toneName: String = "neutral") {
     val c = if (toneName == "neutral") MaterialTheme.colorScheme.onSurfaceVariant else tone(toneName)
     Text(
-        text, color = c, fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold,
+        text, color = c, fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, softWrap = false, // a chip never breaks into a tall blob
         modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(c.copy(alpha = 0.13f)).padding(horizontal = 10.dp, vertical = 3.dp),
     )
 }
@@ -133,9 +133,9 @@ fun StepBar(labels: List<String>, reached: Int) {
 fun FoldSection(title: String, content: @Composable () -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(vertical = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(title, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.ExtraBold, fontSize = 12.5.sp)
-            Text(if (open) "⌃" else "⌄", color = MaterialTheme.colorScheme.primary, fontSize = 16.sp)
+        Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text(title, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+            FoldArrow(open)
         }
         AnimatedVisibility(open) { Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { content() } }
     }

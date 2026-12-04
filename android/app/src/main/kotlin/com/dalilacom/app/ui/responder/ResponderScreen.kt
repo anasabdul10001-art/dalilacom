@@ -15,6 +15,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.ui.draw.clip
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.clickable
@@ -693,7 +696,10 @@ private fun InboxTab(inbox: List<InboxItemDto>, busy: Boolean, onSend: (String, 
 @Composable
 private fun ReportDetails(stats: com.dalilacom.app.data.network.ResponderStatsDto) {
     var open by remember { mutableStateOf(false) }
-    Text((if (open) "▲ " else "▼ ") + stringResource(R.string.responder_report_title), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, modifier = Modifier.clickable { open = !open }.padding(vertical = 6.dp))
+    Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.responder_report_title), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, modifier = Modifier.weight(1f))
+        com.dalilacom.app.ui.common.FoldArrow(open)
+    }
     if (!open) return
     val top = (stats.perDay.maxOfOrNull { it.count } ?: 0).coerceAtLeast(1)
     Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -740,7 +746,21 @@ private fun PlanBanner(limits: com.dalilacom.app.data.network.PlanLimitsDto) {
                     R.string.responder_free_integrations to ((limits.integrations ?: 1) > 0),
                     R.string.responder_free_followups to limits.followUps,
                 ).forEach { (label, included) ->
-                    com.dalilacom.app.ui.common.StatusChip(stringResource(label), if (included) "ok" else "warn")
+                    // one calm look: included in the brand tint with a tick, locked in grey with a lock (no extra colours)
+                    Row(
+                        Modifier.padding(vertical = 3.dp).clip(RoundedCornerShape(50))
+                            .background(if (included) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surface)
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            if (included) androidx.compose.material.icons.Icons.Rounded.Check else androidx.compose.material.icons.Icons.Rounded.Lock,
+                            contentDescription = null, modifier = Modifier.size(14.dp),
+                            tint = if (included) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(Modifier.width(5.dp))
+                        Text(stringResource(label), style = MaterialTheme.typography.labelMedium, color = if (included) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
             Text(stringResource(R.string.responder_free_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)

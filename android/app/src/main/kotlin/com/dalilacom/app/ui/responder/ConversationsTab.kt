@@ -225,7 +225,7 @@ private fun BroadcastCard(state: ResponderUiState, viewModel: ResponderViewModel
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.fillMaxWidth().clickable { open = !open }, verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.responder_bc_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                Text(if (open) "▲" else "▼")
+                com.dalilacom.app.ui.common.FoldArrow(open)
             }
             if (open) {
                 Text(stringResource(R.string.responder_bc_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)

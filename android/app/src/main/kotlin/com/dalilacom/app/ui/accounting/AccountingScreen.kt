@@ -300,7 +300,6 @@ fun AccountingScreen(container: AppContainer, onOpenPlans: () -> Unit = {}) {
         contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 120.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { Text(stringResource(R.string.accounting_title), style = MaterialTheme.typography.headlineSmall) }
         item { StaffSwitcher(workplaces, actingId) { id -> switchWorkplace(id); scope.launch { reload() } } }
         if (acting?.role == "MARKETER") item { CollapsibleCard(stringResource(R.string.staff_marketing_title), startOpen = true) { StaffMarketing(container) } }
         if (acting?.role == "SUPPORT") item { CollapsibleCard(stringResource(R.string.staff_replies_title), startOpen = true) { com.dalilacom.app.ui.responder.StaffReplies(container) } }
@@ -1221,7 +1220,7 @@ private fun CollapsibleCard(title: String, startOpen: Boolean = false, content: 
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                Text(if (open) "▲" else "▼", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                com.dalilacom.app.ui.common.FoldArrow(open)
             }
             if (open) content()
         }
