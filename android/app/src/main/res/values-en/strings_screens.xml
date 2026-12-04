@@ -1014,4 +1014,20 @@
     <string name="prices_foot">Prices are in US dollars and paid from your DALILACOM wallet.</string>
     <string name="prices_see">Prices</string>
     <string name="site_hr_tab">Manage</string>
+    <string name="hr_kpi_people">Employees</string>
+    <string name="hr_kpi_present">Here today</string>
+    <string name="hr_kpi_leave">On leave</string>
+    <string name="hr_kpi_payroll">Monthly salaries</string>
+    <string name="hr_today_title">Today</string>
+    <string name="hr_today_in">In since %1$s</string>
+    <string name="hr_today_out">Left at %1$s</string>
+    <string name="hr_today_absent">Not in yet</string>
+    <string name="hr_att_colName">Employee</string>
+    <string name="hr_att_colIn">In</string>
+    <string name="hr_att_colOut">Out</string>
+    <string name="hr_att_colHours">Hours</string>
+    <string name="hr_att_settings">Attendance and device settings</string>
+    <string name="hr_people_search">Search by name, job or department</string>
+    <string name="hr_dept_all">All</string>
+    <string name="hr_f_account">Account</string>
 </resources>

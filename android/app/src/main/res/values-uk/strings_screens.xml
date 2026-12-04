@@ -1014,4 +1014,20 @@
     <string name="prices_foot">Ціни в доларах США, оплата з гаманця DALILACOM.</string>
     <string name="prices_see">Ціни</string>
     <string name="site_hr_tab">Керування</string>
+    <string name="hr_kpi_people">Працівники</string>
+    <string name="hr_kpi_present">Сьогодні на місці</string>
+    <string name="hr_kpi_leave">У відпустці</string>
+    <string name="hr_kpi_payroll">Зарплати на місяць</string>
+    <string name="hr_today_title">Сьогодні</string>
+    <string name="hr_today_in">На місці з %1$s</string>
+    <string name="hr_today_out">Пішов о %1$s</string>
+    <string name="hr_today_absent">Ще не відмітився</string>
+    <string name="hr_att_colName">Працівник</string>
+    <string name="hr_att_colIn">Прихід</string>
+    <string name="hr_att_colOut">Вихід</string>
+    <string name="hr_att_colHours">Години</string>
+    <string name="hr_att_settings">Налаштування обліку та пристроїв</string>
+    <string name="hr_people_search">Пошук за ім’ям, посадою чи відділом</string>
+    <string name="hr_dept_all">Усі</string>
+    <string name="hr_f_account">Акаунт</string>
 </resources>

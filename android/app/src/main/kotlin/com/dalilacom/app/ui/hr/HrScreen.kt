@@ -6,6 +6,9 @@ import com.dalilacom.app.ui.common.AppTextButton
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material3.Surface
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
@@ -219,6 +222,128 @@ private fun Load(repo: com.dalilacom.app.data.repository.HrRepository, path: Str
 @Composable private fun Field(value: String, onChange: (String) -> Unit, label: String, modifier: Modifier = Modifier.fillMaxWidth()) =
     OutlinedTextField(value = value, onValueChange = onChange, label = { Text(label) }, singleLine = true, modifier = modifier)
 
+/* ---- pieces shared by the people and attendance tabs ---- */
+private fun parseInstant(v: String?) = runCatching { java.time.Instant.parse(v!!).atZone(java.time.ZoneId.systemDefault()) }.getOrNull()
+private fun hhmm(v: String?) = parseInstant(v)?.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm")).orEmpty()
+
+/** Today's state of one employee from the attendance records: in (since), out (left at), on leave, or not in yet. Key, tone, words. */
+@Composable
+private fun todayState(e: JsonObject, recs: List<JsonObject>): Triple<String, String, String> {
+    if (e.s("employmentStatus") == "ON_LEAVE") return Triple("leave", "warn", stringResource(R.string.hr_status_ON_LEAVE))
+    val today = java.time.LocalDate.now()
+    val rec = recs.filter { it.o("employee")?.s("id") == e.s("id") && parseInstant(it.s("checkIn"))?.toLocalDate() == today }.maxByOrNull { it.s("checkIn").orEmpty() }
+        ?: return Triple("absent", "neutral", stringResource(R.string.hr_today_absent))
+    return if (rec.s("checkOut") == null) Triple("in", "ok", stringResource(R.string.hr_today_in, hhmm(rec.s("checkIn"))))
+    else Triple("out", "info", stringResource(R.string.hr_today_out, hhmm(rec.s("checkOut"))))
+}
+
+private val HrGreen = androidx.compose.ui.graphics.Color(0xFF1E7E34)
+private val HrAmber = androidx.compose.ui.graphics.Color(0xFF8A6300)
+private val HrBlue = androidx.compose.ui.graphics.Color(0xFF1565C0)
+
+/** A coloured dot and a few words: a state, never a box that looks like a button. */
+@Composable
+private fun StateDot(tone: String, text: String) {
+    val color = when (tone) { "ok" -> HrGreen; "warn" -> HrAmber; "info" -> HrBlue; "bad" -> MaterialTheme.colorScheme.error; else -> MaterialTheme.colorScheme.onSurfaceVariant }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        androidx.compose.foundation.layout.Box(Modifier.size(8.dp).clip(androidx.compose.foundation.shape.CircleShape).background(color))
+        androidx.compose.foundation.layout.Spacer(Modifier.size(6.dp))
+        Text(text, color = color, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, maxLines = 1)
+    }
+}
+
+@Composable
+private fun FilterPill(text: String, on: Boolean, onClick: () -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(50), onClick = onClick,
+        color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.surface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outlineVariant),
+    ) { Text(text, color = if (on) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)) }
+}
+
+/** The figures over the people and attendance tabs: how many, who is here today, on leave, and the monthly salaries. */
+@Composable
+private fun HrKpis(emps: List<JsonObject>, recs: List<JsonObject>, cur: String, showPay: Boolean, showToday: Boolean) {
+    val active = emps.filter { it.s("employmentStatus") != "TERMINATED" }
+    val states = active.map { todayState(it, recs).first }
+    val onLeave = states.count { it == "leave" }
+    val tiles = buildList {
+        add(Triple(stringResource(R.string.hr_kpi_people), active.size.toString(), "net"))
+        if (showToday) add(Triple(stringResource(R.string.hr_kpi_present), "${states.count { it == "in" || it == "out" }}/${active.size - onLeave}", "income"))
+        add(Triple(stringResource(R.string.hr_kpi_leave), onLeave.toString(), "expense"))
+        if (showPay) add(Triple(stringResource(R.string.hr_kpi_payroll), money(active.sumOf { it.n("baseSalary") ?: 0.0 }, cur), "payroll"))
+    }
+    tiles.chunked(2).forEach { row ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            row.forEach { (label, value, tone) -> MetricTile(label, value, tone, Modifier.weight(1f)) }
+            if (row.size == 1) androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun TodayCard(people: List<JsonObject>, recs: List<JsonObject>) {
+    val order = mapOf("in" to 0, "out" to 1, "absent" to 2, "leave" to 3)
+    val rows = people.map { it to todayState(it, recs) }.sortedBy { order[it.second.first] ?: 9 }
+    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface, border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), modifier = Modifier.fillMaxWidth()) {
+        Column {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.hr_today_title), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, modifier = Modifier.weight(1f))
+                Text(java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM", androidx.compose.ui.platform.LocalConfiguration.current.locales[0])), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.5.sp)
+            }
+            if (rows.isEmpty()) Text(stringResource(R.string.hr_people_empty), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp))
+            rows.forEach { (e, st) ->
+                androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    PersonAvatar(fullName(e), 38)
+                    Column(Modifier.weight(1f)) {
+                        Text(fullName(e), fontWeight = FontWeight.Bold, maxLines = 1)
+                        Text(e.s("position") ?: roleName(e.s("role")), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, maxLines = 1)
+                    }
+                    StateDot(st.second, st.third)
+                }
+            }
+        }
+    }
+}
+
+/** The last days, grouped by day: name, in, out and hours on one line each. */
+@Composable
+private fun RecentTable(recs: List<JsonObject>) {
+    if (recs.isEmpty()) { EmptyHint("🕒", stringResource(R.string.hr_att_empty)); return }
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val days = recs.take(120).groupBy { parseInstant(it.s("checkIn"))?.toLocalDate() }
+    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface, border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), modifier = Modifier.fillMaxWidth()) {
+        Column {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {
+                Text(stringResource(R.string.hr_att_colName), Modifier.weight(1.6f), color = muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.hr_att_colIn), Modifier.weight(1f), color = muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.hr_att_colOut), Modifier.weight(1f), color = muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.hr_att_colHours), Modifier.weight(0.8f), color = muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            }
+            days.forEach { (date, list) ->
+                Text(
+                    date?.format(java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM", androidx.compose.ui.platform.LocalConfiguration.current.locales[0])).orEmpty(),
+                    fontWeight = FontWeight.ExtraBold, fontSize = 13.sp,
+                    modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)).padding(horizontal = 14.dp, vertical = 8.dp),
+                )
+                list.forEachIndexed { i, r ->
+                    if (i > 0) androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                    val inAt = parseInstant(r.s("checkIn")); val outAt = parseInstant(r.s("checkOut"))
+                    val mins = if (inAt != null && outAt != null) java.time.Duration.between(inAt, outAt).toMinutes().coerceAtLeast(0) else null
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(fullName(r.o("employee")), Modifier.weight(1.6f), fontWeight = FontWeight.Bold, fontSize = 13.5.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        Text(hhmm(r.s("checkIn")), Modifier.weight(1f), fontSize = 13.5.sp)
+                        if (outAt == null) androidx.compose.foundation.layout.Box(Modifier.weight(1f)) { StateDot("ok", stringResource(R.string.hr_att_open)) }
+                        else Text(hhmm(r.s("checkOut")), Modifier.weight(1f), fontSize = 13.5.sp)
+                        Text(mins?.let { "${it / 60}:${(it % 60).toString().padStart(2, '0')}" } ?: "—", Modifier.weight(0.8f), fontSize = 13.5.sp, color = muted)
+                    }
+                }
+            }
+        }
+    }
+}
+
 /* ---- people ---- */
 @Composable
 private fun PeopleTab(repo: com.dalilacom.app.data.repository.HrRepository, manage: JsonObject?, version: Int, act: Act, salaryFor: String?, setSalaryFor: (String?) -> Unit, showCode: (String) -> Unit) {
@@ -247,76 +372,146 @@ private fun PeopleTab(repo: com.dalilacom.app.data.repository.HrRepository, mana
     var newCode by remember { mutableStateOf("") }
     var depts by remember(version) { mutableStateOf<List<JsonObject>>(emptyList()) }
     LaunchedEffect(version) { depts = repo.get("hr/departments").getOrNull().rows() }
+    var addOpen by remember { mutableStateOf(false) }
+    var openId by remember { mutableStateOf<String?>(null) }
+    var query by remember { mutableStateOf("") }
+    var deptFilter by remember { mutableStateOf<String?>(null) }
+    val from = java.time.LocalDate.now().minusDays(7).toString()
+    var recs by remember(version) { mutableStateOf<List<JsonObject>>(emptyList()) }
+    val canAtt = hrCan("attendance")
+    LaunchedEffect(version, canAtt) { if (canAtt) recs = repo.get("hr/attendance?from=$from").getOrNull().rows() }
     Load(repo, "hr/employees", version) { data ->
         val emps = data.rows()
-        salaryFor?.let { id -> emps.firstOrNull { it.s("id") == id }?.let { SalaryBox(repo, it, cur, version, act) { setSalaryFor(null) } } }
-        Box(manage.s("companyName").orEmpty()) {
-            Text(stringResource(R.string.hr_people_count, emps.size), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (emps.isEmpty()) EmptyHint("👥", stringResource(R.string.hr_people_empty))
-            emps.forEach { e ->
-                val name = fullName(e)
-                val st = e.s("employmentStatus").orEmpty()
-                val roleLabel = roleName(e.s("role"))
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
-                    PersonAvatar(name)
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(name, fontWeight = FontWeight.ExtraBold)
-                        Text(e.s("position") ?: roleLabel, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.5.sp)
-                        // one quiet line, not boxes that look like buttons: a coloured dot with the status, then the role, the department and the link
-                        val statusColor = when (st) { "ACTIVE" -> androidx.compose.ui.graphics.Color(0xFF1E7E34); "ON_LEAVE" -> androidx.compose.ui.graphics.Color(0xFF8A6300); else -> MaterialTheme.colorScheme.error }
-                        val extra = listOfNotNull(roleLabel.takeIf { e.s("position") != null }, e.o("department")?.s("name"), if (e.s("userId") != null) stringResource(R.string.hr_linked) else null)
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            androidx.compose.foundation.layout.Box(Modifier.size(8.dp).clip(androidx.compose.foundation.shape.CircleShape).background(statusColor))
-                            androidx.compose.foundation.layout.Spacer(Modifier.size(6.dp))
-                            Text(
-                                stringResource(when (st) { "ON_LEAVE" -> R.string.hr_status_ON_LEAVE; "TERMINATED" -> R.string.hr_status_TERMINATED; else -> R.string.hr_status_ACTIVE }),
-                                color = statusColor, fontWeight = FontWeight.Bold, fontSize = 12.5.sp,
-                            )
-                            if (extra.isNotEmpty()) Text("  ·  " + extra.joinToString("  ·  "), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.5.sp, maxLines = 2)
+        HrKpis(emps, recs, cur, hrCan("payroll"), canAtt)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(manage.s("companyName").orEmpty(), fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                Text(stringResource(R.string.hr_people_count, emps.size), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.5.sp)
+            }
+            if (hrCan("peopleEdit") && !addOpen) AppButton(onClick = { addOpen = true }) { Text("+ " + stringResource(R.string.hr_people_add)) }
+        }
+        if (hrCan("peopleEdit") && addOpen) Box(stringResource(R.string.hr_people_add)) {
+            Field(first, { first = it }, stringResource(R.string.hr_f_first)); Field(last, { last = it }, stringResource(R.string.hr_f_last))
+            Field(email, { email = it }, stringResource(R.string.hr_f_email)); Field(position, { position = it }, stringResource(R.string.hr_f_position))
+            Field(hire, { hire = it }, stringResource(R.string.hr_f_hire)); if (hrCan("payroll")) Field(salary, { salary = it }, stringResource(R.string.hr_f_salary, cur))
+            Field(newCode, { newCode = it }, stringResource(R.string.hr_f_deviceCode))
+            PickList(listOf("" to stringResource(R.string.hr_dept_none)) + depts.map { (it.s("id") ?: "") to it.s("name").orEmpty() }, deptId, { deptId = it }, stringResource(R.string.hr_f_dept))
+            if (isOwner) PickList(HR_ROLES.map { it to roleName(it) }, newRole, { newRole = it }, stringResource(R.string.hr_f_role))
+            AppButton(onClick = {
+                val cents = salary.trim().takeIf { it.isNotEmpty() }?.toDoubleOrNull()?.let { Math.round(it * 100) }
+                if (first.isNotBlank() && last.isNotBlank()) act(R.string.hr_people_added, {
+                    repo.post("hr/employees", buildJsonObject {
+                        put("firstName", first.trim()); put("lastName", last.trim()); put("hireDate", hire)
+                        if (position.isNotBlank()) put("position", position.trim()); if (email.isNotBlank()) put("email", email.trim())
+                        if (cents != null) put("baseSalary", cents)
+                        if (deptId.isNotBlank()) put("departmentId", deptId)
+                        if (newCode.isNotBlank()) put("deviceCode", newCode.trim())
+                        if (isOwner) put("role", newRole)
+                    })
+                }, { first = ""; last = ""; email = ""; position = ""; salary = ""; newCode = ""; addOpen = false })
+            }) { Text(stringResource(R.string.hr_people_addBtn)) }
+        }
+        if (emps.size > 4) OutlinedTextField(value = query, onValueChange = { query = it }, placeholder = { Text(stringResource(R.string.hr_people_search)) }, singleLine = true, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth())
+        if (depts.isNotEmpty()) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FilterPill(stringResource(R.string.hr_dept_all), deptFilter == null) { deptFilter = null }
+            depts.forEach { d -> FilterPill(d.s("name").orEmpty(), deptFilter == d.s("id")) { deptFilter = d.s("id") } }
+        }
+        val q = query.trim().lowercase()
+        val shown = emps.filter { e ->
+            (deptFilter == null || e.o("department")?.s("id") == deptFilter) &&
+                (q.isEmpty() || listOfNotNull(fullName(e), e.s("position"), e.o("department")?.s("name")).joinToString(" ").lowercase().contains(q))
+        }
+        Surface(shape = RoundedCornerShape(20.dp), border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
+            Column {
+                if (shown.isEmpty()) EmptyHint("👥", stringResource(R.string.hr_people_empty))
+                shown.forEachIndexed { i, e ->
+                    if (i > 0) androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    val id = e.s("id").orEmpty()
+                    val name = fullName(e)
+                    val st = e.s("employmentStatus").orEmpty()
+                    val open = openId == id
+                    val today = if (canAtt && st != "TERMINATED") todayState(e, recs) else null
+                    Column(Modifier.fillMaxWidth().background(if (open) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f) else androidx.compose.ui.graphics.Color.Transparent)) {
+                        Row(
+                            Modifier.fillMaxWidth().clickable { openId = if (open) null else id; if (open && salaryFor == id) setSalaryFor(null) }.padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            PersonAvatar(name, 42)
+                            Column(Modifier.weight(1f)) {
+                                Text(name, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                Text(listOfNotNull(e.s("position") ?: roleName(e.s("role")), e.o("department")?.s("name")).joinToString(" · "), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.5.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                            }
+                            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                if (today != null) StateDot(today.second, today.third)
+                                else StateDot(if (st == "ACTIVE") "ok" else if (st == "ON_LEAVE") "warn" else "bad", stringResource(when (st) { "ON_LEAVE" -> R.string.hr_status_ON_LEAVE; "TERMINATED" -> R.string.hr_status_TERMINATED; else -> R.string.hr_status_ACTIVE }))
+                                if (hrCan("payroll")) e.n("baseSalary")?.let { Text(money(it, cur), fontWeight = FontWeight.ExtraBold, fontSize = 13.sp) }
+                            }
+                            com.dalilacom.app.ui.common.FoldArrow(open)
                         }
-                        FoldSection(stringResource(R.string.hr_details)) {
-                            Text("${stringResource(R.string.hr_f_hire)}: ${day(e.s("hireDate"))}", fontSize = 13.sp)
-                            e.s("email")?.let { Text("${stringResource(R.string.hr_f_email)}: $it", fontSize = 13.sp) }
-                            Text(stringResource(if (e.s("userId") != null) R.string.hr_linked else R.string.hr_notLinked), fontSize = 13.sp)
-                            e.s("deviceCode")?.let { Text("${stringResource(R.string.hr_f_deviceCode)}: $it", fontSize = 13.sp) }
+                        androidx.compose.animation.AnimatedVisibility(open) {
+                            Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                val facts = listOfNotNull(
+                                    stringResource(R.string.hr_f_hire) to day(e.s("hireDate")),
+                                    if (isOwner && st != "TERMINATED") null else stringResource(R.string.hr_f_role) to roleName(e.s("role")),
+                                    e.o("department")?.s("name")?.let { stringResource(R.string.hr_f_dept) to it },
+                                    e.s("email")?.let { stringResource(R.string.hr_f_email) to it },
+                                    e.s("deviceCode")?.let { stringResource(R.string.hr_f_deviceCode) to it },
+                                    stringResource(R.string.hr_f_account) to stringResource(if (e.s("userId") != null) R.string.hr_linked else R.string.hr_notLinked),
+                                )
+                                facts.chunked(2).forEach { pair ->
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                        pair.forEach { (k, v) ->
+                                            Column(Modifier.weight(1f)) {
+                                                Text(k, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                Text(v, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                            }
+                                        }
+                                        if (pair.size == 1) androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+                                    }
+                                }
+                                com.dalilacom.app.ui.common.ButtonFlow(Modifier.fillMaxWidth()) {
+                                    if (hrCan("payroll")) AppOutlinedButton(onClick = { setSalaryFor(if (salaryFor == id) null else id) }) { Text(stringResource(R.string.hr_sal_open)) }
+                                    if (hrCan("peopleEdit")) AppOutlinedButton(onClick = { codeFor = e; codeValue = e.s("deviceCode").orEmpty() }) { Text(stringResource(R.string.hr_dev_setCode)) }
+                                    val tracked = (e["tracksLocation"] as? JsonPrimitive)?.booleanOrNull == true
+                                    if (hrCan("peopleEdit")) AppOutlinedButton(onClick = { act(if (tracked) R.string.hr_trk_offDone else R.string.hr_trk_onDone, { repo.patch("hr/employees/$id", buildJsonObject { put("tracksLocation", !tracked) }) }, {}) }) { Text(stringResource(if (tracked) R.string.hr_trk_turnOff else R.string.hr_trk_turnOn)) }
+                                    if (hrCan("peopleEdit") && e.s("userId") != null && st != "TERMINATED") AppOutlinedButton(onClick = { resetPhoneId = id }) { Text(stringResource(R.string.hr_lock_reset)) }
+                                    if (hrCan("peopleEdit") && e.s("userId") == null && st != "TERMINATED") AppButton(onClick = {
+                                        act(null, { repo.post("hr/employees/$id/invite") }) { r ->
+                                            val o = r as? JsonObject
+                                            if ((o?.get("emailed") as? JsonPrimitive)?.booleanOrNull != true) o?.s("code")?.let(showCode)
+                                        }
+                                    }) { Text(stringResource(R.string.hr_invite)) }
+                                }
+                                if (isOwner && st != "TERMINATED") PickList(HR_ROLES.map { it to roleName(it) }, e.s("role") ?: "EMPLOYEE", { r -> if (r != e.s("role")) act(R.string.hr_roleDone, { repo.patch("hr/employees/$id", buildJsonObject { put("role", r) }) }, {}) }, stringResource(R.string.hr_f_role))
+                                if (salaryFor == id) SalaryBox(repo, e, cur, version, act) { setSalaryFor(null) }
+                            }
                         }
                     }
-                    e.n("baseSalary")?.let { Text(money(it, cur), fontWeight = FontWeight.ExtraBold) }
-                }
-                if (isOwner && st != "TERMINATED") PickList(HR_ROLES.map { it to roleName(it) }, e.s("role") ?: "EMPLOYEE", { r -> if (r != e.s("role")) act(R.string.hr_roleDone, { repo.patch("hr/employees/${e.s("id")}", buildJsonObject { put("role", r) }) }, {}) }, stringResource(R.string.hr_f_role))
-                com.dalilacom.app.ui.common.ButtonFlow(Modifier.fillMaxWidth()) {
-                if (hrCan("payroll")) AppOutlinedButton(shape = RoundedCornerShape(12.dp), onClick = { setSalaryFor(e.s("id")) }) { Text(stringResource(R.string.hr_sal_open)) }
-                if (hrCan("peopleEdit")) AppOutlinedButton(shape = RoundedCornerShape(12.dp), onClick = { codeFor = e; codeValue = e.s("deviceCode").orEmpty() }) { Text(stringResource(R.string.hr_dev_setCode)) }
-                val tracked = (e["tracksLocation"] as? JsonPrimitive)?.booleanOrNull == true
-                if (hrCan("peopleEdit")) AppOutlinedButton(shape = RoundedCornerShape(12.dp), onClick = { act(if (tracked) R.string.hr_trk_offDone else R.string.hr_trk_onDone, { repo.patch("hr/employees/${e.s("id")}", buildJsonObject { put("tracksLocation", !tracked) }) }, {}) }) { Text(stringResource(if (tracked) R.string.hr_trk_turnOff else R.string.hr_trk_turnOn)) }
-                if (hrCan("peopleEdit") && e.s("userId") != null && st != "TERMINATED") AppOutlinedButton(shape = RoundedCornerShape(12.dp), onClick = { resetPhoneId = e.s("id") }) { Text(stringResource(R.string.hr_lock_reset)) }
-                if (hrCan("peopleEdit") && e.s("userId") == null && st != "TERMINATED") AppOutlinedButton(shape = RoundedCornerShape(12.dp), onClick = {
-                    act(null, { repo.post("hr/employees/${e.s("id")}/invite") }) { r ->
-                        val o = r as? JsonObject
-                        if ((o?.get("emailed") as? JsonPrimitive)?.booleanOrNull != true) o?.s("code")?.let(showCode)
-                    }
-                }) { Text(stringResource(R.string.hr_invite)) }
-                }
                 }
             }
         }
     }
-    Box(stringResource(R.string.hr_dept_title)) {
-        if (depts.isEmpty()) EmptyHint("🏷️", stringResource(R.string.hr_dept_empty))
-        depts.forEach { d ->
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                PersonAvatar(d.s("name").orEmpty())
-                Column(Modifier.weight(1f)) {
-                    Text(d.s("name").orEmpty(), fontWeight = FontWeight.ExtraBold)
-                    Text(stringResource(R.string.hr_dept_count, d.o("_count")?.n("employees")?.toInt() ?: 0), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.5.sp)
+    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface, border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+            FoldSection(stringResource(R.string.hr_dept_title) + " (" + depts.size + ")") {
+                if (depts.isEmpty()) Text(stringResource(R.string.hr_dept_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                depts.forEach { d ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.foundation.layout.Box(Modifier.size(10.dp).clip(androidx.compose.foundation.shape.CircleShape).background(MaterialTheme.colorScheme.primary))
+                        Column(Modifier.weight(1f)) {
+                            Text(d.s("name").orEmpty(), fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.hr_dept_count, d.o("_count")?.n("employees")?.toInt() ?: 0), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                        }
+                        if (hrCan("peopleEdit")) AppTextButton(onClick = { renameDept = d; renameValue = d.s("name").orEmpty() }) { Text(stringResource(R.string.hr_dept_rename)) }
+                        if (hrCan("peopleEdit")) AppTextButton(onClick = { deleteDeptId = d.s("id") }) { Text(stringResource(R.string.accounting_delete), color = MaterialTheme.colorScheme.error) }
+                    }
                 }
-                if (hrCan("peopleEdit")) AppTextButton(onClick = { renameDept = d; renameValue = d.s("name").orEmpty() }) { Text(stringResource(R.string.hr_dept_rename)) }
-                if (hrCan("peopleEdit")) AppTextButton(onClick = { deleteDeptId = d.s("id") }) { Text(stringResource(R.string.accounting_delete), color = MaterialTheme.colorScheme.error) }
+                if (hrCan("peopleEdit")) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Field(deptName, { deptName = it }, stringResource(R.string.hr_dept_name), Modifier.weight(1f))
+                    AppOutlinedButton(onClick = { if (deptName.isNotBlank()) act(R.string.hr_dept_added, { repo.post("hr/departments", buildJsonObject { put("name", deptName.trim()) }) }, { deptName = "" }) }) { Text(stringResource(R.string.hr_dept_add)) }
+                }
             }
         }
-        if (hrCan("peopleEdit")) Field(deptName, { deptName = it }, stringResource(R.string.hr_dept_name))
-        if (hrCan("peopleEdit")) AppButton(onClick = { if (deptName.isNotBlank()) act(R.string.hr_dept_added, { repo.post("hr/departments", buildJsonObject { put("name", deptName.trim()) }) }, { deptName = "" }) }) { Text(stringResource(R.string.hr_dept_add)) }
     }
     renameDept?.let { d ->
         AlertDialog(
@@ -352,27 +547,7 @@ private fun PeopleTab(repo: com.dalilacom.app.data.repository.HrRepository, mana
             dismissButton = { AppTextButton(onClick = { deleteDeptId = null }) { Text(stringResource(R.string.account_cancel)) } },
         )
     }
-    if (hrCan("peopleEdit")) Box(stringResource(R.string.hr_people_add)) {
-        Field(first, { first = it }, stringResource(R.string.hr_f_first)); Field(last, { last = it }, stringResource(R.string.hr_f_last))
-        Field(email, { email = it }, stringResource(R.string.hr_f_email)); Field(position, { position = it }, stringResource(R.string.hr_f_position))
-        Field(hire, { hire = it }, stringResource(R.string.hr_f_hire)); if (hrCan("payroll")) Field(salary, { salary = it }, stringResource(R.string.hr_f_salary, cur))
-        Field(newCode, { newCode = it }, stringResource(R.string.hr_f_deviceCode))
-        PickList(listOf("" to stringResource(R.string.hr_dept_none)) + depts.map { (it.s("id") ?: "") to it.s("name").orEmpty() }, deptId, { deptId = it }, stringResource(R.string.hr_f_dept))
-        if (isOwner) PickList(HR_ROLES.map { it to roleName(it) }, newRole, { newRole = it }, stringResource(R.string.hr_f_role))
-        AppButton(onClick = {
-            val cents = salary.trim().takeIf { it.isNotEmpty() }?.toDoubleOrNull()?.let { Math.round(it * 100) }
-            if (first.isNotBlank() && last.isNotBlank()) act(R.string.hr_people_added, {
-                repo.post("hr/employees", buildJsonObject {
-                    put("firstName", first.trim()); put("lastName", last.trim()); put("hireDate", hire)
-                    if (position.isNotBlank()) put("position", position.trim()); if (email.isNotBlank()) put("email", email.trim())
-                    if (cents != null) put("baseSalary", cents)
-                    if (deptId.isNotBlank()) put("departmentId", deptId)
-                    if (newCode.isNotBlank()) put("deviceCode", newCode.trim())
-                    if (isOwner) put("role", newRole)
-                })
-            }, { first = ""; last = ""; email = ""; position = ""; salary = ""; newCode = "" })
-        }) { Text(stringResource(R.string.hr_people_addBtn)) }
-    }
+
 }
 
 /* ---- attendance: fingerprint / card readers, a file of punches, the latest records ---- */
@@ -399,40 +574,84 @@ private fun AttendanceTab(repo: com.dalilacom.app.data.repository.HrRepository, 
         if (uri != null) csv = runCatching { context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } }.getOrNull().orEmpty()
     }
     val from = java.time.LocalDate.now().minusDays(7).toString()
-    ShopCodeBox(repo, version, act)
-    if (hrCan("devices")) PhoneLockBox(repo, version, act)
-    if (hrCan("tracking")) LocationsBox(repo, version)
-    Box(stringResource(R.string.hr_dev_title)) {
-        Text(stringResource(R.string.hr_dev_intro), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Load(repo, "hr/devices", version) { data ->
-            val devs = data.rows()
-            if (devs.isEmpty()) EmptyHint("🖐️", stringResource(R.string.hr_dev_empty))
-            devs.forEach { d ->
-                val active = (d["active"] as? JsonPrimitive)?.booleanOrNull != false
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(d.s("name").orEmpty(), fontWeight = FontWeight.ExtraBold)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        StatusChip(kindLabel(d.s("kind")))
-                        StatusChip(stringResource(if (active) R.string.hr_dev_on else R.string.hr_dev_off), if (active) "ok" else "warn")
-                        StatusChip("…" + d.s("keyHint").orEmpty(), "info")
+    // today first: where everyone is now; then the last days as a table; the settings fold away at the end
+    var emps by remember(version) { mutableStateOf<List<JsonObject>?>(null) }
+    LaunchedEffect(version) { emps = repo.get("hr/employees").getOrNull().rows() }
+    Load(repo, "hr/attendance?from=$from", version) { data ->
+        val recs = data.rows()
+        val people = emps.orEmpty().filter { it.s("employmentStatus") != "TERMINATED" }
+        HrKpis(people, recs, "", false, true)
+        TodayCard(people, recs)
+        Text(stringResource(R.string.hr_att_recent), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, modifier = Modifier.padding(top = 6.dp))
+        RecentTable(recs)
+    }
+    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface, border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+            FoldSection(stringResource(R.string.hr_att_settings)) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 8.dp)) {
+                ShopCodeBox(repo, version, act)
+                if (hrCan("devices")) PhoneLockBox(repo, version, act)
+                if (hrCan("tracking")) LocationsBox(repo, version)
+                Box(stringResource(R.string.hr_dev_title)) {
+                    Text(stringResource(R.string.hr_dev_intro), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Load(repo, "hr/devices", version) { data ->
+                        val devs = data.rows()
+                        if (devs.isEmpty()) EmptyHint("🖐️", stringResource(R.string.hr_dev_empty))
+                        devs.forEach { d ->
+                            val active = (d["active"] as? JsonPrimitive)?.booleanOrNull != false
+                            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(d.s("name").orEmpty(), fontWeight = FontWeight.ExtraBold)
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    StatusChip(kindLabel(d.s("kind")))
+                                    StatusChip(stringResource(if (active) R.string.hr_dev_on else R.string.hr_dev_off), if (active) "ok" else "warn")
+                                    StatusChip("…" + d.s("keyHint").orEmpty(), "info")
+                                }
+                                Text("${stringResource(R.string.hr_dev_lastSeen)}: ${d.s("lastSeenAt")?.let { localTime(it) } ?: stringResource(R.string.hr_dev_never)}", fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                com.dalilacom.app.ui.common.ButtonFlow(Modifier.fillMaxWidth()) {
+                                    AppOutlinedButton(shape = RoundedCornerShape(12.dp), onClick = { act(R.string.hr_dev_saved, { repo.patch("hr/devices/${d.s("id")}", buildJsonObject { put("active", !active) }) }, {}) }) { Text(stringResource(if (active) R.string.hr_dev_switchOff else R.string.hr_dev_switchOn)) }
+                                    AppOutlinedButton(shape = RoundedCornerShape(12.dp), onClick = { rotateId = d.s("id") }) { Text(stringResource(R.string.hr_dev_rotate)) }
+                                    AppTextButton(onClick = { deleteId = d.s("id") }) { Text(stringResource(R.string.accounting_delete), color = MaterialTheme.colorScheme.error) }
+                                }
+                            }
+                        }
                     }
-                    Text("${stringResource(R.string.hr_dev_lastSeen)}: ${d.s("lastSeenAt")?.let { localTime(it) } ?: stringResource(R.string.hr_dev_never)}", fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    com.dalilacom.app.ui.common.ButtonFlow(Modifier.fillMaxWidth()) {
-                        AppOutlinedButton(shape = RoundedCornerShape(12.dp), onClick = { act(R.string.hr_dev_saved, { repo.patch("hr/devices/${d.s("id")}", buildJsonObject { put("active", !active) }) }, {}) }) { Text(stringResource(if (active) R.string.hr_dev_switchOff else R.string.hr_dev_switchOn)) }
-                        AppOutlinedButton(shape = RoundedCornerShape(12.dp), onClick = { rotateId = d.s("id") }) { Text(stringResource(R.string.hr_dev_rotate)) }
-                        AppTextButton(onClick = { deleteId = d.s("id") }) { Text(stringResource(R.string.accounting_delete), color = MaterialTheme.colorScheme.error) }
-                    }
+                    Field(devName, { devName = it }, stringResource(R.string.hr_dev_name))
+                    PickList(listOf("FINGERPRINT", "CARD", "FACE", "OTHER").map { it to kindLabel(it) }, kind, { kind = it }, stringResource(R.string.hr_dev_kind))
+                    AppButton(onClick = {
+                        if (devName.isNotBlank()) act(R.string.hr_dev_added, { repo.post("hr/devices", buildJsonObject { put("name", devName.trim()); put("kind", kind) }) }) { r ->
+                            (r as? JsonObject)?.let { showKey(it.s("name").orEmpty() to it.s("key").orEmpty()) }
+                            devName = ""
+                        }
+                    }) { Text(stringResource(R.string.hr_dev_add)) }
+                }
+                Box(stringResource(R.string.hr_imp_title)) {
+                    Text(stringResource(R.string.hr_imp_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    AppOutlinedButton(shape = RoundedCornerShape(12.dp), onClick = { picker.launch("*/*") }) { Text(stringResource(R.string.hr_imp_pick)) }
+                    OutlinedTextField(value = csv, onValueChange = { csv = it }, label = { Text(stringResource(R.string.hr_imp_paste)) }, minLines = 4, maxLines = 8, modifier = Modifier.fillMaxWidth())
+                    AppButton(onClick = {
+                        val lines = csv.lines().filter { it.isNotBlank() }
+                        if (lines.isNotEmpty()) act(null, {
+                            var ok = 0; var dup = 0; var bad = 0; var failure: Throwable? = null
+                            for (chunk in lines.chunked(1500)) {
+                                repo.post("hr/attendance/import", buildJsonObject { put("csv", chunk.joinToString("\n")) }).fold({ d ->
+                                    val o = d as? JsonObject; val sm = o?.o("summary")
+                                    val done = (sm?.n("CHECKED_IN") ?: 0.0) + (sm?.n("CHECKED_OUT") ?: 0.0); val rep = sm?.n("DUPLICATE") ?: 0.0
+                                    ok += done.toInt(); dup += rep.toInt(); bad += ((o?.n("lines") ?: 0.0) - done - rep + (o?.n("skipped") ?: 0.0)).toInt()
+                                }, { failure = it })
+                                if (failure != null) break
+                            }
+                            val f = failure
+                            if (f != null) Result.failure(f) else Result.success(buildJsonObject { put("ok", ok); put("dup", dup); put("bad", bad) })
+                        }) { r ->
+                            val o = r as? JsonObject
+                            setNote(context.getString(R.string.hr_imp_result, (o?.n("ok") ?: 0.0).toInt(), (o?.n("dup") ?: 0.0).toInt(), (o?.n("bad") ?: 0.0).toInt()))
+                            csv = ""
+                        }
+                    }) { Text(stringResource(R.string.hr_imp_run)) }
+                }
                 }
             }
         }
-        Field(devName, { devName = it }, stringResource(R.string.hr_dev_name))
-        PickList(listOf("FINGERPRINT", "CARD", "FACE", "OTHER").map { it to kindLabel(it) }, kind, { kind = it }, stringResource(R.string.hr_dev_kind))
-        AppButton(onClick = {
-            if (devName.isNotBlank()) act(R.string.hr_dev_added, { repo.post("hr/devices", buildJsonObject { put("name", devName.trim()); put("kind", kind) }) }) { r ->
-                (r as? JsonObject)?.let { showKey(it.s("name").orEmpty() to it.s("key").orEmpty()) }
-                devName = ""
-            }
-        }) { Text(stringResource(R.string.hr_dev_add)) }
     }
     rotateId?.let { id ->
         AlertDialog(
@@ -449,48 +668,6 @@ private fun AttendanceTab(repo: com.dalilacom.app.data.repository.HrRepository, 
             confirmButton = { AppTextButton(onClick = { deleteId = null; act(R.string.hr_dev_deleted, { repo.delete("hr/devices/$id") }, {}) }) { Text(stringResource(R.string.accounting_delete), color = MaterialTheme.colorScheme.error) } },
             dismissButton = { AppTextButton(onClick = { deleteId = null }) { Text(stringResource(R.string.account_cancel)) } },
         )
-    }
-    Box(stringResource(R.string.hr_imp_title)) {
-        Text(stringResource(R.string.hr_imp_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        AppOutlinedButton(shape = RoundedCornerShape(12.dp), onClick = { picker.launch("*/*") }) { Text(stringResource(R.string.hr_imp_pick)) }
-        OutlinedTextField(value = csv, onValueChange = { csv = it }, label = { Text(stringResource(R.string.hr_imp_paste)) }, minLines = 4, maxLines = 8, modifier = Modifier.fillMaxWidth())
-        AppButton(onClick = {
-            val lines = csv.lines().filter { it.isNotBlank() }
-            if (lines.isNotEmpty()) act(null, {
-                var ok = 0; var dup = 0; var bad = 0; var failure: Throwable? = null
-                for (chunk in lines.chunked(1500)) {
-                    repo.post("hr/attendance/import", buildJsonObject { put("csv", chunk.joinToString("\n")) }).fold({ d ->
-                        val o = d as? JsonObject; val sm = o?.o("summary")
-                        val done = (sm?.n("CHECKED_IN") ?: 0.0) + (sm?.n("CHECKED_OUT") ?: 0.0); val rep = sm?.n("DUPLICATE") ?: 0.0
-                        ok += done.toInt(); dup += rep.toInt(); bad += ((o?.n("lines") ?: 0.0) - done - rep + (o?.n("skipped") ?: 0.0)).toInt()
-                    }, { failure = it })
-                    if (failure != null) break
-                }
-                val f = failure
-                if (f != null) Result.failure(f) else Result.success(buildJsonObject { put("ok", ok); put("dup", dup); put("bad", bad) })
-            }) { r ->
-                val o = r as? JsonObject
-                setNote(context.getString(R.string.hr_imp_result, (o?.n("ok") ?: 0.0).toInt(), (o?.n("dup") ?: 0.0).toInt(), (o?.n("bad") ?: 0.0).toInt()))
-                csv = ""
-            }
-        }) { Text(stringResource(R.string.hr_imp_run)) }
-    }
-    Box(stringResource(R.string.hr_att_recent)) {
-        Load(repo, "hr/attendance?from=$from", version) { data ->
-            val recs = data.rows()
-            if (recs.isEmpty()) EmptyHint("🕒", stringResource(R.string.hr_att_empty))
-            recs.take(40).forEach { r ->
-                val name = fullName(r.o("employee"))
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    PersonAvatar(name)
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(name, fontWeight = FontWeight.ExtraBold)
-                        Text("${localTime(r.s("checkIn"))} → ${r.s("checkOut")?.let { localTime(it) } ?: stringResource(R.string.hr_att_open)}", fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        StatusChip(sourceLabel(r.s("source")), if (r.s("source") == "DEVICE") "info" else "")
-                    }
-                }
-            }
-        }
     }
 }
 

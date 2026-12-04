@@ -1014,4 +1014,20 @@
     <string name="prices_foot">Preise in US-Dollar, bezahlt aus deinem DALILACOM-Guthaben.</string>
     <string name="prices_see">Preise</string>
     <string name="site_hr_tab">Verwalten</string>
+    <string name="hr_kpi_people">Mitarbeiter</string>
+    <string name="hr_kpi_present">Heute da</string>
+    <string name="hr_kpi_leave">Im Urlaub</string>
+    <string name="hr_kpi_payroll">Monatsgehälter</string>
+    <string name="hr_today_title">Heute</string>
+    <string name="hr_today_in">Da seit %1$s</string>
+    <string name="hr_today_out">Gegangen um %1$s</string>
+    <string name="hr_today_absent">Noch nicht da</string>
+    <string name="hr_att_colName">Mitarbeiter</string>
+    <string name="hr_att_colIn">Kommen</string>
+    <string name="hr_att_colOut">Gehen</string>
+    <string name="hr_att_colHours">Stunden</string>
+    <string name="hr_att_settings">Einstellungen für Anwesenheit und Geräte</string>
+    <string name="hr_people_search">Nach Name, Stelle oder Abteilung suchen</string>
+    <string name="hr_dept_all">Alle</string>
+    <string name="hr_f_account">Konto</string>
 </resources>

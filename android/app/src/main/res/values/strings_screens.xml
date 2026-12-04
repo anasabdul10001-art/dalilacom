@@ -1014,4 +1014,20 @@
     <string name="prices_foot">الأسعار بالدولار الأمريكي، وتُدفع من محفظتك في دليلكم.</string>
     <string name="prices_see">الأسعار</string>
     <string name="site_hr_tab">الإدارة</string>
+    <string name="hr_kpi_people">الموظفون</string>
+    <string name="hr_kpi_present">حاضرون اليوم</string>
+    <string name="hr_kpi_leave">في إجازة</string>
+    <string name="hr_kpi_payroll">الرواتب الشهرية</string>
+    <string name="hr_today_title">اليوم</string>
+    <string name="hr_today_in">حاضر منذ %1$s</string>
+    <string name="hr_today_out">انصرف %1$s</string>
+    <string name="hr_today_absent">لم يسجّل بعد</string>
+    <string name="hr_att_colName">الموظف</string>
+    <string name="hr_att_colIn">الدخول</string>
+    <string name="hr_att_colOut">الخروج</string>
+    <string name="hr_att_colHours">الساعات</string>
+    <string name="hr_att_settings">إعدادات الحضور والأجهزة</string>
+    <string name="hr_people_search">ابحث بالاسم أو الوظيفة أو القسم</string>
+    <string name="hr_dept_all">الكل</string>
+    <string name="hr_f_account">الحساب</string>
 </resources>

@@ -1014,4 +1014,20 @@
     <string name="prices_foot">Цены в долларах США, оплата из кошелька DALILACOM.</string>
     <string name="prices_see">Цены</string>
     <string name="site_hr_tab">Управление</string>
+    <string name="hr_kpi_people">Сотрудники</string>
+    <string name="hr_kpi_present">Сегодня на месте</string>
+    <string name="hr_kpi_leave">В отпуске</string>
+    <string name="hr_kpi_payroll">Зарплаты в месяц</string>
+    <string name="hr_today_title">Сегодня</string>
+    <string name="hr_today_in">На месте с %1$s</string>
+    <string name="hr_today_out">Ушёл в %1$s</string>
+    <string name="hr_today_absent">Ещё не отметился</string>
+    <string name="hr_att_colName">Сотрудник</string>
+    <string name="hr_att_colIn">Приход</string>
+    <string name="hr_att_colOut">Уход</string>
+    <string name="hr_att_colHours">Часы</string>
+    <string name="hr_att_settings">Настройки учёта и устройств</string>
+    <string name="hr_people_search">Поиск по имени, должности или отделу</string>
+    <string name="hr_dept_all">Все</string>
+    <string name="hr_f_account">Аккаунт</string>
 </resources>
