@@ -3843,7 +3843,7 @@ const PROF_SVG = (() => {
 const profIco = (sym) => PROF_SVG[sym] || sym;
 
 function profRow(icon, label, onclick, sub) {
-  return `<button class="prof-row" onclick="${onclick}"><span class="prof-row-ico">${profIco(icon)}</span><span class="prof-row-text"><b>${esc(plainLabel(label))}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span><span class="prof-chev">›</span></button>`;
+  return `<button class="prof-row" onclick="${onclick}"><span class="prof-row-ico">${profIco(icon)}</span><span class="prof-row-text"><b>${esc(plainLabel(label))}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span><span class="prof-chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button>`;
 }
 function profSection(id, icon, title, sub, body) {
   const open = (S._profAcc || {}).open === id;
@@ -3851,7 +3851,7 @@ function profSection(id, icon, title, sub, body) {
     <button class="acc-head" onclick="toggleProfSection('${id}')" aria-expanded="${open}">
       <span class="acc-ico">${profIco(icon)}</span>
       <span class="acc-title"><b>${esc(title)}</b><small>${esc(sub)}</small></span>
-      <span class="acc-chev">⌄</span>
+      <span class="acc-chev"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
     </button>
     ${open ? `<div class="acc-body">${body}</div>` : ""}
   </section>`;
@@ -3909,13 +3909,13 @@ function tabProfile() {
   const services = fitness + (serviceLinks ? `<div class="acc-legacy">${serviceLinks}</div>` : "");
 
   const privacy = `
-    <label class="switch-row"><input type="checkbox" ${shareLocationOn() ? "checked" : ""} onchange="setShareLocation(this.checked)" /><span>${esc(t("profile.shareLocation"))}</span></label>
+    <div class="switch-row"><span>${esc(t("profile.shareLocation"))}</span><label class="switch"><input type="checkbox" ${shareLocationOn() ? "checked" : ""} onchange="setShareLocation(this.checked)" /><span class="track"></span></label></div>
     <p class="muted" style="margin:4px 0 10px">${esc(t("profile.shareLocationSub"))}</p>
     ${shareLocationOn() ? myLocationHtml() : ""}`;
 
   if (S._shopNotif == null) loadShopNotif();
   const shopNotif = `
-    <label class="switch-row"><input type="checkbox" ${S._shopNotif && S._shopNotif.on ? "checked" : ""} ${S._shopNotif && S._shopNotif.loading ? "disabled" : ""} onchange="setShopNotif(this.checked)" /><span>${esc(t("profile.shopNotif"))}</span></label>
+    <div class="switch-row"><span>${esc(t("profile.shopNotif"))}</span><label class="switch"><input type="checkbox" ${S._shopNotif && S._shopNotif.on ? "checked" : ""} ${S._shopNotif && S._shopNotif.loading ? "disabled" : ""} onchange="setShopNotif(this.checked)" /><span class="track"></span></label></div>
     <p class="muted" style="margin:4px 0 10px">${esc(t("profile.shopNotifSub"))}</p>`;
 
   const account = [
@@ -3932,7 +3932,7 @@ function tabProfile() {
         ${avatarHtml(p.avatarUrl, p.fullName, "huge")}
         <h1>${esc(p.fullName || t("profile.myAccount"))}</h1>
         ${p.bio ? `<p class="muted">${esc(p.bio)}</p>` : ""}
-        <button class="prof-edit" onclick="go('profileEdit')">✎ ${esc(plainLabel(t("profile.edit")))}</button>
+        <button class="prof-edit" onclick="go('profileEdit')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> ${esc(plainLabel(t("profile.edit")))}</button>
       </div>
       <div class="prof-quick">
         <button onclick="setHomeTab('cart')"><span>🛒</span>${esc(plainLabel(t("profile.myCart")))}</button>
@@ -6916,7 +6916,7 @@ function tabMerchantHome() {
     <button class="setup-step ${ok ? "done" : ""}" ${ok || !act ? "disabled" : `onclick="${act}"`}>
       <span class="s-ico">${ok ? "✓" : i + 1}</span>
       <span class="s-txt"><b>${esc(t("ms.s." + key))}</b><small>${esc(t("ms.h." + key))}</small></span>
-      ${ok || !act ? "" : `<span class="s-go">‹</span>`}
+      ${ok || !act ? "" : `<span class="s-go prof-chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>`}
     </button>`;
   return `
     <div class="setup-card">
@@ -7394,8 +7394,8 @@ function screenAccount() {
       <p class="muted email-state${p.emailVerified ? " ok" : ""}">${p.emailVerified ? `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/></svg>مؤكَّد` : "غير مؤكَّد"}</p>
       ${a.emailDelivery ? `
         <div class="divider"></div>
-        <div class="field"><label>البريد الإلكتروني الجديد</label><input id="ac-newemail" placeholder="name@example.com" type="email" dir="ltr" autocomplete="email" /></div>
-        <div class="field"><label>كلمة السر للتأكيد</label><input id="ac-email-pw" placeholder="••••••••" type="password" autocomplete="current-password" /></div>
+        <div class="field"><label>البريد الإلكتروني الجديد</label><input id="ac-newemail" placeholder="name@example.com" type="email" dir="ltr" autocomplete="off" /></div>
+        <div class="field"><label>كلمة السر للتأكيد</label><input id="ac-email-pw" placeholder="••••••••" type="password" autocomplete="new-password" /></div>
         <p class="muted">سنرسل رابط تأكيد إلى البريد الإلكتروني الجديد، وتنبيهًا إلى القديم. بعد التأكيد تسجّل الدخول من جديد بالبريد الإلكتروني الجديد.</p>
         <button class="btn small" onclick="acctChangeEmail()">تغيير البريد الإلكتروني</button>` : `<p class="muted">تغيير البريد الإلكتروني غير متوفر حاليًا (خدمة البريد غير مفعّلة بعد).</p>`}
     </div>
@@ -9095,7 +9095,7 @@ function tabCatalog() {
   const imageOf = (p) => p.imageUrl || p.images?.[0] || "";
   return `
     <main class="merchant-manage">
-      <section class="manage-hero"><span>🏪 ${esc(t("merchant.manageTab"))}</span><h1>${esc(t("merchant.manageTitle"))}</h1><p>${esc(t("merchant.manageIntro"))}</p></section>
+      <section class="manage-hero"><h1>${esc(t("merchant.manageTitle"))}</h1><p>${esc(t("merchant.manageIntro"))}</p></section>
       ${c.storeClosed ? `<section class="manage-closed"><div><b>${esc(t("sp.closedTitle"))}</b><p>${esc(t("sp.closedSub"))}</p></div><button class="btn" onclick="openStorePlans()">🛍️ ${esc(t("sp.choose.btn"))}</button></section>` : `
         <section class="manage-actions">
           <button class="manage-action primary" onclick="openProductWizard()"><span>📷</span><b>${esc(t("merchant.addPhoto"))}</b><small>${esc(t("wiz.startSub"))}</small></button>
