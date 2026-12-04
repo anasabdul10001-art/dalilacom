@@ -7394,8 +7394,8 @@ function screenAccount() {
       <p class="muted email-state${p.emailVerified ? " ok" : ""}">${p.emailVerified ? `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/></svg>مؤكَّد` : "غير مؤكَّد"}</p>
       ${a.emailDelivery ? `
         <div class="divider"></div>
-        <div class="field"><label>البريد الإلكتروني الجديد</label><input id="ac-newemail" placeholder="name@example.com" type="email" dir="ltr" autocomplete="off" /></div>
-        <div class="field"><label>كلمة السر للتأكيد</label><input id="ac-email-pw" placeholder="••••••••" type="password" autocomplete="new-password" /></div>
+        <div class="field"><label>البريد الإلكتروني الجديد</label><input id="ac-newemail" placeholder="name@example.com" type="email" inputmode="email" dir="ltr" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" /></div>
+        <div class="field"><label>كلمة السر للتأكيد</label><input id="ac-email-pw" placeholder="••••••••" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" /></div>
         <p class="muted">سنرسل رابط تأكيد إلى البريد الإلكتروني الجديد، وتنبيهًا إلى القديم. بعد التأكيد تسجّل الدخول من جديد بالبريد الإلكتروني الجديد.</p>
         <button class="btn small" onclick="acctChangeEmail()">تغيير البريد الإلكتروني</button>` : `<p class="muted">تغيير البريد الإلكتروني غير متوفر حاليًا (خدمة البريد غير مفعّلة بعد).</p>`}
     </div>
