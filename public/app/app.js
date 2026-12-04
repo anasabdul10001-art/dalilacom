@@ -2462,7 +2462,7 @@ function tabCart() {
   const items = c.items || [];
   return `
     <h1 class="screen-title">سلتي</h1>
-    ${items.length === 0 ? `<div class="empty-state">سلتك فارغة</div>` : items.map(cartItemHtml).join("")}
+    ${items.length === 0 ? `<div class="empty-state cart-empty"><span class="cart-empty-ico"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.3 11.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2l1.7-7.3H6.2"/></svg></span><div>سلتك فارغة</div><button class="btn" onclick="openStore()">${esc(t("cart.browse"))}</button></div>` : items.map(cartItemHtml).join("")}
     ${items.length > 0 ? `
       ${(c.shipping || []).filter((x) => x.methods.length).map((x) => shipChoiceHtml(x, items)).join("")}
       ${(c.payments || []).map((x) => payChoiceHtml(x, items)).join("")}
@@ -10857,11 +10857,22 @@ async function chooseLanding() {
   setHomeTab(target);
 }
 
+// Back from an online payment page ("...?billing=success"): say what happened, then carry on as usual.
+function bootBillingNotice() {
+  const q = new URLSearchParams(location.search);
+  const state = q.get("billing");
+  if (!state) return;
+  q.delete("billing"); q.delete("token"); q.delete("PayerID");
+  try { history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "")); } catch (e) {}
+  const key = { success: "pay.done", pending: "pay.pendingReturn", cancel: "pay.cancelled" }[state] || "pay.failedReturn";
+  setTimeout(() => toast(t(key)), 700);
+}
 // The screens also use functions from the scripts after this one (ui.js...), so nothing starts before they have all loaded.
 const scriptsLoaded = new Promise((resolve) => document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", resolve, { once: true }) : resolve());
 
 Promise.all([bootSocialReturn(), scriptsLoaded]).then(([social]) => {
   setTimeout(ensureCity, 1200); // first use: ask for the city once
+  bootBillingNotice();
   if (social) return;
   if (bootMetaReturn()) return;
   if (bootResponderPlansLink()) return;

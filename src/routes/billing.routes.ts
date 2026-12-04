@@ -8,6 +8,7 @@ import { requireAuth } from "../middleware/auth";
 import { prisma } from "../prisma";
 import { activatePlan } from "../services/planActivation.service";
 import { sniffImageMime } from "../lib/image";
+import { createPaypalOrder, paypalAccessToken, paypalBase, paypalKeys, paypalTakes, settlePaypalOrder } from "../services/paypalOrder.service";
 import { attachReceipt, BankTransferError, myBankTransfers, priceFor, publicBankAccount, startBankTransfer, submitBankTransfer } from "../services/bankTransfer.service";
 
 export const billingRouter = Router();
@@ -22,16 +23,6 @@ async function amountFor(planId: string, userId: string) {
   const country = user?.countryCode ? await prisma.country.findUnique({ where: { isoCode2: user.countryCode.toUpperCase() }, select: { id: true } }) : null;
   const special = country ? plan.prices.find(p => p.countryId === country.id) : null;
   return { plan, amountCents: special?.cashAmountCents ?? plan.priceCents, currency: special?.currencyCode ?? plan.currency, paypalPlanId: special?.paypalPlanId || plan.paypalPlanId };
-}
-
-async function paypalAccessToken() {
-  const id = process.env.PAYPAL_CLIENT_ID;
-  const secret = process.env.PAYPAL_CLIENT_SECRET;
-  if (!id || !secret) return null;
-  const base = process.env.PAYPAL_API_BASE || "https://api-m.paypal.com";
-  const response = await fetch(`${base}/v1/oauth2/token`, { method: "POST", headers: { Authorization: `Basic ${Buffer.from(`${id}:${secret}`).toString("base64")}`, "Content-Type": "application/x-www-form-urlencoded" }, body: "grant_type=client_credentials" });
-  const data = await response.json() as { access_token?: string };
-  return response.ok ? data.access_token ?? null : null;
 }
 
 const sendBankError = (res: express.Response, err: unknown) => {
@@ -51,7 +42,7 @@ billingRouter.get("/pay-options", requireAuth, route(async (req, res) => {
     plan: { id: priced.plan.id, name: priced.plan.name, service: priced.plan.service, durationDays: priced.plan.durationDays },
     amountCents: priced.amountCents,
     currency: priced.currency,
-    methods: { card: stripeReady(), paypal: !!(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET && priced.paypalPlanId), bank: !!bank },
+    methods: { card: stripeReady(), paypal: !!(priced.paypalPlanId ? paypalKeys() : paypalTakes(priced.currency)) && priced.amountCents > 0, bank: !!bank },
   });
 }));
 
@@ -89,11 +80,23 @@ billingRouter.post("/checkout", requireAuth, route(async (req, res) => {
   if (priced.amountCents <= 0) return sendError(res, 400, "BAD_REQUEST", "هذه الباقة مجانية وتُفعّل من زر الاشتراك المجاني");
   if (!/^[a-z]{3}$/i.test(priced.currency)) return sendError(res, 409, "BAD_REQUEST", "عملة الباقة غير مدعومة للدفع الإلكتروني");
   if (priced.plan.durationDays > 1095) return sendError(res, 409, "BAD_REQUEST", "مدة الباقة تتجاوز الحد المسموح للدفع الدوري");
+  if (parsed.data.provider === "PAYPAL" && !priced.paypalPlanId) {
+    // one payment for one period: no PayPal plan has to exist for each of our plans
+    if (!paypalTakes(priced.currency)) return sendError(res, 503, "PAYPAL_NOT_CONFIGURED", "PayPal غير متاح لهذه الباقة بعملتها الحالية.");
+    const sub = await prisma.platformSubscription.create({ data: { userId: req.user!.id, planId: priced.plan.id, provider: "PAYPAL", amountCents: priced.amountCents, currency: priced.currency.toUpperCase(), currentPeriodEnd: new Date(Date.now() + priced.plan.durationDays * DAY) } });
+    const order = await createPaypalOrder({ subscriptionId: sub.id, amountCents: priced.amountCents, currency: priced.currency, planName: priced.plan.name, origin });
+    if ("error" in order) {
+      await prisma.platformSubscription.update({ where: { id: sub.id }, data: { status: "FAILED" } });
+      return sendError(res, 502, "PAYMENT_PROVIDER_ERROR", order.error ?? "تعذر بدء دفع PayPal.");
+    }
+    await prisma.platformSubscription.update({ where: { id: sub.id }, data: { providerCheckoutId: order.orderId } });
+    return res.json({ checkoutUrl: order.approveUrl, provider: "PAYPAL" });
+  }
   if (parsed.data.provider === "PAYPAL") {
     const token = await paypalAccessToken();
     if (!token || !priced.paypalPlanId) return sendError(res, 503, "PAYPAL_NOT_CONFIGURED", "PayPal غير مهيأ لهذه الباقة بعد. يلزم ربط الحساب ومعرّف خطة PayPal.");
     const sub = await prisma.platformSubscription.create({ data: { userId: req.user!.id, planId: priced.plan.id, provider: "PAYPAL", amountCents: priced.amountCents, currency: priced.currency.toUpperCase(), currentPeriodEnd: new Date(Date.now() + priced.plan.durationDays * DAY) } });
-    const base = process.env.PAYPAL_API_BASE || "https://api-m.paypal.com";
+    const base = paypalBase();
     const response = await fetch(`${base}/v1/billing/subscriptions`, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", Prefer: "return=representation" }, body: JSON.stringify({ plan_id: priced.paypalPlanId, custom_id: sub.id, application_context: { brand_name: "Dalilacom", user_action: "SUBSCRIBE_NOW", shipping_preference: "NO_SHIPPING", return_url: `${origin.replace(/\/$/, "")}/app/?billing=success`, cancel_url: `${origin.replace(/\/$/, "")}/app/?billing=cancel` } }) });
     const result = await response.json() as { id?: string; links?: Array<{ rel: string; href: string }>; message?: string };
     const approve = result.links?.find(link => link.rel === "approve")?.href;
@@ -131,6 +134,15 @@ billingRouter.post("/checkout", requireAuth, route(async (req, res) => {
   }
   await prisma.platformSubscription.update({ where: { id: sub.id }, data: { providerCheckoutId: session.id } });
   res.json({ checkoutUrl: session.url, provider: "STRIPE" });
+}));
+
+/** PayPal sends the customer back here after they approve (or cancel) a one-time payment; we capture it and go to the app. */
+billingRouter.get("/paypal/return", route(async (req, res) => {
+  const site = (process.env.PUBLIC_APP_URL || "").replace(/\/$/, "");
+  const orderId = typeof req.query.token === "string" ? req.query.token : "";
+  if (req.query.cancel || !/^[A-Z0-9]{5,40}$/i.test(orderId)) return res.redirect(303, `${site}/app/?billing=cancel`);
+  const result = await settlePaypalOrder(orderId).catch(() => "failed" as const);
+  res.redirect(303, `${site}/app/?billing=${result === "paid" ? "success" : result === "pending" ? "pending" : "failed"}`);
 }));
 
 billingRouter.post("/trial", requireAuth, route(async (req, res) => {
@@ -179,7 +191,7 @@ billingRouter.post("/:id/cancel", requireAuth, route(async (req, res) => {
     const result = await response.json() as { error?: { message?: string } };
     if (!response.ok) return sendError(res, 502, "PAYMENT_PROVIDER_ERROR", result.error?.message || "تعذر إلغاء التجديد الآن");
   } else {
-    const [token, base] = [await paypalAccessToken(), process.env.PAYPAL_API_BASE || "https://api-m.paypal.com"];
+    const [token, base] = [await paypalAccessToken(), paypalBase()];
     if (!token) return sendError(res, 503, "PAYMENT_PROVIDER_ERROR", "إعداد PayPal غير مكتمل");
     const response = await fetch(`${base}/v1/billing/subscriptions/${encodeURIComponent(sub.providerSubscriptionId)}/cancel`, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ reason: "Customer requested cancellation" }) });
     if (!response.ok) return sendError(res, 502, "PAYMENT_PROVIDER_ERROR", "تعذر إلغاء التجديد الآن");
@@ -257,7 +269,7 @@ billingRouter.post("/webhook/stripe", route(async (req, res) => {
 
 billingRouter.post("/webhook/paypal", route(async (req, res) => {
   const webhookId = process.env.PAYPAL_WEBHOOK_ID;
-  const [token, base] = [await paypalAccessToken(), process.env.PAYPAL_API_BASE || "https://api-m.paypal.com"];
+  const [token, base] = [await paypalAccessToken(), paypalBase()];
   if (!webhookId || !token) return sendError(res, 503, "BILLING_NOT_CONFIGURED", "إعداد استقبال إشعارات PayPal غير مكتمل");
   const verifyBody = {
     auth_algo: req.headers["paypal-auth-algo"],
@@ -273,6 +285,12 @@ billingRouter.post("/webhook/paypal", route(async (req, res) => {
   if (!verification.ok || verified.verification_status !== "SUCCESS") return sendError(res, 401, "AUTH_INVALID_SIGNATURE", "إشعار PayPal غير موثوق");
   const event = req.body as { event_type?: string; resource?: Record<string, any> };
   const resource = event.resource || {};
+  // one-time payments: the customer may close the page before coming back, so PayPal's own notice captures and settles it
+  if (event.event_type === "CHECKOUT.ORDER.APPROVED" || event.event_type === "PAYMENT.CAPTURE.COMPLETED") {
+    const orderId = String(event.event_type === "CHECKOUT.ORDER.APPROVED" ? resource.id || "" : resource.supplementary_data?.related_ids?.order_id || "");
+    if (orderId) await settlePaypalOrder(orderId);
+    return res.json({ received: true });
+  }
   const externalId = String(resource.id || resource.billing_agreement_id || resource.billing_subscription_id || "");
   const localId = typeof resource.custom_id === "string" ? resource.custom_id : null;
   const sub = localId
