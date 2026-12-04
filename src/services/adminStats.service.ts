@@ -117,7 +117,7 @@ export async function adminOverview() {
     products: { approved: productsApproved, pending: productsPending },
     waiting: {
       merchants: pendMerchants, discounts: pendDiscounts, products: productsPending, suggestions: pendSuggestions,
-      ads: pendAds + pendBanners, topups: pendTopups, marketers: pendMarketers, broadcasts: pendBroadcasts, landmarks: pendLandmarks, landmarkClaims: pendClaims,
+      ads: pendAds + pendBanners, topups: pendTopups, bankTransfers: await prisma.bankTransferPayment.count({ where: { status: "SUBMITTED" } }), marketers: pendMarketers, broadcasts: pendBroadcasts, landmarks: pendLandmarks, landmarkClaims: pendClaims,
     },
     series: { users: fill(sUsers, 30), merchants: fill(sMerchants, 30), discounts: fill(sTx, 30), orders: fill(sOrders, 30) },
     topCategories: topCategoriesRaw.map((c) => ({ name: catName.get(c.categoryId) ?? "—", count: c._count._all })),

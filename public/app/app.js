@@ -758,6 +758,7 @@ function renderScreen() {
     case "marketplaceStore": return screenMarketplaceStore();
     case "accounting": return screenAccounting();
     case "allPlans": return screenAllPlans();
+    case "planPay": return screenPlanPay();
     case "store": return screenStore();
     case "productWizard": return screenProductWizard();
     case "discounts": return screenDiscounts();
@@ -8048,7 +8049,7 @@ function screenAllPlans() {
   const head = `${backRow()}<h1 class="screen-title">${esc(t("plans.title"))}</h1><p class="screen-sub">${esc(t("plans.subtitle"))}</p>`;
   if (state.loading) return head + spinner();
   if (!state.catalog) return head + `<div class="empty-state">${esc(t("plans.failed"))}</div>`;
-  const groups = (state.catalog.services || []).map(group => `<section class="card"><h2 class="section-title">${esc(t(`service.${group.service}`))}</h2>${group.plans.map(p => `<article class="card" style="margin:10px 0"><h3>${esc(p.name)}</h3><p class="muted">${esc(p.description || "")}</p><strong>${p.cashAmountCents === 0 ? esc(t("plans.free")) : p.priceCredits != null ? esc(usd(p.priceCredits)) : esc(fmt(p.cashAmountCents, p.currency))}</strong><p class="muted">${p.durationDays} ${esc(t("plans.days"))}${p.trialDays ? ` · ${p.trialDays} ${esc(t("plans.trialDays"))}` : ""}</p><ul>${(p.features || []).map(f => `<li>${esc(f.text)}</li>`).join("")}</ul>${p.trialDays ? `<button class="btn" onclick="startServicePlan('${esc(p.id)}','${esc(p.service)}','${esc(p.source)}',${p.cashAmountCents === 0},${p.trialDays})">${esc(t("plans.startTrial"))}</button>` : p.cashAmountCents === 0 ? `<button class="btn" onclick="startServicePlan('${esc(p.id)}','${esc(p.service)}','${esc(p.source)}',true,0)">${esc(t("plans.subscribe"))}</button>` : `<button class="btn" onclick="startServicePlan('${esc(p.id)}','${esc(p.service)}','${esc(p.source)}',false,0,'STRIPE')">${esc(t("plans.payCard"))}</button>${p.paypalAvailable ? ` <button class="btn outline" onclick="startServicePlan('${esc(p.id)}','${esc(p.service)}','${esc(p.source)}',false,0,'PAYPAL')">${esc(t("plans.payPaypal"))}</button>` : ""}`}</article>`).join("")}</section>`).join("");
+  const groups = (state.catalog.services || []).map(group => `<section class="card"><h2 class="section-title">${esc(t(`service.${group.service}`))}</h2>${group.plans.map(p => `<article class="card" style="margin:10px 0"><h3>${esc(p.name)}</h3><p class="muted">${esc(p.description || "")}</p><strong>${p.cashAmountCents === 0 ? esc(t("plans.free")) : p.priceCredits != null ? esc(usd(p.priceCredits)) : esc(fmt(p.cashAmountCents, p.currency))}</strong><p class="muted">${p.durationDays} ${esc(t("plans.days"))}${p.trialDays ? ` · ${p.trialDays} ${esc(t("plans.trialDays"))}` : ""}</p><ul>${(p.features || []).map(f => `<li>${esc(f.text)}</li>`).join("")}</ul>${p.trialDays ? `<button class="btn" onclick="startServicePlan('${esc(p.id)}','${esc(p.service)}','${esc(p.source)}',${p.cashAmountCents === 0},${p.trialDays})">${esc(t("plans.startTrial"))}</button>` : p.cashAmountCents === 0 ? `<button class="btn" onclick="startServicePlan('${esc(p.id)}','${esc(p.service)}','${esc(p.source)}',true,0)">${esc(t("plans.subscribe"))}</button>` : `<button class="btn" onclick="openPlanPay('${esc(p.id)}')">${esc(t("plans.subscribe"))}</button>`}</article>`).join("")}</section>`).join("");
   const active = (state.subscriptions || []).map(sub => `<div class="title-line"><span><b>${esc(planNameInLang(sub.plan?.name) || t("plans.title"))}</b><div class="muted">${esc(t("plans.status." + sub.status))}${sub.currentPeriodEnd ? ` · <span dir="ltr">${esc(new Date(sub.currentPeriodEnd).toLocaleDateString())}</span>` : ""}</div></span>${sub.status === "ACTIVE" ? `<button class="btn small outline" onclick="cancelPlatformSubscription('${esc(sub.id)}')">${esc(t("plans.cancel"))}</button>` : ""}</div>`).join("");
   return head + (active ? `<section class="card"><h2 class="section-title">${esc(t("plans.mySubscriptions"))}</h2>${active}</section>` : "") + groups + errorBanner();
 }
@@ -8066,7 +8067,7 @@ async function cancelPlatformSubscription(id) {
   toast(t("plans.cancelled")); S._allPlans = null; loadAllPlans();
 }
 
-async function startServicePlan(planId, service, source, isFree, trialDays, provider = "STRIPE") {
+async function startServicePlan(planId, service, source, isFree, trialDays, provider = null) {
   if (!S.token) return go("login");
   if (source === "settings") {
     const { ok, data } = await api("POST", "/responder/activate", {});
@@ -8088,9 +8089,105 @@ async function startServicePlan(planId, service, source, isFree, trialDays, prov
     if (ok) { toast(t("plans.started")); S._allPlans = null; S._hr = null; return render(); }
     S.error = errMsg(data, t("plans.failed")); return render();
   }
+  if (!provider) return openPlanPay(planId); // a paid plan: the payment page lists every way to pay that is switched on
   const { ok, data } = await api("POST", "/billing/checkout", { planId, provider });
   if (!ok) { S.error = errMsg(data, t("plans.paymentSetup")); return render(); }
   location.assign(data.checkoutUrl);
+}
+
+/* ---------- the payment page of one plan: card, PayPal or a bank transfer to the owner's account ---------- */
+function openPlanPay(planId) {
+  if (!S.token) return go("login");
+  S._pay = { loading: true, planId };
+  go("planPay", { planId });
+  loadPlanPay(planId);
+}
+async function loadPlanPay(planId) {
+  const { ok, data } = await api("GET", "/billing/pay-options?planId=" + encodeURIComponent(planId));
+  if (!S._pay || S._pay.planId !== planId) return;
+  S._pay = { ...S._pay, loading: false, options: ok ? data : null, failed: ok ? null : errMsg(data, t("pay.failed")) };
+  render();
+}
+function screenPlanPay() {
+  const planId = (S.params && S.params.planId) || (S._pay && S._pay.planId);
+  if (!S._pay || S._pay.planId !== planId) { S._pay = { loading: true, planId }; loadPlanPay(planId); }
+  const st = S._pay;
+  const head = `${backRow()}<h1 class="screen-title">${esc(st.bank ? t("bank.title") : t("pay.title"))}</h1>`;
+  if (st.loading) return head + spinner();
+  if (!st.options) return head + `<div class="empty-state">${esc(st.failed || t("pay.failed"))}</div>`;
+  const o = st.options;
+  const summary = `<section class="card pay-summary"><h2 class="section-title">${esc(planNameInLang(o.plan.name))}</h2><div class="title-line"><span class="muted">${esc(t("pay.amount"))}</span><b dir="ltr">${esc(fmt(o.amountCents, o.currency))}</b></div><div class="muted">${o.plan.durationDays} ${esc(t("pay.days"))}</div></section>`;
+  if (st.bank) return head + summary + bankPayHtml(st.bank) + errorBanner();
+  const method = (id, title, hint, fn) => `<button class="pay-method" ${S.busy ? "disabled" : ""} onclick="${fn}"><span class="pay-method-text"><b>${esc(title)}</b><span class="muted">${esc(hint)}</span></span><span class="pay-method-go" aria-hidden="true">‹</span></button>`;
+  const list = [
+    o.methods.card ? method("card", t("pay.card"), t("pay.cardHint"), `payPlanOnline('STRIPE')`) : "",
+    o.methods.paypal ? method("paypal", t("pay.paypal"), t("pay.paypalHint"), `payPlanOnline('PAYPAL')`) : "",
+    o.methods.bank ? method("bank", t("pay.bank"), t("pay.bankHint"), `payPlanBank()`) : "",
+  ].join("");
+  return head + summary + (list ? `<section class="card"><p class="muted" style="margin-top:0">${esc(t("pay.choose"))}</p><div class="pay-methods">${list}</div></section>` : `<div class="empty-state">${esc(t("pay.none"))}</div>`) + errorBanner();
+}
+async function payPlanOnline(provider) {
+  if (S.busy || !S._pay) return;
+  S.busy = true; S.error = null; render();
+  const { ok, data } = await api("POST", "/billing/checkout", { planId: S._pay.planId, provider });
+  S.busy = false;
+  if (!ok) { S.error = errMsg(data, t("plans.paymentSetup")); return render(); }
+  location.assign(data.checkoutUrl);
+}
+async function payPlanBank() {
+  if (S.busy || !S._pay) return;
+  S.busy = true; S.error = null; render();
+  const { ok, data } = await api("POST", "/billing/bank/start", { planId: S._pay.planId });
+  S.busy = false;
+  if (!ok) { S.error = errMsg(data, t("pay.failed")); return render(); }
+  S._pay.bank = data;
+  render();
+}
+function bankPayHtml(b) {
+  const acc = b.bank, p = b.payment;
+  const row = (label, value, copy) => value ? `<div class="bank-row"><span class="muted">${esc(label)}</span><span class="bank-val" dir="auto">${esc(value)}</span>${copy ? `<button class="btn small outline" onclick="copyText('${esc(value).replace(/'/g, "&#39;")}')">${esc(t("bank.copy"))}</button>` : ""}</div>` : "";
+  const waiting = p.status === "SUBMITTED";
+  return `<section class="card bank-pay">
+    <h2 class="section-title">${esc(t("bank.step1"))}</h2>
+    ${row(t("bank.accountName"), acc.accountName, true)}${row(t("bank.bankName"), acc.bankName, false)}${row(t("bank.iban"), acc.iban, true)}${row(t("bank.swift"), acc.swift, true)}${row(t("pay.amount"), fmt(p.amountCents, p.currency), false)}
+    <div class="bank-code"><span class="muted">${esc(t("bank.code"))}</span><b dir="ltr">${esc(p.code)}</b><button class="btn small outline" onclick="copyText('${esc(p.code)}')">${esc(t("bank.copy"))}</button></div>
+    <p class="muted">${esc(t("bank.codeHint"))}</p>
+    ${acc.currency && acc.currency !== p.currency ? `<p class="muted">${esc(t("bank.currencyNote", { c: acc.currency }))}</p>` : ""}
+    ${acc.instructions ? `<p class="muted">${esc(acc.instructions)}</p>` : ""}
+  </section>
+  <section class="card bank-pay">
+    <h2 class="section-title">${esc(t("bank.step2"))}</h2>
+    ${waiting ? `<p class="bank-waiting">${esc(t("bank.waiting"))}</p>` : ""}
+    <div class="field"><label for="bank-number">${esc(t("bank.transferNumber"))}</label><input id="bank-number" dir="ltr" maxlength="80" autocomplete="off" value="${esc(p.transferNumber || "")}"></div>
+    <div class="field"><label for="bank-payer">${esc(t("bank.payerName"))}</label><input id="bank-payer" maxlength="120" value="${esc(p.payerName || "")}"></div>
+    <div class="field"><label for="bank-receipt">${esc(t("bank.receipt"))}</label><input id="bank-receipt" type="file" accept="image/jpeg,image/png,image/webp"></div>
+    ${p.hasReceipt ? `<p class="muted">${esc(t("bank.receiptAdded"))}</p>` : ""}
+    <button class="btn" ${S.busy ? "disabled" : ""} onclick="sendBankTransfer()">${esc(waiting ? t("bank.update") : t("bank.send"))}</button>
+  </section>`;
+}
+function copyText(value) {
+  try { navigator.clipboard.writeText(value).then(() => toast(t("bank.copied")), () => {}); } catch { /* old browsers: the value stays visible to copy by hand */ }
+}
+async function sendBankTransfer() {
+  const st = S._pay;
+  if (S.busy || !st || !st.bank) return;
+  const transferNumber = (document.getElementById("bank-number")?.value || "").trim();
+  const payerName = (document.getElementById("bank-payer")?.value || "").trim();
+  const file = document.getElementById("bank-receipt")?.files?.[0];
+  if (transferNumber.length < 3) { S.error = t("bank.needNumber"); return render(); }
+  S.busy = true; S.error = null; render();
+  const id = st.bank.payment.id;
+  if (file) {
+    const res = await fetch(API_BASE + "/billing/bank/" + encodeURIComponent(id) + "/receipt", { method: "POST", headers: { Authorization: "Bearer " + S.token, "Content-Type": file.type, "Accept-Language": LANG }, body: file }).catch(() => null);
+    if (!res || !res.ok) { S.busy = false; S.error = errMsg(res ? await res.json().catch(() => ({})) : {}, t("pay.failed")); return render(); }
+    st.bank.payment.hasReceipt = true;
+  }
+  const { ok, data } = await api("POST", "/billing/bank/" + encodeURIComponent(id) + "/submit", { transferNumber, ...(payerName ? { payerName } : {}) });
+  S.busy = false;
+  if (!ok) { S.error = errMsg(data, t("pay.failed")); return render(); }
+  st.bank.payment = { ...data, hasReceipt: data.hasReceipt || st.bank.payment.hasReceipt };
+  toast(t("bank.sent"));
+  render();
 }
 
 async function loadPricing() {
@@ -9403,7 +9500,7 @@ function respOverview() {
       : null;
     return `<div>${active ? `<span class="badge success">${esc(t("responder.planCurrent"))}</span>` : `<span class="badge ${plan.includesAi ? "info" : "neutral"}">${esc(plan.includesAi ? t("responder.aiIncluded") : t("responder.fixedIncluded"))}</span>`}
       ${planCardHtml({ ...plan, trialDays: plan.trialAvailable ? plan.trialDays : 0 }, st.creditName, action)}
-      ${!active && plan.cardPayment ? `<button class="btn small outline" ${S.busy ? "disabled" : ""} onclick="respPayByCard('${plan.id}')">الدفع بالبطاقة</button>` : ""}
+      ${!active && plan.cardPayment ? `<button class="btn small outline" ${S.busy ? "disabled" : ""} onclick="openPlanPay('${plan.id}')">${esc(t("plans.payCard"))}</button>` : ""}
       ${plan.offers?.map((offer) => `<p class="muted">${esc(offer.text)} · ${esc(t("responder.offerBonusDays", { n: offer.bonusDays }))}</p><button class="btn small outline" ${S.busy ? "disabled" : ""} onclick="respChoosePlan('${plan.id}', '${offer.id}')">${esc(t("responder.buyOffer"))}</button>`).join("") || ""}
       ${!active && plan.priceCredits === null ? `<p class="muted">${esc(t("pricing.notPriced"))}</p>` : ""}</div>`;
   }).join("") : `<div class="empty-state">${esc(t("pricing.empty"))}</div>`;
@@ -9774,15 +9871,6 @@ async function respChoosePlan(id, offerId) {
   await loadResponder();
 }
 
-/** A recurring card payment on Stripe's own page; the plan turns on when Stripe confirms it. */
-async function respPayByCard(planId) {
-  if (S.busy) return;
-  S.error = null; S.busy = true; render();
-  const { ok, data } = await api("POST", "/billing/checkout", { planId, provider: "STRIPE" });
-  S.busy = false;
-  if (!ok) { S.error = errMsg(data, t("plans.paymentSetup")); return render(); }
-  location.assign(data.checkoutUrl);
-}
 
 async function respActivate() {
   S.error = null;

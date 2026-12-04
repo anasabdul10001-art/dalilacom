@@ -16,6 +16,7 @@ import { discountScopeInfo, discountState } from "../lib/discounts";
 import { sniffImageMime } from "../lib/image";
 import { route } from "../lib/asyncRoute";
 import { getSettings, saveSettings } from "../services/settings.service";
+import { adminBankTransfers, approveBankTransfer, bankReceipt, BankTransferError, rejectBankTransfer } from "../services/bankTransfer.service";
 import { AppReleaseError, getAppDownloadInfo, getAppUpdate, setAppUpdate, MAX_APK_BYTES, saveAppRelease, setAppDownloadVisible } from "../services/appRelease.service";
 import { adminOverview } from "../services/adminStats.service";
 import { announceDiscount, discountAudience } from "../services/discountAnnounce.service";
@@ -310,6 +311,15 @@ aiModelPrices: z.array(z.object({ provider: z.string().trim().min(1).max(40), mo
         .optional(),
       sypPerUsd: z.number().min(0).max(100000000).optional(),
       usdRates: z.record(z.string().regex(/^[A-Z]{3,4}$/), z.number().positive().max(1000000000)).optional(),
+      bank: z.object({
+        enabled: z.boolean(),
+        bankName: z.string().trim().max(120),
+        accountName: z.string().trim().max(120),
+        iban: z.string().trim().max(64),
+        swift: z.string().trim().max(20),
+        currency: z.string().trim().toUpperCase().regex(/^([A-Z]{3})?$/),
+        instructions: z.string().trim().max(600),
+      }).optional(),
     })
     .optional(),
 });
@@ -721,6 +731,38 @@ adminRouter.patch("/channels/:id", route(async (req, res) => {
   const existing = await prisma.socialChannel.findUnique({ where: { id: req.params.id } });
   if (!existing) return sendError(res, 404, "NOT_FOUND", "Channel not found");
   res.json(await prisma.socialChannel.update({ where: { id: existing.id }, data: parsed.data }));
+}));
+
+/* ---------------- plans paid by bank transfer (confirmed by hand once the money is in the account) ---------------- */
+
+const sendBankError = (res: express.Response, err: unknown) => {
+  if (err instanceof BankTransferError) return sendError(res, err.status, err.code as any, err.message);
+  throw err;
+};
+
+adminRouter.get("/bank-transfers", route(async (req, res) => {
+  const status = z.enum(["AWAITING", "SUBMITTED", "APPROVED", "REJECTED"]).optional().catch(undefined).parse(req.query.status);
+  res.json(await adminBankTransfers(status));
+}));
+
+adminRouter.get("/bank-transfers/:id/receipt", route(async (req, res) => {
+  const found = await bankReceipt(req.params.id);
+  if (!found?.receipt || !found.receiptMime) return sendError(res, 404, "NOT_FOUND", "لا توجد صورة إيصال");
+  res.setHeader("Content-Type", found.receiptMime);
+  res.setHeader("Cache-Control", "private, no-store");
+  res.send(Buffer.from(found.receipt));
+}));
+
+adminRouter.post("/bank-transfers/:id/approve", route(async (req, res) => {
+  const parsed = z.object({ note: z.string().trim().max(300).optional() }).safeParse(req.body ?? {});
+  if (!parsed.success) return sendValidationError(res, parsed.error);
+  try { res.json(await approveBankTransfer(req.params.id, parsed.data.note)); } catch (err) { sendBankError(res, err); }
+}));
+
+adminRouter.post("/bank-transfers/:id/reject", route(async (req, res) => {
+  const parsed = z.object({ note: z.string().trim().min(1).max(300) }).safeParse(req.body);
+  if (!parsed.success) return sendValidationError(res, parsed.error);
+  try { res.json(await rejectBankTransfer(req.params.id, parsed.data.note)); } catch (err) { sendBankError(res, err); }
 }));
 
 /* ---------------- top-up requests (local wallets are confirmed by hand) ---------------- */

@@ -271,10 +271,13 @@ fun DalilacomNavGraph(
             )
         }
         composable("accountingPlans") {
-            com.dalilacom.app.ui.accounting.AccountingPlansScreen(container = container, onBack = { navController.popBackStack() })
+            com.dalilacom.app.ui.accounting.AccountingPlansScreen(container = container, onBack = { navController.popBackStack() }, onPay = { navController.navigate("planPay/$it") })
         }
         composable("hrPlans") {
-            com.dalilacom.app.ui.accounting.AccountingPlansScreen(container = container, onBack = { navController.popBackStack() }, service = "HR", hint = com.dalilacom.app.R.string.hr_plan_required)
+            com.dalilacom.app.ui.accounting.AccountingPlansScreen(container = container, onBack = { navController.popBackStack() }, service = "HR", hint = com.dalilacom.app.R.string.hr_plan_required, onPay = { navController.navigate("planPay/$it") })
+        }
+        composable("planPay/{planId}") { entry ->
+            com.dalilacom.app.ui.accounting.PlanPayScreen(container = container, planId = entry.arguments?.getString("planId").orEmpty(), onBack = { navController.popBackStack() })
         }
         composable("branches") {
             com.dalilacom.app.ui.merchantmode.BranchesScreen(container = container, onBack = { navController.popBackStack() })

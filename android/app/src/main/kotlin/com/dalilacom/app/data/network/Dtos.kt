@@ -1475,6 +1475,15 @@ data class ShopTransactionsDto(val summary: TxSummaryDto = TxSummaryDto(), val i
 @Serializable data class ServicePlanDto(val id: String = "", val service: String = "", val name: String = "", val description: String? = null, val durationDays: Int = 30, val trialDays: Int = 0, val priceCredits: Int? = null, val cashAmountCents: Int = 0, val currency: String = "EUR", val features: List<PlanFeatureDto> = emptyList(), val source: String = "catalog", val paypalAvailable: Boolean = false)
 @Serializable data class BillingCheckoutDto(val checkoutUrl: String = "", val provider: String = "")
 @Serializable data class BillingRequest(val planId: String, val provider: String = "STRIPE")
+/** A plan's payment page: its price for this person and which ways to pay are switched on. */
+@Serializable data class PayOptionsPlanDto(val id: String = "", val name: String = "", val service: String = "", val durationDays: Int = 0)
+@Serializable data class PayMethodsDto(val card: Boolean = false, val paypal: Boolean = false, val bank: Boolean = false)
+@Serializable data class PayOptionsDto(val plan: PayOptionsPlanDto = PayOptionsPlanDto(), val amountCents: Int = 0, val currency: String = "", val methods: PayMethodsDto = PayMethodsDto())
+/** The owner's bank account (typed by him in the admin panel) and the customer's transfer with its reference code. */
+@Serializable data class BankAccountDto(val bankName: String = "", val accountName: String = "", val iban: String = "", val swift: String = "", val currency: String = "", val instructions: String = "")
+@Serializable data class BankPaymentDto(val id: String = "", val code: String = "", val amountCents: Int = 0, val currency: String = "", val status: String = "", val transferNumber: String? = null, val payerName: String? = null, val hasReceipt: Boolean = false, val adminNote: String? = null)
+@Serializable data class BankStartDto(val payment: BankPaymentDto = BankPaymentDto(), val bank: BankAccountDto = BankAccountDto())
+@Serializable data class BankSubmitRequest(val transferNumber: String, val payerName: String? = null)
 @Serializable data class MySubscriptionPlanDto(val service: String = "")
 @Serializable data class MySubscriptionDto(val id: String = "", val status: String = "", val currentPeriodEnd: String? = null, val plan: MySubscriptionPlanDto? = null)
 

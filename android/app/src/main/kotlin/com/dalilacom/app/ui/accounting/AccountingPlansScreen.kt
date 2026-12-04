@@ -1,8 +1,6 @@
 package com.dalilacom.app.ui.accounting
 
 import com.dalilacom.app.ui.common.AppButton
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -33,7 +31,7 @@ import com.dalilacom.app.data.network.ServicePlanDto
 import kotlinx.coroutines.launch
 
 @Composable
-fun AccountingPlansScreen(container: AppContainer, onBack: () -> Unit, service: String = "ACCOUNTING", hint: Int = R.string.accounting_plan_required) {
+fun AccountingPlansScreen(container: AppContainer, onBack: () -> Unit, service: String = "ACCOUNTING", hint: Int = R.string.accounting_plan_required, onPay: (String) -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var plans by remember { mutableStateOf<List<ServicePlanDto>?>(null) }
@@ -75,26 +73,12 @@ fun AccountingPlansScreen(container: AppContainer, onBack: () -> Unit, service: 
                                             container.accountingRepository.summary()
                                             onBack()
                                         }, { message = it.message ?: context.getString(R.string.billing_failed) })
-                                        else -> container.accountingRepository.checkout(plan.id).fold({ checkout ->
-                                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(checkout.checkoutUrl)))
-                                            message = checkout.provider
-                                        }, { message = it.message ?: context.getString(R.string.billing_failed) })
+                                        else -> onPay(plan.id) // a paid plan: the payment page offers card, PayPal or a bank transfer
                                     }
                                     busyId = null
                                 }
                             }, enabled = busyId == null, modifier = Modifier.fillMaxWidth()) {
                                 Text(if (busyId == plan.id) stringResource(R.string.billing_loading) else stringResource(if (plan.trialDays > 0) R.string.billing_start_trial else R.string.billing_subscribe))
-                            }
-                            if (plan.paypalAvailable && plan.cashAmountCents > 0 && plan.trialDays == 0) {
-                                com.dalilacom.app.ui.common.AppOutlinedButton(onClick = {
-                                    busyId = plan.id
-                                    scope.launch {
-                                        container.accountingRepository.checkout(plan.id, "PAYPAL").fold({ checkout ->
-                                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(checkout.checkoutUrl)))
-                                        }, { message = it.message ?: context.getString(R.string.billing_failed) })
-                                        busyId = null
-                                    }
-                                }, enabled = busyId == null, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.billing_paypal)) }
                             }
                         }
                     }

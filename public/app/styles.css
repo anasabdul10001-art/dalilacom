@@ -2330,3 +2330,30 @@ html[dir="rtl"] .pd-seller-go::after { transform: scaleX(-1); }
   .emp-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hr-kpi { padding: 12px 14px; } .hr-kpi b { font-size: 21px; } .hr-kpi.pay b { font-size: 16px; }
 }
+
+/* ---------- a plan's payment page: the ways to pay, and the bank transfer to the owner's account ---------- */
+.pay-summary .title-line { align-items: baseline; }
+.pay-summary b { font-size: 20px; }
+.pay-methods { display: grid; gap: 10px; }
+.pay-method {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
+  padding: 14px 16px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--surface);
+  color: var(--text); font-family: inherit; text-align: start; cursor: pointer;
+}
+.pay-method:hover { border-color: var(--primary); }
+.pay-method:disabled { opacity: .6; cursor: default; }
+.pay-method-text { display: flex; flex-direction: column; gap: 3px; }
+.pay-method-text b { font-size: 15px; }
+.pay-method-text .muted { font-size: 12.5px; }
+.pay-method-go { color: var(--primary-deep); font-size: 22px; line-height: 1; }
+[dir="ltr"] .pay-method-go { transform: scaleX(-1); }
+.bank-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.bank-row .muted { min-width: 120px; font-size: 13px; }
+.bank-val { flex: 1; font-weight: 600; overflow-wrap: anywhere; text-align: right; unicode-bidi: plaintext; }
+[dir="ltr"] .bank-val { text-align: left; }
+.bank-code {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 14px 0 6px;
+  padding: 12px 14px; border-radius: 12px; background: var(--surface-alt); border: 1.5px dashed var(--primary);
+}
+.bank-code b { flex: 1; font-size: 20px; letter-spacing: 2px; }
+.bank-waiting { padding: 10px 12px; border-radius: 10px; background: var(--warning-bg); color: var(--warning); }

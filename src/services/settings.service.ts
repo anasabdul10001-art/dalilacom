@@ -2,6 +2,21 @@ import { prisma } from "../prisma";
 import { DEFAULT_FREE_PLAN, type FreeResponderPlan } from "../lib/responderLimits";
 
 // Super-admin-managed settings live in PlatformSetting; these defaults apply until the admin sets them.
+/** The owner's bank account that customers pay plans into by transfer. Typed by the owner in the admin panel only. */
+export interface BankAccount {
+  enabled: boolean;
+  bankName: string;
+  accountName: string;
+  iban: string;
+  swift: string;
+  /** The currency the account receives (ISO code); empty = the plan's own currency. */
+  currency: string;
+  instructions: string;
+}
+export const EMPTY_BANK: BankAccount = { enabled: false, bankName: "", accountName: "", iban: "", swift: "", currency: "", instructions: "" };
+/** Bank transfer is offered only when it is switched on and has an account holder and a number to pay into. */
+export const bankReady = (b: BankAccount | undefined): b is BankAccount => !!b && b.enabled && !!b.accountName.trim() && !!b.iban.trim();
+
 export interface LocalWallet {
   key: string;
   label: string;
@@ -54,6 +69,7 @@ export interface PlatformSettings {
     sypPerUsd: number;
     /** How many units of each currency make one US dollar (e.g. { TRY: 34, EUR: 0.92 }); set by the super admin. A currency with no rate is converted by hand. */
     usdRates: Record<string, number>;
+    bank: BankAccount;
   };
   /** Merchants' announcements (broadcast.service): what a shop may do when no plan says otherwise. */
   broadcasts: {
@@ -91,7 +107,7 @@ export const DEFAULT_SETTINGS: PlatformSettings = {
   creditsPerUsd: 100,
   responder: { priceCustomer: 500, priceMerchant: 1000, periodDays: 30, trialDays: 7, monthlyAiReplyLimit: 500, free: DEFAULT_FREE_PLAN },
   responderBadge: { enabled: true, text: "⚡ بواسطة دليلكم" },
-  payment: { usdtTrc20Address: "", localWallets: [], sypPerUsd: 0, usdRates: {} },
+  payment: { usdtTrc20Address: "", localWallets: [], sypPerUsd: 0, usdRates: {}, bank: EMPTY_BANK },
   broadcasts: { merchantDefaultMonthly: 10, maxRadiusKm: 50, merchantMaxAudience: 2000, pricePerAnnouncement: 0 },
   discountNotify: { mode: "CITY", radiusKm: 10, alsoFollowers: true },
   ads: {
@@ -132,7 +148,7 @@ export async function getSettings(): Promise<PlatformSettings> {
     creditsPerUsd: stored.creditsPerUsd ?? DEFAULT_SETTINGS.creditsPerUsd,
     responder: { ...DEFAULT_SETTINGS.responder, ...(stored.responder ?? {}), free: { ...DEFAULT_FREE_PLAN, ...(stored.responder?.free ?? {}), limits: { ...DEFAULT_FREE_PLAN.limits, ...(stored.responder?.free?.limits ?? {}) } } },
     responderBadge: { ...DEFAULT_SETTINGS.responderBadge, ...(stored.responderBadge ?? {}) },
-    payment: { ...DEFAULT_SETTINGS.payment, ...(stored.payment ?? {}) },
+    payment: { ...DEFAULT_SETTINGS.payment, ...(stored.payment ?? {}), bank: { ...EMPTY_BANK, ...(stored.payment?.bank ?? {}) } },
     broadcasts: { ...DEFAULT_SETTINGS.broadcasts, ...(stored.broadcasts ?? {}) },
     ads: { ...DEFAULT_SETTINGS.ads, ...(stored.ads ?? {}) },
     discountNotify: { ...DEFAULT_SETTINGS.discountNotify, ...(stored.discountNotify ?? {}) },

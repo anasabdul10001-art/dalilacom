@@ -250,6 +250,7 @@
         <div class="nav-item" data-section="prodreview" onclick="showSection('prodreview'); loadProductReview()"><span class="ni">🛍️</span><span class="nt">إدارة المنتجات</span><span id="prev-pending-count" class="badge PENDING" style="display:none"></span></div>
         <div class="nav-item" data-section="ads" onclick="showSection('ads'); loadAds()"><span class="ni">📢</span><span class="nt">إعلانات المتجر</span><span id="ads-pending-count" class="badge PENDING" style="display:none"></span></div>
         <div class="nav-item" data-section="topups" onclick="showSection('topups')"><span class="ni">💰</span><span class="nt">طلبات الإيداع</span></div>
+        <div class="nav-item" data-section="bank" onclick="showSection('bank'); loadBankSettings(); loadBankTransfers()"><span class="ni">🏦</span><span class="nt">التحويل البنكي</span></div>
         <div class="nav-item" data-section="suggestions" onclick="showSection('suggestions'); loadSuggestions()"><span class="ni">💡</span><span class="nt">اقتراحات المهن</span><span id="sug-pending-count" class="badge PENDING" style="display:none"></span></div>
         <div class="nav-item" data-section="broadcasts" onclick="showSection('broadcasts')"><span class="ni">📣</span><span class="nt">الإعلانات</span><span id="bc-pending-count" class="badge PENDING" style="display:none"></span></div>
       </div>
@@ -1132,6 +1133,37 @@
         <button style="margin-top:12px" onclick="saveBanner()">حفظ البانر</button>
         <button class="secondary" style="margin-top:12px;margin-right:8px" onclick="resetBannerForm()">جديد</button>
         <span id="banner-msg" class="muted" style="margin-right:10px"></span>
+      </div>
+    </div>
+
+    <div class="section" id="section-bank" style="display:none">
+      <h2>التحويل البنكي</h2>
+      <p class="subtitle">الزبون بيختار «تحويل بنكي» على الباقة، بيشوف بيانات حسابك ورمز خاص فيه، بيحوّل، وبيكتب رقم الحوالة. لما يوصل المبلغ لحسابك بتضغط «وصل المبلغ» وبتتفعّل الباقة.</p>
+      <div class="card">
+        <h3>بيانات حسابك البنكي</h3>
+        <p class="muted">هالبيانات بتطلع للزبون وقت الدفع بس. اكتبها بإيدك هون.</p>
+        <div class="row">
+          <div><label>الحالة</label><select id="bk-enabled"><option value="false">مخفي عن الزبائن</option><option value="true">مفعّل للزبائن</option></select></div>
+          <div><label>اسم البنك</label><input id="bk-bankName" maxlength="120" /></div>
+          <div><label>اسم صاحب الحساب</label><input id="bk-accountName" maxlength="120" /></div>
+        </div>
+        <div class="row">
+          <div><label>رقم الحساب (IBAN)</label><input id="bk-iban" maxlength="64" dir="ltr" autocomplete="off" /></div>
+          <div><label>رمز السويفت (SWIFT/BIC)</label><input id="bk-swift" maxlength="20" dir="ltr" autocomplete="off" /></div>
+          <div><label>عملة الحساب (اختياري)</label><input id="bk-currency" maxlength="3" dir="ltr" placeholder="EUR" /></div>
+        </div>
+        <div><label>ملاحظة للزبون (اختياري)</label><textarea id="bk-instructions" maxlength="600" rows="2" placeholder="مثال: الحوالة بتوصل خلال يوم إلى ثلاثة أيام عمل"></textarea></div>
+        <button style="margin-top:12px" onclick="saveBankSettings()">حفظ</button>
+        <span id="bk-msg" class="muted" style="margin-right:10px"></span>
+      </div>
+      <div class="filters">
+        <button class="active" data-bstatus="SUBMITTED" onclick="loadBankTransfers('SUBMITTED')">بانتظار التأكيد</button>
+        <button data-bstatus="AWAITING" onclick="loadBankTransfers('AWAITING')">لسا ما بعت الرقم</button>
+        <button data-bstatus="APPROVED" onclick="loadBankTransfers('APPROVED')">مقبول</button>
+        <button data-bstatus="REJECTED" onclick="loadBankTransfers('REJECTED')">مرفوض</button>
+      </div>
+      <div class="card">
+        <table><thead><tr><th>الزبون</th><th>الباقة</th><th>الرمز</th><th>المبلغ</th><th>رقم الحوالة</th><th>الإيصال</th><th>التاريخ</th><th>الحالة</th><th></th></tr></thead><tbody id="bank-body"></tbody></table>
       </div>
     </div>
 

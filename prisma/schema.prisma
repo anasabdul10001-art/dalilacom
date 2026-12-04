@@ -144,6 +144,7 @@ model User {
   hrCompany                 HrCompany?                 @relation("HrCompanyOwner")
   hrEmployments             HrEmployee[]               @relation("HrEmployeeUser")
   platformSubscriptions     PlatformSubscription[]
+  bankTransferPayments      BankTransferPayment[]
   responderAiCalls          ResponderAiCall[]
 
   emailVerificationTokens EmailVerificationToken[]
@@ -376,6 +377,7 @@ model ServicePlan {
   merchants                MerchantProfile[]
   marketplaceSubscriptions MarketplaceSubscription[]
   platformSubscriptions    PlatformSubscription[]
+  bankTransferPayments     BankTransferPayment[]
   features                 PlanFeature[]
   prices                   PlanPrice[]
   offers                   PlanOffer[]
@@ -446,6 +448,33 @@ model PlatformSubscription {
 
   @@index([userId, status])
   @@index([planId, status])
+}
+
+/// A plan paid by bank transfer to the owner's account: the customer gets a reference code, transfers, sends the transfer
+/// number (and a receipt photo if they like), and an admin approves it, which starts the plan.
+model BankTransferPayment {
+  id             String    @id @default(uuid())
+  userId         String
+  planId         String
+  code           String    @unique // the reference the customer writes in the transfer note, e.g. DL-7K3QX9
+  amountCents    Int
+  currency       String
+  status         String    @default("AWAITING") // AWAITING (no transfer number yet), SUBMITTED, APPROVED, REJECTED
+  transferNumber String?
+  payerName      String?
+  receiptMime    String?
+  receipt        Bytes?
+  adminNote      String?
+  subscriptionId String?   @unique // the PlatformSubscription the approval created
+  submittedAt    DateTime?
+  reviewedAt     DateTime?
+  createdAt      DateTime  @default(now())
+
+  user User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan ServicePlan @relation(fields: [planId], references: [id])
+
+  @@index([status, submittedAt])
+  @@index([userId, createdAt])
 }
 
 // Optional promotion attached to a plan: customer pays for a number of plan periods and receives extra days.

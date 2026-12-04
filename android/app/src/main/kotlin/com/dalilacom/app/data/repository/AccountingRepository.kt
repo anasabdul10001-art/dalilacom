@@ -41,6 +41,17 @@ class AccountingRepository(private val api: ApiService) {
         return if (response.isSuccessful && body != null) Result.success(body) else Result.failure(Exception(AppStrings.get(R.string.s_f03c2218)))
     }
     suspend fun trial(planId: String): Result<Unit> = result { api.beginBillingTrial(BillingRequest(planId)) }
+    suspend fun payOptions(planId: String): Result<com.dalilacom.app.data.network.PayOptionsDto> = bodyOf { api.planPayOptions(planId) }
+    suspend fun startBank(planId: String): Result<com.dalilacom.app.data.network.BankStartDto> = bodyOf { api.startBankTransfer(BillingRequest(planId)) }
+    suspend fun submitBank(id: String, transferNumber: String, payerName: String?): Result<com.dalilacom.app.data.network.BankPaymentDto> =
+        bodyOf { api.submitBankTransfer(id, com.dalilacom.app.data.network.BankSubmitRequest(transferNumber, payerName)) }
+    suspend fun bankReceipt(id: String, bytes: ByteArray, mime: String): Result<Unit> = resultMsg { api.uploadBankReceipt(id, bytes.toRequestBody(mime.toMediaType())) }
+    /** The body of a successful answer, or the server's own message on a refusal. */
+    private suspend fun <T> bodyOf(call: suspend () -> retrofit2.Response<T>): Result<T> {
+        val response = safeApiCall { call() } ?: return Result.failure(Exception(AppStrings.get(R.string.s_89f995b3)))
+        val body = response.body()
+        return if (response.isSuccessful && body != null) Result.success(body) else Result.failure(Exception(com.dalilacom.app.data.network.errorText(response, AppStrings.get(R.string.s_0a2edd30))))
+    }
     suspend fun activateFree(planId: String): Result<Unit> = result { api.activateFreePlan(BillingRequest(planId)) }
     suspend fun products(query: String? = null): List<AccountingProductDto> = safeApiCall { api.accountingProducts(query) }?.takeIf { it.isSuccessful }?.body().orEmpty()
     suspend fun addProduct(body: AccountingProductRequest): Result<Unit> = result { api.addAccountingProduct(body) }

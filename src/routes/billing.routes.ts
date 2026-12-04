@@ -1,12 +1,14 @@
 import { createHmac, randomBytes, randomInt, timingSafeEqual } from "crypto";
 import { Prisma, ServiceKind } from "@prisma/client";
-import { Router } from "express";
+import express, { Router } from "express";
 import { z } from "zod";
 import { route } from "../lib/asyncRoute";
 import { sendError, sendValidationError } from "../lib/apiError";
 import { requireAuth } from "../middleware/auth";
 import { prisma } from "../prisma";
 import { activatePlan } from "../services/planActivation.service";
+import { sniffImageMime } from "../lib/image";
+import { attachReceipt, BankTransferError, myBankTransfers, priceFor, publicBankAccount, startBankTransfer, submitBankTransfer } from "../services/bankTransfer.service";
 
 export const billingRouter = Router();
 const DAY = 86_400_000;
@@ -31,6 +33,51 @@ async function paypalAccessToken() {
   const data = await response.json() as { access_token?: string };
   return response.ok ? data.access_token ?? null : null;
 }
+
+const sendBankError = (res: express.Response, err: unknown) => {
+  if (err instanceof BankTransferError) return sendError(res, err.status, err.code as any, err.message);
+  throw err;
+};
+const stripeReady = () => !!process.env.STRIPE_SECRET_KEY;
+
+/** The payment page of one plan: its price for this person and every way to pay it that is switched on right now. */
+billingRouter.get("/pay-options", requireAuth, route(async (req, res) => {
+  const parsed = z.object({ planId: z.string().uuid() }).safeParse(req.query);
+  if (!parsed.success) return sendValidationError(res, parsed.error);
+  const priced = await priceFor(parsed.data.planId, req.user!.id);
+  if (!priced) return sendError(res, 404, "NOT_FOUND", "الباقة غير موجودة أو غير متاحة");
+  const bank = await publicBankAccount();
+  res.json({
+    plan: { id: priced.plan.id, name: priced.plan.name, service: priced.plan.service, durationDays: priced.plan.durationDays },
+    amountCents: priced.amountCents,
+    currency: priced.currency,
+    methods: { card: stripeReady(), paypal: !!(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET && priced.paypalPlanId), bank: !!bank },
+  });
+}));
+
+billingRouter.post("/bank/start", requireAuth, route(async (req, res) => {
+  const parsed = z.object({ planId: z.string().uuid() }).safeParse(req.body);
+  if (!parsed.success) return sendValidationError(res, parsed.error);
+  try { res.status(201).json(await startBankTransfer(req.user!.id, parsed.data.planId)); } catch (err) { sendBankError(res, err); }
+}));
+
+billingRouter.post("/bank/:id/submit", requireAuth, route(async (req, res) => {
+  const parsed = z.object({ transferNumber: z.string().trim().min(3).max(80), payerName: z.string().trim().max(120).optional() }).safeParse(req.body);
+  if (!parsed.success) return sendValidationError(res, parsed.error);
+  try { res.json(await submitBankTransfer(req.user!.id, req.params.id, parsed.data)); } catch (err) { sendBankError(res, err); }
+}));
+
+billingRouter.post("/bank/:id/receipt", requireAuth, express.raw({ type: ["image/jpeg", "image/png", "image/webp"], limit: "4mb" }), route(async (req, res) => {
+  const bytes = req.body;
+  if (!Buffer.isBuffer(bytes) || !bytes.length) return sendError(res, 415, "UNSUPPORTED_MEDIA", "أرسل صورة الإيصال بصيغة JPEG أو PNG أو WebP");
+  const mime = sniffImageMime(bytes);
+  if (!mime) return sendError(res, 415, "UNSUPPORTED_MEDIA", "الملف ليس صورة صالحة");
+  try { await attachReceipt(req.user!.id, req.params.id, mime, bytes); res.json({ ok: true }); } catch (err) { sendBankError(res, err); }
+}));
+
+billingRouter.get("/bank/mine", requireAuth, route(async (req, res) => {
+  res.json(await myBankTransfers(req.user!.id));
+}));
 
 billingRouter.post("/checkout", requireAuth, route(async (req, res) => {
   const parsed = z.object({ planId: z.string().uuid(), provider: z.enum(["STRIPE", "PAYPAL"]).default("STRIPE") }).safeParse(req.body);

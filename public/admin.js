@@ -108,6 +108,7 @@ const HOME_WAIT = [
   ['products', '🛡️', 'منتجات بانتظار المراجعة', 'prodreview', 'loadProductReview()'],
   ['ads', '📢', 'طلبات إعلانات المتجر', 'ads', 'loadAds()'],
   ['topups', '💰', 'طلبات إيداع الرصيد', 'topups', "loadTopups('PENDING')"],
+  ['bankTransfers', '🏦', 'تحويلات بنكية بانتظار التأكيد', 'bank', "loadBankTransfers('SUBMITTED')"],
   ['suggestions', '💡', 'اقتراحات مهن', 'suggestions', 'loadSuggestions()'],
   ['marketers', '📣', 'طلبات مسوّقين', 'marketers', 'loadMarketers()'],
   ['broadcasts', '🔔', 'إعلانات بانتظار المراجعة', 'broadcasts', 'loadBroadcasts()'],
@@ -2223,6 +2224,59 @@ async function loadSubs() {
     <td class="muted">${String((s.status === 'TRIAL' ? s.trialEndsAt : s.periodEnd) || '').slice(0, 10)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">لا اشتراكات بعد</td></tr>';
 }
 let topupFilter = 'PENDING';
+// ---- plans paid by bank transfer: the owner's own account details, and the transfers waiting for him to confirm ----
+let bankFilter = 'SUBMITTED';
+const BANK_STATUS = { AWAITING: ['لم يُرسل الرقم بعد', 'PENDING'], SUBMITTED: ['بانتظار التأكيد', 'PENDING'], APPROVED: ['مقبول', 'APPROVED'], REJECTED: ['مرفوض', 'REJECTED'] };
+async function loadBankSettings() {
+  const { ok, data } = await api('GET', '/admin/settings');
+  if (!ok) return;
+  const b = data.payment.bank || {};
+  document.getElementById('bk-enabled').value = b.enabled ? 'true' : 'false';
+  ['bankName', 'accountName', 'iban', 'swift', 'currency', 'instructions'].forEach(k => { document.getElementById('bk-' + k).value = b[k] || ''; });
+}
+async function saveBankSettings() {
+  const v = k => document.getElementById('bk-' + k).value.trim();
+  const bank = { enabled: v('enabled') === 'true', bankName: v('bankName'), accountName: v('accountName'), iban: v('iban').replace(/\s+/g, ' '), swift: v('swift').toUpperCase(), currency: v('currency').toUpperCase(), instructions: v('instructions') };
+  const msg = document.getElementById('bk-msg');
+  if (bank.enabled && (!bank.accountName || !bank.iban)) { msg.textContent = 'اكتب اسم صاحب الحساب ورقم الحساب (IBAN) قبل التفعيل'; return; }
+  const { ok, data } = await api('PUT', '/admin/settings', { payment: { bank } });
+  msg.textContent = ok ? (bank.enabled ? 'انحفظ. الزبائن يشوفوا التحويل البنكي هلق.' : 'انحفظ. التحويل البنكي مخفي عن الزبائن.') : errText(data, 'ما انحفظ');
+}
+async function loadBankTransfers(status) {
+  bankFilter = status || bankFilter;
+  document.querySelectorAll('[data-bstatus]').forEach(b => b.classList.toggle('active', b.dataset.bstatus === bankFilter));
+  const { ok, data } = await api('GET', '/admin/bank-transfers?status=' + bankFilter);
+  if (!ok) return;
+  document.getElementById('bank-body').innerHTML = data.map(p => `<tr>
+    <td>${esc(p.user.fullName)} <span class="muted">${esc(p.user.email || p.user.phone || '')}</span></td>
+    <td>${esc(p.plan ? p.plan.name : '')}</td>
+    <td dir="ltr"><b>${esc(p.code)}</b></td>
+    <td dir="ltr">${money(p.amountCents)} ${esc(p.currency)}</td>
+    <td class="muted" style="max-width:160px;overflow-wrap:anywhere">${esc(p.transferNumber || '—')}${p.payerName ? `<div>${esc(p.payerName)}</div>` : ''}</td>
+    <td>${p.hasReceipt ? `<img data-bank-receipt="${p.id}" alt="الإيصال" style="max-width:80px;max-height:80px;cursor:pointer;border-radius:6px" onclick="lcOpenFile(this)">` : '<span class="muted">—</span>'}</td>
+    <td>${fmtDateTime(p.submittedAt || p.createdAt)}</td>
+    <td><span class="badge ${(BANK_STATUS[p.status] || [])[1] || ''}">${(BANK_STATUS[p.status] || [p.status])[0]}</span>${p.adminNote ? `<div class="muted">${esc(p.adminNote)}</div>` : ''}</td>
+    <td>${p.status === 'SUBMITTED' || p.status === 'AWAITING' ? `<button class="small" onclick="approveBank('${p.id}')">✅ وصل المبلغ</button><button class="small danger" onclick="rejectBank('${p.id}')">❌ رفض</button>` : ''}</td></tr>`).join('')
+    || '<tr><td colspan="9" class="muted">لا يوجد طلبات</td></tr>';
+  // the receipt pictures need the admin's key, so they are fetched and shown from memory
+  document.querySelectorAll('img[data-bank-receipt]').forEach(async (img) => {
+    const res = await fetch('/admin/bank-transfers/' + img.dataset.bankReceipt + '/receipt', { headers: { Authorization: 'Bearer ' + state.token } });
+    if (res.ok) img.src = URL.createObjectURL(await res.blob());
+  });
+}
+async function approveBank(id) {
+  if (!confirm('تأكدت إنو المبلغ وصل لحسابك؟ الباقة رح تتفعّل للزبون هلق.')) return;
+  const { ok, data } = await api('POST', '/admin/bank-transfers/' + id + '/approve', {});
+  if (!ok) alert(errText(data, 'خطأ'));
+  loadBankTransfers();
+}
+async function rejectBank(id) {
+  const note = prompt('سبب الرفض؟ (بيوصل للزبون)'); if (!note) return;
+  const { ok, data } = await api('POST', '/admin/bank-transfers/' + id + '/reject', { note });
+  if (!ok) alert(errText(data, 'خطأ'));
+  loadBankTransfers();
+}
+
 async function loadTopups(status) {
   topupFilter = status || topupFilter;
   document.querySelectorAll('[data-tstatus]').forEach(b => b.classList.toggle('active', b.dataset.tstatus === topupFilter));

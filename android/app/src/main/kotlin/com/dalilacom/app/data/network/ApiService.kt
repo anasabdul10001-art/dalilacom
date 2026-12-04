@@ -346,6 +346,10 @@ interface ApiService {
     @GET("plans/catalog") suspend fun planCatalog(): Response<PlanCatalogDto>
     @GET("billing/mine") suspend fun myBillingSubscriptions(): Response<List<MySubscriptionDto>>
     @POST("billing/checkout") suspend fun beginBillingCheckout(@Body body: BillingRequest): Response<BillingCheckoutDto>
+    @GET("billing/pay-options") suspend fun planPayOptions(@Query("planId") planId: String): Response<PayOptionsDto>
+    @POST("billing/bank/start") suspend fun startBankTransfer(@Body body: BillingRequest): Response<BankStartDto>
+    @POST("billing/bank/{id}/submit") suspend fun submitBankTransfer(@Path("id") id: String, @Body body: BankSubmitRequest): Response<BankPaymentDto>
+    @POST("billing/bank/{id}/receipt") suspend fun uploadBankReceipt(@Path("id") id: String, @Body image: RequestBody): Response<Unit>
     @POST("billing/trial") suspend fun beginBillingTrial(@Body body: BillingRequest): Response<kotlinx.serialization.json.JsonElement>
     @POST("billing/activate-free") suspend fun activateFreePlan(@Body body: BillingRequest): Response<kotlinx.serialization.json.JsonElement>
 
