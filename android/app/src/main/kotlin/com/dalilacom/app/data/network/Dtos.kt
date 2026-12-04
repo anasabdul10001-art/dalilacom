@@ -884,6 +884,8 @@ data class CatalogPlanDto(
     val monthlyBroadcastLimit: Int? = null,
     val monthlyPostLimit: Int? = null,
     val features: List<PlanFeatureDto> = emptyList(),
+    /** The admin marked it "most requested" on the prices page. */
+    val featured: Boolean = false,
     val source: String = "catalog",
 )
 

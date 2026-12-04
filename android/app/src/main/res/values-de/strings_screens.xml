@@ -997,4 +997,20 @@
     <string name="barcode_chosen">%1$s — gewählte Menge: %2$d</string>
     <string name="barcode_edit_hint">Code scannen oder eingeben. Leer lassen zum Entfernen.</string>
     <string name="site_offerDays">Einführungsangebot: %1$s</string>
+    <string name="site_tab_prices">Preise</string>
+    <string name="prices_title">Wähle den passenden Tarif</string>
+    <string name="prices_sub">Klare Preise in US-Dollar, ohne versteckte Gebühren.</string>
+    <string name="prices_sub_trial">Starte mit %1$d Tagen kostenlos und wähle dann deinen Tarif.</string>
+    <string name="prices_monthly">Monatlich</string>
+    <string name="prices_yearly">Jährlich</string>
+    <string name="prices_save">%1$d%% sparen</string>
+    <string name="prices_year_saves">Jährlich sparst du %1$d%%</string>
+    <string name="prices_popular">Am beliebtesten</string>
+    <string name="prices_best_value">Bester Preis</string>
+    <string name="prices_per_month">Das sind %1$s im Monat</string>
+    <string name="prices_choose">Diesen Tarif wählen</string>
+    <string name="prices_start_trial">Kostenlos testen</string>
+    <string name="prices_start_now">Konto erstellen</string>
+    <string name="prices_foot">Preise in US-Dollar, bezahlt aus deinem DALILACOM-Guthaben.</string>
+    <string name="prices_see">Preise</string>
 </resources>

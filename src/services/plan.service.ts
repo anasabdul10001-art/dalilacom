@@ -40,6 +40,8 @@ export interface CatalogPlan {
   monthlyBroadcastLimit: number | null;
   monthlyPostLimit: number | null;
   features: CatalogFeature[];
+  /** The admin marked it "most requested" on the pricing page. */
+  featured: boolean;
   source: "catalog";
   editable: boolean;
   paypalAvailable: boolean;
@@ -146,6 +148,7 @@ export async function getCatalog(countryCode: string | null, lang: string = DEFA
       monthlyBroadcastLimit: plan.monthlyBroadcastLimit,
       monthlyPostLimit: plan.monthlyPostLimit,
       features: plan.features.map((f) => ({ text: say(f.text), included: f.included })),
+      featured: plan.isFeatured,
       source: "catalog",
       editable: true,
       paypalAvailable: !!(price.priceFrom === "country" ? plan.prices.find(p => p.countryId === country?.id)?.paypalPlanId || plan.paypalPlanId : plan.paypalPlanId),

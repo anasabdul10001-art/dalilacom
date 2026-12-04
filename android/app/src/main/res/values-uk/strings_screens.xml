@@ -997,4 +997,20 @@
     <string name="barcode_chosen">%1$s — обрана кількість: %2$d</string>
     <string name="barcode_edit_hint">Відскануйте код або введіть його. Залиште порожнім, щоб видалити.</string>
     <string name="site_offerDays">Пропозиція до запуску: %1$s</string>
+    <string name="site_tab_prices">Ціни</string>
+    <string name="prices_title">Оберіть відповідний тариф</string>
+    <string name="prices_sub">Зрозумілі ціни в доларах США, без прихованих платежів.</string>
+    <string name="prices_sub_trial">Почніть із безкоштовного періоду (%1$d дн.), потім оберіть тариф.</string>
+    <string name="prices_monthly">Щомісяця</string>
+    <string name="prices_yearly">На рік</string>
+    <string name="prices_save">Знижка %1$d%%</string>
+    <string name="prices_year_saves">Річний тариф заощаджує %1$d%%</string>
+    <string name="prices_popular">Найпопулярніший</string>
+    <string name="prices_best_value">Найвигідніший</string>
+    <string name="prices_per_month">Це %1$s на місяць</string>
+    <string name="prices_choose">Обрати тариф</string>
+    <string name="prices_start_trial">Почати безкоштовно</string>
+    <string name="prices_start_now">Створити акаунт</string>
+    <string name="prices_foot">Ціни в доларах США, оплата з гаманця DALILACOM.</string>
+    <string name="prices_see">Ціни</string>
 </resources>

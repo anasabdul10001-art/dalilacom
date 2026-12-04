@@ -2645,14 +2645,108 @@ function setSiteTab(kind, tab) {
 function siteShell(kind, active, body) {
   const cfg = SITES[kind];
   const tabIds = kind === "hr" ? hrTabs() : kind === "accounting" ? accTabs() : cfg.tabs;
-  const tabs = [["home", t("site.tab.home")], ...tabIds.map((id) => [id, t("site." + kind + ".tab." + id)])];
+  const tabs = [["home", t("site.tab.home")], ["prices", t("site.tab.prices")], ...tabIds.map((id) => [id, t("site." + kind + ".tab." + id)])];
   return `<div class="site site-${kind}">
     <div class="site-bar"><span class="site-logo">${cfg.icon}</span><b>${esc(t("sec." + kind + ".kicker"))}</b></div>
     ${kind === "accounting" && S.token ? staffSwitcherHtml() : ""}
-    ${tabIds.length ? `<nav class="site-tabs">${tabs.map(([id, label]) => `<button class="${id === active ? "on" : ""}" onclick="setSiteTab('${kind}','${id}')">${esc(label)}</button>`).join("")}</nav>` : ""}
+    ${tabs.length ? `<nav class="site-tabs">${tabs.map(([id, label]) => `<button class="${id === active ? "on" : ""}" onclick="setSiteTab('${kind}','${id}')">${esc(label)}</button>`).join("")}</nav>` : ""}
     ${body}
   </div>`;
 }
+/* ---- A section's own prices page: the plans side by side, monthly or yearly, the one people pick most marked ---- */
+const SITE_SERVICES = { accounting: ["ACCOUNTING"], hr: ["HR"], responder: ["RESPONDER_BASIC", "RESPONDER_MERCHANT", "RESPONDER_CUSTOMER"] };
+function sitePlans(kind) {
+  const groups = (S._sitePrices && S._sitePrices.catalog && S._sitePrices.catalog.services) || [];
+  for (const service of SITE_SERVICES[kind]) {
+    const group = groups.find((g) => g.service === service);
+    if (group && group.plans.length) return group.plans;
+  }
+  return [];
+}
+async function loadSitePrices() {
+  const { ok, data } = await api("GET", "/plans/catalog");
+  S._sitePrices = { loading: false, catalog: ok ? data : null };
+  render();
+}
+const isYearly = (plan) => plan.durationDays >= 360;
+function sitePricesHtml(kind) {
+  if (!S._sitePrices) { S._sitePrices = { loading: true }; loadSitePrices(); }
+  if (S._sitePrices.loading) return skeleton("list", 3);
+  const all = sitePlans(kind);
+  if (!all.length) return `<div class="empty-state">${esc(t("pricing.empty"))}</div>`;
+  const monthly = all.filter((p) => !isYearly(p)), yearly = all.filter(isYearly);
+  const byPrice = (a, b) => (a.priceCredits ?? 0) - (b.priceCredits ?? 0);
+  // how much a year saves against twelve months of the plan at the same place in the list
+  const saving = (() => {
+    const m = [...monthly].sort(byPrice), y = [...yearly].sort(byPrice);
+    let best = 0;
+    y.forEach((plan, i) => { const per = m[i]?.priceCredits; if (per && plan.priceCredits != null) best = Math.max(best, Math.round((1 - plan.priceCredits / (per * 12)) * 100)); });
+    return best;
+  })();
+  // a toggle when both lengths have several plans; otherwise every plan is shown together
+  const toggle = monthly.length > 1 && yearly.length > 1;
+  const period = toggle ? ((S._site && S._site[kind + "Period"]) || "month") : "all";
+  const shown = period === "all" ? all : period === "year" ? yearly : monthly;
+  // the admin's pick; else the middle of three or more; with only a month and a year, the year is marked as the better deal
+  const marked = shown.find((p) => p.featured) || (shown.length >= 3 ? [...shown].sort(byPrice)[Math.floor(shown.length / 2)] : null);
+  const bestValue = !marked && saving > 0 ? shown.find(isYearly) : null;
+  const featuredId = (marked || bestValue || {}).id;
+  // the length is in the toggle or the price line, so it leaves the name; when the names are then the same, the card is named by its length
+  const bare = (plan) => planNameInLang(plan.name).replace(/\s*[(\-—–]\s*(شهري|سنوي|monthly|yearly|annual)\s*\)?\s*$/i, "").trim();
+  const sameNames = new Set(shown.map(bare)).size < shown.length;
+  const nameOf = (plan) => sameNames ? t(isYearly(plan) ? "prices.yearly" : "prices.monthly") : bare(plan);
+  // a plan without its own list shows what the section offers
+  const sectionFeats = SITES[kind].features.map((_, n) => ({ text: t("sec." + kind + ".f" + (n + 1) + ".t"), included: true }));
+  const trial = Math.max(0, ...all.map((p) => p.trialDays || 0));
+  const card = (plan) => {
+    const hot = plan.id === featuredId;
+    const perMonth = isYearly(plan) && plan.priceCredits ? usd(Math.round(plan.priceCredits / 12)) : "";
+    const label = !S.token ? t("prices.startNow") : plan.trialDays > 0 ? t("prices.startTrial") : t("prices.choose");
+    const feats = (plan.features || []).length ? plan.features : sectionFeats;
+    const included = feats.filter((f) => f.included), excluded = feats.filter((f) => !f.included);
+    return `<article class="price-card${hot ? " hot" : ""}">
+      ${hot ? `<span class="price-ribbon">${esc(t(plan === bestValue ? "prices.bestValue" : "prices.popular"))}</span>` : ""}
+      <h3>${esc(nameOf(plan))}</h3>
+      ${plan.description ? `<p class="price-desc">${esc(plan.description)}</p>` : ""}
+      <div class="price-amount">
+        ${plan.discountPercent > 0 && plan.originalPriceCredits ? `<s>${esc(usd(plan.originalPriceCredits))}</s>` : ""}
+        <b>${esc(planPriceText(plan))}</b><span>/ ${esc(t(isYearly(plan) ? "pricing.year" : "pricing.month"))}</span>
+      </div>
+      ${perMonth ? `<p class="price-per">${esc(t("prices.perMonth", { price: perMonth }))}</p>` : ""}
+      ${plan.discountPercent > 0 ? `<span class="badge success">${esc(t("pricing.discountOff", { n: plan.discountPercent }))}</span>` : ""}
+      ${plan.trialDays > 0 ? `<p class="price-trial">${esc(t("pricing.trial", { n: plan.trialDays }))}</p>` : ""}
+      <button class="btn ${hot ? "" : "outline"}" ${S.busy || plan.priceCredits === null ? "disabled" : ""} onclick="sitePickPlan('${kind}','${plan.id}')">${esc(label)}</button>
+      ${included.length || excluded.length ? `<ul class="price-feats">${included.map((f) => `<li>${esc(f.text)}</li>`).join("")}${excluded.map((f) => `<li class="off">${esc(f.text)}</li>`).join("")}</ul>` : ""}
+    </article>`;
+  };
+  return `<section class="prices">
+    <div class="prices-head">
+      <h2>${esc(t("prices.title"))}</h2>
+      <p>${esc(trial > 0 ? t("prices.subTrial", { n: trial }) : t("prices.sub"))}</p>
+      ${toggle ? `<div class="price-switch">
+        <button class="${period === "month" ? "on" : ""}" onclick="setSitePeriod('${kind}','month')">${esc(t("prices.monthly"))}</button>
+        <button class="${period === "year" ? "on" : ""}" onclick="setSitePeriod('${kind}','year')">${esc(t("prices.yearly"))}${saving > 0 ? ` <small>${esc(t("prices.save", { n: saving }))}</small>` : ""}</button>
+      </div>` : saving > 0 ? `<p class="price-save-note">${esc(t("prices.yearSaves", { n: saving }))}</p>` : ""}
+    </div>
+    <div class="price-grid">${shown.map(card).join("")}</div>
+    <p class="prices-foot">${esc(t("prices.foot"))}</p>
+  </section>${errorBanner()}`;
+}
+function setSitePeriod(kind, period) { S._site = S._site || {}; S._site[kind + "Period"] = period; render(); }
+/** The button on a plan: a guest creates an account first; the responder buys through its own plans, the others through billing. */
+async function sitePickPlan(kind, id) {
+  if (!S.token) return go("register");
+  const plan = sitePlans(kind).find((p) => p.id === id);
+  if (!plan || S.busy) return;
+  if (kind === "responder") {
+    if (!S._resp || S._resp.loading) { S._resp = { loading: true, tab: "overview" }; await loadResponder(); }
+    await respChoosePlan(id);
+    if (!S.error) setSiteTab("responder", "overview");
+    return;
+  }
+  await startServicePlan(plan.id, plan.service, plan.source, plan.priceCredits === 0, plan.trialDays);
+}
+
 /** The main buttons of a site's home page, for whoever is looking (a guest, or someone signed in). */
 function siteCta(kind) {
   if (!S.token) return [{ label: t("site.login"), action: "go('login')" }, { label: t("site.register"), action: "go('register')", outline: true }];
@@ -2698,7 +2792,7 @@ function siteLanding(kind) {
       const days = kind === "responder" ? responderOfferDays() : -1;
       if (days === 0) return "";
       const title = days > 0 ? t("site.offerDays", { label: freeDaysLabel(days) }) : t("site.offerTitle");
-      return `<div class="site-offer"><span aria-hidden="true">🎁</span><div><b>${esc(title)}</b><small>${esc(t("site.offerSub"))}</small></div></div>`;
+      return `<div class="site-offer" role="button" style="cursor:pointer" onclick="setSiteTab('${kind}','prices')"><span aria-hidden="true">🎁</span><div><b>${esc(title)}</b><small>${esc(t("site.offerSub"))}</small></div><span class="site-offer-go">${esc(t("prices.see"))} ‹</span></div>`;
     })()}
     <div class="site-stats">${[1, 2, 3].map((n) => `<div><b>${esc(t(k + "st" + n + ".n"))}</b><span>${esc(t(k + "st" + n + ".l"))}</span></div>`).join("")}</div>
     <h2 class="site-h">${esc(t("site.featuresTitle"))}</h2>
@@ -2743,6 +2837,7 @@ async function loadSiteSlides() {
 function screenHr() {
   const tab = siteTab("hr");
   if (S.token && !hrState().ov) hrLoadOverview();
+  if (tab === "prices") return siteShell("hr", "prices", sitePricesHtml("hr"));
   if (tab === "home" || !S.token || !hrTabs().includes(tab)) return siteShell("hr", "home", siteLanding("hr"));
   return siteShell("hr", tab, hrBody(tab));
 }
@@ -2750,6 +2845,7 @@ function screenHr() {
 function screenAccounting() {
   const tab = siteTab("accounting");
   // the home page is always there (and is all a guest sees); the tools are the other tabs
+  if (tab === "prices") return siteShell("accounting", "prices", sitePricesHtml("accounting"));
   if (tab === "home" || !S.token) return siteShell("accounting", "home", siteLanding("accounting") + staffJoinCard());
   if (tab === "staff" && !S._actAs) return siteShell("accounting", tab, staffTab());
   if (tab === "mywork") return siteShell("accounting", tab, staffMyWork());
@@ -9246,6 +9342,7 @@ function screenResponder() {
   if (SOON.responder) return `${backRow()}<div class="center-pad"><h1 class="screen-title">🤖 ${esc(t("tab.responder"))}</h1><p class="muted" style="text-align:center">${esc(t("soon.responder"))}</p></div>`;
   const tab = siteTab("responder");
   // the home page is always there (and is all a guest sees); the tools are the other tabs
+  if (tab === "prices") return backRow() + siteShell("responder", "prices", sitePricesHtml("responder"));
   if (tab === "home" || !S.token) return backRow() + siteShell("responder", "home", siteLanding("responder"));
   if (!S._resp) { S._resp = { loading: true, tab }; loadResponder(); }
   const r = S._resp;

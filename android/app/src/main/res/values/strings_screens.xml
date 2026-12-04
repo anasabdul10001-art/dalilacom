@@ -997,4 +997,20 @@
     <string name="barcode_chosen">%1$s — الكمية المختارة: %2$d</string>
     <string name="barcode_edit_hint">امسح الرمز أو اكتبه. اترك الخانة فارغة لإزالته.</string>
     <string name="site_offerDays">عرض الإطلاق: %1$s</string>
+    <string name="site_tab_prices">الأسعار</string>
+    <string name="prices_title">اختر الباقة المناسبة لك</string>
+    <string name="prices_sub">أسعار واضحة بالدولار الأمريكي، بلا رسوم مخفية.</string>
+    <string name="prices_sub_trial">ابدأ بتجربة مجانية لمدة %1$d يومًا، ثم اختر الباقة التي تناسبك.</string>
+    <string name="prices_monthly">شهري</string>
+    <string name="prices_yearly">سنوي</string>
+    <string name="prices_save">وفّر %1$d%%</string>
+    <string name="prices_year_saves">الاشتراك السنوي يوفّر عليك %1$d%%</string>
+    <string name="prices_popular">الأكثر طلبًا</string>
+    <string name="prices_best_value">الأوفر</string>
+    <string name="prices_per_month">أي ما يعادل %1$s شهريًا</string>
+    <string name="prices_choose">اختر هذه الباقة</string>
+    <string name="prices_start_trial">ابدأ التجربة المجانية</string>
+    <string name="prices_start_now">أنشئ حسابك وابدأ</string>
+    <string name="prices_foot">الأسعار بالدولار الأمريكي، وتُدفع من محفظتك في دليلكم.</string>
+    <string name="prices_see">الأسعار</string>
 </resources>

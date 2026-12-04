@@ -257,6 +257,8 @@ fun HomeShell(rootNavController: NavHostController, container: AppContainer) {
                     signedIn = !isGuest,
                     onLogin = { goLogin() },
                     onRegister = { goRegister() },
+                    loadCatalog = { container.membershipRepository.getCatalog() },
+                    onPickPlan = { rootNavController.navigate("hrPlans") },
                     appContent = { com.dalilacom.app.ui.hr.HrScreen(container) { rootNavController.navigate("hrPlans") } },
                 )
                 HomeTab.Accounting -> com.dalilacom.app.ui.common.SectionSite(
@@ -264,6 +266,8 @@ fun HomeShell(rootNavController: NavHostController, container: AppContainer) {
                     signedIn = !isGuest,
                     onLogin = { goLogin() },
                     onRegister = { goRegister() },
+                    loadCatalog = { container.membershipRepository.getCatalog() },
+                    onPickPlan = { rootNavController.navigate("accountingPlans") },
                     appContent = { AccountingScreen(container) { rootNavController.navigate("accountingPlans") } },
                 )
                 HomeTab.Profile ->

@@ -35,7 +35,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.ScrollableTabRow
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -142,33 +142,46 @@ fun SectionSite(
     onBack: (() -> Unit)? = null,
     startOnApp: Boolean = false,
     onOpenExternal: (() -> Unit)? = null,
+    /** The plans for the prices tab (the public catalogue). */
+    loadCatalog: suspend () -> com.dalilacom.app.data.network.CatalogDto? = { null },
+    /** A signed-in person picked a plan; null = open the section's own tool, where its plans are bought. */
+    onPickPlan: ((com.dalilacom.app.data.network.CatalogPlanDto) -> Unit)? = null,
     appContent: (@Composable () -> Unit)? = null,
 ) {
+    // tabs: 0 the home page, 1 the prices (always there, for guests too), 2 the tool when the person is signed in
     val hasApp = appContent != null && signedIn
-    var tab by rememberSaveable(kind.key) { mutableStateOf(if (startOnApp && hasApp) 1 else 0) }
-    if (!hasApp && tab != 0) tab = 0
+    var tab by rememberSaveable(kind.key) { mutableStateOf(if (startOnApp && hasApp) 2 else 0) }
+    if (!hasApp && tab == 2) tab = 0
     Column(Modifier.fillMaxSize()) {
         if (onBack != null) AppTextButton(onClick = onBack) { Text("‹ " + stringResource(R.string.sec_back)) }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(Modifier.size(40.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) { SymbolIcon(kind.icon, 22.dp, tint = Color.White) }
             Text(stringResource(kind.kicker), fontWeight = FontWeight.ExtraBold, fontSize = 19.sp)
         }
-        if (hasApp) {
-            // two tabs share the full width, so the line under them runs edge to edge
-            androidx.compose.material3.TabRow(selectedTabIndex = tab, containerColor = Color.Transparent) {
-                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.site_tab_home), fontWeight = FontWeight.Bold) })
-                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(kind.appTab), fontWeight = FontWeight.Bold) })
-            }
+        // the tabs share the full width, so the line under them runs edge to edge
+        androidx.compose.material3.TabRow(selectedTabIndex = tab, containerColor = Color.Transparent) {
+            Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.site_tab_home), fontWeight = FontWeight.Bold, maxLines = 1) })
+            Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.site_tab_prices), fontWeight = FontWeight.Bold, maxLines = 1) })
+            if (hasApp) Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text(stringResource(kind.appTab), fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) })
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            if (tab == 0 || !hasApp) SiteHome(kind, signedIn, onLogin, onRegister, onOpenExternal) { tab = 1 }
-            else appContent?.invoke()
+            when {
+                tab == 1 -> com.dalilacom.app.ui.pricing.SectionPrices(kind, signedIn, loadCatalog) { plan ->
+                    when {
+                        !signedIn -> onRegister()
+                        onPickPlan != null -> onPickPlan(plan)
+                        hasApp -> tab = 2
+                    }
+                }
+                tab == 0 || !hasApp -> SiteHome(kind, signedIn, onLogin, onRegister, onOpenExternal, openPrices = { tab = 1 }) { tab = 2 }
+                else -> appContent?.invoke()
+            }
         }
     }
 }
 
 @Composable
-private fun SiteHome(kind: SiteKind, signedIn: Boolean, onLogin: () -> Unit, onRegister: () -> Unit, onOpenExternal: (() -> Unit)?, openApp: () -> Unit) {
+private fun SiteHome(kind: SiteKind, signedIn: Boolean, onLogin: () -> Unit, onRegister: () -> Unit, onOpenExternal: (() -> Unit)?, openPrices: () -> Unit, openApp: () -> Unit) {
     val primaryLabel = when {
         onOpenExternal != null -> stringResource(R.string.sec_hr_open)
         !signedIn -> stringResource(R.string.site_login)
@@ -181,7 +194,7 @@ private fun SiteHome(kind: SiteKind, signedIn: Boolean, onLogin: () -> Unit, onR
         // the launch offer, on the paid sections: the first months are free (the responder's days come from its plans)
         val offerDays = if (kind == SiteKind.Responder) com.dalilacom.app.data.network.ResponderOffer.days else -1
         if (offerDays != 0) Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)).border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f), RoundedCornerShape(20.dp)).padding(14.dp),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)).border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f), RoundedCornerShape(20.dp)).clickable(onClick = openPrices).padding(14.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             SymbolIcon("🎁", 30.dp, tint = MaterialTheme.colorScheme.primary)
@@ -192,15 +205,22 @@ private fun SiteHome(kind: SiteKind, signedIn: Boolean, onLogin: () -> Unit, onR
                 )
                 Text(stringResource(R.string.site_offerSub), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.5.sp, lineHeight = 19.sp)
             }
+            Spacer(Modifier.weight(1f))
+            Text(stringResource(R.string.prices_see) + " ‹", color = Color(0xFFC4552B), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
         }
         // the three figures are one height, whichever of their labels wraps to two lines
         Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (i in 0..2) Column(
                 Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surface).border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp)).padding(vertical = 14.dp, horizontal = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
             ) {
-                Text(stringResource(kind.statN[i]), fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, color = MaterialTheme.colorScheme.secondary)
-                Text(stringResource(kind.statL[i]), fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                val figure = stringResource(kind.statN[i])
+                // no figure (we never invent numbers): a small tick in a soft circle stands in its place, so the tile never looks empty
+                if (figure.isBlank()) Box(Modifier.size(32.dp).clip(androidx.compose.foundation.shape.CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
+                    androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                } else Text(figure, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, color = MaterialTheme.colorScheme.secondary)
+                Text(stringResource(kind.statL[i]), fontSize = 12.sp, lineHeight = 17.sp, fontWeight = if (figure.isBlank()) FontWeight.SemiBold else FontWeight.Normal, color = if (figure.isBlank()) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             }
         }
         Text(stringResource(R.string.site_featuresTitle), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)

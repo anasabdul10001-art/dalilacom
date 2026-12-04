@@ -1,5 +1,6 @@
 package com.dalilacom.app.ui.profile
 
+import androidx.compose.material.icons.rounded.Edit
 import com.dalilacom.app.ui.common.AppButton
 import com.dalilacom.app.ui.common.AppOutlinedButton
 import com.dalilacom.app.ui.common.AppTextButton
@@ -154,7 +155,7 @@ if (role == "CUSTOMER") {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
             Spacer(Modifier.height(8.dp))
-            AppOutlinedButton(onClick = onEditProfile, shape = RoundedCornerShape(999.dp)) { Text("✎  " + plainLabel(stringResource(R.string.profile_edit))) }
+            AppOutlinedButton(onClick = onEditProfile, shape = RoundedCornerShape(999.dp)) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(18.dp)); androidx.compose.foundation.layout.Spacer(Modifier.size(8.dp)); Text(plainLabel(stringResource(R.string.profile_edit))) }
         }
         // quick tiles
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -416,7 +417,7 @@ private fun ProfileSection(icon: String, title: String, sub: String, expanded: B
                 Text(title, fontWeight = FontWeight.Bold)
                 Text(sub, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text(if (expanded) "⌃" else "⌄", fontSize = 20.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            com.dalilacom.app.ui.common.FoldArrow(expanded)
         }
         if (expanded) Column(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
     }

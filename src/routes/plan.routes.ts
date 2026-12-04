@@ -83,6 +83,7 @@ const planBody = {
   discountPercent: z.number().int().min(0).max(100).default(0),
   discountEndsAt: z.string().datetime().nullable().optional().transform((v) => (v ? new Date(v) : null)),
   sortOrder: z.number().int().default(0),
+  isFeatured: z.boolean().optional(),
   isActive: z.boolean().default(true),
 };
 
@@ -115,6 +116,7 @@ const updatePlanBody = z.object({
   discountPercent: z.number().int().min(0).max(100).optional(),
   discountEndsAt: z.string().datetime().nullable().optional().transform((v) => (v === undefined ? undefined : v ? new Date(v) : null)),
   sortOrder: z.number().int().optional(),
+  isFeatured: z.boolean().optional(),
   isActive: z.boolean().optional(),
 });
 

@@ -366,6 +366,8 @@ model ServicePlan {
   discountPercent       Int         @default(0)
   discountEndsAt        DateTime?
   sortOrder             Int         @default(0) // display order on the pricing page (lower first)
+  // The plan the pricing page marks "most requested" (the admin picks it; none marked = the middle plan of three or more).
+  isFeatured            Boolean     @default(false)
   isActive              Boolean     @default(true)
   createdAt             DateTime    @default(now())
   updatedAt             DateTime    @updatedAt

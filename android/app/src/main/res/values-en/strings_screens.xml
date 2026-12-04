@@ -997,4 +997,20 @@
     <string name="barcode_chosen">%1$s — chosen quantity: %2$d</string>
     <string name="barcode_edit_hint">Scan the code or type it. Leave empty to remove it.</string>
     <string name="site_offerDays">Launch offer: %1$s</string>
+    <string name="site_tab_prices">Prices</string>
+    <string name="prices_title">Choose the plan that fits you</string>
+    <string name="prices_sub">Clear prices in US dollars, no hidden fees.</string>
+    <string name="prices_sub_trial">Start with a %1$d-day free trial, then pick the plan that suits you.</string>
+    <string name="prices_monthly">Monthly</string>
+    <string name="prices_yearly">Yearly</string>
+    <string name="prices_save">Save %1$d%%</string>
+    <string name="prices_year_saves">The yearly plan saves you %1$d%%</string>
+    <string name="prices_popular">Most popular</string>
+    <string name="prices_best_value">Best value</string>
+    <string name="prices_per_month">That is %1$s a month</string>
+    <string name="prices_choose">Choose this plan</string>
+    <string name="prices_start_trial">Start the free trial</string>
+    <string name="prices_start_now">Create your account</string>
+    <string name="prices_foot">Prices are in US dollars and paid from your DALILACOM wallet.</string>
+    <string name="prices_see">Prices</string>
 </resources>

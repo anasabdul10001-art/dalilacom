@@ -1858,6 +1858,7 @@ function planCardHtml(p) {
       <div><label>عرض حسم على السعر بالكوينز (% — 0 = بدون عرض)</label><input type="number" min="0" max="100" id="pl-disc-${p.id}" value="${p.discountPercent || 0}" placeholder="مثال: 50" /></div>
       <div><label>ينتهي العرض (فارغ = حتى توقفه)</label><input type="datetime-local" id="pl-discend-${p.id}" value="${offerDateInput(p.discountEndsAt)}" /></div>
     </div>
+    <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;margin:0 0 8px"><input type="checkbox" id="pl-featured-${p.id}" ${p.isFeatured ? 'checked' : ''} style="width:20px;height:20px"> <span>«الأكثر طلباً» بصفحة الأسعار (إذا ما في ولا وحدة معلّمة بتتعلّم الوسطى من 3 باقات أو أكتر)</span></label>
     <p class="muted" style="margin:0 0 10px">عندما ينتهي العرض يعود الجميع إلى السعر العادي عند التجديد، حتى من اشتركوا خلال العرض.</p>
     <label>المواصفات — بند بكل سطر، وابدأ السطر بـ ✘ إذا البند غير مشمول</label>
     <textarea id="pl-features-${p.id}" rows="4" placeholder="✔ 500 رد ذكي بالشهر&#10;✘ رسائل جماعية">${escHtml(features)}</textarea>
@@ -1983,6 +1984,7 @@ async function savePlanFull(id) {
   if (discountPercent > 100) { alert('نسبة الحسم لا تزيد على 100'); return; }
   const discEnd = get('discend').value;
   body.discountPercent = discountPercent;
+  body.isFeatured = get('featured').checked;
   body.discountEndsAt = discEnd ? new Date(discEnd).toISOString() : null;
   if (plan.service === 'MERCHANT_ACCOUNT') {
     const raw = get('broadcast').value.trim();

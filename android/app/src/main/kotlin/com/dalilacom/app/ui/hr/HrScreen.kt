@@ -263,11 +263,17 @@ private fun PeopleTab(repo: com.dalilacom.app.data.repository.HrRepository, mana
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(name, fontWeight = FontWeight.ExtraBold)
                         Text(e.s("position") ?: roleLabel, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.5.sp)
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            StatusChip(roleLabel)
-                            StatusChip(stringResource(when (st) { "ON_LEAVE" -> R.string.hr_status_ON_LEAVE; "TERMINATED" -> R.string.hr_status_TERMINATED; else -> R.string.hr_status_ACTIVE }), when (st) { "ACTIVE" -> "ok"; "ON_LEAVE" -> "warn"; else -> "bad" })
-                            e.o("department")?.s("name")?.let { StatusChip(it) }
-                            if (e.s("userId") != null) StatusChip(stringResource(R.string.hr_linked), "info")
+                        // one quiet line, not boxes that look like buttons: a coloured dot with the status, then the role, the department and the link
+                        val statusColor = when (st) { "ACTIVE" -> androidx.compose.ui.graphics.Color(0xFF1E7E34); "ON_LEAVE" -> androidx.compose.ui.graphics.Color(0xFF8A6300); else -> MaterialTheme.colorScheme.error }
+                        val extra = listOfNotNull(roleLabel.takeIf { e.s("position") != null }, e.o("department")?.s("name"), if (e.s("userId") != null) stringResource(R.string.hr_linked) else null)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            androidx.compose.foundation.layout.Box(Modifier.size(8.dp).clip(androidx.compose.foundation.shape.CircleShape).background(statusColor))
+                            androidx.compose.foundation.layout.Spacer(Modifier.size(6.dp))
+                            Text(
+                                stringResource(when (st) { "ON_LEAVE" -> R.string.hr_status_ON_LEAVE; "TERMINATED" -> R.string.hr_status_TERMINATED; else -> R.string.hr_status_ACTIVE }),
+                                color = statusColor, fontWeight = FontWeight.Bold, fontSize = 12.5.sp,
+                            )
+                            if (extra.isNotEmpty()) Text("  ·  " + extra.joinToString("  ·  "), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.5.sp, maxLines = 2)
                         }
                         FoldSection(stringResource(R.string.hr_details)) {
                             Text("${stringResource(R.string.hr_f_hire)}: ${day(e.s("hireDate"))}", fontSize = 13.sp)

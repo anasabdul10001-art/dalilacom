@@ -438,6 +438,7 @@ fun DalilacomNavGraph(
                 onRegister = { navController.navigate("register") },
                 onBack = { navController.popBackStack() },
                 startOnApp = hasMetaReturn,
+                loadCatalog = { container.membershipRepository.getCatalog() },
                 appContent = {
                     ResponderScreen(
                         factory = factory,
