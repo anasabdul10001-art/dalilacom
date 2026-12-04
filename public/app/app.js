@@ -341,7 +341,8 @@ function mapFabsHtml() {
 /* ---- the language button: a visitor changes the language right here, without an account (signed-in people also have it in their settings) ---- */
 
 const FAB_LANG_SVG = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 4 5.7 4 9s-1.4 6.3-4 9c-2.6-2.7-4-5.7-4-9s1.4-6.3 4-9z"/></svg>`;
-function showLangFab() { return !S.token && !FAB_HIDDEN.includes(S.screen); }
+/** No floating language button (owner, 2026-12-04): visitors pick it in the city question and on sign-in; accounts in their settings. */
+function showLangFab() { return false; }
 function langFabButton(cls) {
   return `<button class="${cls}" title="${esc(t("acct.language"))}" aria-label="${esc(t("acct.language"))}" onclick="toggleLangMenu()">${FAB_LANG_SVG}</button>`;
 }

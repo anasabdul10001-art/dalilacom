@@ -132,12 +132,13 @@ fun BoxScope.SocialDock() {
         // the small arrow that stays: it points into the screen when folded (pull out) and to the edge when open (push away)
         val tabShape = if (open) androidx.compose.ui.graphics.RectangleShape else startShape
         Box(
-            Modifier.size(width = 24.dp, height = 46.dp).shadow(4.dp, tabShape).clip(tabShape).background(Color(0xFFF48050)).clickable { open = !open },
+            // slim, so it stays in the screen margin and never covers the page text
+            Modifier.size(width = 15.dp, height = 44.dp).shadow(3.dp, tabShape).clip(tabShape).background(Color(0xFFF48050)).clickable { open = !open },
             contentAlignment = Alignment.Center,
         ) {
             androidx.compose.material3.Icon(
                 if (open) Icons.AutoMirrored.Filled.KeyboardArrowRight else Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                contentDescription = stringResource(R.string.follow_us), tint = Color.White, modifier = Modifier.size(22.dp),
+                contentDescription = stringResource(R.string.follow_us), tint = Color.White, modifier = Modifier.size(16.dp),
             )
         }
     }
