@@ -154,7 +154,8 @@ fun SectionSite(
             Text(stringResource(kind.kicker), fontWeight = FontWeight.ExtraBold, fontSize = 19.sp)
         }
         if (hasApp) {
-            ScrollableTabRow(selectedTabIndex = tab, edgePadding = 12.dp, containerColor = Color.Transparent) {
+            // two tabs share the full width, so the line under them runs edge to edge
+            androidx.compose.material3.TabRow(selectedTabIndex = tab, containerColor = Color.Transparent) {
                 Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.site_tab_home), fontWeight = FontWeight.Bold) })
                 Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(kind.appTab), fontWeight = FontWeight.Bold) })
             }
@@ -175,7 +176,7 @@ private fun SiteHome(kind: SiteKind, signedIn: Boolean, onLogin: () -> Unit, onR
     }
     val primary: () -> Unit = { if (onOpenExternal != null) onOpenExternal() else if (!signedIn) onLogin() else openApp() }
     val secondaryLabel = if (onOpenExternal == null && !signedIn) stringResource(R.string.site_register) else null
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SiteSlider(kind, primaryLabel, primary, secondaryLabel, onRegister)
         // the launch offer, on the paid sections: the first months are free (the responder's days come from its plans)
         val offerDays = if (kind == SiteKind.Responder) com.dalilacom.app.data.network.ResponderOffer.days else -1

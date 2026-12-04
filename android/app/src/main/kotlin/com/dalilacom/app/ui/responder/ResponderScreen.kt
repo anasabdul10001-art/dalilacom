@@ -156,7 +156,7 @@ fun ResponderScreen(
             return@Column
         }
 
-        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 120.dp)) { // room at the end so the floating buttons never sit on the last card
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             state.info?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
             if (state.needsTopUp) {
