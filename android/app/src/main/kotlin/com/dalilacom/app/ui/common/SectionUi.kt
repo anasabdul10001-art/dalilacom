@@ -99,18 +99,18 @@ fun MetricTile(label: String, value: String, toneName: String = "net", modifier:
     // the same minimum height for every tile; the coloured edge is drawn along the whole height; the figure stays on one line
     val edge = tone(toneName)
     Column(
-        modifier.heightIn(min = 84.dp).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surface)
+        modifier.heightIn(min = 64.dp).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surface)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
             .drawBehind {
                 val w = 4.dp.toPx()
                 drawRect(edge, topLeft = androidx.compose.ui.geometry.Offset(if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) size.width - w else 0f, 0f), size = androidx.compose.ui.geometry.Size(w, size.height))
             }
-            .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+            .padding(start = 16.dp, end = 14.dp, top = 9.dp, bottom = 9.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
     ) {
-        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         // a figure is always read left to right (the minus sign and the currency stay where they belong inside right-to-left screens)
-        Text("‪" + value + "‬", fontSize = if (value.length > 11) 15.sp else 18.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+        Text("‪" + value + "‬", fontSize = if (value.length > 11) 15.sp else 17.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
     }
 }
 

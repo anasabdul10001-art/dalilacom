@@ -2283,11 +2283,11 @@ html[dir="rtl"] .pd-seller-go::after { transform: scaleX(-1); }
 
 /* ---- HR: figures, slim employee rows with a panel, today's attendance, a tidy table, settings as lines ---- */
 .hr-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 6px 0 16px; }
-.hr-kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
-.hr-kpi small { color: var(--text-muted); font-size: 12.5px; font-weight: 700; }
-.hr-kpi b { font-size: 24px; font-weight: 800; unicode-bidi: plaintext; }
+.hr-kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 9px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hr-kpi small { color: var(--text-muted); font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hr-kpi b { font-size: 20px; font-weight: 800; unicode-bidi: plaintext; }
 .hr-kpi b span { font-size: 15px; color: var(--text-muted); font-weight: 700; }
-.hr-kpi.ok b { color: var(--success); } .hr-kpi.warn b { color: var(--warning); } .hr-kpi.pay b { font-size: 19px; }
+.hr-kpi.ok b { color: var(--success); } .hr-kpi.warn b { color: var(--warning); } .hr-kpi.pay b { font-size: 17px; }
 .hr-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 2px 10px; }
 .hr-bar-title { display: flex; flex-direction: column; }
 .hr-bar-title b { font-size: 18px; } .hr-bar-title small { color: var(--text-muted); font-size: 12.5px; }
@@ -2352,13 +2352,14 @@ html[dir="rtl"] .pd-seller-go::after { transform: scaleX(-1); }
 .hr-sub-title { font-weight: 800; font-size: 15px; margin: 18px 0 4px; }
 .hr-note { background: var(--surface-alt); border-radius: 14px; padding: 12px 14px; color: var(--text-muted); font-size: 13px; line-height: 1.7; margin-bottom: 12px; }
 @media (max-width: 560px) {
-  .hr-kpis { grid-template-columns: repeat(2, 1fr); }
+  .hr-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .hr-kpi.pay { grid-column: 1 / -1; }
   .emp-pay { font-size: 12.5px; }
 }
 .hr-settings .fold-body > .btn { width: auto; min-width: 140px; }
 @media (max-width: 560px) {
   .emp-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hr-kpi { padding: 12px 14px; } .hr-kpi b { font-size: 21px; } .hr-kpi.pay b { font-size: 16px; }
+  .hr-kpi { padding: 8px 12px; } .hr-kpi b { font-size: 18px; } .hr-kpi.pay b { font-size: 16px; }
 }
 
 /* ---------- a plan's payment page: the ways to pay, and the bank transfer to the owner's account ---------- */
@@ -2392,3 +2393,13 @@ html[dir="rtl"] .pd-seller-go::after { transform: scaleX(-1); }
 .dd-chev-wrap { display: inline-flex; vertical-align: middle; transition: transform .2s; }
 .dd-chev-wrap.up { transform: rotate(180deg); }
 .merchant-manage .prof-svg svg, .merchant-manage span > svg { width: 22px; height: 22px; }
+
+/* ---------- accounting + HR together: one short card with a line per figure ---------- */
+.unified-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 12px 16px; margin-top: 16px; }
+.unified-card h3 { margin: 0; font-size: 15px; font-weight: 800; }
+.unified-card > p { margin: 2px 0 6px; color: var(--text-muted); font-size: 12.5px; }
+.unified-cur { color: var(--primary-deep); font-weight: 800; font-size: 13px; margin-top: 6px; }
+.unified-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 0; color: var(--text-muted); font-size: 14px; }
+.unified-line b { color: var(--text); unicode-bidi: plaintext; white-space: nowrap; }
+.unified-line.net { border-top: 1px solid var(--border); margin-top: 4px; padding-top: 8px; color: var(--text); font-weight: 800; }
+.unified-line.net b { font-size: 16px; }

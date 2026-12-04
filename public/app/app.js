@@ -3589,10 +3589,11 @@ async function accountingSalePrint(id) {
 function unifiedSummaryCard(res) {
   const u = res && res.summary;
   if (!u || !u.totals || !u.totals.length) return "";
-  return `<div class="panel-title" style="margin-top:16px">${esc(t("unified.title"))}</div>
-    <p class="muted">${esc(t("unified.note"))} · ${esc(t("unified.employees"))}: ${u.employees || 0}</p>
-    ${u.totals.map((x) => `<div class="muted" style="margin:6px 2px"><b>${esc(x.currency)}</b></div>
-      <div class="tiles">${uiTile(t("accounting.income"), fmt(x.incomeCents, x.currency), "income")}${uiTile(t("unified.salariesPaid"), fmt(x.payrollPaidCents, x.currency), "expense")}${uiTile(t("unified.salariesDue"), fmt(x.payrollDueCents, x.currency), "expense")}${uiTile(t("unified.net"), fmt(x.netCents, x.currency), "net", true)}</div>`).join("")}`;
+  const line = (label, value, net) => `<div class="unified-line${net ? " net" : ""}"><span>${esc(label)}</span><b>${esc(value)}</b></div>`;
+  return `<div class="unified-card"><h3>${esc(t("unified.title"))}</h3>
+    <p>${esc(t("unified.note"))} · ${esc(t("unified.employees"))}: ${u.employees || 0}</p>
+    ${u.totals.map((x) => `${u.totals.length > 1 ? `<div class="unified-cur">${esc(x.currency)}</div>` : ""}
+      ${line(t("accounting.income"), fmt(x.incomeCents, x.currency))}${line(t("unified.salariesPaid"), fmt(x.payrollPaidCents, x.currency))}${line(t("unified.salariesDue"), fmt(x.payrollDueCents, x.currency))}${line(t("unified.net"), fmt(x.netCents, x.currency), true)}`).join("")}</div>`;
 }
 function accountingCashCard(c) {
   if (!c) return "";

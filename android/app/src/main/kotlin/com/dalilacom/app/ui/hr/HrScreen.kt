@@ -274,12 +274,12 @@ private fun HrKpis(emps: List<JsonObject>, recs: List<JsonObject>, cur: String, 
         add(Triple(stringResource(R.string.hr_kpi_leave), onLeave.toString(), "expense"))
         if (showPay) add(Triple(stringResource(R.string.hr_kpi_payroll), money(active.sumOf { it.n("baseSalary") ?: 0.0 }, cur), "payroll"))
     }
-    tiles.chunked(2).forEach { row ->
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            row.forEach { (label, value, tone) -> MetricTile(label, value, tone, Modifier.weight(1f)) }
-            if (row.size == 1) androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-        }
+    // the counts sit side by side in one short row; the salaries (a longer figure) get their own row under them
+    val counts = tiles.filter { it.third != "payroll" }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        counts.forEach { (label, value, tone) -> MetricTile(label, value, tone, Modifier.weight(1f)) }
     }
+    tiles.firstOrNull { it.third == "payroll" }?.let { (label, value, tone) -> MetricTile(label, value, tone, Modifier.fillMaxWidth()) }
 }
 
 @Composable
