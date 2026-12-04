@@ -64,7 +64,7 @@ fun OrdersScreen(factory: ViewModelFactory, onOrderClick: (String) -> Unit, won:
             state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
-            state.orders.isEmpty() -> Text(AppStrings.get(R.string.s_01f05ae9), style = MaterialTheme.typography.bodyMedium)
+            state.orders.isEmpty() -> com.dalilacom.app.ui.common.EmptyHint("📦", AppStrings.get(R.string.s_01f05ae9)) // a centred icon and line, like the other empty pages
             else -> LazyColumn {
                 items(state.orders, key = { it.id }) { order ->
                     OrderRow(order, onClick = { onOrderClick(order.id) })
