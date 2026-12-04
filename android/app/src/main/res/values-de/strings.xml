@@ -1163,8 +1163,8 @@
     <string name="promo_responder_t">Automatische Antworten</string>
     <string name="promo_responder_s">Automatische Antworten an Ihre Kunden</string>
     <string name="promo_open">Öffnen</string>
-    <string name="promo_free3">3 Monate kostenlos</string>
-    <string name="promo_start">Jetzt testen</string>
+    <string name="promo_free3">Kostenloser Tarif</string>
+    <string name="promo_start">Kostenlos starten</string>
     <string name="pricing_month">Monat</string>
     <string name="pricing_year">Jahr</string>
     <string name="pricing_every_month">jeden Monat</string>

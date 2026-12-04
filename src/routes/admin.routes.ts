@@ -293,6 +293,10 @@ const settingsSchema = z.object({
     freeListingsPerMonth: z.number().int().nonnegative().max(100000),
     allowNewProducts: z.boolean(),
   }).partial().optional(),
+  freePlans: z.object({
+    accounting: z.object({ enabled: z.boolean(), operationsPerMonth: z.number().int().min(0).max(1_000_000).nullable(), invoiceScan: z.boolean(), export: z.boolean() }).partial(),
+    hr: z.object({ enabled: z.boolean(), maxEmployees: z.number().int().min(0).max(100_000).nullable() }).partial(),
+  }).partial().optional(),
 aiModelPrices: z.array(z.object({ provider: z.string().trim().min(1).max(40), model: z.string().trim().min(1).max(120), inputUsdPerMillion: z.number().nonnegative().max(100000).nullable(), outputUsdPerMillion: z.number().nonnegative().max(100000).nullable() })).max(100).optional(),
 
   payment: z

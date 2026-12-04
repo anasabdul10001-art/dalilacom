@@ -1,6 +1,7 @@
 import { HrCompany, HrEmployee, HrRole } from "@prisma/client";
 import type { NextFunction, Request, Response } from "express";
 import { prisma } from "../prisma";
+import { hrAccessOf } from "./freePlans.service";
 import { ApiError } from "../lib/apiError";
 
 /** Who is acting inside a company: its owner, an employee with the HR role, or (for "my job") any linked employee. */
@@ -52,13 +53,9 @@ export function areaFor(method: string, path: string): HrArea {
   return "company";
 }
 
-/** The HR plan (like accounting's): active or in its trial. */
+/** HR is open with a paid plan, or on the free plan (a few employees) when the admin has it on. */
 export async function hasHrPlan(userId: string): Promise<boolean> {
-  const active = await prisma.platformSubscription.findFirst({
-    where: { userId, status: "ACTIVE", OR: [{ currentPeriodEnd: null }, { currentPeriodEnd: { gt: new Date() } }], plan: { service: "HR" } },
-    select: { id: true },
-  });
-  return !!active;
+  return (await hrAccessOf(userId)).allowed;
 }
 
 /** The company an account runs: the one it owns, else the one where it is the HR person. */
@@ -78,7 +75,7 @@ export async function managedBy(userId: string): Promise<HrActor | null> {
 export async function requireHrManager(req: Request, _res: Response, next: NextFunction) {
   const actor = await managedBy(req.user!.id);
   if (!actor) return next(new ApiError(403, "FORBIDDEN", "ليست لديك صلاحية على قسم الموارد البشرية"));
-  if (!(await hasHrPlan(actor.company.ownerId))) return next(new ApiError(402, "HR_PLAN_REQUIRED", "قسم الموارد البشرية يحتاج باقة فعّالة أو فترة تجربة. افتح صفحة الباقات من حسابك."));
+  if (!(await hasHrPlan(actor.company.ownerId))) return next(new ApiError(402, "HR_PLAN_REQUIRED", "قسم الموارد البشرية يحتاج إلى باقة فعّالة. افتح صفحة الأسعار."));
   const area = areaFor(req.method, req.path);
   if (!can(actor, area)) return next(new ApiError(403, "FORBIDDEN", "دورك لا يسمح بهذا الإجراء"));
   req.hr = actor;

@@ -1,9 +1,9 @@
 import { prisma } from "../prisma";
 import { hasHrPlan } from "./hrAccess.service";
+import { accountingAccess } from "./freePlans.service";
 import { PAYROLL_CATEGORY_DUE } from "./hrPay.service";
 
-const activeAccounting = async (userId: string) =>
-  !!(await prisma.platformSubscription.findFirst({ where: { userId, status: "ACTIVE", OR: [{ currentPeriodEnd: null }, { currentPeriodEnd: { gt: new Date() } }], plan: { service: "ACCOUNTING" } }, select: { id: true } }));
+const activeAccounting = async (userId: string) => (await accountingAccess(userId)).allowed;
 
 /**
  * One page for an owner who has BOTH accounting and HR: income, expenses (salaries included), the salaries inside them

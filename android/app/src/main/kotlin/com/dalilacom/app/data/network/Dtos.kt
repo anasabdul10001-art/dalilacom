@@ -895,7 +895,15 @@ data class CatalogPlanDto(
 data class CatalogServiceDto(val service: String, val plans: List<CatalogPlanDto> = emptyList())
 
 @Serializable
-data class CatalogDto(val creditName: String = "", val countryCode: String? = null, val services: List<CatalogServiceDto> = emptyList(), val responderFree: ResponderFreeDto? = null)
+data class CatalogDto(val creditName: String = "", val countryCode: String? = null, val services: List<CatalogServiceDto> = emptyList(), val responderFree: ResponderFreeDto? = null, val accountingFree: AccountingFreeDto? = null, val hrFree: HrFreeDto? = null)
+
+/** Accounting's free plan, which never ends: operations a month (null = no limit), and whether invoice photos and the export are in it. */
+@Serializable
+data class AccountingFreeDto(val operationsPerMonth: Int? = 50, val invoiceScan: Boolean = false, val export: Boolean = false)
+
+/** HR's free plan, which never ends: how many employees (null = no limit). */
+@Serializable
+data class HrFreeDto(val maxEmployees: Int? = 3)
 
 /** The auto-responder's free plan, which never ends: shown first on its prices page (null when the admin switched it off). */
 @Serializable

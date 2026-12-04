@@ -8,6 +8,7 @@ import { route } from "../lib/asyncRoute";
 import { requireAuth } from "../middleware/auth";
 import { onceByRequestId } from "../middleware/idempotency";
 import { prisma } from "../prisma";
+import { accountingAccess, accountingOperationsThisMonth, FREE_LIMIT_MESSAGE } from "../services/freePlans.service";
 import { sendError, sendValidationError } from "../lib/apiError";
 import express from "express";
 import { sniffImageMime } from "../lib/image";
@@ -70,10 +71,18 @@ const plain = <T extends { amountCents: bigint }>(row: T) => {
   return { ...row, amountCents: Number(row.amountCents), ...(r.source === "PAYROLL" && r.category === PAYROLL_CATEGORY_DUE ? { payrollDue: true } : {}) };
 };
 
+/** The requests that record an operation (what the free plan's monthly count limits). */
+const FREE_COUNTED = /^\/(entries|sales|purchases|invoices\/[^/]+\/confirm|products\/[^/]+\/sell|parties\/[^/]+\/(charges|payments)|(sales|purchases)\/[^/]+\/returns)$/;
+
 export const accountingRouter = Router();
 accountingRouter.use(requireAuth, route(actAsBusinessStaff), route(async (req, res, next) => {
-  const active = await prisma.platformSubscription.findFirst({ where: { userId: req.user!.id, status: "ACTIVE", OR: [{ currentPeriodEnd: null }, { currentPeriodEnd: { gt: new Date() } }], plan: { service: "ACCOUNTING" } }, select: { id: true } });
-  if (!active) return sendError(res, 402, "ACCOUNTING_PLAN_REQUIRED", "المحاسبة تحتاج باقة فعّالة أو فترة تجربة. افتح صفحة الباقات من حسابك.");
+  const access = await accountingAccess(req.user!.id);
+  if (!access.allowed) return sendError(res, 402, "ACCOUNTING_PLAN_REQUIRED", "المحاسبة تحتاج إلى باقة فعّالة. افتح صفحة الأسعار.");
+  if (access.free) {
+    // the free plan: no invoice reading from photos, no export, and so many operations a month
+    if ((req.path === "/invoices/scan" && !access.invoiceScan) || (req.path === "/export.csv" && !access.export)) return sendError(res, 402, "FREE_LIMIT_REACHED", FREE_LIMIT_MESSAGE);
+    if (req.method === "POST" && access.operationsPerMonth !== null && FREE_COUNTED.test(req.path) && (await accountingOperationsThisMonth(req.user!.id)) >= access.operationsPerMonth) return sendError(res, 402, "FREE_LIMIT_REACHED", FREE_LIMIT_MESSAGE);
+  }
   // entries that repeat by themselves are written when their day has come, before anything is read
   if (req.method === "GET") await runRecurring(req.user!.id).catch(() => undefined);
   next();

@@ -91,6 +91,12 @@ export interface PlatformSettings {
   ai: { freePerMonth: number; creditsPerUse: number; packages: AiPackage[] };
   /** Marketplace: free monthly listing count and whether the free tier can include new products. */
   marketplace: { freeListingsPerMonth: number; allowNewProducts: boolean };
+  /**
+   * The free plans that never end (owner 2026-12-04), for an account with no paid plan. A number is a count (null = no limit).
+   * Accounting: operations recorded per calendar month, and whether reading invoices from photos and the export are included.
+   * HR: how many employees the company may have.
+   */
+  freePlans: FreePlans;
 /** Admin entered costs for a million input/output tokens; unknown rates are stored as unknown, never guessed. */
   aiModelPrices: AiModelPrice[];
 
@@ -101,6 +107,16 @@ export interface PlatformSettings {
    */
   referral: { marketerPercent: number; marketerSignupCredits: number; managerPercent: number; managerSignupCredits: number };
 }
+
+export interface FreePlans {
+  accounting: { enabled: boolean; operationsPerMonth: number | null; invoiceScan: boolean; export: boolean };
+  hr: { enabled: boolean; maxEmployees: number | null };
+}
+
+export const DEFAULT_FREE_PLANS: FreePlans = {
+  accounting: { enabled: true, operationsPerMonth: 50, invoiceScan: false, export: false },
+  hr: { enabled: true, maxEmployees: 3 },
+};
 
 export const DEFAULT_SETTINGS: PlatformSettings = {
   creditName: "دليلكم كوين",
@@ -135,7 +151,8 @@ export const DEFAULT_SETTINGS: PlatformSettings = {
       { id: "pro", name: "الباقة الاحترافية", days: 30, uses: 400, credits: 4000 },
     ],
   },
-  marketplace: { freeListingsPerMonth: 3, allowNewProducts: true },
+  marketplace: { freeListingsPerMonth: 10, allowNewProducts: true },
+  freePlans: DEFAULT_FREE_PLANS,
 aiModelPrices: [],
 
 };
@@ -154,6 +171,7 @@ export async function getSettings(): Promise<PlatformSettings> {
     discountNotify: { ...DEFAULT_SETTINGS.discountNotify, ...(stored.discountNotify ?? {}) },
     ai: { ...DEFAULT_SETTINGS.ai, ...(stored.ai ?? {}) },
     marketplace: { ...DEFAULT_SETTINGS.marketplace, ...(stored.marketplace ?? {}) },
+    freePlans: { accounting: { ...DEFAULT_FREE_PLANS.accounting, ...(stored.freePlans?.accounting ?? {}) }, hr: { ...DEFAULT_FREE_PLANS.hr, ...(stored.freePlans?.hr ?? {}) } },
 aiModelPrices: stored.aiModelPrices ?? DEFAULT_SETTINGS.aiModelPrices,
 
     referral: { ...DEFAULT_SETTINGS.referral, ...(stored.referral ?? {}) },
@@ -173,6 +191,7 @@ export async function saveSettings(patch: Partial<PlatformSettings>) {
     discountNotify: { ...current.discountNotify, ...(patch.discountNotify ?? {}) },
     ai: { ...current.ai, ...(patch.ai ?? {}) },
     marketplace: { ...current.marketplace, ...(patch.marketplace ?? {}) },
+    freePlans: { accounting: { ...current.freePlans.accounting, ...(patch.freePlans?.accounting ?? {}) }, hr: { ...current.freePlans.hr, ...(patch.freePlans?.hr ?? {}) } },
 aiModelPrices: patch.aiModelPrices ?? current.aiModelPrices,
 
     referral: { ...current.referral, ...(patch.referral ?? {}) },

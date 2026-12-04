@@ -9,6 +9,9 @@ import type { LanguagePack } from "./index";
  */
 export const en: LanguagePack = {
   phrases: {
+    "المحاسبة تحتاج إلى باقة فعّالة. افتح صفحة الأسعار.": "Accounting needs an active plan. Open the prices page.",
+    "وصلت إلى حد الباقة المجانية. اختر باقة مدفوعة من صفحة الأسعار لتتابع.": "You reached the free plan's limit. Choose a paid plan from the prices page to continue.",
+    "قسم الموارد البشرية يحتاج إلى باقة فعّالة. افتح صفحة الأسعار.": "The human resources section needs an active plan. Open the prices page.",
     "هذه الميزة ليست في باقتك الحالية، أو وصلت إلى حدها. اختر باقة أعلى من شاشة الباقات.": "This feature is not in your current plan, or you reached its limit. Choose a higher plan from the plans screen.",
     "[ذكر في قصة]": "[mention in a story]",
     "الرابط يجب أن يبدأ بـ https": "The link must start with https",

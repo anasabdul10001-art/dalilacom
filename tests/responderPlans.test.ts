@@ -175,7 +175,7 @@ describe("The suggested plans", () => {
     expect(smart.limits).toMatchObject({ broadcasts: true, widget: true, team: 2, media: false });
     expect(smart.features.length).toBeGreaterThan(3);
     expect(smartYear).toMatchObject({ priceCents: 5000, durationDays: 365 });
-    expect(plans.find((p) => p.name === "الأعمال")).toMatchObject({ trialDays: 30, aiReplyLimit: 3000 });
+    expect(plans.find((p) => p.name === "الأعمال")).toMatchObject({ trialDays: 0, aiReplyLimit: 3000 });
     expect(plans.find((p) => p.name === "الأساسية")!.limits).toMatchObject({ followUps: true, broadcasts: false, flows: 2 });
 
     await prisma.servicePlan.update({ where: { id: smart.id }, data: { priceCents: 700 } });

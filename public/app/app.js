@@ -2730,28 +2730,43 @@ function sitePricesHtml(kind) {
         <button class="${period === "year" ? "on" : ""}" onclick="setSitePeriod('${kind}','year')">${esc(t("prices.yearly"))}${saving > 0 ? ` <small>${esc(t("prices.save", { n: saving }))}</small>` : ""}</button>
       </div>` : saving > 0 ? `<p class="price-save-note">${esc(t("prices.yearSaves", { n: saving }))}</p>` : ""}
     </div>
-    <div class="price-grid">${kind === "responder" ? freeResponderCardHtml() : ""}${shown.map(card).join("")}</div>
+    <div class="price-grid">${freePlanCardHtml(kind)}${shown.map(card).join("")}</div>
     <p class="prices-foot">${esc(t("prices.foot"))}</p>
   </section>${errorBanner()}`;
 }
-/** The auto-responder's free plan: a few replies on one page or account, with no end date. It needs no purchase: an account without a plan is on it. */
-function freeResponderCardHtml() {
-  const free = S._sitePrices && S._sitePrices.catalog && S._sitePrices.catalog.responderFree;
-  if (!free) return "";
-  const l = free.limits || {};
-  const n = free.maxConnections;
-  const included = [
-    n === 1 ? t("prices.free.oneConnection") : n == null ? t("prices.free.anyConnections") : t("prices.free.connections", { n }),
-    l.repliesPerMonth == null ? t("prices.free.repliesAny") : t("prices.free.replies", { n: l.repliesPerMonth }),
-    l.rules == null ? t("prices.free.rulesAny") : t("prices.free.rules", { n: l.rules }),
-    t("prices.free.noEnd"),
-  ];
-  const excluded = [t("prices.free.noAi"), ...(l.broadcasts ? [] : [t("prices.free.noBroadcasts")]), ...(l.flows ? [] : [t("prices.free.noFlows")])];
+/** A section's free plan that never ends (owner 2026-12-04): small limits, nothing to buy. An account without a paid plan is on it. */
+function freePlanCardHtml(kind) {
+  const cat = (S._sitePrices && S._sitePrices.catalog) || {};
+  let included = [], excluded = [], desc = "";
+  if (kind === "responder") {
+    const free = cat.responderFree;
+    if (!free) return "";
+    const l = free.limits || {}, n = free.maxConnections;
+    desc = t("prices.free.desc");
+    included = [
+      n === 1 ? t("prices.free.oneConnection") : n == null ? t("prices.free.anyConnections") : t("prices.free.connections", { n }),
+      l.repliesPerMonth == null ? t("prices.free.repliesAny") : t("prices.free.replies", { n: l.repliesPerMonth }),
+      l.rules == null ? t("prices.free.rulesAny") : t("prices.free.rules", { n: l.rules }),
+    ];
+    excluded = [t("prices.free.noAi"), ...(l.broadcasts ? [] : [t("prices.free.noBroadcasts")]), ...(l.flows ? [] : [t("prices.free.noFlows")])];
+  } else if (kind === "accounting") {
+    const free = cat.accountingFree;
+    if (!free) return "";
+    desc = t("prices.free.accDesc");
+    included = [free.operationsPerMonth == null ? t("prices.free.opsAny") : t("prices.free.ops", { n: free.operationsPerMonth }), t("prices.free.accBasics")];
+    excluded = [...(free.invoiceScan ? [] : [t("prices.free.noScan")]), ...(free.export ? [] : [t("prices.free.noExport")]), t("prices.free.noStaff")];
+  } else if (kind === "hr") {
+    const free = cat.hrFree;
+    if (!free) return "";
+    desc = t("prices.free.hrDesc");
+    included = [free.maxEmployees == null ? t("prices.free.employeesAny") : t("prices.free.employees", { n: free.maxEmployees }), t("prices.free.hrBasics")];
+  } else return "";
+  included.push(t("prices.free.noEnd"));
   const label = !S.token ? t("prices.startNow") : t("prices.free.start");
-  const action = !S.token ? "go('register')" : "setSiteTab('responder','overview')";
+  const action = !S.token ? "go('register')" : siteCta(kind)[0].action;
   return `<article class="price-card">
       <h3>${esc(t("prices.free.name"))}</h3>
-      <p class="price-desc">${esc(t("prices.free.desc"))}</p>
+      <p class="price-desc">${esc(desc)}</p>
       <div class="price-amount"><b>${esc(t("pricing.usd", { n: 0 }))}</b><span>/ ${esc(t("prices.free.forever"))}</span></div>
       <button class="btn outline" onclick="${action}">${esc(label)}</button>
       <ul class="price-feats">${included.map((f) => `<li>${esc(f)}</li>`).join("")}${excluded.map((f) => `<li class="off">${esc(f)}</li>`).join("")}</ul>
@@ -2813,10 +2828,8 @@ function siteLanding(kind) {
     <section class="site-slider" data-i="0">${slides}<div class="site-dots">${[0, 1, 2].map((i) => `<button class="${i === 0 ? "on" : ""}" onclick="siteSlideTo(this,${i})" aria-label="${i + 1}"></button>`).join("")}</div></section>
     ${(() => {
       if (S._actAs || !["accounting", "responder", "hr"].includes(kind)) return "";
-      // the responder's free days come from its plans; the other sections keep the fixed launch offer
-      const days = kind === "responder" ? responderOfferDays() : -1;
-      if (days === 0) return "";
-      const title = days > 0 ? t("site.offerDays", { label: freeDaysLabel(days) }) : t("site.offerTitle");
+      // every paid section has a free plan that never ends (owner 2026-12-04: no free trial months any more)
+      const title = t("site.offerTitle");
       return `<div class="site-offer" role="button" style="cursor:pointer" onclick="setSiteTab('${kind}','prices')"><span aria-hidden="true">🎁</span><div><b>${esc(title)}</b><small>${esc(t("site.offerSub"))}</small></div><span class="site-offer-go">${esc(t("prices.see"))} ‹</span></div>`;
     })()}
     <div class="site-stats">${[1, 2, 3].map((n) => `<div><b>${esc(t(k + "st" + n + ".n"))}</b><span>${esc(t(k + "st" + n + ".l"))}</span></div>`).join("")}</div>
@@ -5033,8 +5046,7 @@ function freeDaysLabel(days) {
 }
 /** The badge of a section's tile: the free period of the offer, or nothing when there is none. */
 function promoBadge(key) {
-  if (key === "responder") { const d = responderOfferDays(); return d > 0 ? freeDaysLabel(d) : ""; }
-  return ["accounting", "hr"].includes(key) ? t("promo.free3") : "";
+  return ["accounting", "hr", "responder"].includes(key) ? t("promo.free3") : "";
 }
 
 function storePromoSlide(key, on, i) {
@@ -5157,7 +5169,7 @@ const STORE_PROMOS = [
 ];
 function storePromoTile(i) {
   const p = STORE_PROMOS[i % STORE_PROMOS.length];
-  // the paid sections say right on the tile that the first months are free (the offer: 3 months free for a limited time)
+  // the paid sections say right on the tile that they have a free plan
   const trial = !!promoBadge(p.key);
   return `
     <div class="store-slot is-ph ph-${i % 3}" role="button" tabindex="0" onclick="${p.go}">

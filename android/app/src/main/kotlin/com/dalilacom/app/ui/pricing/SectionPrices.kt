@@ -51,7 +51,6 @@ import com.dalilacom.app.R
 import com.dalilacom.app.data.network.CatalogDto
 import com.dalilacom.app.data.network.CatalogPlanDto
 import com.dalilacom.app.data.network.PlanFeatureDto
-import com.dalilacom.app.data.network.ResponderFreeDto
 import com.dalilacom.app.data.network.Usd
 import com.dalilacom.app.ui.common.AppButton
 import com.dalilacom.app.ui.common.AppOutlinedButton
@@ -134,8 +133,7 @@ fun SectionPrices(kind: SiteKind, signedIn: Boolean, loadCatalog: suspend () -> 
         } else if (saving > 0) {
             Text(stringResource(R.string.prices_year_saves, saving), color = Success, fontWeight = FontWeight.Bold)
         }
-        val free = catalog?.responderFree
-        if (kind == SiteKind.Responder && free != null) FreeCard(free, stringResource(if (!signedIn) R.string.prices_start_now else R.string.prices_free_start), onFree)
+        FreeCard(kind, catalog, stringResource(if (!signedIn) R.string.prices_start_now else R.string.prices_free_start), onFree)
         shown.forEach { plan ->
             val hot = plan.id == hotId
             PriceCard(
@@ -151,30 +149,49 @@ fun SectionPrices(kind: SiteKind, signedIn: Boolean, loadCatalog: suspend () -> 
     }
 }
 
-/** The auto-responder's free plan: a few replies on one page or account, with no end date. Nothing is bought: an account without a plan is on it. */
+/** A section's free plan that never ends (owner 2026-12-04): small limits, nothing to buy. An account without a paid plan is on it. */
 @Composable
-private fun FreeCard(free: ResponderFreeDto, actionLabel: String, onClick: () -> Unit) {
-    val l = free.limits
-    val n = free.maxConnections
-    val included = listOf(
-        when (n) { 1 -> stringResource(R.string.prices_free_one_connection); null -> stringResource(R.string.prices_free_any_connections); else -> stringResource(R.string.prices_free_connections, n) },
-        l.repliesPerMonth?.let { stringResource(R.string.prices_free_replies, it) } ?: stringResource(R.string.prices_free_replies_any),
-        l.rules?.let { stringResource(R.string.prices_free_rules, it) } ?: stringResource(R.string.prices_free_rules_any),
-        stringResource(R.string.prices_free_no_end),
-    ).map { PlanFeatureDto(it, true) }
-    val excluded = listOfNotNull(
-        stringResource(R.string.prices_free_no_ai),
-        if (l.broadcasts) null else stringResource(R.string.prices_free_no_broadcasts),
-        if ((l.flows ?: 1) > 0) null else stringResource(R.string.prices_free_no_flows),
-    ).map { PlanFeatureDto(it, false) }
+private fun FreeCard(kind: SiteKind, catalog: CatalogDto?, actionLabel: String, onClick: () -> Unit) {
+    val included = mutableListOf<String>()
+    val excluded = mutableListOf<String>()
+    val description: String
+    when (kind) {
+        SiteKind.Responder -> {
+            val free = catalog?.responderFree ?: return
+            val l = free.limits
+            description = stringResource(R.string.prices_free_desc)
+            included += when (val n = free.maxConnections) { 1 -> stringResource(R.string.prices_free_one_connection); null -> stringResource(R.string.prices_free_any_connections); else -> stringResource(R.string.prices_free_connections, n) }
+            included += l.repliesPerMonth?.let { stringResource(R.string.prices_free_replies, it) } ?: stringResource(R.string.prices_free_replies_any)
+            included += l.rules?.let { stringResource(R.string.prices_free_rules, it) } ?: stringResource(R.string.prices_free_rules_any)
+            excluded += stringResource(R.string.prices_free_no_ai)
+            if (!l.broadcasts) excluded += stringResource(R.string.prices_free_no_broadcasts)
+            if ((l.flows ?: 1) == 0) excluded += stringResource(R.string.prices_free_no_flows)
+        }
+        SiteKind.Accounting -> {
+            val free = catalog?.accountingFree ?: return
+            description = stringResource(R.string.prices_free_acc_desc)
+            included += free.operationsPerMonth?.let { stringResource(R.string.prices_free_ops, it) } ?: stringResource(R.string.prices_free_ops_any)
+            included += stringResource(R.string.prices_free_acc_basics)
+            if (!free.invoiceScan) excluded += stringResource(R.string.prices_free_no_scan)
+            if (!free.export) excluded += stringResource(R.string.prices_free_no_export)
+            excluded += stringResource(R.string.prices_free_no_staff)
+        }
+        SiteKind.Hr -> {
+            val free = catalog?.hrFree ?: return
+            description = stringResource(R.string.prices_free_hr_desc)
+            included += free.maxEmployees?.let { stringResource(R.string.prices_free_employees, it) } ?: stringResource(R.string.prices_free_employees_any)
+            included += stringResource(R.string.prices_free_hr_basics)
+        }
+    }
+    included += stringResource(R.string.prices_free_no_end)
     CardFrame(
         name = stringResource(R.string.prices_free_name),
-        description = stringResource(R.string.prices_free_desc),
+        description = description,
         price = stringResource(R.string.pricing_usd, "0"),
         period = stringResource(R.string.prices_free_forever),
         actionLabel = actionLabel,
         onClick = onClick,
-        features = included + excluded,
+        features = included.map { PlanFeatureDto(it, true) } + excluded.map { PlanFeatureDto(it, false) },
     )
 }
 

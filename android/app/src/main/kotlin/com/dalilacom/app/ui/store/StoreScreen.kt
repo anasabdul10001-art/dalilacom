@@ -726,8 +726,7 @@ internal fun freeDaysText(days: Int): String = when {
 /** The badge of a section's tile: the free period of the offer, or null when there is none. */
 @Composable
 private fun promoBadge(key: String): String? = when (key) {
-    "responder" -> com.dalilacom.app.data.network.ResponderOffer.days.let { if (it > 0) freeDaysText(it) else null }
-    "accounting", "hr" -> stringResource(R.string.promo_free3)
+    "accounting", "hr", "responder" -> stringResource(R.string.promo_free3)
     else -> null
 }
 

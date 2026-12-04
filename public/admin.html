@@ -504,6 +504,22 @@
       <p class="subtitle">كل ما تبيعه المنصة في مكان واحد: الباقة وسعرها ومواصفاتها وسعر خاص لكل بلد، ونسبة الضريبة المطبوعة على الفواتير.</p>
 
       <div class="card">
+        <h3>الباقات المجانية الدائمة</h3>
+        <p class="muted">اللي ما عندو باقة مدفوعة بيستخدم المحاسبة والموظفين ضمن هالحدود، بلا مدة. الحقل الفاضي يعني بلا حد. المجيب الآلي حدوده بقسم المجيب، والمتجر بقسم المتجر.</p>
+        <div class="row">
+          <div><label><input id="fp-acc-enabled" type="checkbox" checked /> المحاسبة المجانية مفعّلة</label></div>
+          <div><label>عدد العمليات بالشهر</label><input id="fp-acc-ops" type="number" min="0" step="1" /></div>
+          <div><label><input id="fp-acc-scan" type="checkbox" /> قراءة الفواتير من صورة</label></div>
+          <div><label><input id="fp-acc-export" type="checkbox" /> التصدير</label></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <div><label><input id="fp-hr-enabled" type="checkbox" checked /> الموظفين المجانية مفعّلة</label></div>
+          <div><label>أكبر عدد موظفين</label><input id="fp-hr-max" type="number" min="0" step="1" /></div>
+        </div>
+        <button style="margin-top:12px" onclick="saveFreePlans()">حفظ</button><span id="fp-msg" class="muted" style="margin-right:12px"></span>
+      </div>
+
+      <div class="card">
         <h3>إضافة باقة جديدة</h3>
         <div class="row">
           <div><label>نوع الخدمة</label>

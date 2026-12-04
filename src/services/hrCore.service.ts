@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { HrRole, Prisma } from "@prisma/client";
 import { prisma } from "../prisma";
+import { assertHrEmployeeRoom } from "./freePlans.service";
 import { ApiError } from "../lib/apiError";
 import { marketOfUser } from "./viewerCountry.service";
 import { emailService } from "./email.service";
@@ -44,7 +45,7 @@ export async function overview(userId: string) {
 // ---------------------------------------------------------------- company
 
 export async function createCompany(userId: string, input: { name: string; currency?: string }) {
-  if (!(await hasHrPlan(userId))) throw new ApiError(402, "HR_PLAN_REQUIRED", "قسم الموارد البشرية يحتاج باقة فعّالة أو فترة تجربة. افتح صفحة الباقات من حسابك.");
+  if (!(await hasHrPlan(userId))) throw new ApiError(402, "HR_PLAN_REQUIRED", "قسم الموارد البشرية يحتاج إلى باقة فعّالة. افتح صفحة الأسعار.");
   const currency = (input.currency ?? (await marketOfUser(userId))).toUpperCase();
   try {
     const company = await prisma.hrCompany.create({ data: { ownerId: userId, name: input.name, currency } });
@@ -163,6 +164,7 @@ export async function createEmployee(actor: HrActor, input: EmployeeInput) {
   assertMayGrant(actor, input.role);
   if (!can(actor, "payroll")) input = { ...input, baseSalary: null };
   const companyId = actor.company.id;
+  await assertHrEmployeeRoom(actor.company.ownerId, companyId);
   if (input.departmentId) await assertDepartmentIn(companyId, input.departmentId);
   if (input.managerId) await assertEmployeeIn(companyId, input.managerId);
   const created = await prisma.hrEmployee.create({

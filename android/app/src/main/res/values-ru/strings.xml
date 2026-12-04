@@ -1268,8 +1268,8 @@
     <string name="promo_responder_t">Автоответчик</string>
     <string name="promo_responder_s">Автоматические ответы клиентам</string>
     <string name="promo_open">Открыть</string>
-    <string name="promo_free3">3 месяца бесплатно</string>
-    <string name="promo_start">Начать пробный период</string>
+    <string name="promo_free3">Бесплатный тариф</string>
+    <string name="promo_start">Начать бесплатно</string>
     <string name="pricing_month">месяц</string>
     <string name="pricing_year">год</string>
     <string name="pricing_every_month">каждый месяц</string>

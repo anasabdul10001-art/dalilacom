@@ -1,9 +1,21 @@
-import { describe, it, expect, afterAll, vi } from "vitest";
+import { describe, it, expect, afterAll, vi, beforeAll } from "vitest";
 import crypto from "crypto";
 import request from "supertest";
 import { app } from "../src/server";
 import { prisma } from "../src/prisma";
 import { account, company, hire, linkedEmployee } from "./hrHelpers";
+import { getSettings, saveSettings } from "../src/services/settings.service";
+
+// these tests describe the paid plans: the free plans that never end are switched off here (tests/freePlans.test.ts covers them)
+let freeBefore: Awaited<ReturnType<typeof getSettings>>["freePlans"];
+beforeAll(async () => {
+  freeBefore = (await getSettings()).freePlans;
+  await saveSettings({ freePlans: { accounting: { ...freeBefore.accounting, enabled: false }, hr: { ...freeBefore.hr, enabled: false } } });
+});
+afterAll(async () => {
+  await saveSettings({ freePlans: freeBefore });
+});
+
 
 afterAll(async () => {
   await prisma.$disconnect();

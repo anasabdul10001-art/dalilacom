@@ -1272,8 +1272,8 @@
     <string name="promo_responder_t">المجيب الآلي</string>
     <string name="promo_responder_s">ردود تلقائية على رسائل زبائنك</string>
     <string name="promo_open">افتح</string>
-    <string name="promo_free3">3 أشهر مجانًا</string>
-    <string name="promo_start">ابدأ التجربة</string>
+    <string name="promo_free3">باقة مجانية</string>
+    <string name="promo_start">ابدأ مجانًا</string>
     <string name="pricing_month">شهر</string>
     <string name="pricing_year">سنة</string>
     <string name="pricing_every_month">كل شهر</string>

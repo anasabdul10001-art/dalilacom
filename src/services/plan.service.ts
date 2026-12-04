@@ -61,6 +61,11 @@ export interface Catalog {
   services: CatalogService[];
   /** The auto-responder's free plan, which never ends (null when the admin switched it off). Shown first on its prices page. */
   responderFree: { maxConnections: number | null; limits: ResponderLimits } | null;
+  /** The free plans of accounting and HR (null when the admin switched one off). */
+  accountingFree: { operationsPerMonth: number | null; invoiceScan: boolean; export: boolean } | null;
+  hrFree: { maxEmployees: number | null } | null;
+  /** The store's free allowance: products a shop may add each month without a plan. */
+  storeFreePerMonth: number;
 }
 
 /** Every service the pricing page can list, in display order. */
@@ -171,6 +176,9 @@ export async function getCatalog(countryCode: string | null, lang: string = DEFA
     creditsPerUsd: settings.creditsPerUsd,
     countryCode: countryCode ? countryCode.toUpperCase() : null,
     services,
+    accountingFree: settings.freePlans.accounting.enabled ? { operationsPerMonth: settings.freePlans.accounting.operationsPerMonth, invoiceScan: settings.freePlans.accounting.invoiceScan, export: settings.freePlans.accounting.export } : null,
+    hrFree: settings.freePlans.hr.enabled ? { maxEmployees: settings.freePlans.hr.maxEmployees } : null,
+    storeFreePerMonth: settings.marketplace.freeListingsPerMonth,
     responderFree: settings.responder.free.enabled ? { maxConnections: settings.responder.free.maxConnections, limits: settings.responder.free.limits } : null,
   };
 }

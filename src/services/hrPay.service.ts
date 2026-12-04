@@ -1,5 +1,6 @@
 import { HrAdvanceInstallment, HrAdvanceStatus, HrCompany, HrComponentType, Prisma } from "@prisma/client";
 import { prisma } from "../prisma";
+import { accountingAccess } from "./freePlans.service";
 import { ApiError } from "../lib/apiError";
 import { notify } from "./notification.service";
 import { HrActor, HrMe, assertCompanyActive, hrAudit } from "./hrAccess.service";
@@ -265,7 +266,7 @@ export async function markPaid(actor: HrActor, id: string) {
   });
   // expenseBooked tells the app whether an expense really reached the owner's accounting (a run that costs nothing books none)
   // the expense is always kept; it shows in accounting once the owner has an accounting plan
-  const accountingActive = !!(await prisma.platformSubscription.findFirst({ where: { userId: actor.company.ownerId, status: "ACTIVE", OR: [{ currentPeriodEnd: null }, { currentPeriodEnd: { gt: new Date() } }], plan: { service: "ACCOUNTING" } }, select: { id: true } }));
+  const accountingActive = (await accountingAccess(actor.company.ownerId)).allowed;
   return { ...(await prisma.hrPayrollRun.findUniqueOrThrow({ where: { id } })), expenseBooked: booked > 0, accountingActive };
 }
 

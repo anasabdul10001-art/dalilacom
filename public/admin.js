@@ -1756,7 +1756,30 @@ function escHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+// ---- the free plans that never end (accounting and HR) ----
+async function loadFreePlans() {
+  const { ok, data } = await api('GET', '/admin/settings');
+  if (!ok || !data.freePlans) return;
+  const a = data.freePlans.accounting || {}, h = data.freePlans.hr || {};
+  const blank = (v) => (v === null || v === undefined ? '' : v);
+  document.getElementById('fp-acc-enabled').checked = a.enabled !== false;
+  document.getElementById('fp-acc-ops').value = blank(a.operationsPerMonth);
+  document.getElementById('fp-acc-scan').checked = !!a.invoiceScan;
+  document.getElementById('fp-acc-export').checked = !!a.export;
+  document.getElementById('fp-hr-enabled').checked = h.enabled !== false;
+  document.getElementById('fp-hr-max').value = blank(h.maxEmployees);
+}
+async function saveFreePlans() {
+  const num = (id) => { const v = document.getElementById(id).value.trim(); return v === '' ? null : Math.max(0, Math.floor(Number(v) || 0)); };
+  const { ok, data } = await api('PUT', '/admin/settings', { freePlans: {
+    accounting: { enabled: document.getElementById('fp-acc-enabled').checked, operationsPerMonth: num('fp-acc-ops'), invoiceScan: document.getElementById('fp-acc-scan').checked, export: document.getElementById('fp-acc-export').checked },
+    hr: { enabled: document.getElementById('fp-hr-enabled').checked, maxEmployees: num('fp-hr-max') },
+  } });
+  document.getElementById('fp-msg').textContent = ok ? 'تم الحفظ ✓' : errText(data, 'تعذّر الحفظ');
+}
+
 async function loadPlans() {
+  loadFreePlans();
   const [plansRes, countriesRes] = await Promise.all([api('GET', '/plans/admin'), api('GET', '/geo/countries')]);
   if (!plansRes.ok) return;
   planCountries = countriesRes.ok ? countriesRes.data : [];
