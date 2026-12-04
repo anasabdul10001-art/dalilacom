@@ -165,8 +165,8 @@
     <string name="merchant_store_only_title">افتح متجرك الإلكتروني</string>
     <string name="merchant_store_only_intro">يمكن لأي حساب أن يفتح متجره ويبيع منتجات جديدة أو مستعملة، ويختار من الباقات المتاحة. لا داعي لإضافة عنوانك على الخريطة في هذه الخطوة؛ يمكنك إضافة نشاطك وموقعك بشكل منفصل.</string>
     <string name="merchant_store_registration_pending">وصل طلب فتح متجرك، وهو قيد المراجعة.</string>
-    <string name="merchant_store_registration_approved">✅ حساب متجرك جاهز. اختر الباقة وأضف منتجاتك.</string>
-    <string name="merchant_map_registration_approved">✅ تم تسجيل نشاطك، وأصبح ظاهرًا على الخريطة.</string>
+    <string name="merchant_store_registration_approved">حساب متجرك جاهز. اختر الباقة وأضف منتجاتك.</string>
+    <string name="merchant_map_registration_approved">تم تسجيل نشاطك، وأصبح ظاهرًا على الخريطة.</string>
     <string name="profile_favorites">أماكني المحفوظة</string>
     <string name="profile_responder">المجيب الآلي</string>
     <string name="profile_wallet">محفظتي</string>
@@ -309,7 +309,7 @@
     <string name="profile_account_settings">إعدادات الحساب</string>
     <string name="account_title">إعدادات الحساب</string>
     <string name="account_email">البريد الإلكتروني</string>
-    <string name="account_email_verified">✅ مؤكَّد</string>
+    <string name="account_email_verified">مؤكَّد</string>
     <string name="account_email_unverified">غير مؤكَّد</string>
     <string name="account_email_soon">سيتوفر تغيير البريد الإلكتروني قريبًا.</string>
     <string name="account_password">كلمة السر</string>
@@ -1164,7 +1164,7 @@
     <string name="loc_done">تم حفظ موقعك ✓</string>
     <string name="loc_failed">تعذّر حفظ الموقع</string>
     <string name="lm_not_same">لا، هذا مكان مختلف — تابع التسجيل</string>
-    <string name="shop_approved">✅ تم فتح متجرك. الآن اختر الباقة وأضف منتجاتك.</string>
+    <string name="shop_approved">تم فتح متجرك. الآن اختر الباقة وأضف منتجاتك.</string>
     <string name="shop_rejected">لم يُقبل نشاطك:</string>
     <string name="shop_pending">وصلنا طلبك وهو قيد المراجعة، وسنخبرك بالنتيجة</string>
     <string name="ads_img_label">صورة الإعلان (اختياري)</string>
@@ -1311,4 +1311,5 @@
     <string name="bank_copy">نسخ</string>
     <string name="bank_copied">تم النسخ</string>
     <string name="bank_need_number">اكتب رقم الحوالة</string>
+    <string name="cart_browse">تصفّح المتجر</string>
 </resources>

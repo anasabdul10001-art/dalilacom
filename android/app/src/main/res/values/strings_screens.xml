@@ -481,7 +481,7 @@
     <string name="sec_resp_s1" formatted="false">اربط قنواتك</string>
     <string name="sec_resp_s2" formatted="false">اكتب قواعدك أو فعّل الذكاء الاصطناعي</string>
     <string name="sec_resp_s3" formatted="false">شغّله وتابع الوارد</string>
-    <string name="tab_hr" formatted="false">HR</string>
+    <string name="tab_hr" formatted="false">الموظفون</string>
     <string name="profile_my_cart" formatted="false">سلتي</string>
     <string name="sec_hr_open" formatted="false">افتح الموارد البشرية</string>
     <string name="sec_hr_kicker" formatted="false">الموارد البشرية</string>

@@ -25,6 +25,8 @@ import androidx.compose.material.icons.outlined.Receipt
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.SmartToy
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Add
@@ -87,7 +89,7 @@ import androidx.compose.ui.unit.sp
  */
 private val symbols: Map<String, ImageVector> = mapOf(
     "🧮" to Icons.Outlined.Calculate, "📒" to Icons.Outlined.MenuBook, "📦" to Icons.Outlined.Inventory2, "🧾" to Icons.Outlined.Receipt,
-    "📊" to Icons.Outlined.BarChart, "🤖" to Icons.Outlined.SmartToy, "💬" to Icons.Outlined.Chat, "⚙️" to Icons.Outlined.Settings,
+    "📊" to Icons.Outlined.BarChart, "🤖" to Icons.Outlined.SmartToy, "💬" to Icons.Outlined.Chat, "⚙️" to Icons.Outlined.Settings, "🔔" to Icons.Outlined.Notifications, "⬇️" to Icons.Outlined.Download,
     "✨" to Icons.Outlined.AutoAwesome, "📥" to Icons.Outlined.Inbox, "👥" to Icons.Outlined.Groups, "🕒" to Icons.Outlined.Schedule,
     "🏖️" to Icons.Outlined.BeachAccess, "💵" to Icons.Outlined.Payments, "🤝" to Icons.Outlined.Handshake, "🏷️" to Icons.Outlined.Sell,
     "🖐️" to Icons.Outlined.Fingerprint, "🗺️" to Icons.Outlined.Map, "💳" to Icons.Outlined.CreditCard, "🔨" to Icons.Outlined.Gavel, "🛍️" to Icons.Outlined.ShoppingBag, "📢" to Icons.Outlined.Campaign, "🎁" to Icons.Outlined.CardGiftcard,

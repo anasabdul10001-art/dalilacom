@@ -251,7 +251,7 @@ fun HomeShell(rootNavController: NavHostController, container: AppContainer) {
                         perks = listOf(stringResource(R.string.guest_cart_p1), stringResource(R.string.guest_cart_p2)),
                         onLogin = { goLogin() },
                         onRegister = { goRegister() },
-                    ) else CartScreen(factory, onCheckoutSuccess = { rootNavController.navigate("orders") })
+                    ) else CartScreen(factory, onCheckoutSuccess = { rootNavController.navigate("orders") }, onBrowse = { selectedTab = HomeTab.Store })
                 HomeTab.Hr -> com.dalilacom.app.ui.common.SectionSite(
                     kind = com.dalilacom.app.ui.common.SiteKind.Hr,
                     signedIn = !isGuest,

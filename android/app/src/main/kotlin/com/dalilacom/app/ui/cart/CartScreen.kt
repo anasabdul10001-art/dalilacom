@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
@@ -40,7 +41,7 @@ import com.dalilacom.app.ui.ViewModelFactory
 import com.dalilacom.app.ui.common.formatCents
 
 @Composable
-fun CartScreen(factory: ViewModelFactory, onCheckoutSuccess: () -> Unit) {
+fun CartScreen(factory: ViewModelFactory, onCheckoutSuccess: () -> Unit, onBrowse: () -> Unit = {}) {
     val viewModel: CartViewModel = viewModel(factory = factory)
     val state by viewModel.uiState.collectAsState()
 
@@ -59,7 +60,11 @@ fun CartScreen(factory: ViewModelFactory, onCheckoutSuccess: () -> Unit) {
             state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
-            state.items.isEmpty() -> Text(AppStrings.get(R.string.s_dc26b57d), style = MaterialTheme.typography.bodyMedium)
+            // an empty cart: a centred icon, the line, and a way back to the store, not a bare line
+            state.items.isEmpty() -> Column(Modifier.fillMaxWidth().padding(top = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                com.dalilacom.app.ui.common.EmptyHint("🛒", AppStrings.get(R.string.s_dc26b57d))
+                AppButton(onClick = onBrowse, modifier = Modifier.widthIn(min = 220.dp).height(50.dp)) { Text(stringResource(R.string.cart_browse)) }
+            }
             else -> {
                 LazyColumn(modifier = Modifier.weight(1f, fill = false)) {
                     items(state.items, key = { it.id }) { item ->

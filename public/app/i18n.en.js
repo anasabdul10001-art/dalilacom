@@ -1633,6 +1633,8 @@ PHRASES.en = {
   "سعر العضو": "Member price",
   "يجب أن يكون سعر العضو أقل من السعر الأصلي": "The member price must be lower than the regular price",
   "سعر، كم، price": "price, how much, cost",
+  "مؤكَّد": "Verified",
+  "غير مؤكَّد": "Not verified",
   "سلتك فارغة": "Your cart is empty",
   "سلتي": "My cart",
   "شحن الرصيد": "Top up balance",

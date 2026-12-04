@@ -161,8 +161,8 @@
     <string name="merchant_store_only_title">Откройте свой интернет-магазин</string>
     <string name="merchant_store_only_intro">Любой аккаунт может открыть магазин, продавать новые или б/у товары и выбрать доступный тариф. Адрес на карте здесь указывать не нужно: свой бизнес и его местоположение можно добавить отдельно.</string>
     <string name="merchant_store_registration_pending">Заявка на ваш магазин на рассмотрении.</string>
-    <string name="merchant_store_registration_approved">✅ Аккаунт вашего магазина готов. Выберите тариф и добавьте товары.</string>
-    <string name="merchant_map_registration_approved">✅ Ваш бизнес добавлен на карту.</string>
+    <string name="merchant_store_registration_approved">Аккаунт вашего магазина готов. Выберите тариф и добавьте товары.</string>
+    <string name="merchant_map_registration_approved">Ваш бизнес добавлен на карту.</string>
     <string name="profile_favorites">Сохранённые места</string>
     <string name="profile_responder">Автоответчик</string>
     <string name="profile_wallet">Мой кошелёк</string>
@@ -305,7 +305,7 @@
     <string name="profile_account_settings">Настройки аккаунта</string>
     <string name="account_title">Настройки аккаунта</string>
     <string name="account_email">Эл. почта</string>
-    <string name="account_email_verified">✅ Подтверждена</string>
+    <string name="account_email_verified">Подтверждена</string>
     <string name="account_email_unverified">Не подтверждена</string>
     <string name="account_email_soon">Смена эл. почты скоро станет доступна.</string>
     <string name="account_password">Пароль</string>
@@ -1160,7 +1160,7 @@
     <string name="loc_done">Ваше местоположение сохранено ✓</string>
     <string name="loc_failed">Не удалось сохранить местоположение</string>
     <string name="lm_not_same">Нет, это другое место — продолжить регистрацию</string>
-    <string name="shop_approved">✅ Ваш магазин открыт. Выберите тариф и добавьте товары.</string>
+    <string name="shop_approved">Ваш магазин открыт. Выберите тариф и добавьте товары.</string>
     <string name="shop_rejected">Ваш бизнес не принят:</string>
     <string name="shop_pending">Мы получили вашу заявку, она рассматривается, мы сообщим вам результат</string>
     <string name="ads_img_label">Изображение для рекламы (необязательно)</string>
@@ -1307,4 +1307,5 @@
     <string name="bank_copy">Копировать</string>
     <string name="bank_copied">Скопировано</string>
     <string name="bank_need_number">Введите номер перевода</string>
+    <string name="cart_browse">Перейти в магазин</string>
 </resources>

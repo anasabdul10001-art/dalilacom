@@ -161,8 +161,8 @@
     <string name="merchant_store_only_title">Open your online shop</string>
     <string name="merchant_store_only_intro">Any account can open a shop, sell new or used products, and choose an available plan. You do not need to add a map address here; you can list your business and location separately.</string>
     <string name="merchant_store_registration_pending">Your shop request is under review.</string>
-    <string name="merchant_store_registration_approved">✅ Your shop account is ready. Choose a plan and add products.</string>
-    <string name="merchant_map_registration_approved">✅ Your business was added to the map.</string>
+    <string name="merchant_store_registration_approved">Your shop account is ready. Choose a plan and add products.</string>
+    <string name="merchant_map_registration_approved">Your business was added to the map.</string>
     <string name="profile_favorites">Saved places</string>
     <string name="profile_responder">Auto-responder</string>
     <string name="profile_wallet">My wallet</string>
@@ -305,7 +305,7 @@
     <string name="profile_account_settings">Account settings</string>
     <string name="account_title">Account settings</string>
     <string name="account_email">Email</string>
-    <string name="account_email_verified">✅ Verified</string>
+    <string name="account_email_verified">Verified</string>
     <string name="account_email_unverified">Not verified</string>
     <string name="account_email_soon">Changing the email will be available soon.</string>
     <string name="account_password">Password</string>
@@ -1160,7 +1160,7 @@
     <string name="loc_done">Your location is saved ✓</string>
     <string name="loc_failed">Could not save the location</string>
     <string name="lm_not_same">No, it is a different place — continue registering</string>
-    <string name="shop_approved">✅ Your shop is open. Choose a plan and add your products.</string>
+    <string name="shop_approved">Your shop is open. Choose a plan and add your products.</string>
     <string name="shop_rejected">Your business was not accepted:</string>
     <string name="shop_pending">We got your request and it is being reviewed, we will tell you the result</string>
     <string name="ads_img_label">Picture of the ad (optional)</string>
@@ -1307,4 +1307,5 @@
     <string name="bank_copy">Copy</string>
     <string name="bank_copied">Copied</string>
     <string name="bank_need_number">Enter the transfer number</string>
+    <string name="cart_browse">Browse the store</string>
 </resources>

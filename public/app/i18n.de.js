@@ -2728,6 +2728,8 @@ PHRASES.de = {
   "سعر العضو": "Mitgliederpreis",
   "يجب أن يكون سعر العضو أقل من السعر الأصلي": "Der Mitgliederpreis muss niedriger als der reguläre Preis sein",
   "سعر، كم، price": "Preis, wie viel, Kosten",
+  "مؤكَّد": "Bestätigt",
+  "غير مؤكَّد": "Nicht bestätigt",
   "سلتك فارغة": "Ihr Warenkorb ist leer",
   "سلتي": "Mein Warenkorb",
   "شحن الرصيد": "Guthaben aufladen",

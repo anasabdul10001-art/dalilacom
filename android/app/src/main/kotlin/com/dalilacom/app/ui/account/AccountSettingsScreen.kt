@@ -38,6 +38,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -266,23 +269,18 @@ fun AccountSettingsScreen(factory: ViewModelFactory, onBack: () -> Unit, isDark:
                 SectionCard(stringResource(R.string.account_look)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(R.string.account_dark), modifier = Modifier.weight(1f))
-                        androidx.compose.material3.Switch(checked = isDark, onCheckedChange = { onToggleTheme() })
+                        androidx.compose.material3.Switch(checked = isDark, onCheckedChange = { onToggleTheme() }, colors = androidx.compose.material3.SwitchDefaults.colors(checkedThumbColor = androidx.compose.ui.graphics.Color.White))
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(stringResource(R.string.account_language), style = MaterialTheme.typography.labelLarge)
-                    com.dalilacom.app.ui.i18n.AppLanguages.all.forEach { language ->
-                        androidx.compose.material3.FilterChip(
-                            selected = com.dalilacom.app.ui.i18n.AppStrings.language == language.code,
-                            onClick = { onSetLanguage(language.code) },
-                            label = { Text(language.nativeName) },
-                            modifier = Modifier.padding(end = 8.dp),
-                        )
-                    }
+                    // one dropdown, the same one the sign-in page and the city question use
+                    Spacer(Modifier.height(6.dp))
+                    com.dalilacom.app.ui.common.LanguageChips(fill = true)
                     if (isShop) {
                         Spacer(Modifier.height(8.dp))
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text(stringResource(R.string.account_fab_tips), modifier = Modifier.weight(1f))
-                            androidx.compose.material3.Switch(checked = tipsOn, onCheckedChange = { onToggleTips(it) })
+                            androidx.compose.material3.Switch(checked = tipsOn, onCheckedChange = { onToggleTips(it) }, colors = androidx.compose.material3.SwitchDefaults.colors(checkedThumbColor = androidx.compose.ui.graphics.Color.White))
                         }
                     }
                 }
@@ -290,16 +288,22 @@ fun AccountSettingsScreen(factory: ViewModelFactory, onBack: () -> Unit, isDark:
             item {
                 SectionCard(AppStrings.get(R.string.account_email)) {
                     Text(profile.email, style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        AppStrings.get(if (profile.emailVerified) R.string.account_email_verified else R.string.account_email_unverified),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (profile.emailVerified) {
+                            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.CheckCircle, contentDescription = null, tint = androidx.compose.ui.graphics.Color(0xFF2E7D32), modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                        }
+                        Text(
+                            AppStrings.get(if (profile.emailVerified) R.string.account_email_verified else R.string.account_email_unverified),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (profile.emailVerified) androidx.compose.ui.graphics.Color(0xFF2E7D32) else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     if (state.emailDelivery) {
                         OutlinedTextField(newEmail, { newEmail = it }, label = { Text(AppStrings.get(R.string.account_new_email)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), modifier = Modifier.fillMaxWidth(), placeholder = { Hint(stringResource(R.string.ph_email)) })
                         com.dalilacom.app.ui.common.PasswordField(emailPw, { emailPw = it }, label = { Text(AppStrings.get(R.string.account_email_pw)) }, modifier = Modifier.fillMaxWidth())
                         Text(AppStrings.get(R.string.account_email_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        AppButton(onClick = { viewModel.changeEmail(newEmail, emailPw); emailPw = "" }) { Text(AppStrings.get(R.string.account_email_change)) }
+                        AppButton(onClick = { viewModel.changeEmail(newEmail, emailPw); emailPw = "" }, modifier = Modifier.fillMaxWidth().height(50.dp)) { Text(AppStrings.get(R.string.account_email_change)) }
                     } else {
                         Text(AppStrings.get(R.string.account_email_unavailable), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -310,13 +314,13 @@ fun AccountSettingsScreen(factory: ViewModelFactory, onBack: () -> Unit, isDark:
                     com.dalilacom.app.ui.common.PasswordField(pwOld, { pwOld = it }, label = { Text(AppStrings.get(R.string.account_pw_current)) }, modifier = Modifier.fillMaxWidth())
                     com.dalilacom.app.ui.common.PasswordField(pwNew, { pwNew = it }, label = { Text(AppStrings.get(R.string.account_pw_new)) }, modifier = Modifier.fillMaxWidth())
                     com.dalilacom.app.ui.common.PasswordField(pwAgain, { pwAgain = it }, label = { Text(AppStrings.get(R.string.account_pw_again)) }, modifier = Modifier.fillMaxWidth())
-                    AppButton(onClick = { viewModel.changePassword(pwOld, pwNew, pwAgain); pwOld = ""; pwNew = ""; pwAgain = "" }) { Text(AppStrings.get(R.string.account_pw_change)) }
+                    AppButton(onClick = { viewModel.changePassword(pwOld, pwNew, pwAgain); pwOld = ""; pwNew = ""; pwAgain = "" }, modifier = Modifier.fillMaxWidth().height(50.dp)) { Text(AppStrings.get(R.string.account_pw_change)) }
                 }
             }
             item {
                 SectionCard(AppStrings.get(R.string.account_phone)) {
                     OutlinedTextField(phone, { phone = it }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), modifier = Modifier.fillMaxWidth(), placeholder = { Hint(stringResource(R.string.ph_phone)) })
-                    AppButton(onClick = { viewModel.savePhone(phone) }) { Text(AppStrings.get(R.string.account_save)) }
+                    AppButton(onClick = { viewModel.savePhone(phone) }, modifier = Modifier.fillMaxWidth().height(50.dp)) { Text(AppStrings.get(R.string.account_save)) }
                 }
             }
             item {
@@ -326,9 +330,9 @@ fun AccountSettingsScreen(factory: ViewModelFactory, onBack: () -> Unit, isDark:
                     PlaceDropdown(AppStrings.get(R.string.account_country), state.countries, countryId) { viewModel.pickProfileCountry(it.isoCode2) }
                     if (state.profileRegions.isNotEmpty()) PlaceDropdown(AppStrings.get(R.string.account_region), state.profileRegions, state.profileRegionId) { viewModel.pickProfileRegion(it.id) }
                     PlaceDropdown(AppStrings.get(R.string.account_city), state.profileCities, profile.cityId) { viewModel.pickProfileCity(it.id) }
-                    AppOutlinedButton(onClick = { com.dalilacom.app.data.network.CityGateRequest.ask() }, modifier = Modifier.fillMaxWidth()) { Text(AppStrings.get(R.string.city_search)) }
+                    AppOutlinedButton(onClick = { com.dalilacom.app.data.network.CityGateRequest.ask() }, modifier = Modifier.fillMaxWidth().height(50.dp)) { Text(AppStrings.get(R.string.city_search)) }
                     OutlinedTextField(vat, { vat = it }, label = { Text(AppStrings.get(R.string.account_vat)) }, singleLine = true, modifier = Modifier.fillMaxWidth(), placeholder = { Hint(stringResource(R.string.ph_vat)) })
-                    AppButton(onClick = { viewModel.saveLocation(vat) }) { Text(AppStrings.get(R.string.account_save)) }
+                    AppButton(onClick = { viewModel.saveLocation(vat) }, modifier = Modifier.fillMaxWidth().height(50.dp)) { Text(AppStrings.get(R.string.account_save)) }
                 }
             }
             item {
@@ -353,7 +357,7 @@ fun AccountSettingsScreen(factory: ViewModelFactory, onBack: () -> Unit, isDark:
                     }
                     val form = state.form
                     if (form == null) {
-                        AppButton(onClick = viewModel::newAddress) { Text(AppStrings.get(R.string.account_add_address)) }
+                        AppButton(onClick = viewModel::newAddress, modifier = Modifier.fillMaxWidth().height(50.dp)) { Text(AppStrings.get(R.string.account_add_address)) }
                     } else {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf("HOME" to R.string.account_label_home, "WORK" to R.string.account_label_work, "OTHER" to R.string.account_label_other).forEach { (key, label) ->
@@ -373,9 +377,9 @@ fun AccountSettingsScreen(factory: ViewModelFactory, onBack: () -> Unit, isDark:
                             Checkbox(checked = form.isDefault, onCheckedChange = { c -> viewModel.editForm { it.copy(isDefault = c) } })
                             Text(AppStrings.get(R.string.account_make_primary))
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            AppButton(onClick = viewModel::saveAddress) { Text(AppStrings.get(R.string.account_save_address)) }
-                            AppOutlinedButton(onClick = viewModel::cancelAddress) { Text(AppStrings.get(R.string.account_cancel)) }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            AppButton(onClick = viewModel::saveAddress, modifier = Modifier.weight(1f).height(50.dp)) { Text(AppStrings.get(R.string.account_save_address)) }
+                            AppOutlinedButton(onClick = viewModel::cancelAddress, modifier = Modifier.weight(1f).height(50.dp)) { Text(AppStrings.get(R.string.account_cancel)) }
                         }
                     }
                 }

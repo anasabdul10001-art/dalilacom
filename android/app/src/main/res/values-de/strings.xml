@@ -256,7 +256,7 @@
     <string name="profile_account_settings">Kontoeinstellungen</string>
     <string name="account_title">Kontoeinstellungen</string>
     <string name="account_email">E-Mail</string>
-    <string name="account_email_verified">✅ Bestätigt</string>
+    <string name="account_email_verified">Bestätigt</string>
     <string name="account_email_unverified">Nicht bestätigt</string>
     <string name="account_email_soon">Die Änderung der E-Mail ist bald verfügbar.</string>
     <string name="account_password">Passwort</string>
@@ -1075,7 +1075,7 @@
     <string name="loc_done">Ihr Standort ist gespeichert ✓</string>
     <string name="loc_failed">Der Standort konnte nicht gespeichert werden</string>
     <string name="lm_not_same">Nein, es ist ein anderer Ort – weiter mit der Registrierung</string>
-    <string name="shop_approved">✅ Your business was approved and is on the map</string>
+    <string name="shop_approved">Your business was approved and is on the map</string>
     <string name="shop_rejected">Ihr Betrieb wurde nicht angenommen:</string>
     <string name="shop_pending">Wir haben Ihre Anfrage erhalten, sie wird geprüft, und wir teilen Ihnen das Ergebnis mit</string>
     <string name="ads_img_label">Bild der Anzeige (optional)</string>
@@ -1209,8 +1209,8 @@
     <string name="merchant_store_only_title">Online-Shop eröffnen</string>
     <string name="merchant_store_only_intro">Jedes Konto kann einen Shop eröffnen, neue oder gebrauchte Produkte verkaufen und einen verfügbaren Tarif wählen. Eine Kartenadresse müssen Sie hier nicht angeben; Ihren Betrieb und Standort können Sie separat eintragen.</string>
     <string name="merchant_store_registration_pending">Ihre Shop-Anfrage wird geprüft.</string>
-    <string name="merchant_store_registration_approved">✅ Ihr Shop-Konto ist bereit. Wählen Sie einen Tarif und fügen Sie Produkte hinzu.</string>
-    <string name="merchant_map_registration_approved">✅ Ihr Betrieb wurde zur Karte hinzugefügt.</string>
+    <string name="merchant_store_registration_approved">Ihr Shop-Konto ist bereit. Wählen Sie einen Tarif und fügen Sie Produkte hinzu.</string>
+    <string name="merchant_map_registration_approved">Ihr Betrieb wurde zur Karte hinzugefügt.</string>
     <string name="responder_plans_title">Autoresponder-Tarife</string>
     <string name="responder_no_active_plan">Sie haben keinen aktiven Tarif. Wählen Sie unten einen, um den Autoresponder zu starten.</string>
     <string name="responder_plan_current">Ihr aktueller Tarif</string>
@@ -1400,4 +1400,5 @@
     <string name="bank_copy">Kopieren</string>
     <string name="bank_copied">Kopiert</string>
     <string name="bank_need_number">Gib die Überweisungsnummer ein</string>
+    <string name="cart_browse">Zum Shop</string>
 </resources>

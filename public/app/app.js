@@ -451,7 +451,7 @@ function lookAndLanguageHtml() {
     <div class="switch-row"><span>${esc(t("acct.dark"))}</span>
       <label class="switch"><input type="checkbox" ${currentTheme() === "dark" ? "checked" : ""} onchange="toggleTheme()" /><span class="track"></span></label></div>
     <div style="margin-top:10px"><strong>${esc(t("acct.language"))}</strong>
-      <div class="chip-row" style="margin-top:6px;flex-wrap:wrap">${Object.entries(LANGS).map(([code, l]) => `<button class="chip ${code === LANG ? "active" : ""}" onclick="setLang('${code}')">${esc(l.name)}</button>`).join("")}</div></div>
+      <div class="lang-dd-full" style="margin-top:8px">${langChipsHtml()}</div></div>
     ${S.role === "MERCHANT" ? `<div class="switch-row" style="margin-top:12px"><span>${esc(t("acct.fabTips"))}</span>
       <label class="switch"><input type="checkbox" ${tipsOffNow() ? "" : "checked"} onchange="setTipsOff(!this.checked)" /><span class="track"></span></label></div>` : ""}
   </div>`;
@@ -3807,14 +3807,41 @@ function profileServiceLinksHtml() {
 
 // some labels already start with their own emoji: the row has an icon of its own, so that is dropped
 function plainLabel(text) { return String(text).replace(/^[^\p{L}\p{N}]+/u, ""); }
+// The account page draws line icons, not emoji (one look with the app): each symbol the rows pass maps to a small svg.
+const PROF_SVG = (() => {
+  const g = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  return {
+    "⚙️": g('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>'),
+    "⬇️": g('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),
+    "↩︎": g('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/>'),
+    "♥": g('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/>'),
+    "⭐": g('<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9Z"/>'),
+    "🏋️": g('<path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/>'),
+    "🏪": '<span class="prof-svg">' + ICON.store + '</span>',
+    "👛": g('<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="8" width="16" height="11" rx="2.5"/><path d="M16 13.5h.01"/>'),
+    "📋": g('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>'),
+    "📍": g('<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/>'),
+    "📢": g('<path d="M4 10v4h3l7 4V6l-7 4H4ZM18 9a4 4 0 0 1 0 6"/>'),
+    "📣": g('<path d="M4 10v4h3l7 4V6l-7 4H4ZM18 9a4 4 0 0 1 0 6"/>'),
+    "📦": '<span class="prof-svg">' + ICON.box + '</span>',
+    "🛍️": '<span class="prof-svg">' + ICON.bag + '</span>',
+    "🛒": '<span class="prof-svg">' + ICON.cart + '</span>',
+    "🤝": g('<path d="M3 11l4-4 5 3 5-3 4 4-6 6-3-2-3 2Z"/><path d="M9 14l2 2"/>'),
+    "🧾": '<span class="prof-svg">' + ICON.orders + '</span>',
+    "🛡️": g('<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6Z"/>'),
+    "🩺": g('<path d="M6 4v5a4 4 0 0 0 8 0V4M10 13v2a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="11" r="2"/>'),
+  };
+})();
+const profIco = (sym) => PROF_SVG[sym] || sym;
+
 function profRow(icon, label, onclick, sub) {
-  return `<button class="prof-row" onclick="${onclick}"><span class="prof-row-ico">${icon}</span><span class="prof-row-text"><b>${esc(plainLabel(label))}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span><span class="prof-chev">›</span></button>`;
+  return `<button class="prof-row" onclick="${onclick}"><span class="prof-row-ico">${profIco(icon)}</span><span class="prof-row-text"><b>${esc(plainLabel(label))}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span><span class="prof-chev">›</span></button>`;
 }
 function profSection(id, icon, title, sub, body) {
   const open = (S._profAcc || {}).open === id;
   return `<section class="acc ${open ? "open" : ""}">
     <button class="acc-head" onclick="toggleProfSection('${id}')" aria-expanded="${open}">
-      <span class="acc-ico">${icon}</span>
+      <span class="acc-ico">${profIco(icon)}</span>
       <span class="acc-title"><b>${esc(title)}</b><small>${esc(sub)}</small></span>
       <span class="acc-chev">⌄</span>
     </button>
@@ -7356,7 +7383,7 @@ function screenAccount() {
     <div class="card">
       <div class="section-title" style="margin-top:0">البريد الإلكتروني</div>
       <p dir="ltr" style="margin:4px 0;text-align:right"><strong>${esc(p.email)}</strong></p>
-      <p class="muted">${p.emailVerified ? "✅ مؤكَّد" : "⚠️ غير مؤكَّد"}</p>
+      <p class="muted email-state${p.emailVerified ? " ok" : ""}">${p.emailVerified ? `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/></svg>مؤكَّد` : "غير مؤكَّد"}</p>
       ${a.emailDelivery ? `
         <div class="divider"></div>
         <div class="field"><label>البريد الإلكتروني الجديد</label><input id="ac-newemail" placeholder="name@example.com" type="email" dir="ltr" autocomplete="email" /></div>

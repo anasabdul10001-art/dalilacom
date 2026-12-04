@@ -141,7 +141,7 @@ if (role == "CUSTOMER") {
     fun toggle(id: String) { openSection = if (openSection == id) null else id }
 
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 120.dp), // room under the last links so the floating button never covers them
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         // header
@@ -257,12 +257,12 @@ if (role == "CUSTOMER") {
         // Opt-in: with this on, the app tells the server roughly where the person is (while the map is in use) so shops
         // nearby can send them offers. Off by default; switching it off makes the server forget the position.
         val shareLocation by container.sessionStore.shareLocationFlow.collectAsState(initial = false)
+        // the switch sits beside the title only; the long explanation runs under both at full width, so they never overlap
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.profile_share_location), style = MaterialTheme.typography.bodyLarge)
-                Text(stringResource(R.string.profile_share_location_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            Text(stringResource(R.string.profile_share_location), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Spacer(Modifier.width(12.dp))
             Switch(
+                colors = androidx.compose.material3.SwitchDefaults.colors(checkedThumbColor = Color.White),
                 checked = shareLocation,
                 onCheckedChange = { on ->
                     scope.launch {
@@ -272,6 +272,7 @@ if (role == "CUSTOMER") {
                 },
             )
         }
+        Text(stringResource(R.string.profile_share_location_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         // with the switch on, the person sets where they are: a map, and a button that keeps the place
         if (shareLocation) {
             var picked by remember { mutableStateOf<Pair<Double, Double>?>(null) }
@@ -331,9 +332,13 @@ if (role == "CUSTOMER") {
                     .onFailure { say(it.message) }
             }
         }
-        AppOutlinedButton(onClick = { saveExport.launch("dalilacom-my-data.json") }, modifier = Modifier.fillMaxWidth()) { Text("⬇️ " + stringResource(R.string.profile_export_data)) }
-            Spacer(Modifier.height(4.dp))
-        AppButton(onClick = {
+        // the three account actions share one width and one look: two outlined lines, then the delete link centred under them
+        AppOutlinedButton(onClick = { saveExport.launch("dalilacom-my-data.json") }, modifier = Modifier.fillMaxWidth().height(50.dp)) {
+            com.dalilacom.app.ui.common.SymbolIcon("⬇️", 20.dp, tint = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.profile_export_data))
+        }
+        AppOutlinedButton(modifier = Modifier.fillMaxWidth().height(50.dp), onClick = {
             scope.launch {
                 container.notificationRepository.unregisterCurrentDevice() // before the session is gone
                 container.profileRepository.clearCache()
@@ -348,7 +353,7 @@ if (role == "CUSTOMER") {
         var askDelete by remember { mutableStateOf(false) }
         var deletePassword by remember { mutableStateOf("") }
         var deleteError by remember { mutableStateOf<String?>(null) }
-        AppTextButton(onClick = { askDelete = true }) {
+        AppTextButton(onClick = { askDelete = true }, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.profile_delete_account), color = MaterialTheme.colorScheme.error)
         }
         if (askDelete) {

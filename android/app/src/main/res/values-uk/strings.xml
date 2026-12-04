@@ -161,8 +161,8 @@
     <string name="merchant_store_only_title">Відкрийте свій інтернет-магазин</string>
     <string name="merchant_store_only_intro">Будь-який акаунт може відкрити магазин, продавати нові або вживані товари й обрати доступний тариф. Адресу на мапі тут указувати не потрібно: свій бізнес і його місцезнаходження можна додати окремо.</string>
     <string name="merchant_store_registration_pending">Заявку на ваш магазин розглядають.</string>
-    <string name="merchant_store_registration_approved">✅ Акаунт вашого магазину готовий. Оберіть тариф і додайте товари.</string>
-    <string name="merchant_map_registration_approved">✅ Ваш бізнес додано на мапу.</string>
+    <string name="merchant_store_registration_approved">Акаунт вашого магазину готовий. Оберіть тариф і додайте товари.</string>
+    <string name="merchant_map_registration_approved">Ваш бізнес додано на мапу.</string>
     <string name="profile_favorites">Збережені місця</string>
     <string name="profile_responder">Автовідповідач</string>
     <string name="profile_wallet">Мій гаманець</string>
@@ -305,7 +305,7 @@
     <string name="profile_account_settings">Налаштування акаунта</string>
     <string name="account_title">Налаштування акаунта</string>
     <string name="account_email">Ел. пошта</string>
-    <string name="account_email_verified">✅ Підтверджено</string>
+    <string name="account_email_verified">Підтверджено</string>
     <string name="account_email_unverified">Не підтверджено</string>
     <string name="account_email_soon">Зміна ел. пошти незабаром стане доступною.</string>
     <string name="account_password">Пароль</string>
@@ -1160,7 +1160,7 @@
     <string name="loc_done">Ваше місцезнаходження збережено ✓</string>
     <string name="loc_failed">Не вдалося зберегти місцезнаходження</string>
     <string name="lm_not_same">Ні, це інше місце — продовжити реєстрацію</string>
-    <string name="shop_approved">✅ Ваш магазин відкрито. Оберіть тариф і додайте товари.</string>
+    <string name="shop_approved">Ваш магазин відкрито. Оберіть тариф і додайте товари.</string>
     <string name="shop_rejected">Ваш бізнес не прийнято:</string>
     <string name="shop_pending">Ми отримали вашу заявку, її розглядають, ми повідомимо вам результат</string>
     <string name="ads_img_label">Зображення для реклами (необовʼязково)</string>
@@ -1307,4 +1307,5 @@
     <string name="bank_copy">Копіювати</string>
     <string name="bank_copied">Скопійовано</string>
     <string name="bank_need_number">Введіть номер переказу</string>
+    <string name="cart_browse">Перейти до магазину</string>
 </resources>
