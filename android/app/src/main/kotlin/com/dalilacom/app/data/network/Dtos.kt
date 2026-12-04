@@ -895,7 +895,11 @@ data class CatalogPlanDto(
 data class CatalogServiceDto(val service: String, val plans: List<CatalogPlanDto> = emptyList())
 
 @Serializable
-data class CatalogDto(val creditName: String = "", val countryCode: String? = null, val services: List<CatalogServiceDto> = emptyList())
+data class CatalogDto(val creditName: String = "", val countryCode: String? = null, val services: List<CatalogServiceDto> = emptyList(), val responderFree: ResponderFreeDto? = null)
+
+/** The auto-responder's free plan, which never ends: shown first on its prices page (null when the admin switched it off). */
+@Serializable
+data class ResponderFreeDto(val maxConnections: Int? = 1, val limits: PlanLimitsDto = PlanLimitsDto())
 
 /* ---------------- the online store ---------------- */
 

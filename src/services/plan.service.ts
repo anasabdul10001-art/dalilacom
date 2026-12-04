@@ -3,6 +3,7 @@ import { prisma } from "../prisma";
 import { getSettings } from "./settings.service";
 import { DEFAULT_LANGUAGE } from "../lib/languages";
 import { translateText } from "../i18n";
+import type { ResponderLimits } from "../lib/responderLimits";
 
 /**
  * The pricing catalogue (sections 24/60/64).
@@ -58,6 +59,8 @@ export interface Catalog {
   /** The country the prices were resolved for (the account's own, or what the client asked for). */
   countryCode: string | null;
   services: CatalogService[];
+  /** The auto-responder's free plan, which never ends (null when the admin switched it off). Shown first on its prices page. */
+  responderFree: { maxConnections: number | null; limits: ResponderLimits } | null;
 }
 
 /** Every service the pricing page can list, in display order. */
@@ -168,6 +171,7 @@ export async function getCatalog(countryCode: string | null, lang: string = DEFA
     creditsPerUsd: settings.creditsPerUsd,
     countryCode: countryCode ? countryCode.toUpperCase() : null,
     services,
+    responderFree: settings.responder.free.enabled ? { maxConnections: settings.responder.free.maxConnections, limits: settings.responder.free.limits } : null,
   };
 }
 

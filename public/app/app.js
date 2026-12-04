@@ -2730,9 +2730,32 @@ function sitePricesHtml(kind) {
         <button class="${period === "year" ? "on" : ""}" onclick="setSitePeriod('${kind}','year')">${esc(t("prices.yearly"))}${saving > 0 ? ` <small>${esc(t("prices.save", { n: saving }))}</small>` : ""}</button>
       </div>` : saving > 0 ? `<p class="price-save-note">${esc(t("prices.yearSaves", { n: saving }))}</p>` : ""}
     </div>
-    <div class="price-grid">${shown.map(card).join("")}</div>
+    <div class="price-grid">${kind === "responder" ? freeResponderCardHtml() : ""}${shown.map(card).join("")}</div>
     <p class="prices-foot">${esc(t("prices.foot"))}</p>
   </section>${errorBanner()}`;
+}
+/** The auto-responder's free plan: a few replies on one page or account, with no end date. It needs no purchase: an account without a plan is on it. */
+function freeResponderCardHtml() {
+  const free = S._sitePrices && S._sitePrices.catalog && S._sitePrices.catalog.responderFree;
+  if (!free) return "";
+  const l = free.limits || {};
+  const n = free.maxConnections;
+  const included = [
+    n === 1 ? t("prices.free.oneConnection") : n == null ? t("prices.free.anyConnections") : t("prices.free.connections", { n }),
+    l.repliesPerMonth == null ? t("prices.free.repliesAny") : t("prices.free.replies", { n: l.repliesPerMonth }),
+    l.rules == null ? t("prices.free.rulesAny") : t("prices.free.rules", { n: l.rules }),
+    t("prices.free.noEnd"),
+  ];
+  const excluded = [t("prices.free.noAi"), ...(l.broadcasts ? [] : [t("prices.free.noBroadcasts")]), ...(l.flows ? [] : [t("prices.free.noFlows")])];
+  const label = !S.token ? t("prices.startNow") : t("prices.free.start");
+  const action = !S.token ? "go('register')" : "setSiteTab('responder','overview')";
+  return `<article class="price-card">
+      <h3>${esc(t("prices.free.name"))}</h3>
+      <p class="price-desc">${esc(t("prices.free.desc"))}</p>
+      <div class="price-amount"><b>${esc(t("pricing.usd", { n: 0 }))}</b><span>/ ${esc(t("prices.free.forever"))}</span></div>
+      <button class="btn outline" onclick="${action}">${esc(label)}</button>
+      <ul class="price-feats">${included.map((f) => `<li>${esc(f)}</li>`).join("")}${excluded.map((f) => `<li class="off">${esc(f)}</li>`).join("")}</ul>
+    </article>`;
 }
 function setSitePeriod(kind, period) { S._site = S._site || {}; S._site[kind + "Period"] = period; render(); }
 /** The button on a plan: a guest creates an account first; the responder buys through its own plans, the others through billing. */

@@ -51,6 +51,7 @@ import com.dalilacom.app.R
 import com.dalilacom.app.data.network.CatalogDto
 import com.dalilacom.app.data.network.CatalogPlanDto
 import com.dalilacom.app.data.network.PlanFeatureDto
+import com.dalilacom.app.data.network.ResponderFreeDto
 import com.dalilacom.app.data.network.Usd
 import com.dalilacom.app.ui.common.AppButton
 import com.dalilacom.app.ui.common.AppOutlinedButton
@@ -77,7 +78,7 @@ private val periodSuffix = Regex("""\s*[(\-—–]\s*(""" + periodWords.joinToSt
  * the plan people pick most marked (the admin's pick, else the middle of three or more; with only a month and a year, the year as the better deal).
  */
 @Composable
-fun SectionPrices(kind: SiteKind, signedIn: Boolean, loadCatalog: suspend () -> CatalogDto?, onPick: (CatalogPlanDto) -> Unit) {
+fun SectionPrices(kind: SiteKind, signedIn: Boolean, loadCatalog: suspend () -> CatalogDto?, onFree: () -> Unit = {}, onPick: (CatalogPlanDto) -> Unit) {
     var loading by remember { mutableStateOf(true) }
     var catalog by remember { mutableStateOf<CatalogDto?>(null) }
     LaunchedEffect(kind) { catalog = loadCatalog(); loading = false }
@@ -133,6 +134,8 @@ fun SectionPrices(kind: SiteKind, signedIn: Boolean, loadCatalog: suspend () -> 
         } else if (saving > 0) {
             Text(stringResource(R.string.prices_year_saves, saving), color = Success, fontWeight = FontWeight.Bold)
         }
+        val free = catalog?.responderFree
+        if (kind == SiteKind.Responder && free != null) FreeCard(free, stringResource(if (!signedIn) R.string.prices_start_now else R.string.prices_free_start), onFree)
         shown.forEach { plan ->
             val hot = plan.id == hotId
             PriceCard(
@@ -145,6 +148,73 @@ fun SectionPrices(kind: SiteKind, signedIn: Boolean, loadCatalog: suspend () -> 
             )
         }
         Text(stringResource(R.string.prices_foot), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+    }
+}
+
+/** The auto-responder's free plan: a few replies on one page or account, with no end date. Nothing is bought: an account without a plan is on it. */
+@Composable
+private fun FreeCard(free: ResponderFreeDto, actionLabel: String, onClick: () -> Unit) {
+    val l = free.limits
+    val n = free.maxConnections
+    val included = listOf(
+        when (n) { 1 -> stringResource(R.string.prices_free_one_connection); null -> stringResource(R.string.prices_free_any_connections); else -> stringResource(R.string.prices_free_connections, n) },
+        l.repliesPerMonth?.let { stringResource(R.string.prices_free_replies, it) } ?: stringResource(R.string.prices_free_replies_any),
+        l.rules?.let { stringResource(R.string.prices_free_rules, it) } ?: stringResource(R.string.prices_free_rules_any),
+        stringResource(R.string.prices_free_no_end),
+    ).map { PlanFeatureDto(it, true) }
+    val excluded = listOfNotNull(
+        stringResource(R.string.prices_free_no_ai),
+        if (l.broadcasts) null else stringResource(R.string.prices_free_no_broadcasts),
+        if ((l.flows ?: 1) > 0) null else stringResource(R.string.prices_free_no_flows),
+    ).map { PlanFeatureDto(it, false) }
+    CardFrame(
+        name = stringResource(R.string.prices_free_name),
+        description = stringResource(R.string.prices_free_desc),
+        price = stringResource(R.string.pricing_usd, "0"),
+        period = stringResource(R.string.prices_free_forever),
+        actionLabel = actionLabel,
+        onClick = onClick,
+        features = included + excluded,
+    )
+}
+
+@Composable
+private fun CardFrame(name: String, description: String, price: String, period: String, actionLabel: String, onClick: () -> Unit, features: List<PlanFeatureDto>) {
+    Surface(
+        shape = RoundedCornerShape(22.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        color = MaterialTheme.colorScheme.surface,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(name, fontWeight = FontWeight.Bold, fontSize = 19.sp)
+            Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(top = 4.dp)) {
+                Text(price, fontWeight = FontWeight.ExtraBold, fontSize = 32.sp)
+                Spacer(Modifier.width(6.dp))
+                Text("/ $period", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 6.dp))
+            }
+            Spacer(Modifier.height(4.dp))
+            AppOutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) { Text(actionLabel, fontWeight = FontWeight.Bold) }
+            Spacer(Modifier.height(6.dp))
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Spacer(Modifier.height(6.dp))
+            features.forEach { FeatureRow(it) }
+        }
+    }
+}
+
+@Composable
+private fun FeatureRow(f: PlanFeatureDto) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 3.dp)) {
+        Box(
+            Modifier.size(20.dp).clip(CircleShape).background(if (f.included) SuccessBg else MaterialTheme.colorScheme.surfaceVariant),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(if (f.included) Icons.Rounded.Check else Icons.Rounded.Remove, null, tint = if (f.included) Success else MaterialTheme.colorScheme.outline, modifier = Modifier.size(14.dp))
+        }
+        Spacer(Modifier.width(10.dp))
+        Text(f.text, style = MaterialTheme.typography.bodyMedium, color = if (f.included) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

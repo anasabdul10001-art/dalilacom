@@ -68,7 +68,7 @@ export const SUGGESTED_PLANS: {
     features: ["صفحتان أو حسابان", "حوالي ألف رد ذكي بالشهر", "رسائل جماعية ونافذة محادثة لموقعك", "موظفان للردود", "تعليم الذكاء من 3 مصادر", "ربط برنامج خارجي واحد"],
   },
   {
-    key: "business", name: "الأعمال", description: "كل الميزات، 5 صفحات، صور وصوت بالذكاء الاصطناعي", priceUsd: 10, includesAi: true, aiReplyLimit: 3000, maxConnections: 5, removesBadge: true, trialDays: 30,
+    key: "business", name: "الأعمال", description: "كل الميزات، 5 صفحات، صور وصوت بالذكاء الاصطناعي", priceUsd: 10, includesAi: true, aiReplyLimit: 3000, maxConnections: 5, removesBadge: true, trialDays: 0,
     limits: { rules: null, repliesPerMonth: null, flows: 10, broadcasts: true, widget: true, team: 5, knowledge: 10, integrations: 5, media: true, followUps: true, storyMention: true },
     features: ["5 صفحات أو حسابات", "حوالي 3000 رد ذكي بالشهر", "قراءة الصور والاستماع للرسائل الصوتية", "5 موظفين للردود", "10 مصادر للذكاء و5 روابط خارجية"],
   },

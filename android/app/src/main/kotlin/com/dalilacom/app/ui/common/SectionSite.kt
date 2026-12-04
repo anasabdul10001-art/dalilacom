@@ -166,7 +166,7 @@ fun SectionSite(
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when {
-                tab == 1 -> com.dalilacom.app.ui.pricing.SectionPrices(kind, signedIn, loadCatalog) { plan ->
+                tab == 1 -> com.dalilacom.app.ui.pricing.SectionPrices(kind, signedIn, loadCatalog, onFree = { if (!signedIn) onRegister() else if (hasApp) tab = 2 }) { plan ->
                     when {
                         !signedIn -> onRegister()
                         onPickPlan != null -> onPickPlan(plan)
