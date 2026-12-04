@@ -60,6 +60,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -360,7 +362,10 @@ fun StoreScreen(
                 }
                 Column(Modifier.padding(horizontal = 10.dp)) {
                     Surface(onClick = { whereOpen = !whereOpen }, shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), color = MaterialTheme.colorScheme.surface) {
-                        Text("$where  " + if (whereOpen) "▴" else "▾", fontSize = 12.5.sp, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+                        Row(Modifier.padding(start = 12.dp, end = 8.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(where, fontSize = 12.5.sp)
+                            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.KeyboardArrowDown, contentDescription = null, modifier = Modifier.size(18.dp).rotate(if (whereOpen) 180f else 0f))
+                        }
                     }
                     if (whereOpen) Surface(Modifier.padding(top = 8.dp).fillMaxWidth(), shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surface) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -1401,4 +1401,5 @@
     <string name="bank_copied">Kopiert</string>
     <string name="bank_need_number">Gib die Überweisungsnummer ein</string>
     <string name="cart_browse">Zum Shop</string>
+    <string name="merchant_manage_branches_hint">Alle Filialen an einem Ort</string>
 </resources>

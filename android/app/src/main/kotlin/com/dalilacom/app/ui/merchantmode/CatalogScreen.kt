@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -72,7 +74,7 @@ fun CatalogScreen(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 120.dp), // room for the floating buttons
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item {
@@ -82,7 +84,6 @@ fun CatalogScreen(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
             ) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("${AppStrings.get(R.string.merchant_manage_tab)}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                     Text(stringResource(R.string.merchant_manage_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
                     Text(stringResource(R.string.merchant_manage_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -157,7 +158,7 @@ fun CatalogScreen(
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 ActionTile("🏷️", stringResource(R.string.merchant_manage_discounts), stringResource(R.string.disc_title), Modifier.weight(1f), false, onOpenDiscounts)
-                ActionTile("🏬", stringResource(R.string.merchant_manage_branches), stringResource(R.string.merchant_manage_details), Modifier.weight(1f), false, onOpenBranches)
+                ActionTile("🏬", stringResource(R.string.merchant_manage_branches), stringResource(R.string.merchant_manage_branches_hint), Modifier.weight(1f), false, onOpenBranches)
             }
         }
         item {
@@ -168,7 +169,9 @@ fun CatalogScreen(
         }
         item {
             AppOutlinedButton(onClick = { showPricing = !showPricing }, modifier = Modifier.fillMaxWidth()) {
-                Text("${stringResource(R.string.merchant_manage_pricing)}  ${if (showPricing) "⌃" else "⌄"}")
+                Text(stringResource(R.string.merchant_manage_pricing))
+                Spacer(Modifier.width(8.dp))
+                com.dalilacom.app.ui.common.FoldArrow(showPricing, Modifier.size(24.dp))
             }
         }
         if (showPricing) item {
@@ -190,10 +193,15 @@ private fun ActionTile(emoji: String, title: String, subtitle: String, modifier:
     Card(
         modifier = modifier.height(132.dp).clickable(onClick = onClick),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = if (prominent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh),
+        // one look for every tile: white with a soft border; only the main action is filled with the brand colour
+        colors = CardDefaults.cardColors(containerColor = if (prominent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface),
+        border = if (prominent) null else androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
-            com.dalilacom.app.ui.common.SymbolIcon(emoji, 28.dp, tint = MaterialTheme.colorScheme.primary)
+            Box(
+                Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(if (prominent) Color.White.copy(alpha = 0.28f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)),
+                contentAlignment = Alignment.Center,
+            ) { com.dalilacom.app.ui.common.SymbolIcon(emoji, 22.dp, tint = if (prominent) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary) }
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = if (prominent) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(subtitle, style = MaterialTheme.typography.labelSmall, color = if (prominent) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.82f) else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -207,7 +215,8 @@ private fun CatalogProductRow(product: ProductDto, shopMoney: String?, onClick: 
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             val photo = product.images.firstOrNull() ?: product.imageUrl
@@ -225,8 +234,8 @@ private fun CatalogProductRow(product: ProductDto, shopMoney: String?, onClick: 
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     ProductStateChip(product.isActive)
                     when (product.moderation) {
-                        "PENDING" -> Text("⏳ " + stringResource(R.string.rev_pending), modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
-                        "REJECTED" -> Text(stringResource(R.string.rev_rejected, product.moderationNote.orEmpty()), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        "PENDING" -> Text(stringResource(R.string.rev_pending), modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
+                        "REJECTED" -> Text(product.moderationNote?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.rev_rejected, it) } ?: stringResource(R.string.wiz_rejected_title), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }

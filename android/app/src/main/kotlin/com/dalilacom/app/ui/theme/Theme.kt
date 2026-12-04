@@ -43,6 +43,23 @@ private val LightColors = lightColorScheme(
     onSurfaceVariant = Color(0xFF6B6B70),
     outline = Color(0xFFD7C9BC),
     outlineVariant = Color(0xFFEFE4D8),
+    // the "container" surfaces and the third colour are set here on purpose: left out, Material fills them
+    // with its own lilac default, and cards that use them come out purple instead of cream
+    tertiary = Color(0xFFB7791F),
+    onTertiary = BrandWhite,
+    tertiaryContainer = Color(0xFFFFF1D6),
+    onTertiaryContainer = Color(0xFF5C3B00),
+    surfaceTint = BrandOrange,
+    surfaceContainerLowest = BrandWhite,
+    surfaceContainerLow = Color(0xFFFFFCF9),
+    surfaceContainer = Color(0xFFFCF5EE),
+    surfaceContainerHigh = Color(0xFFFBF1E7),
+    surfaceContainerHighest = Color(0xFFF6E8DA),
+    surfaceBright = BrandWhite,
+    surfaceDim = Color(0xFFF1E6DB),
+    inverseSurface = Color(0xFF2B2522),
+    inverseOnSurface = Color(0xFFFBF1E7),
+    inversePrimary = Color(0xFFFFB594),
 )
 
 private val DarkColors = darkColorScheme(
@@ -61,6 +78,18 @@ private val DarkColors = darkColorScheme(
     onSurfaceVariant = Color(0xFFD9CCC2),
     outline = Color(0xFF8E7F74),
     outlineVariant = Color(0xFF4A3D36),
+    tertiary = Color(0xFFF2C06B),
+    onTertiary = Color(0xFF3A2600),
+    tertiaryContainer = Color(0xFF4A3510),
+    onTertiaryContainer = Color(0xFFFFE2B0),
+    surfaceTint = BrandOrange,
+    surfaceContainerLowest = Color(0xFF110D0B),
+    surfaceContainerLow = Color(0xFF1A1512),
+    surfaceContainer = Color(0xFF211B18),
+    surfaceContainerHigh = Color(0xFF2A2320),
+    surfaceContainerHighest = Color(0xFF342C28),
+    surfaceBright = Color(0xFF3A322D),
+    surfaceDim = Color(0xFF14100E),
 )
 
 private val Tajawal = FontFamily(

@@ -1312,4 +1312,5 @@
     <string name="bank_copied">تم النسخ</string>
     <string name="bank_need_number">اكتب رقم الحوالة</string>
     <string name="cart_browse">تصفّح المتجر</string>
+    <string name="merchant_manage_branches_hint">كل فروعك في مكان واحد</string>
 </resources>

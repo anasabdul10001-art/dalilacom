@@ -35,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import com.dalilacom.app.data.network.OnboardingDto
@@ -350,7 +351,9 @@ private fun SetupChecklist(steps: OnboardingDto, onLocation: () -> Unit, onHours
         Column(Modifier.clickable { open = !open }.padding(horizontal = 14.dp, vertical = 10.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(AppStrings.get(R.string.s_0c6c1d53), style = MaterialTheme.typography.titleSmall)
-                Text("${steps.doneCount}/5  " + (if (open) "▴" else "▾"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                Text("${steps.doneCount}/5", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                androidx.compose.foundation.layout.Spacer(Modifier.width(6.dp))
+                com.dalilacom.app.ui.common.FoldArrow(open, Modifier.size(24.dp))
             }
             androidx.compose.material3.LinearProgressIndicator(
                 progress = { steps.doneCount / 5f },

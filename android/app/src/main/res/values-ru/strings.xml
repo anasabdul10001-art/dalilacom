@@ -1308,4 +1308,5 @@
     <string name="bank_copied">Скопировано</string>
     <string name="bank_need_number">Введите номер перевода</string>
     <string name="cart_browse">Перейти в магазин</string>
+    <string name="merchant_manage_branches_hint">Все филиалы в одном месте</string>
 </resources>

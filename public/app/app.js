@@ -3830,6 +3830,14 @@ const PROF_SVG = (() => {
     "🧾": '<span class="prof-svg">' + ICON.orders + '</span>',
     "🛡️": g('<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6Z"/>'),
     "🩺": g('<path d="M6 4v5a4 4 0 0 0 8 0V4M10 13v2a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="11" r="2"/>'),
+    "📷": g('<path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.4"/>'),
+    "✍️": g('<path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/>'),
+    "🚚": g('<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/>'),
+    "✨": g('<path d="M12 4l1.6 4.4L18 10l-4.4 1.6L12 16l-1.6-4.4L6 10l4.4-1.6ZM18.5 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7Z"/>'),
+    "🏷️": '<span class="prof-svg">' + ICON.tag + '</span>',
+    "🏬": g('<path d="M4 20V6l8-3 8 3v14M9 20v-4h6v4M8 9h.01M12 9h.01M16 9h.01M8 13h.01M12 13h.01M16 13h.01"/>'),
+    "🕒": g('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+    "💰": g('<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5h.01M17.5 14.5h.01"/>'),
   };
 })();
 const profIco = (sym) => PROF_SVG[sym] || sym;
@@ -4813,7 +4821,7 @@ function storeScopeBar(st) {
   }
   return `
     <div class="store-where">
-      <button class="store-where-pill" onclick="storeToggleScope()">📍 ${esc(where)} <span>${st.scopeOpen ? "▴" : "▾"}</span></button>
+      <button class="store-where-pill" onclick="storeToggleScope()">${esc(where)} <span class="dd-chev-wrap${st.scopeOpen ? " up" : ""}"><svg class="dd-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
       ${st.scopeOpen ? `<div class="store-where-panel">
         <div class="store-where-opts">${opt("country", "🌍 " + esc(countryLabel || t("store.country")))}${opt("city", "🏙️ " + esc(t("store.cityScope")))}${opt("radius", "📡 " + esc(t("store.aroundMe")))}</div>
         ${more ? `<div class="store-where-more">${more}</div>` : ""}
@@ -6934,7 +6942,7 @@ function merchantChecklistHtml() {
   const item = (ok, label, action) => `<div class="check-item ${ok ? "ok" : ""}" ${ok ? "" : `onclick="${action}"`}><span>${ok ? "✅" : "⬜"}</span> ${label}</div>`;
   return `
     <div class="card checklist slim">
-      <div class="title-line" onclick="S._checklistOpen=!S._checklistOpen;render()" style="cursor:pointer"><strong>${esc(t("ms.setupTitle"))}</strong><span class="badge ${o.steps.approved ? "success" : "warning"}">${done}/5 ${S._checklistOpen ? "▴" : "▾"}</span></div>
+      <div class="title-line" onclick="S._checklistOpen=!S._checklistOpen;render()" style="cursor:pointer"><strong>${esc(t("ms.setupTitle"))}</strong><span class="badge ${o.steps.approved ? "success" : "warning"}">${done}/5 <span class="dd-chev-wrap${S._checklistOpen ? " up" : ""}"><svg class="dd-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></span></div>
       <div class="check-line"><i style="width:${done * 20}%"></i></div>
       ${!S._checklistOpen ? "" : `${o.steps.approved ? "" : `<p class="muted" style="margin:4px 0 8px">⏳ طلبك بانتظار موافقة الإدارة — لن يظهر محلك على الخريطة قبل ذلك.</p>`}
       ${item(o.steps.location, "حدّد موقع نشاطك على الخريطة", "S._mprof=null;go('merchantProfile')")}

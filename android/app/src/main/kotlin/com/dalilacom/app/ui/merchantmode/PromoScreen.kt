@@ -196,7 +196,7 @@ fun PromoScreen(factory: ViewModelFactory) {
     val viewModel: PromoViewModel = viewModel(factory = factory)
     val state by viewModel.uiState.collectAsState()
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
             Text(AppStrings.get(R.string.promo_title), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
             Text(AppStrings.get(R.string.promo_sub), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -264,9 +264,10 @@ fun PromoScreen(factory: ViewModelFactory) {
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AppOutlinedButton(onClick = viewModel::preview, enabled = !state.busy) { Text(AppStrings.get(R.string.promo_preview_btn)) }
-                AppButton(onClick = viewModel::send, enabled = !state.busy) { Text(AppStrings.get(R.string.promo_send_btn)) }
+            // the two buttons share the row in equal halves, at the same height
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                AppOutlinedButton(onClick = viewModel::preview, enabled = !state.busy, modifier = Modifier.weight(1f).height(50.dp)) { Text(AppStrings.get(R.string.promo_preview_btn)) }
+                AppButton(onClick = viewModel::send, enabled = !state.busy, modifier = Modifier.weight(1f).height(50.dp)) { Text(AppStrings.get(R.string.promo_send_btn)) }
             }
         }
         item { Text(AppStrings.get(R.string.promo_history), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 10.dp)) }

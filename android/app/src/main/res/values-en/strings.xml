@@ -1308,4 +1308,5 @@
     <string name="bank_copied">Copied</string>
     <string name="bank_need_number">Enter the transfer number</string>
     <string name="cart_browse">Browse the store</string>
+    <string name="merchant_manage_branches_hint">All your branches in one place</string>
 </resources>
