@@ -66,7 +66,7 @@ data class UpdateProfileRequest(
 @Serializable
 data class SellerPaymentMethodDto(val id: String = "", val provider: String, val recipientName: String, val accountNumber: String, val isEnabled: Boolean = true)
 @Serializable
-data class SellerPaymentMethodsResponse(val methods: List<SellerPaymentMethodDto> = emptyList())
+data class SellerPaymentMethodsResponse(val methods: List<SellerPaymentMethodDto> = emptyList(), val available: Boolean = false)
 @Serializable
 data class SellerPaymentMethodsRequest(val methods: List<SellerPaymentMethodDto> = emptyList())
 @Serializable
@@ -407,6 +407,8 @@ data class FitnessProfileDto(
     val syriatelCash: String? = null,
     val mtnCash: String? = null,
     val shamCash: String? = null,
+    /** False outside Syria: the Syrian payment accounts above are then neither shown nor saved. */
+    val syriaPayments: Boolean = true,
 )
 
 /** Another place of the same shop, maybe in another city. */

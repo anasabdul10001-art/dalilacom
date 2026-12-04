@@ -6,6 +6,7 @@ import { prisma } from "../prisma";
 import { sendError, sendValidationError } from "../lib/apiError";
 import { requireAuth } from "../middleware/auth";
 import { getSettings } from "../services/settings.service";
+import { isSyrianLocalWallet, SYRIA_ONLY_MESSAGE, viewerInSyria } from "../services/syriaOnly.service";
 import { adjustBalance, creditsForAmount, creditsForShamCash, usdRateFor, normalizeReference, SHAM_CASH, shamCashConfigured, verifyShamCashTransfer, verifyUsdtTransfer } from "../services/wallet.service";
 
 /** Said when a transaction number was already submitted (by anyone): a number is accepted once. */
@@ -30,15 +31,17 @@ walletRouter.get("/", requireAuth, route(async (req, res) => {
 }));
 
 // How the user can pay: the platform's USDT address and local wallet accounts, exactly as the super admin set them.
-walletRouter.get("/methods", requireAuth, route(async (_req, res) => {
+// Syrian accounts (Sham Cash, Syriatel Cash, ...) are listed only to someone in Syria (see syriaOnly.service).
+walletRouter.get("/methods", requireAuth, route(async (req, res) => {
   const s = await getSettings();
+  const inSyria = await viewerInSyria(req, req.user!.id);
   res.json({
     creditName: s.creditName,
     creditsPerUsd: s.creditsPerUsd,
     usdtTrc20Address: s.payment.usdtTrc20Address || null,
     // auto: the transfer is checked and credited at once; currency: what people pay this account in; usdRate: units of it per dollar (0 = the team converts by hand)
-    localWallets: s.payment.localWallets.map((w) => ({ ...w, currency: (w.currency || "USD").toUpperCase(), usdRate: usdRateFor(w.currency, s.payment), auto: w.key === SHAM_CASH && shamCashConfigured() })),
-    sypPerUsd: s.payment.sypPerUsd,
+    localWallets: s.payment.localWallets.filter((w) => inSyria || !isSyrianLocalWallet(w)).map((w) => ({ ...w, currency: (w.currency || "USD").toUpperCase(), usdRate: usdRateFor(w.currency, s.payment), auto: w.key === SHAM_CASH && shamCashConfigured() })),
+    sypPerUsd: inSyria ? s.payment.sypPerUsd : 0,
   });
 }));
 
@@ -92,6 +95,9 @@ walletRouter.post("/topups", requireAuth, route(async (req, res) => {
 
     if (!settings.payment.localWallets.some((w) => w.key === method)) {
       return sendError(res, 400, "BAD_REQUEST", "طريقة دفع غير معروفة");
+    }
+    if (isSyrianLocalWallet(settings.payment.localWallets.find((w) => w.key === method)!) && !(await viewerInSyria(req, userId))) {
+      return sendError(res, 403, "SYRIA_ONLY", SYRIA_ONLY_MESSAGE);
     }
     if (!amountClaimed) return sendError(res, 400, "BAD_REQUEST", "أدخل المبلغ الذي دفعته");
     const walletCurrency = (settings.payment.localWallets.find((w) => w.key === method)?.currency || "USD").toUpperCase();

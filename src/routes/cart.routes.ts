@@ -10,6 +10,7 @@ import { getActiveMembership } from "../services/membership.service";
 import { recordAffiliateCommissionIfReferred } from "../services/affiliate.service";
 import { notify } from "../services/notification.service";
 import { createOrderPayment } from "../services/payment.service";
+import { isSyrianPaymentMethod, SYRIA_ONLY_MESSAGE, viewerInSyria } from "../services/syriaOnly.service";
 
 export const cartRouter = Router();
 
@@ -21,7 +22,7 @@ async function getOrCreateCart(userId: string) {
   });
 }
 
-async function buildCartView(userId: string) {
+async function buildCartView(userId: string, inSyria: boolean) {
   const cart = await getOrCreateCart(userId);
   const items = await prisma.cartItem.findMany({
     where: { cartId: cart.id },
@@ -57,7 +58,8 @@ async function buildCartView(userId: string) {
     methods: methods.filter((m) => m.merchantId === merchantId).map((m) => ({ id: m.id, kind: m.kind, name: m.name, costCents: m.costCents })),
   }));
   const sellers = merchantIds.length ? await prisma.merchantProfile.findMany({ where: { id: { in: merchantIds } }, select: { id: true, userId: true } }) : [];
-  const sellerMethods = sellers.length ? await prisma.sellerPaymentMethod.findMany({ where: { userId: { in: sellers.map((seller) => seller.userId) }, isEnabled: true }, select: { userId: true, provider: true } }) : [];
+  // the shops' Syrian accounts (bank, Syriatel, MTN) are offered only to a buyer in Syria
+  const sellerMethods = sellers.length && inSyria ? await prisma.sellerPaymentMethod.findMany({ where: { userId: { in: sellers.map((seller) => seller.userId) }, isEnabled: true }, select: { userId: true, provider: true } }) : [];
   const payments = sellers.map((seller) => ({
     merchantId: seller.id,
     methods: ["COD", ...sellerMethods.filter((method) => method.userId === seller.userId).map((method) => method.provider)],
@@ -66,7 +68,7 @@ async function buildCartView(userId: string) {
 }
 
 cartRouter.get("/", requireAuth, route(async (req, res) => {
-  res.json(await buildCartView(req.user!.id));
+  res.json(await buildCartView(req.user!.id, await viewerInSyria(req, req.user!.id)));
 }));
 
 const addItemSchema = z.object({
@@ -102,7 +104,7 @@ cartRouter.post("/items", requireAuth, route(async (req, res) => {
     create: { cartId: cart.id, productId, quantity: newQuantity },
   });
 
-  res.status(201).json(await buildCartView(req.user!.id));
+  res.status(201).json(await buildCartView(req.user!.id, await viewerInSyria(req, req.user!.id)));
 }));
 
 const updateItemSchema = z.object({ quantity: z.number().int().positive() });
@@ -123,7 +125,7 @@ cartRouter.patch("/items/:id", requireAuth, route(async (req, res) => {
   }
 
   await prisma.cartItem.update({ where: { id: item.id }, data: { quantity: parsed.data.quantity } });
-  res.json(await buildCartView(req.user!.id));
+  res.json(await buildCartView(req.user!.id, await viewerInSyria(req, req.user!.id)));
 }));
 
 cartRouter.delete("/items/:id", requireAuth, route(async (req, res) => {
@@ -133,7 +135,7 @@ cartRouter.delete("/items/:id", requireAuth, route(async (req, res) => {
     return sendError(res, 404, "NOT_FOUND", "Cart item not found");
   }
   await prisma.cartItem.delete({ where: { id: item.id } });
-  res.json(await buildCartView(req.user!.id));
+  res.json(await buildCartView(req.user!.id, await viewerInSyria(req, req.user!.id)));
 }));
 
 function generateOrderNumber(): string {
@@ -157,6 +159,9 @@ cartRouter.post("/checkout", requireAuth, route(async (req, res) => {
   const chosenShipping = checkoutBody.data.shipping ?? {};
   const chosenPaymentMethods = checkoutBody.data.paymentMethods ?? {};
   const legacyPaymentMethod = checkoutBody.data.paymentMethod ?? "COD";
+  if ([legacyPaymentMethod, ...Object.values(chosenPaymentMethods)].some(isSyrianPaymentMethod) && !(await viewerInSyria(req, userId))) {
+    return sendError(res, 403, "SYRIA_ONLY", SYRIA_ONLY_MESSAGE);
+  }
   const cart = await getOrCreateCart(userId);
   const items = await prisma.cartItem.findMany({
     where: { cartId: cart.id },

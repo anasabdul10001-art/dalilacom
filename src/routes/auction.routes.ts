@@ -6,6 +6,7 @@ import { ApiError, sendError, sendValidationError } from "../lib/apiError";
 import { requireAuth } from "../middleware/auth";
 import { route } from "../lib/asyncRoute";
 import { optionalUserId } from "../services/viewerCountry.service";
+import { isSyrianPaymentMethod, SYRIA_ONLY_MESSAGE, viewerInSyria } from "../services/syriaOnly.service";
 import { auctionView, checkoutAuction, placeBid, settleAuction } from "../services/auction.service";
 
 /** Online auctions on the store: anyone can watch; bidding and buying need an account. */
@@ -40,7 +41,8 @@ auctionRouter.get("/:id", route(async (req, res) => {
   let paymentMethods: string[] | undefined;
   if (view.youWon && auction.status === "WON") {
     const owner = await prisma.product.findUniqueOrThrow({ where: { id: parsed.data.id }, select: { merchant: { select: { userId: true } } } });
-    const accounts = await prisma.sellerPaymentMethod.findMany({ where: { userId: owner.merchant.userId, isEnabled: true }, select: { provider: true } });
+    // the shop's Syrian accounts are offered only to a winner in Syria
+    const accounts = (await viewerInSyria(req, viewer)) ? await prisma.sellerPaymentMethod.findMany({ where: { userId: owner.merchant.userId, isEnabled: true }, select: { provider: true } }) : [];
     paymentMethods = ["COD", ...accounts.map((a) => a.provider)];
   }
   res.json({ ...view, ...(paymentMethods ? { paymentMethods } : {}), bids: bids.map((b) => ({ amountCents: b.amountCents, at: b.createdAt.toISOString(), mine: b.userId === viewer })) });
@@ -74,6 +76,7 @@ auctionRouter.post("/:id/checkout", requireAuth, route(async (req, res) => {
   const body = checkoutSchema.safeParse(req.body ?? {});
   if (!ids.success) return sendError(res, 404, "NOT_FOUND", "المزاد غير موجود");
   if (!body.success) return sendValidationError(res, body.error);
+  if (isSyrianPaymentMethod(body.data.paymentMethod) && !(await viewerInSyria(req, req.user!.id))) return sendError(res, 403, "SYRIA_ONLY", SYRIA_ONLY_MESSAGE);
   try {
     res.status(201).json(await checkoutAuction(ids.data.id, req.user!.id, body.data));
   } catch (err) {

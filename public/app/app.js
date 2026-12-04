@@ -3845,7 +3845,8 @@ function tabProfile() {
   const wallet = [
     profRow("👛", t("profile.wallet"), "go('wallet')"),
     profRow("⭐", t("plans.title"), "S._allPlans=null;go('allPlans')"),
-    `<div class="acc-sub">${sellerPayoutSettingsHtml()}</div>`,
+    // every payout service here is Syrian: the server says available:false outside Syria, and the box is not shown at all
+    S._sellerPays && S._sellerPays.available === false ? "" : `<div class="acc-sub">${sellerPayoutSettingsHtml()}</div>`,
   ].join("");
 
   const business = S.role === "MERCHANT"
@@ -3928,7 +3929,7 @@ function sellerPayoutSettingsHtml() {
 }
 async function loadSellerPaymentMethods() {
   const { ok, data } = await api("GET", "/profile/payment-methods");
-  S._sellerPays = { loading: false, methods: ok ? data.methods : [], error: ok ? "" : errMsg(data, "تعذّر تحميل وسائل الاستلام") };
+  S._sellerPays = { loading: false, methods: ok ? data.methods : [], available: ok ? data.available !== false : true, error: ok ? "" : errMsg(data, "تعذّر تحميل وسائل الاستلام") };
   render();
 }
 async function saveSellerPaymentMethods() {
@@ -3943,7 +3944,7 @@ async function saveSellerPaymentMethods() {
   if (methods.some((entry) => entry === null)) return render();
   S._sellerPays.saving = true; render();
   const { ok, data } = await api("PUT", "/profile/payment-methods", { methods });
-  S._sellerPays = { loading: false, methods: ok ? data.methods : S._sellerPays.methods, error: ok ? "" : errMsg(data, "تعذّر الحفظ") };
+  S._sellerPays = { loading: false, methods: ok ? data.methods : S._sellerPays.methods, available: ok ? data.available !== false : S._sellerPays.available, error: ok ? "" : errMsg(data, "تعذّر الحفظ") };
   if (!ok) S.error = S._sellerPays.error; else toast("تم حفظ وسائل الاستلام");
   render();
 }
@@ -6795,11 +6796,11 @@ function screenFitnessProfile() {
     <div class="field"><label>${esc(t("fitness.achievements"))}</label><textarea id="fp-achievements" rows="4" placeholder="${esc(t("fitness.listHelp"))}">${esc(listText(p.achievements))}</textarea></div>
     <div class="field"><label>${esc(t("fitness.certifications"))}</label><textarea id="fp-certifications" rows="4" placeholder="${esc(t("fitness.listHelp"))}">${esc(listText(p.certifications))}</textarea><small class="muted">${esc(t("fitness.certificationNote"))}</small></div>
     <div class="field"><label>${esc(t("fitness.certificatePhotos"))}</label><input id="fp-certificate-photo" type="file" accept="image/jpeg,image/png,image/webp" onchange="uploadFitnessCertificate(this.files[0])"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${(p.certificationPhotoIds || []).map(id => `<div style="position:relative"><img src="/store/photos/${encodeURIComponent(id)}" alt="" style="width:96px;height:96px;object-fit:cover;border-radius:8px"><button type="button" class="link-btn" onclick="removeFitnessCertificate('${esc(id)}')">✕</button></div>`).join("")}</div></div>
-    <h3>${esc(t("fitness.paymentDetailsTitle"))}</h3><p class="muted">${esc(t("fitness.paymentDetailsHelp"))}</p>
+    ${p.syriaPayments === false ? "" : `<h3>${esc(t("fitness.paymentDetailsTitle"))}</h3><p class="muted">${esc(t("fitness.paymentDetailsHelp"))}</p>
     <div class="field"><label>${esc(t("fitness.paymentAccountName"))}</label><input id="fp-payment-name" maxlength="100" value="${esc(p.paymentAccountName || "")}" /></div>
     <div class="field"><label>${esc(t("fitness.syriatelCash"))}</label><input id="fp-payment-syriatel" maxlength="80" value="${esc(p.syriatelCash || "")}" /></div>
     <div class="field"><label>${esc(t("fitness.mtnCash"))}</label><input id="fp-payment-mtn" maxlength="80" value="${esc(p.mtnCash || "")}" /></div>
-    <div class="field"><label>${esc(t("fitness.shamCash"))}</label><input id="fp-payment-sham" maxlength="80" value="${esc(p.shamCash || "")}" /></div>
+    <div class="field"><label>${esc(t("fitness.shamCash"))}</label><input id="fp-payment-sham" maxlength="80" value="${esc(p.shamCash || "")}" /></div>`}
     <button id="fitness-profile-save" class="btn" onclick="saveFitnessProfile(this)" ${S._fitnessProfileSaving ? "disabled" : ""}>${esc(S._fitnessProfileSaving ? t("fitness.savingNow") : t("fitness.save"))}</button><p id="fitness-profile-save-status" class="fitness-save-status ${p.msgKind === "error" ? "error-banner" : p.msgKind === "success" ? "success-banner" : "muted"}" role="status" aria-live="polite">${esc(p.msg || "")}</p></div>${renderFitnessOffers()}`;
 }
 async function saveFitnessProfile(button) {

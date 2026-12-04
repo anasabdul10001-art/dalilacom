@@ -8,6 +8,7 @@ import com.dalilacom.app.data.network.LocationRequest
 import com.dalilacom.app.data.network.ProfileDto
 import com.dalilacom.app.data.network.SellerPaymentMethodDto
 import com.dalilacom.app.data.network.SellerPaymentMethodsRequest
+import com.dalilacom.app.data.network.SellerPaymentMethodsResponse
 import com.dalilacom.app.data.network.UpdateProfileRequest
 import com.dalilacom.app.data.network.errorText
 import com.dalilacom.app.data.network.safeApiCall
@@ -17,8 +18,9 @@ import okhttp3.RequestBody.Companion.toRequestBody
 /** The signed-in account's own profile: name, description and photo. */
 class ProfileRepository(private val api: ApiService) {
 
-    suspend fun sellerPaymentMethods(): List<SellerPaymentMethodDto> =
-        safeApiCall { api.getSellerPaymentMethods() }?.takeIf { it.isSuccessful }?.body()?.methods.orEmpty()
+    /** The payout accounts and whether they may be used at all: they are Syrian services, so outside Syria available is false. */
+    suspend fun sellerPaymentMethods(): SellerPaymentMethodsResponse? =
+        safeApiCall { api.getSellerPaymentMethods() }?.takeIf { it.isSuccessful }?.body()
 
     suspend fun saveSellerPaymentMethods(methods: List<SellerPaymentMethodDto>): Result<List<SellerPaymentMethodDto>> {
         val response = safeApiCall { api.saveSellerPaymentMethods(SellerPaymentMethodsRequest(methods)) }

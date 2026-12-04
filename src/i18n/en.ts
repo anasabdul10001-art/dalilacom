@@ -280,6 +280,7 @@ export const en: LanguagePack = {
     "يجب أن تكون مفاتيح المحافظ فريدة وليست USDT_TRC20": "Wallet keys must be unique and not USDT_TRC20",
     "توجد قناة بنفس المفتاح": "A channel with the same key already exists",
     "الشحن بـ USDT غير مفعّل حاليًا": "USDT top-up isn't enabled right now",
+    "هذه الوسيلة متاحة داخل سوريا فقط": "This method is available only inside Syria",
     "يجب أن يكون رقم العملية (txid) من 64 خانة": "The transaction ID (txid) must be 64 characters",
     "لم نجد هذا التحويل إلى عنوان المنصة — تأكد من الـ txid أو انتظر قليلًا حتى يتأكد في الشبكة": "We couldn't find this transfer to the platform's address — check the txid or wait a moment until the network confirms it",
     "تعذّر الاتصال بالشبكة للتحقق، جرّب بعد قليل": "Couldn't reach the network to verify — try again shortly",

@@ -43,6 +43,8 @@ fun FitnessProfileScreen(container: AppContainer, onBack: () -> Unit) {
     var syriatelCash by remember { mutableStateOf("") }
     var mtnCash by remember { mutableStateOf("") }
     var shamCash by remember { mutableStateOf("") }
+    // the Syrian payment accounts (Syriatel, MTN, Sham Cash) are offered only in Syria
+    var syriaPayments by remember { mutableStateOf(false) }
     var offers by remember { mutableStateOf<List<com.dalilacom.app.data.network.FitnessOfferDto>>(emptyList()) }
     var offerTitle by remember { mutableStateOf("") }
     var offerDescription by remember { mutableStateOf("") }
@@ -74,6 +76,7 @@ fun FitnessProfileScreen(container: AppContainer, onBack: () -> Unit) {
             syriatelCash = result.syriatelCash.orEmpty()
             mtnCash = result.mtnCash.orEmpty()
             shamCash = result.shamCash.orEmpty()
+            syriaPayments = result.syriaPayments
         }.onFailure { error = it.message }
         loading = false
     }
@@ -101,12 +104,14 @@ fun FitnessProfileScreen(container: AppContainer, onBack: () -> Unit) {
                 }
             }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            if (syriaPayments) {
             Text(stringResource(R.string.fit_auto_1a8b3258), style = MaterialTheme.typography.titleLarge)
             Text(stringResource(R.string.fit_auto_6cbcb21f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedTextField(paymentAccountName, { paymentAccountName = it.take(100) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.fit_auto_909db8ed)) }, singleLine = true)
             OutlinedTextField(syriatelCash, { syriatelCash = it.take(80) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.fit_auto_6ff1570f)) }, singleLine = true)
             OutlinedTextField(mtnCash, { mtnCash = it.take(80) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.fit_auto_9bb5492f)) }, singleLine = true)
             OutlinedTextField(shamCash, { shamCash = it.take(80) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.fit_auto_04e0bcce)) }, singleLine = true)
+            }
             AppButton(enabled = !saving, onClick = {
                 val body = FitnessProfileBody(displayName.trim().ifBlank { null }, headline.trim().ifBlank { null }, years.toIntOrNull()?.coerceAtMost(70), specialties.lines().map(String::trim).filter(String::isNotBlank).distinct().take(15), achievements.lines().map(String::trim).filter(String::isNotBlank).distinct().take(15), certifications.lines().map(String::trim).filter(String::isNotBlank).distinct().take(15), certificatePhotoIds, paymentAccountName.trim().ifBlank { null }, syriatelCash.trim().ifBlank { null }, mtnCash.trim().ifBlank { null }, shamCash.trim().ifBlank { null })
                 scope.launch {

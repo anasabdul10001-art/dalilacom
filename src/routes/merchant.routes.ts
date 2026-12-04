@@ -24,6 +24,8 @@ import { PRICE_CURRENCIES, isPriceCurrency, reapplyShopPricing, shopMoney } from
 import { marketOfUser } from "../services/viewerCountry.service";
 import { getSettings } from "../services/settings.service";
 import { isFitnessProviderCategory } from "../services/fitnessProfile.service";
+import { viewerInSyria } from "../services/syriaOnly.service";
+import { withoutSyrianPayments } from "./fitnessProfile.routes";
 
 
 export const merchantRouter = Router();
@@ -654,7 +656,7 @@ merchantRouter.get("/:id", route(async (req, res) => {
   const isDoctor = merchant.category.slug === "health-doctors" || merchant.category.slug.startsWith("health-doctors-");
   const isFitnessProvider = await isFitnessProviderCategory(merchant.categoryId);
   const appointmentSetting = isDoctor || isFitnessProvider ? await prisma.doctorAppointmentSetting.findUnique({ where: { doctorMerchantId: merchant.id }, select: { enabled: true } }) : null;
-  const page = localize({ ...withOwnerProfile({ ...merchant, discounts, shippingMethods, branches }), fitnessProfile: isFitnessProvider ? merchant.fitnessProfile : null, isFitnessProvider, isDoctor, appointmentBookingEnabled: appointmentSetting?.enabled ?? false, ...standing, openStatus: computeOpenStatus(merchant.openingHours, await platformTimeZone()) }) as unknown as Record<string, unknown>;
+  const page = localize({ ...withOwnerProfile({ ...merchant, discounts, shippingMethods, branches }), fitnessProfile: isFitnessProvider && merchant.fitnessProfile ? (await viewerInSyria(req) ? merchant.fitnessProfile : withoutSyrianPayments(merchant.fitnessProfile)) : null, isFitnessProvider, isDoctor, appointmentBookingEnabled: appointmentSetting?.enabled ?? false, ...standing, openStatus: computeOpenStatus(merchant.openingHours, await platformTimeZone()) }) as unknown as Record<string, unknown>;
   const lang = resolveLanguage(req);
   await translateRecords(lang, [page], ["bio", "address"]);
   await translateRecords(lang, branches as unknown as Record<string, unknown>[], ["name", "city", "address"]);

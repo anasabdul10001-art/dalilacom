@@ -13,6 +13,7 @@ import { gdprStrict, TERMS_VERSION } from "../lib/consent";
 
 import { sniffImageMime } from "../lib/image";
 import { SellerPaymentProvider } from "@prisma/client";
+import { SYRIA_ONLY_MESSAGE, viewerInSyria } from "../services/syriaOnly.service";
 
 export const profileRouter = Router();
 
@@ -23,22 +24,25 @@ const sellerPaymentMethodsSchema = z.object({ methods: z.array(z.object({
   isEnabled: z.boolean().default(true),
 })).max(3).refine((methods) => new Set(methods.map((method) => method.provider)).size === methods.length, "لا تكرر وسيلة الدفع") });
 
-// Account owner only: payout details are private and never shown on public profiles.
+// Account owner only: payout details are private and never shown on public profiles. Every payout service here is Syrian,
+// so outside Syria the list is empty and available is false (saved ones stay stored, untouched, until the person is in Syria).
 profileRouter.get("/payment-methods", requireAuth, route(async (req, res) => {
+  if (!(await viewerInSyria(req, req.user!.id))) return res.json({ methods: [], available: false });
   const methods = await prisma.sellerPaymentMethod.findMany({ where: { userId: req.user!.id }, orderBy: { provider: "asc" } });
-  res.json({ methods });
+  res.json({ methods, available: true });
 }));
 
 profileRouter.put("/payment-methods", requireAuth, route(async (req, res) => {
   const parsed = sellerPaymentMethodsSchema.safeParse(req.body);
   if (!parsed.success) return sendValidationError(res, parsed.error);
   const userId = req.user!.id;
+  if (!(await viewerInSyria(req, userId))) return sendError(res, 403, "SYRIA_ONLY", SYRIA_ONLY_MESSAGE);
   const methods = await prisma.$transaction(async (tx) => {
     await tx.sellerPaymentMethod.deleteMany({ where: { userId } });
     if (parsed.data.methods.length) await tx.sellerPaymentMethod.createMany({ data: parsed.data.methods.map((method) => ({ ...method, userId })) });
     return tx.sellerPaymentMethod.findMany({ where: { userId }, orderBy: { provider: "asc" } });
   });
-  res.json({ methods });
+  res.json({ methods, available: true });
 }));
 
 const MAX_AVATAR_BYTES = 300 * 1024; // the apps downscale to ~512px before upload, so this is generous

@@ -36,9 +36,11 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
-async function user(prefix: string) {
+// Sham Cash is for people in Syria only (syriaOnly.service): these accounts are Syrian unless said otherwise.
+async function user(prefix: string, countryCode = "SY") {
   const email = uniqueEmail(prefix);
   expect((await request(app).post("/auth/register").send({ email, password, fullName: prefix })).status).toBe(201);
+  await prisma.user.update({ where: { email }, data: { countryCode } });
   const login = await request(app).post("/auth/login").send({ email, password });
   const row = await prisma.user.findUniqueOrThrow({ where: { email } });
   return { id: row.id, auth: { Authorization: `Bearer ${login.body.token}` } };
@@ -47,6 +49,45 @@ const topup = (u: { auth: object }, body: object) => request(app).post("/wallet/
 const balance = async (id: string) => (await prisma.wallet.findUnique({ where: { userId: id } }))?.balance ?? 0;
 let seq = 0;
 const ref = () => `SC${Date.now()}${seq++}`;
+
+describe("Sham Cash and the other Syrian accounts exist only for people in Syria", () => {
+  it("someone outside Syria is never shown them and cannot use them; someone in Syria is and can", async () => {
+    await saveSettings({ payment: { ...before, localWallets: [
+      { key: "SHAM_CASH", label: "شام كاش", accountNumber: "0999000000" },
+      { key: "PAYEER", label: "Payeer", accountNumber: "P100", currency: "USD" },
+      { key: "LOCAL_POUNDS", label: "حوالة", accountNumber: "1", currency: "SYP" },
+    ], sypPerUsd: 10000 } } as never);
+    try {
+      const abroad = await user("shamabroad", "DE");
+      const methods = await request(app).get("/wallet/methods").set(abroad.auth);
+      expect(methods.status).toBe(200);
+      expect(methods.body.localWallets.map((w: { key: string }) => w.key)).toEqual(["PAYEER"]);
+      const refused = await topup(abroad, { reference: ref(), amountClaimed: 5 });
+      expect(refused.status).toBe(403);
+      expect(refused.body.error.code).toBe("SYRIA_ONLY");
+
+      // a Syrian account connecting from abroad is outside Syria too
+      const syrianAbroad = await user("shamsyabroad");
+      const viaGermany = await request(app).get("/wallet/methods").set(syrianAbroad.auth).set("x-country-code", "DE");
+      expect(viaGermany.body.localWallets.map((w: { key: string }) => w.key)).toEqual(["PAYEER"]);
+
+      const home = await user("shamhome");
+      const inSyria = await request(app).get("/wallet/methods").set(home.auth).set("x-country-code", "SY");
+      expect(inSyria.body.localWallets.map((w: { key: string }) => w.key)).toEqual(["SHAM_CASH", "PAYEER", "LOCAL_POUNDS"]);
+
+      // the payout accounts (all Syrian) follow the same rule: hidden and not savable abroad, and what was saved is kept
+      const method = { provider: "SYRIATEL", recipientName: "Seller", accountNumber: "0999123456", isEnabled: true };
+      expect((await request(app).put("/profile/payment-methods").set(home.auth).send({ methods: [method] })).status).toBe(200);
+      expect((await request(app).get("/profile/payment-methods").set(home.auth)).body).toMatchObject({ available: true, methods: [{ provider: "SYRIATEL" }] });
+      await prisma.user.update({ where: { id: home.id }, data: { countryCode: "TR" } });
+      expect((await request(app).get("/profile/payment-methods").set(home.auth)).body).toEqual({ methods: [], available: false });
+      expect((await request(app).put("/profile/payment-methods").set(home.auth).send({ methods: [] })).status).toBe(403);
+      expect(await prisma.sellerPaymentMethod.count({ where: { userId: home.id } })).toBe(1);
+    } finally {
+      await saveSettings({ payment: { ...before, localWallets: [{ key: "SHAM_CASH", label: "شام كاش", accountNumber: "0999000000" }], sypPerUsd: 10000 } } as never);
+    }
+  });
+});
 
 describe("topping up the wallet through Sham Cash, checked automatically", () => {
   it("credits at once when the provider has the transfer, and takes the number only once", async () => {

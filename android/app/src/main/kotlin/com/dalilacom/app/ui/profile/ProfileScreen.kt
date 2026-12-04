@@ -94,6 +94,8 @@ onOpenDoctorCare: () -> Unit = {},
     val payoutNames = remember { androidx.compose.runtime.mutableStateMapOf<String, String>() }
     val payoutAccounts = remember { androidx.compose.runtime.mutableStateMapOf<String, String>() }
     var payoutSaving by remember { mutableStateOf(false) }
+    // the payout services are Syrian: the box shows only when the server says this person is in Syria
+    var payoutAvailable by remember { mutableStateOf(false) }
 var fitnessProvider by remember { mutableStateOf(false) }
     var doctorProvider by remember { mutableStateOf(false) }
     var hasDoctorConnection by remember { mutableStateOf(false) }
@@ -109,7 +111,9 @@ var fitnessProvider by remember { mutableStateOf(false) }
             launch { account = container.authRepository.me() }
             launch { unread = container.notificationRepository.unreadCount() }
             launch {
-                container.profileRepository.sellerPaymentMethods().forEach { method ->
+                val payouts = container.profileRepository.sellerPaymentMethods()
+                payoutAvailable = payouts?.available == true
+                payouts?.methods.orEmpty().forEach { method ->
                     payoutEnabled[method.provider] = method.isEnabled
                     payoutNames[method.provider] = method.recipientName
                     payoutAccounts[method.provider] = method.accountNumber
@@ -191,7 +195,7 @@ if (role == "CUSTOMER") {
         // wallet: the balance, and how the person gets paid for what they sell
         ProfileSection("👛", stringResource(R.string.prof_sec_wallet), stringResource(R.string.prof_sec_wallet_sub), openSection == "wallet", { toggle("wallet") }) {
             ProfileRow("👛", stringResource(R.string.profile_wallet), onClick = onOpenWallet)
-        Card(modifier = Modifier.fillMaxWidth()) {
+        if (payoutAvailable) Card(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
                 Text(AppStrings.get(R.string.s_b179bf25), style = MaterialTheme.typography.titleMedium)
                 Text(AppStrings.get(R.string.s_2ace6138), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

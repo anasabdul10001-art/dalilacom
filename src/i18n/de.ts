@@ -245,6 +245,7 @@ export const pack: LanguagePack = {
       "يجب أن تكون مفاتيح المحافظ فريدة وليست USDT_TRC20": "Wallet-Schlüssel müssen eindeutig und nicht USDT_TRC20 sein",
       "توجد قناة بنفس المفتاح": "Ein Kanal mit demselben Schlüssel existiert bereits",
       "الشحن بـ USDT غير مفعّل حاليًا": "USDT-Aufladung ist derzeit nicht aktiviert",
+      "هذه الوسيلة متاحة داخل سوريا فقط": "Diese Methode ist nur innerhalb Syriens verfügbar",
       "يجب أن يكون رقم العملية (txid) من 64 خانة": "Die Transaktions-ID (txid) muss 64 Zeichen lang sein",
       "لم نجد هذا التحويل إلى عنوان المنصة — تأكد من الـ txid أو انتظر قليلًا حتى يتأكد في الشبكة": "Wir konnten diese Überweisung an die Adresse der Plattform nicht finden – prüfen Sie die txid oder warten Sie einen Moment, bis das Netzwerk sie bestätigt",
       "تعذّر الاتصال بالشبكة للتحقق، جرّب بعد قليل": "Das Netzwerk war zur Prüfung nicht erreichbar – versuchen Sie es in Kürze erneut",
