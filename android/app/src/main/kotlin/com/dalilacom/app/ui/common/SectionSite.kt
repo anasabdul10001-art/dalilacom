@@ -113,7 +113,7 @@ enum class SiteKind(
         ),
     ),
     Hr(
-        key = "hr", icon = "👥", kicker = R.string.sec_hr_kicker, appTab = R.string.sec_hr_open,
+        key = "hr", icon = "👥", kicker = R.string.sec_hr_kicker, appTab = R.string.site_hr_tab,
         slideT = listOf(R.string.site_hr_slide1_t, R.string.site_hr_slide2_t, R.string.site_hr_slide3_t),
         slideD = listOf(R.string.site_hr_slide1_d, R.string.site_hr_slide2_d, R.string.site_hr_slide3_d),
         statN = listOf(R.string.site_hr_st1_n, R.string.site_hr_st2_n, R.string.site_hr_st3_n), statL = listOf(R.string.site_hr_st1_l, R.string.site_hr_st2_l, R.string.site_hr_st3_l),
@@ -198,15 +198,14 @@ private fun SiteHome(kind: SiteKind, signedIn: Boolean, onLogin: () -> Unit, onR
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             SymbolIcon("🎁", 30.dp, tint = MaterialTheme.colorScheme.primary)
-            Column {
+            Column(Modifier.weight(1f)) {
                 Text(
                     if (offerDays > 0) stringResource(R.string.site_offerDays, com.dalilacom.app.ui.store.freeDaysText(offerDays)) else stringResource(R.string.site_offerTitle),
                     fontWeight = FontWeight.ExtraBold, fontSize = 15.sp,
                 )
                 Text(stringResource(R.string.site_offerSub), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.5.sp, lineHeight = 19.sp)
             }
-            Spacer(Modifier.weight(1f))
-            Text(stringResource(R.string.prices_see) + " ‹", color = Color(0xFFC4552B), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+            Text(stringResource(R.string.prices_see) + " ‹", color = Color(0xFFC4552B), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, maxLines = 1, softWrap = false)
         }
         // the three figures are one height, whichever of their labels wraps to two lines
         Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
