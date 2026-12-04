@@ -610,8 +610,8 @@
         <h3 style="margin-top:18px">حسابات الدفع</h3>
         <label>عنوان محفظة USDT (شبكة TRC20 — التحقق تلقائي من البلوكتشين)</label>
         <input id="rs-usdt" placeholder="T..." />
-        <label>المحافظ المحلية — سطر لكل محفظة: KEY|الاسم|رقم الحساب|تعليمات</label>
-        <textarea id="rs-wallets" rows="4" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:8px;font-family:inherit" placeholder="SHAM_CASH|شام كاش|0999xxxxxx|حوّل وابعت رقم العملية"></textarea>
+        <label>المحافظ المحلية — سطر لكل محفظة: KEY|الاسم|رقم الحساب|تعليمات|العملة (رمز العملة متل USD أو SYP أو TRY أو EUR، إذا ما كتبتها بتكون USD)</label>
+        <textarea id="rs-wallets" rows="4" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:8px;font-family:inherit" placeholder="SHAM_CASH|شام كاش|0999xxxxxx|حوّل وابعت رقم العملية|SYP"></textarea>
         <p class="muted" style="margin:6px 0 0">المحفظة التي مفتاحها <b>SHAM_CASH</b> تصبح تلقائية (يتحقق الخادم من الحوالة وينزّل الرصيد فورًا) عند وضع عنوان ومفتاح الخدمة في إعدادات الخادم. وبدونهما تبقى بانتظار موافقتك. رقم العملية يُقبل مرة واحدة فقط.</p>
         <h3 style="margin-top:18px">علامة دليلكم على الردود</h3>
         <label><input id="rs-badge-enabled" type="checkbox" checked /> إظهار العلامة للخطط التي لا تزيلها</label>
@@ -619,6 +619,8 @@
         <input id="rs-badge-text" maxlength="80" placeholder="⚡ بواسطة دليلكم" />
         <label>كم ليرة سورية = 1 دولار (لتحويل حوالات الليرة إلى رصيد؛ صفر = تُراجع حوالات الليرة يدويًا)</label>
         <input placeholder="مثال: 15000" id="rs-syp" type="number" min="0" step="1" />
+        <label>أسعار باقي العملات — سطر لكل عملة: الرمز=كم منها بيساوي دولار واحد (مثال: TRY=34 أو EUR=0.92). العملة اللي ما إلها سعر بتنحسب بإيدك وقت القبول.</label>
+        <textarea id="rs-rates" rows="4" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:8px;font-family:inherit" placeholder="TRY=34&#10;EUR=0.92&#10;AED=3.67"></textarea>
         <button style="margin-top:12px" onclick="saveResponderSettings()">حفظ الإعدادات</button>
         <span id="rs-msg" class="muted" style="margin-right:10px"></span>
       </div>

@@ -234,6 +234,9 @@
     <string name="pricing_free">Free</string>
     <string name="pricing_not_priced">Price not set yet</string>
     <string name="pricing_usd">$%1$s</string>
+    <string name="wallet_paid_in">Currency: %1$s</string>
+    <string name="wallet_will_get">You will get about $%1$s in your balance</string>
+    <string name="wallet_by_team">The team works out the dollar amount at the exchange rate when it confirms</string>
     <string name="pricing_days">%1$d days</string>
     <string name="pricing_discount_off">%1$d%% off</string>
     <string name="pricing_offer_until">Offer until %1$s</string>

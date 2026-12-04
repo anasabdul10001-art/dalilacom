@@ -108,3 +108,21 @@ export function creditsForShamCash(amount: number | undefined, currency: string 
   if ((c === "SYP" || c === "SYR" || c === "LS") && sypPerUsd > 0) return Math.floor((amount / sypPerUsd) * creditsPerUsd);
   return null;
 }
+
+/** How many units of [currency] make one US dollar, from the super admin's rates; 0 = no rate (the team converts by hand). */
+export function usdRateFor(currency: string | undefined, payment: { sypPerUsd: number; usdRates?: Record<string, number> }): number {
+  const c = (currency ?? "USD").toUpperCase();
+  if (c === "USD" || c === "USDT") return 1;
+  const rates = payment.usdRates ?? {};
+  if (c === "SYP" || c === "SYR" || c === "LS") return rates.SYP || payment.sypPerUsd || 0;
+  return rates[c] && rates[c] > 0 ? rates[c] : 0;
+}
+
+/** Wallet units for an amount paid in [currency] at the admin's rates; null when there is no amount or no rate. */
+export function creditsForAmount(amount: number | undefined, currency: string | undefined, settings: { creditsPerUsd: number; payment: { sypPerUsd: number; usdRates?: Record<string, number> } }): number | null {
+  if (!amount || amount <= 0) return null;
+  const rate = usdRateFor(currency, settings.payment);
+  if (!rate) return null;
+  const credits = Math.floor((amount / rate) * settings.creditsPerUsd + 1e-6); // the tiny margin keeps 9.2 / 0.92 from becoming 9.99
+  return credits > 0 ? credits : null;
+}

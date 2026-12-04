@@ -1320,7 +1320,7 @@ DICT.de = {
   "pricing.link": "💳 Tarife und Preise",
   "pricing.free": "Kostenlos",
   "pricing.notPriced": "Preis noch nicht festgelegt",
-  "pricing.usd": "{n} $",
+  "pricing.usd": "{n} $", "wallet.paidIn": "Währung: {cur}", "wallet.willGet": "Sie erhalten etwa {n} $ auf Ihr Guthaben", "wallet.byTeam": "Das Team rechnet den Dollarbetrag beim Bestätigen zum Wechselkurs um",
   "pricing.discountOff": "{n}% Rabatt",
   "pricing.offerUntil": "Angebot bis {date}",
   "pricing.days": "{n} Tage",

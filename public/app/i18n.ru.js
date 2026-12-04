@@ -2072,7 +2072,7 @@ DICT.ru = {
   "pricing.link": "💳 Тарифы и цены",
   "pricing.free": "Бесплатно",
   "pricing.notPriced": "Цена пока не задана",
-  "pricing.usd": "{n} $",
+  "pricing.usd": "{n} $", "wallet.paidIn": "Валюта: {cur}", "wallet.willGet": "Вы получите около {n} $ на баланс", "wallet.byTeam": "Команда пересчитает сумму в доллары по курсу при подтверждении",
   "pricing.discountOff": "Скидка {n}%",
   "pricing.offerUntil": "Предложение до {date}",
   "pricing.days": "{n} дн.",

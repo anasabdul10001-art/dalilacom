@@ -323,7 +323,8 @@ function brandMarkHtml() {
 
 function isMapScreen() { return S.screen === "home" && S.homeTab === "discover"; }
 function showCardFab() { return !FAB_HIDDEN.includes(S.screen) && !(S.screen === "home" && S.homeTab === "card"); }
-function showDiscFab() { return S.role === "MERCHANT" && !!S.token && !FAB_HIDDEN.includes(S.screen) && !FAB_STORE.includes(S.screen); }
+/** The discount button (add / give a discount) lives in the deals section only (owner, 2026-12-04). */
+function showDiscFab() { return S.role === "MERCHANT" && !!S.token && S.screen === "home" && S.homeTab === "deals"; }
 
 function cardFabButton(cls) {
   return `<button class="${cls} card-fab" title="${esc(t("deals.myCard"))}" aria-label="${esc(t("deals.myCard"))}" onclick="openMyCard()">${FAB_CARD_SVG}</button>`;
@@ -9264,7 +9265,7 @@ function screenWallet() {
       </div>
       <div id="tp-hint" class="muted" style="margin-bottom:10px;line-height:1.7"></div>
       <div class="field"><label id="tp-ref-label">رقم العملية</label><input id="tp-ref" placeholder="مثال: رقم العملية من تطبيق الدفع" /></div>
-      <div class="field" id="tp-amount-row"><label>المبلغ الذي دفعته</label><input id="tp-amount" placeholder="مثال: 50" type="number" /></div>
+      <div class="field" id="tp-amount-row"><label>المبلغ الذي دفعته</label><input id="tp-amount" placeholder="مثال: 50" type="number" oninput="onTopupAmount()" /><div id="tp-conv" class="muted" style="margin-top:6px;line-height:1.7"></div></div>
       ${errorBanner()}
       ${S._walletMsg ? `<div class="success-banner">${esc(S._walletMsg)}</div>` : ""}
       <button class="btn" ${w.submitting ? "disabled" : ""} onclick="submitTopup()">تأكيد الشحن</button>
@@ -9299,9 +9300,25 @@ function onTopupMethod() {
     trDom(qs("tp-hint"));
   } else {
     const l = (m.localWallets || []).find((x) => x.key === sel.value);
+    onTopupAmount();
     qs("tp-hint").innerHTML = l ? `حوّل إلى حساب <b style="user-select:all">${esc(l.accountNumber)}</b>${l.instructions ? " — " + esc(l.instructions) : ""}<br>بعد التحويل أدخل رقم العملية والمبلغ، وتؤكّد الإدارة ويُضاف رصيدك.` : "";
     trDom(qs("tp-hint"));
   }
+}
+
+/** Under the amount: the currency this account is paid in and, when the team set its rate, about how many dollars it makes. */
+function onTopupAmount() {
+  const box = qs("tp-conv"), sel = qs("tp-method");
+  if (!box || !sel || !S._wallet || !S._wallet.methods) return;
+  const l = (S._wallet.methods.localWallets || []).find((x) => x.key === sel.value);
+  if (!l) { box.textContent = ""; return; }
+  const code = (l.currency || "USD").toUpperCase();
+  let name = code;
+  try { name = new Intl.DisplayNames([LANG], { type: "currency" }).of(code) || code; } catch (e) { /* old browser: the code */ }
+  const amount = parseFloat(latinDigits(qs("tp-amount").value || ""));
+  const lines = [t("wallet.paidIn", { cur: name })];
+  if (amount > 0 && code !== "USD") lines.push(l.usdRate > 0 ? t("wallet.willGet", { n: (Math.floor((amount / l.usdRate) * 100 + 1e-6) / 100).toFixed(2).replace(/\.00$/, "") }) : t("wallet.byTeam"));
+  box.innerHTML = lines.map((x) => esc(x)).join("<br>");
 }
 
 function restoreTopupDraft(d) {

@@ -207,6 +207,9 @@ data class LocalWalletDto(
     val instructions: String? = null,
     /** The transfer is checked and credited at once (no waiting for the administration). */
     val auto: Boolean = false,
+    /** What people pay this account in (ISO code) and how many of it make one dollar (0 = the team converts by hand). */
+    val currency: String = "USD",
+    val usdRate: Double = 0.0,
 )
 
 @Serializable

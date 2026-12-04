@@ -238,6 +238,9 @@
     <string name="pricing_free">مجاني</string>
     <string name="pricing_not_priced">السعر غير محدد بعد</string>
     <string name="pricing_usd">%1$s دولار</string>
+    <string name="wallet_paid_in">العملة: %1$s</string>
+    <string name="wallet_will_get">ستحصل على نحو %1$s دولار في رصيدك</string>
+    <string name="wallet_by_team">تحسب الإدارة المبلغ بالدولار حسب سعر الصرف عند التأكيد</string>
     <string name="pricing_days">%1$d يوم</string>
     <string name="pricing_discount_off">حسم %1$d%%</string>
     <string name="pricing_offer_until">العرض لحد %1$s</string>

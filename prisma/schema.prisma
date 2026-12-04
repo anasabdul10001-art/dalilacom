@@ -1656,6 +1656,7 @@ model TopUpRequest {
   method        String // USDT_TRC20 or a local wallet key defined in platform settings
   reference     String // blockchain txid or the wallet's transaction number
   amountClaimed Float? // what the user says they paid (USD for USDT)
+  currency      String? // the currency of amountClaimed (ISO code; the payment method's own currency)
   amountCredits Int? // set on approval
   status        TopUpStatus    @default(PENDING)
   verifiedBy    TopUpVerifier?

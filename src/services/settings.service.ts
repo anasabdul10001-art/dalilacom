@@ -7,6 +7,8 @@ export interface LocalWallet {
   label: string;
   accountNumber: string;
   instructions?: string;
+  /** The currency people pay this account in (ISO code such as SYP, TRY, EUR); missing = USD. */
+  currency?: string;
 }
 
 /** Advertising space in the store: how long a shop may rent it and for how many credits (the admin sets both). */
@@ -50,6 +52,8 @@ export interface PlatformSettings {
     localWallets: LocalWallet[];
     /** How many Syrian pounds are one US dollar: used to turn a Sham Cash transfer in pounds into credits (0 = pounds are reviewed by hand). */
     sypPerUsd: number;
+    /** How many units of each currency make one US dollar (e.g. { TRY: 34, EUR: 0.92 }); set by the super admin. A currency with no rate is converted by hand. */
+    usdRates: Record<string, number>;
   };
   /** Merchants' announcements (broadcast.service): what a shop may do when no plan says otherwise. */
   broadcasts: {
@@ -87,7 +91,7 @@ export const DEFAULT_SETTINGS: PlatformSettings = {
   creditsPerUsd: 100,
   responder: { priceCustomer: 500, priceMerchant: 1000, periodDays: 30, trialDays: 7, monthlyAiReplyLimit: 500, free: DEFAULT_FREE_PLAN },
   responderBadge: { enabled: true, text: "⚡ بواسطة دليلكم" },
-  payment: { usdtTrc20Address: "", localWallets: [], sypPerUsd: 0 },
+  payment: { usdtTrc20Address: "", localWallets: [], sypPerUsd: 0, usdRates: {} },
   broadcasts: { merchantDefaultMonthly: 10, maxRadiusKm: 50, merchantMaxAudience: 2000, pricePerAnnouncement: 0 },
   discountNotify: { mode: "CITY", radiusKm: 10, alsoFollowers: true },
   ads: {

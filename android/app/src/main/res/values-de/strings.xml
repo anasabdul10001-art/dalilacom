@@ -193,6 +193,9 @@
     <string name="pricing_free">Kostenlos</string>
     <string name="pricing_not_priced">Preis noch nicht festgelegt</string>
     <string name="pricing_usd">%1$s $</string>
+    <string name="wallet_paid_in">Währung: %1$s</string>
+    <string name="wallet_will_get">Sie erhalten etwa %1$s $ auf Ihr Guthaben</string>
+    <string name="wallet_by_team">Das Team rechnet den Dollarbetrag beim Bestätigen zum Wechselkurs um</string>
     <string name="pricing_days">%1$d Tage</string>
     <string name="pricing_discount_off">%1$d%% Rabatt</string>
     <string name="pricing_offer_until">Angebot bis %1$s</string>

@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.dalilacom.app.data.network.LocalWalletDto
 import com.dalilacom.app.ui.ViewModelFactory
 
 private fun txLabel(type: String) = when (type) {
@@ -108,6 +109,7 @@ fun WalletScreen(factory: ViewModelFactory, onBack: () -> Unit) {
                     OutlinedTextField(reference, { reference = it }, label = { Text(if (method == "USDT_TRC20") AppStrings.get(R.string.s_4d977cf7) else AppStrings.get(R.string.s_b6066a1e)) }, modifier = Modifier.fillMaxWidth(), singleLine = true, placeholder = { Hint(stringResource(R.string.ph_txn)) })
                     if (method != "USDT_TRC20") {
                         OutlinedTextField(amount, { amount = it }, label = { Text(AppStrings.get(R.string.s_e50b0785)) }, modifier = Modifier.fillMaxWidth(), singleLine = true, placeholder = { Hint(stringResource(R.string.ph_amount)) })
+                        methods?.localWallets?.firstOrNull { it.key == method }?.let { w -> TopUpConversion(w, amount) }
                     }
                     Spacer(Modifier.height(8.dp))
                     AppButton(
@@ -130,5 +132,21 @@ fun WalletScreen(factory: ViewModelFactory, onBack: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+/** Under the amount: the currency this account is paid in and, when the team set its rate, about how many dollars it makes. */
+@Composable
+private fun TopUpConversion(wallet: LocalWalletDto, amountText: String) {
+    val code = wallet.currency.uppercase()
+    val name = runCatching { java.util.Currency.getInstance(code).getDisplayName(java.util.Locale(AppStrings.language)) }.getOrDefault(code)
+    Text(stringResource(R.string.wallet_paid_in, name), style = MaterialTheme.typography.bodySmall)
+    val amount = amountText.replace(',', '.').toDoubleOrNull() ?: 0.0
+    if (amount > 0 && code != "USD") {
+        val line = if (wallet.usdRate > 0) {
+            val usd = Math.floor(amount / wallet.usdRate * 100 + 1e-6) / 100
+            stringResource(R.string.wallet_will_get, if (usd == Math.floor(usd)) usd.toLong().toString() else String.format(java.util.Locale.US, "%.2f", usd))
+        } else stringResource(R.string.wallet_by_team)
+        Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
     }
 }

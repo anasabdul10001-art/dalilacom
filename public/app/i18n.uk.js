@@ -2072,7 +2072,7 @@ DICT.uk = {
   "pricing.link": "💳 Тарифи та ціни",
   "pricing.free": "Безкоштовно",
   "pricing.notPriced": "Ціну поки не задано",
-  "pricing.usd": "{n} $",
+  "pricing.usd": "{n} $", "wallet.paidIn": "Валюта: {cur}", "wallet.willGet": "Ви отримаєте близько {n} $ на баланс", "wallet.byTeam": "Команда перерахує суму в долари за курсом під час підтвердження",
   "pricing.discountOff": "Знижка {n}%",
   "pricing.offerUntil": "Пропозиція до {date}",
   "pricing.days": "{n} дн.",

@@ -234,6 +234,9 @@
     <string name="pricing_free">Безкоштовно</string>
     <string name="pricing_not_priced">Ціну поки не задано</string>
     <string name="pricing_usd">%1$s $</string>
+    <string name="wallet_paid_in">Валюта: %1$s</string>
+    <string name="wallet_will_get">Ви отримаєте близько %1$s $ на баланс</string>
+    <string name="wallet_by_team">Команда перерахує суму в долари за курсом під час підтвердження</string>
     <string name="pricing_days">%1$d дн.</string>
     <string name="pricing_discount_off">Знижка %1$d%%</string>
     <string name="pricing_offer_until">Пропозиція до %1$s</string>

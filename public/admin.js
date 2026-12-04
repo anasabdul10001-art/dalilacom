@@ -2128,7 +2128,9 @@ async function loadResponderAdmin() {
   document.getElementById('rs-badge-text').value = data.responderBadge.text;
   document.getElementById('rs-usdt').value = data.payment.usdtTrc20Address;
   document.getElementById('rs-syp').value = data.payment.sypPerUsd || 0;
-  document.getElementById('rs-wallets').value = data.payment.localWallets.map(w => [w.key, w.label, w.accountNumber, w.instructions || ''].join('|')).join('\n');
+  document.getElementById('rs-wallets').value = data.payment.localWallets.map(w => [w.key, w.label, w.accountNumber, w.instructions || '', w.currency || 'USD'].join('|')).join('\n');
+  document.getElementById('rs-rates').value = Object.entries(data.payment.usdRates || {}).map(([c, r]) => c + '=' + r).join('\n');
+  window._creditsPerUsd = data.creditsPerUsd || 100;
   loadChannels();
   loadSubs();
   loadResponderGrantPlans();
@@ -2166,9 +2168,15 @@ async function createSuggestedResponderPlans() {
 async function saveResponderSettings() {
   const num = (id) => Number(document.getElementById(id).value);
   const wallets = document.getElementById('rs-wallets').value.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
-    const [key, label, accountNumber, instructions] = l.split('|').map(x => (x || '').trim());
-    return { key, label, accountNumber, instructions };
+    const [key, label, accountNumber, instructions, currency] = l.split('|').map(x => (x || '').trim());
+    return { key, label, accountNumber, instructions, currency: (currency || 'USD').toUpperCase() };
   });
+  // one line per currency: TRY=34 (how many of it make one dollar)
+  const usdRates = {};
+  for (const l of document.getElementById('rs-rates').value.split('\n').map(x => x.trim()).filter(Boolean)) {
+    const [c, r] = l.split('=').map(x => (x || '').trim());
+    if (c && Number(r) > 0) usdRates[c.toUpperCase()] = Number(r);
+  }
   const { ok, data } = await api('PUT', '/admin/settings', {
     creditName: document.getElementById('rs-credit-name').value.trim(),
     creditsPerUsd: num('rs-credits-usd'),
@@ -2186,7 +2194,7 @@ async function saveResponderSettings() {
       },
     },
     responderBadge: { enabled: document.getElementById('rs-badge-enabled').checked, text: document.getElementById('rs-badge-text').value.trim() },
-    payment: { usdtTrc20Address: document.getElementById('rs-usdt').value.trim(), localWallets: wallets, sypPerUsd: num('rs-syp') || 0 },
+    payment: { usdtTrc20Address: document.getElementById('rs-usdt').value.trim(), localWallets: wallets, sypPerUsd: num('rs-syp') || 0, usdRates },
   });
   const msg = document.getElementById('rs-msg');
   msg.textContent = ok ? '✅ انحفظت' : '❌ ' + errText(data, 'تحقق من القيم (مفاتيح المحافظ بأحرف كبيرة وأرقام و _)');
@@ -2218,18 +2226,21 @@ let topupFilter = 'PENDING';
 async function loadTopups(status) {
   topupFilter = status || topupFilter;
   document.querySelectorAll('[data-tstatus]').forEach(b => b.classList.toggle('active', b.dataset.tstatus === topupFilter));
+  if (!window._creditsPerUsd) { const st = await api('GET', '/admin/settings'); if (st.ok) window._creditsPerUsd = st.data.creditsPerUsd || 100; }
   const { ok, data } = await api('GET', '/admin/topups?status=' + topupFilter);
   if (!ok) return;
   document.getElementById('topups-body').innerHTML = data.map(t => `<tr>
     <td>${esc(t.user.fullName)} <span class="muted">${esc(t.user.email)}</span></td><td>${esc(t.method)}</td>
-    <td class="muted" style="max-width:140px;overflow-wrap:anywhere">${esc(t.reference)}</td><td>${t.amountClaimed ?? '—'}</td>${dateCell(t.createdAt)}
+    <td class="muted" style="max-width:140px;overflow-wrap:anywhere">${esc(t.reference)}</td><td>${t.amountClaimed ?? '—'} ${esc(t.currency || '')}${t.suggestedCredits ? `<div class="muted">≈ ${(t.suggestedCredits / (window._creditsPerUsd || 100)).toFixed(2)} دولار</div>` : ''}</td>${dateCell(t.createdAt)}
     <td><span class="badge ${t.status === 'PENDING' ? 'PENDING' : t.status === 'APPROVED' ? 'APPROVED' : 'REJECTED'}">${t.status}${t.verifiedBy === 'AUTO' ? ' (تلقائي)' : ''}</span></td>
-    <td>${t.status === 'PENDING' ? `<button class="small" onclick="approveTopup('${t.id}')">✅ قبول</button><button class="small danger" onclick="rejectTopup('${t.id}')">❌ رفض</button>` : (t.amountCredits ? t.amountCredits + ' وحدة' : '')}</td></tr>`).join('')
+    <td>${t.status === 'PENDING' ? `<button class="small" onclick="approveTopup('${t.id}', ${t.suggestedCredits || 0})">✅ قبول</button><button class="small danger" onclick="rejectTopup('${t.id}')">❌ رفض</button>` : (t.amountCredits ? t.amountCredits + ' وحدة' : '')}</td></tr>`).join('')
     || '<tr><td colspan="7" class="muted">لا يوجد طلبات</td></tr>';
 }
-async function approveTopup(id) {
-  const v = prompt('كم وحدة من عملة دليلكم تريد إضافتها إلى رصيده؟');
-  const amountCredits = parseInt(v, 10);
+async function approveTopup(id, suggestedCredits) {
+  // the team works in dollars: the suggestion is what the money paid is worth at the rates in the settings
+  const per = window._creditsPerUsd || 100;
+  const v = prompt('كم دولار بدك تضيف لرصيده؟ (محسوب من سعر الصرف بالإعدادات، فيك تعدّله)', suggestedCredits ? String(+(suggestedCredits / per).toFixed(2)) : '');
+  const amountCredits = Math.round(parseFloat(v) * per);
   if (!amountCredits || amountCredits <= 0) return;
   const { ok, data } = await api('POST', '/admin/topups/' + id + '/approve', { amountCredits });
   if (!ok) alert(errText(data, 'خطأ'));

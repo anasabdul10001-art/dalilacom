@@ -22,7 +22,7 @@ import { announceDiscount, discountAudience } from "../services/discountAnnounce
 import { adminClaims, approveClaim, askForInfo, claimFile, dismissDuplicate, landmarkDuplicates, rejectClaim } from "../services/landmarkClaim.service";
 import { adminList, createKind, createLandmark, deleteLandmark, importFromOsm, LandmarkError, listKinds, reviewLandmarks, updateKind, updateLandmark } from "../services/landmark.service";
 import { getSocialLinks, saveSocialLinks, SOCIAL_PLATFORMS, SocialLinkError } from "../services/socialLinks.service";
-import { adjustBalance, InsufficientBalanceError } from "../services/wallet.service";
+import { adjustBalance, creditsForAmount, InsufficientBalanceError } from "../services/wallet.service";
 import { aiProviderStatus, aiTotals, aiUsage, testProvider } from "../services/ai.service";
 import bcrypt from "bcryptjs";
 import { eraseAccount } from "../services/accountDeletion.service";
@@ -304,10 +304,12 @@ aiModelPrices: z.array(z.object({ provider: z.string().trim().min(1).max(40), mo
             label: z.string().min(1),
             accountNumber: z.string().min(1),
             instructions: z.string().optional(),
+            currency: z.string().trim().toUpperCase().regex(/^[A-Z]{3,4}$/).optional(),
           }),
         )
         .optional(),
       sypPerUsd: z.number().min(0).max(100000000).optional(),
+      usdRates: z.record(z.string().regex(/^[A-Z]{3,4}$/), z.number().positive().max(1000000000)).optional(),
     })
     .optional(),
 });
@@ -731,6 +733,10 @@ adminRouter.get("/topups", route(async (req, res) => {
       include: { user: { select: { email: true, fullName: true } } },
       orderBy: { createdAt: "desc" },
       take: 200,
+    }).then(async (list) => {
+      // what the money paid is worth in the wallet at today's rates, so approving is one click (null = no rate for that currency)
+      const settings = await getSettings();
+      return list.map((t) => ({ ...t, suggestedCredits: t.status === "PENDING" ? creditsForAmount(t.amountClaimed ?? undefined, t.currency ?? "USD", settings) : null }));
     }),
   );
 }));
