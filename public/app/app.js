@@ -1647,7 +1647,6 @@ function tabDiscover() {
         <div class="float-chips-wrap">
         <button class="chips-arrow left" type="button" aria-label="‹" onclick="chipsScroll(this, -1)">‹</button>
         <div class="float-chips">
-          <button class="chip chip-links" onclick="openLinks()">🔗 ${esc(t("follow.us"))}</button>
           <button class="chip ${LM.on ? "active" : ""}" onclick="lmToggle()">🕌 ${esc(t("lm.chip"))}</button>
           <button class="chip ${!d.categoryId && !d.openNow && (deals || !d.discountsOnly) ? "active" : ""}" onclick="onDiscoverReset()">${esc(t("filter.all"))}</button>
           <button class="chip ${d.openNow ? "active" : ""}" onclick="toggleDiscoverFlag('openNow')">${esc(t("filter.openNow"))}</button>
