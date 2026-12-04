@@ -149,7 +149,7 @@ class PromoViewModel(
             _uiState.update { it.copy(busy = true, error = null) }
             broadcasts.preview(previewRequest())
                 .onSuccess { r ->
-                    val cost = if (r.price > 0) " — " + AppStrings.get(R.string.fmt_promo_cost, r.price, r.balance ?: 0) else ""
+                    val cost = if (r.price > 0) " — " + AppStrings.get(R.string.fmt_promo_cost, com.dalilacom.app.data.network.Usd.num(r.price), com.dalilacom.app.data.network.Usd.num(r.balance ?: 0)) else ""
                     _uiState.update { it.copy(busy = false, info = AppStrings.get(R.string.fmt_promo_count, r.count, r.remainingThisMonth ?: 0, r.limit ?: 0) + cost) }
                 }
                 .onFailure { e -> _uiState.update { it.copy(busy = false, info = null, error = e.message) } }
@@ -290,7 +290,7 @@ private fun HistoryRow(b: BroadcastDto) {
             }
             Text(b.body, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (b.status == "SENT") Text(AppStrings.get(R.string.fmt_promo_reached, b.delivered), style = MaterialTheme.typography.bodySmall)
-            if (b.creditsCharged > 0) Text(AppStrings.get(if (b.status == "REJECTED") R.string.fmt_promo_refunded else R.string.fmt_promo_paid, b.creditsCharged), style = MaterialTheme.typography.bodySmall)
+            if (b.creditsCharged > 0) Text(AppStrings.get(if (b.status == "REJECTED") R.string.fmt_promo_refunded else R.string.fmt_promo_paid, com.dalilacom.app.data.network.Usd.text(b.creditsCharged)), style = MaterialTheme.typography.bodySmall)
             if (b.status == "REJECTED" && !b.reviewNote.isNullOrBlank()) {
                 Spacer(Modifier.height(2.dp))
                 Text(AppStrings.get(R.string.fmt_promo_reason, b.reviewNote), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)

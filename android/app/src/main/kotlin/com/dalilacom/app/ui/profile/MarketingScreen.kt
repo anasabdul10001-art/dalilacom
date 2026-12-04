@@ -144,10 +144,10 @@ fun MarketingScreen(container: AppContainer, onBack: () -> Unit) {
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 StatRow(stringResource(R.string.ref_people), d.people.toString())
-                StatRow(stringResource(R.string.ref_earned), "${d.earned} ${d.creditName}")
+                StatRow(stringResource(R.string.ref_earned), com.dalilacom.app.data.network.Usd.text(d.earned))
                 if (manager) {
                     StatRow(stringResource(R.string.ref_team_people), d.teamPeople.toString())
-                    StatRow(stringResource(R.string.ref_from_team), "${d.earnedFromTeam} ${d.creditName}")
+                    StatRow(stringResource(R.string.ref_from_team), com.dalilacom.app.data.network.Usd.text(d.earnedFromTeam))
                 }
             }
         }
@@ -158,7 +158,7 @@ fun MarketingScreen(container: AppContainer, onBack: () -> Unit) {
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(14.dp)) {
                         Text(m.name + if (m.active) "" else "  (" + stringResource(R.string.ref_off) + ")", fontWeight = FontWeight.Bold)
-                        Text(stringResource(R.string.ref_member_row, m.people, "${m.earned} ${d.creditName}"), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.ref_member_row, m.people, com.dalilacom.app.data.network.Usd.text(m.earned)), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }

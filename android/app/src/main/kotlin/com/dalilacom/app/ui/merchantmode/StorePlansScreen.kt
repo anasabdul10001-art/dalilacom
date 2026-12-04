@@ -92,7 +92,7 @@ fun StorePlansScreen(container: AppContainer, onBack: () -> Unit, onOpenStore: (
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(plan.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                         Text(
-                            when { plan.priceCredits == null -> stringResource(R.string.pricing_not_priced); plan.priceCredits == 0 -> stringResource(R.string.pricing_free); else -> stringResource(R.string.pricing_credits, plan.priceCredits, d.creditName) },
+                            when { plan.priceCredits == null -> stringResource(R.string.pricing_not_priced); plan.priceCredits == 0 -> stringResource(R.string.pricing_free); else -> stringResource(R.string.pricing_usd, com.dalilacom.app.data.network.Usd.num(plan.priceCredits)) },
                             color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold,
                         )
                     }

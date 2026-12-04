@@ -239,7 +239,7 @@ private fun OverviewTab(
             Text(AppStrings.get(R.string.fmt_status, statusLabel(status.status)), style = MaterialTheme.typography.titleMedium)
             val until = (if (status.status == "TRIAL") status.trialEndsAt else status.periodEnd)?.take(10)
             if (until != null && status.running) Text(AppStrings.get(R.string.fmt_ends_on, until))
-            Text(AppStrings.get(R.string.fmt_your_balance, status.balance, status.creditName))
+            Text(AppStrings.get(R.string.fmt_your_balance, com.dalilacom.app.data.network.Usd.text(status.balance)))
             if (status.aiReplyLimit > 0) Text(AppStrings.get(R.string.fmt_ai_replies, status.aiRepliesUsed, status.aiReplyLimit))
             if (stats != null && status.running) Text(AppStrings.get(R.string.fmt_responder_stats, stats.sent, stats.needsReview, stats.failed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (stats != null && status.running) {

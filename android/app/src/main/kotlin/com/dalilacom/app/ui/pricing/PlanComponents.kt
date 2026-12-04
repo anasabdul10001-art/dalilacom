@@ -23,12 +23,12 @@ import androidx.compose.ui.unit.dp
 import com.dalilacom.app.R
 import com.dalilacom.app.data.network.CatalogPlanDto
 
-/** What a plan costs, in the wallet's own unit. */
+/** What a plan costs, in US dollars. */
 @Composable
 fun planPriceText(plan: CatalogPlanDto, creditName: String): String = when (plan.priceCredits) {
     null -> stringResource(R.string.pricing_not_priced)
     0 -> stringResource(R.string.pricing_free)
-    else -> stringResource(R.string.pricing_credits, plan.priceCredits, creditName)
+    else -> stringResource(R.string.pricing_usd, com.dalilacom.app.data.network.Usd.num(plan.priceCredits))
 }
 
 /** A plan length for people: 30 days is "month", 365 is "year", anything else stays in days. */
@@ -62,7 +62,7 @@ fun PlanCard(plan: CatalogPlanDto, creditName: String, actionLabel: String?, bus
                 Text(plan.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
                     if (plan.discountPercent > 0 && (plan.originalPriceCredits ?: 0) > 0) {
-                        Text(stringResource(R.string.pricing_credits, plan.originalPriceCredits!!, creditName), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textDecoration = TextDecoration.LineThrough)
+                        Text(stringResource(R.string.pricing_usd, com.dalilacom.app.data.network.Usd.num(plan.originalPriceCredits!!)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textDecoration = TextDecoration.LineThrough)
                     }
                     Text(planPriceText(plan, creditName), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                 }

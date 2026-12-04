@@ -44,6 +44,11 @@ class AppContainer(context: Context) {
         },
     )
 
+    /** How many wallet units make a dollar, so prices show in USD (see Usd). */
+    private val usdRateInit = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+        runCatching { api.getWalletRate().body()?.creditsPerUsd?.takeIf { it > 0 }?.let { com.dalilacom.app.data.network.Usd.creditsPerUsd = it } }
+    }
+
     val authRepository = AuthRepository(api, tokenStore, sessionStore)
     val membershipRepository = MembershipRepository(api)
     val discoverRepository = DiscoverRepository(api)

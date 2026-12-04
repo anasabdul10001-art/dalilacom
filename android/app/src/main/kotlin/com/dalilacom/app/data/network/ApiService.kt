@@ -921,6 +921,9 @@ interface ApiService {
     @GET("wallet")
     suspend fun getWallet(): Response<WalletDto>
 
+    @GET("wallet/rate")
+    suspend fun getWalletRate(): Response<WalletRateDto>
+
     @GET("wallet/methods")
     suspend fun getWalletMethods(): Response<WalletMethodsDto>
 

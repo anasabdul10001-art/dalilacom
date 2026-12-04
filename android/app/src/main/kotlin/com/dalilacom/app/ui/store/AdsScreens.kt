@@ -234,7 +234,7 @@ fun AdBookScreen(container: AppContainer, kind: String = "space", onBack: () -> 
                     ) {
                         Column(Modifier.padding(horizontal = 18.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(stringResource(R.string.ads_days_n, p.days), fontWeight = FontWeight.ExtraBold)
-                            Text("${p.credits} ${ui.creditName}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(com.dalilacom.app.data.network.Usd.text(p.credits), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -248,8 +248,8 @@ fun AdBookScreen(container: AppContainer, kind: String = "space", onBack: () -> 
             val enough = chosen == null || ui.balance >= chosen.credits
             Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row { Text(stringResource(R.string.ads_your_balance), Modifier.weight(1f)); Text("${ui.balance} ${ui.creditName}", fontWeight = FontWeight.Bold) }
-                    if (chosen != null) Row { Text(stringResource(R.string.ads_price), Modifier.weight(1f)); Text("${chosen.credits} ${ui.creditName}", fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary) }
+                    Row { Text(stringResource(R.string.ads_your_balance), Modifier.weight(1f)); Text(com.dalilacom.app.data.network.Usd.text(ui.balance), fontWeight = FontWeight.Bold) }
+                    if (chosen != null) Row { Text(stringResource(R.string.ads_price), Modifier.weight(1f)); Text(com.dalilacom.app.data.network.Usd.text(chosen.credits), fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary) }
                     if (!ui.autoApprove) Text(stringResource(R.string.ads_review_note), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -290,7 +290,7 @@ private fun BannerBookingForm(ui: AdBookUi, vm: AdBookViewModel, picture: AdPict
             ) {
                 Column(Modifier.padding(horizontal = 18.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(stringResource(R.string.ads_days_n, p.days), fontWeight = FontWeight.ExtraBold)
-                    Text("${p.credits} ${ui.creditName}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(com.dalilacom.app.data.network.Usd.text(p.credits), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -315,8 +315,8 @@ private fun BannerBookingForm(ui: AdBookUi, vm: AdBookViewModel, picture: AdPict
     val enough = chosen == null || ui.balance >= chosen.credits
     Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row { Text(stringResource(R.string.ads_your_balance), Modifier.weight(1f)); Text("${ui.balance} ${ui.creditName}", fontWeight = FontWeight.Bold) }
-            if (chosen != null) Row { Text(stringResource(R.string.ads_price), Modifier.weight(1f)); Text("${chosen.credits} ${ui.creditName}", fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary) }
+            Row { Text(stringResource(R.string.ads_your_balance), Modifier.weight(1f)); Text(com.dalilacom.app.data.network.Usd.text(ui.balance), fontWeight = FontWeight.Bold) }
+            if (chosen != null) Row { Text(stringResource(R.string.ads_price), Modifier.weight(1f)); Text(com.dalilacom.app.data.network.Usd.text(chosen.credits), fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary) }
             Text(stringResource(R.string.ads_banner_note), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -406,7 +406,7 @@ fun MyAdsScreen(container: AppContainer, onBack: () -> Unit, onBook: () -> Unit)
                             Text(stringResource(R.string.ads_days_n, b.days), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                             Text(stringResource(when (b.status) { "CONTACTED" -> R.string.ads_bb_contacted; "SCHEDULED" -> R.string.ads_bb_scheduled; "REJECTED" -> R.string.ads_state_rejected; "CANCELLED" -> R.string.ads_state_cancelled; else -> R.string.ads_bb_pending }), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (b.status == "SCHEDULED") androidx.compose.ui.graphics.Color(0xFF1E8A3A) else MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Text(b.requestedStart.take(10) + " · ${b.credits} · ${b.phone}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(b.requestedStart.take(10) + " · ${com.dalilacom.app.data.network.Usd.text(b.credits)} · ${b.phone}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         b.rejectionReason?.let { Text(it, fontSize = 12.sp) }
                         if (b.status == "PENDING" || b.status == "CONTACTED") AppOutlinedButton(onClick = { vm.askPicture("banner", b.id) }, shape = RoundedCornerShape(4.dp)) { Text(stringResource(if (b.hasImage) R.string.ads_img_change else R.string.ads_img_add)) }
                         if (b.hasImage) Text("✓ " + stringResource(R.string.ads_img_sent), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -425,7 +425,7 @@ fun MyAdsScreen(container: AppContainer, onBack: () -> Unit, onBook: () -> Unit)
                             Text(ad.product.name, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(adStateLabel(ad.state), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (ad.state == "LIVE") androidx.compose.ui.graphics.Color(0xFF1E8A3A) else MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Text(stringResource(R.string.ads_days_n, ad.days) + " · " + ad.startsAt.take(10) + " → " + ad.endsAt.take(10) + " · ${ad.credits}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.ads_days_n, ad.days) + " · " + ad.startsAt.take(10) + " → " + ad.endsAt.take(10) + " · ${com.dalilacom.app.data.network.Usd.text(ad.credits)}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text("${ad.impressions}   👆 ${ad.clicks}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         ad.rejectionReason?.let { Text(it, fontSize = 12.sp) }
                         if (ad.state == "PENDING") AppOutlinedButton(onClick = { vm.askPicture("space", ad.id) }, shape = RoundedCornerShape(4.dp)) { Text(stringResource(if (ad.hasImage) R.string.ads_img_change else R.string.ads_img_add)) }

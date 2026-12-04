@@ -57,7 +57,7 @@ fun AccountingPlansScreen(container: AppContainer, onBack: () -> Unit, service: 
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(plan.name, style = MaterialTheme.typography.titleLarge)
                             plan.description?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                            val price = if (plan.cashAmountCents <= 0) "${plan.priceCredits ?: 0} $creditName" else "${planMoney(plan.cashAmountCents)} ${plan.currency}"
+                            val price = if (plan.priceCredits != null) com.dalilacom.app.data.network.Usd.text(plan.priceCredits) else "${planMoney(plan.cashAmountCents)} ${plan.currency}"
                             Text(price, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium)
                             Text("${com.dalilacom.app.ui.pricing.planPeriodLabel(plan.durationDays)}${if (plan.trialDays > 0) " · ${plan.trialDays} ${stringResource(R.string.plans_trial_days)}" else ""}")
                             plan.features.forEach { Text("• ${it.text}", style = MaterialTheme.typography.bodySmall) }

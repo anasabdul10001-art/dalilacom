@@ -457,7 +457,7 @@ fun StoreScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            if (offer != null) stringResource(R.string.ads_pitch, offer.fromCredits, offer.creditName, offer.days) else stringResource(R.string.ads_pitch_generic),
+                            if (offer != null) stringResource(R.string.ads_pitch, com.dalilacom.app.data.network.Usd.num(offer.fromCredits), offer.days) else stringResource(R.string.ads_pitch_generic),
                             color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, modifier = Modifier.weight(1f),
                         )
                         Spacer(Modifier.width(10.dp))

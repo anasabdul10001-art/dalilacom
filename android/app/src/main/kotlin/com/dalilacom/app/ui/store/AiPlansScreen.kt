@@ -58,7 +58,7 @@ fun AiPlansScreen(container: AppContainer, onBack: () -> Unit, onWallet: () -> U
     confirm?.let { p ->
         AlertDialog(
             onDismissRequest = { confirm = null },
-            text = { Text(stringResource(R.string.ai_confirm_buy, p.name, p.credits)) },
+            text = { Text(stringResource(R.string.ai_confirm_buy, p.name, com.dalilacom.app.data.network.Usd.num(p.credits))) },
             confirmButton = {
                 AppTextButton(onClick = {
                     confirm = null; busy = p.id; error = null
@@ -99,7 +99,7 @@ fun AiPlansScreen(container: AppContainer, onBack: () -> Unit, onWallet: () -> U
         }
         quota?.let { q ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.ai_balance_line, q.balance), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.ai_balance_line, com.dalilacom.app.data.network.Usd.num(q.balance)), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                 AppTextButton(onClick = onWallet) { Text(stringResource(R.string.ai_top_up)) }
             }
         }
@@ -109,7 +109,7 @@ fun AiPlansScreen(container: AppContainer, onBack: () -> Unit, onWallet: () -> U
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(p.name, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
-                        Text(stringResource(R.string.ai_price, p.credits), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.ai_price, com.dalilacom.app.data.network.Usd.num(p.credits)), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                     }
                     Text(stringResource(R.string.ai_pack_line, p.uses, p.days), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     AppButton(onClick = { confirm = p }, enabled = busy == null, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {

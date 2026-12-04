@@ -8,7 +8,6 @@ import { requireAuth, requireRole } from "../middleware/auth";
 import { Role } from "@prisma/client";
 import { notifyExpiringMembership } from "../services/notification.service";
 import { adjustBalance, InsufficientBalanceError } from "../services/wallet.service";
-import { getSettings } from "../services/settings.service";
 import { creditsChargeFor } from "../services/plan.service";
 
 export const membershipRouter = Router();
@@ -112,13 +111,7 @@ membershipRouter.post("/subscribe", requireAuth, route(async (req, res) => {
   const buyer = await prisma.user.findUnique({ where: { id: req.user!.id }, select: { countryCode: true } });
   const charge = trial ? 0 : await creditsChargeFor(plan, buyer?.countryCode ?? null);
   if (charge === null || charge === undefined) {
-    const { creditName } = await getSettings();
-    return sendError(
-      res,
-      409,
-      "PLAN_PRICING_NOT_CONFIGURED",
-      `سعر هذه الباقة غير مضبوط بعد — يجب أن يحدد المسؤول سعرها بوحدة ${creditName}.`,
-    );
+    return sendError(res, 409, "PLAN_PRICING_NOT_CONFIGURED", "سعر هذه الباقة غير محدد بعد");
   }
 
   const now = new Date();
@@ -170,7 +163,7 @@ membershipRouter.post("/subscribe", requireAuth, route(async (req, res) => {
         res,
         409,
         "INSUFFICIENT_BALANCE",
-        `رصيدك ${err.balance} والاشتراك يكلّف ${err.needed}. اشحن محفظتك أولًا.`,
+        "رصيدك لا يكفي — اشحن محفظتك أولًا",
         { balance: err.balance, needed: err.needed },
       );
     }

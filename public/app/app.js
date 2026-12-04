@@ -65,6 +65,19 @@ function esc(s) {
 /** Money in the currency of the shopper's country (S.currency, from /geo/market): dollars in Syria for now, euros elsewhere unless set. */
 const CURRENCY_SYMBOL = { USD: "$", EUR: "€", GBP: "£", TRY: "₺" };
 
+/**
+ * Everything DALILACOM itself sells is priced and shown in US dollars. The wallet keeps its own internal unit
+ * (`creditsPerUsd` of them make one dollar, set by the super admin); the unit is never shown to anyone.
+ */
+let CREDITS_PER_USD = 100;
+fetch(API_BASE + "/wallet/rate").then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && d.creditsPerUsd > 0 && d.creditsPerUsd !== CREDITS_PER_USD) { CREDITS_PER_USD = d.creditsPerUsd; if (typeof render === "function") render(); } }).catch(() => {});
+function usdNum(credits) {
+  const v = (Number(credits) || 0) / CREDITS_PER_USD;
+  return Number.isInteger(v) ? String(v) : v.toFixed(2);
+}
+/** A wallet amount as dollars, e.g. "2 دولار" / "$2". */
+function usd(credits) { return t("pricing.usd", { n: usdNum(credits) }); }
+
 function fmt(cents, codeOverride) {
   const code = codeOverride || S.currency || "EUR";
   const amount = (Number(cents || 0) / 100).toFixed(2);
@@ -4072,7 +4085,6 @@ function screenMarketing() {
   const me = S._refMe;
   if (!me) { loadRefMe(); return backRow() + spinner(); }
   if (!me.isMarketer) return backRow() + becomeMarketerHtml(me);
-  const cn = me.creditName || "";
   const manager = me.kind === "MANAGER";
   return `
     ${backRow()}
@@ -4087,9 +4099,9 @@ function screenMarketing() {
     </div>
     <div class="card">
       <div class="list-row"><span>${esc(t("ref.people"))}</span><strong>${me.people}</strong></div>
-      <div class="list-row"><span>${esc(t("ref.earned"))}</span><strong style="color:var(--primary)">${me.earned} ${esc(cn)}</strong></div>
+      <div class="list-row"><span>${esc(t("ref.earned"))}</span><strong style="color:var(--primary)">${esc(usd(me.earned))}</strong></div>
       ${manager ? `<div class="list-row"><span>${esc(t("ref.teamPeople"))}</span><strong>${me.teamPeople}</strong></div>
-      <div class="list-row"><span>${esc(t("ref.fromTeam"))}</span><strong>${me.earnedFromTeam} ${esc(cn)}</strong></div>` : ""}
+      <div class="list-row"><span>${esc(t("ref.fromTeam"))}</span><strong>${esc(usd(me.earnedFromTeam))}</strong></div>` : ""}
     </div>
     ${manager ? `<div class="section-title">${esc(t("ref.team"))}</div>
       ${me.team.length ? me.team.map((m) => `<div class="card"><div class="title-line"><strong>${esc(m.name)}</strong>${m.active ? "" : `<span class="badge neutral">${esc(t("ref.off"))}</span>`}</div>
@@ -5115,13 +5127,13 @@ function screenAdBook() {
     <div class="field"><label>${esc(t("ads.pickDays"))}</label>
       <div class="ad-packs">${pk.map((p) => `
         <button class="ad-pack ${a.days === p.days ? "on" : ""}" onclick="S._adBook.days=${p.days};S._adBook.avail=null;loadAdAvail();render()">
-          <b>${esc(t("ads.daysN", { n: p.days }))}</b><span>${p.credits} ${esc(a.creditName)}</span>
+          <b>${esc(t("ads.daysN", { n: p.days }))}</b><span>${esc(usd(p.credits))}</span>
         </button>`).join("")}</div></div>
     <div class="field"><label>${esc(t("ads.pickStart"))}</label>${adCalendarHtml(a)}</div>
     ${adImageHtml("space")}
     <div class="card" style="margin-top:6px">
-      <div class="list-row"><span>${esc(t("ads.yourBalance"))}</span><span class="price">${a.balance} ${esc(a.creditName)}</span></div>
-      ${chosen ? `<div class="list-row"><span>${esc(t("ads.price"))}</span><span class="price" style="color:var(--primary)">${chosen.credits} ${esc(a.creditName)}</span></div>` : ""}
+      <div class="list-row"><span>${esc(t("ads.yourBalance"))}</span><span class="price">${esc(usd(a.balance))}</span></div>
+      ${chosen ? `<div class="list-row"><span>${esc(t("ads.price"))}</span><span class="price" style="color:var(--primary)">${esc(usd(chosen.credits))}</span></div>` : ""}
       ${!a.autoApprove ? `<p class="muted" style="margin:8px 0 0">${esc(t("ads.reviewNote"))}</p>` : ""}
     </div>
     ${a.error ? `<div class="error-banner">${esc(a.error)}</div>` : ""}
@@ -5267,7 +5279,7 @@ function screenBannerBooking(a) {
     <div class="field"><label>${esc(t("ads.pickDays"))}</label>
       <div class="ad-packs">${pk.map((p) => `
         <button class="ad-pack ${a.bannerDays === p.days ? "on" : ""}" onclick="S._adBook.bannerDays=${p.days};render()">
-          <b>${esc(t("ads.daysN", { n: p.days }))}</b><span>${p.credits} ${esc(a.creditName)}</span>
+          <b>${esc(t("ads.daysN", { n: p.days }))}</b><span>${esc(usd(p.credits))}</span>
         </button>`).join("")}</div></div>
     <div class="field"><label>${esc(t("ads.pickStart"))}</label>
       <select onchange="S._adBook.bannerStart=this.value">${starts.map(([v, l]) => `<option value="${esc(v)}" ${a.bannerStart === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div>
@@ -5279,8 +5291,8 @@ function screenBannerBooking(a) {
     <div class="field"><label>${esc(t("ads.note"))}</label>
       <textarea rows="3" maxlength="600" oninput="S._adBook.note=this.value" placeholder="${esc(t("ads.notePh"))}">${esc(a.note || "")}</textarea></div>
     <div class="card" style="margin-top:6px">
-      <div class="list-row"><span>${esc(t("ads.yourBalance"))}</span><span class="price">${a.balance} ${esc(a.creditName)}</span></div>
-      ${chosen ? `<div class="list-row"><span>${esc(t("ads.price"))}</span><span class="price" style="color:var(--primary)">${chosen.credits} ${esc(a.creditName)}</span></div>` : ""}
+      <div class="list-row"><span>${esc(t("ads.yourBalance"))}</span><span class="price">${esc(usd(a.balance))}</span></div>
+      ${chosen ? `<div class="list-row"><span>${esc(t("ads.price"))}</span><span class="price" style="color:var(--primary)">${esc(usd(chosen.credits))}</span></div>` : ""}
       <p class="muted" style="margin:8px 0 0">${esc(t("ads.bannerNote"))}</p>
     </div>
     ${a.error ? `<div class="error-banner">${esc(a.error)}</div>` : ""}
@@ -5312,7 +5324,6 @@ async function loadAdBook() {
   if (!a) return;
   a.loading = false;
   a.packages = pk.ok ? pk.data.packages : [];
-  a.creditName = pk.ok ? pk.data.creditName : "";
   a.balance = pk.ok ? pk.data.balance || 0 : 0;
   a.autoApprove = pk.ok ? pk.data.autoApprove : false;
   a.bannerPackages = pk.ok ? pk.data.bannerPackages || [] : [];
@@ -5360,7 +5371,7 @@ function screenMyAds() {
     ${(m.banners || []).length ? `<div class="section-title">${esc(t("ads.myBanners"))}</div>${m.banners.map((b) => `
       <div class="card">
         <div class="title-line"><strong>${esc(t("ads.daysN", { n: b.days }))}</strong><span class="badge ${b.status === "SCHEDULED" ? "success" : b.status === "PENDING" || b.status === "CONTACTED" ? "warning" : "neutral"}">${esc(t("ads.bb." + b.status))}</span></div>
-        <p class="muted">${new Date(b.requestedStart).toLocaleDateString(LANG, { day: "numeric", month: "short" })} · ${b.credits} · ${esc(b.phone)}</p>
+        <p class="muted">${new Date(b.requestedStart).toLocaleDateString(LANG, { day: "numeric", month: "short" })} · ${esc(usd(b.credits))} · ${esc(b.phone)}</p>
         ${b.rejectionReason ? `<p class="muted">${esc(b.rejectionReason)}</p>` : ""}
         ${b.status === "PENDING" || b.status === "CONTACTED" ? `<button class="btn outline small" style="width:auto" onclick="adImageAddOpen('banner','${b.id}')">🖼️ ${esc(t(b.hasImage ? "ads.imgChange" : "ads.imgAdd"))}</button> ` : ""}${b.hasImage ? `<span class="muted">✓ ${esc(t("ads.imgSent"))}</span> ` : ""}
         ${b.status === "PENDING" ? `<button class="btn outline small" style="width:auto" onclick="cancelMyBanner('${b.id}')">${esc(t("ads.cancel"))}</button>` : ""}
@@ -5368,7 +5379,7 @@ function screenMyAds() {
     ${m.list.length === 0 ? `<div class="empty-state">${esc(t("ads.none"))}</div>` : m.list.map((a) => `
       <div class="card">
         <div class="title-line"><strong>${esc(a.product.name)}</strong><span class="badge ${a.state === "LIVE" ? "success" : a.state === "PENDING" || a.state === "SCHEDULED" ? "warning" : "neutral"}">${esc(t("ads.state." + a.state))}</span></div>
-        <p class="muted">${esc(t("ads.daysN", { n: a.days }))} · ${day(a.startsAt)} → ${day(a.endsAt)} · ${a.credits}</p>
+        <p class="muted">${esc(t("ads.daysN", { n: a.days }))} · ${day(a.startsAt)} → ${day(a.endsAt)} · ${esc(usd(a.credits))}</p>
         <p class="muted">👁 ${a.impressions} · 👆 ${a.clicks}</p>
         ${a.rejectionReason ? `<p class="muted">${esc(a.rejectionReason)}</p>` : ""}
         ${a.state === "PENDING" ? `<button class="btn outline small" style="width:auto" onclick="adImageAddOpen('space','${a.id}')">🖼️ ${esc(t(a.hasImage ? "ads.imgChange" : "ads.imgAdd"))}</button> ` : ""}${a.hasImage ? `<span class="muted">✓ ${esc(t("ads.imgSent"))}</span> ` : ""}
@@ -5472,7 +5483,7 @@ function screenProductWizard() {
   return `${head}
     <h1 class="screen-title">${esc(t("wiz.reviewTitle"))}</h1>
     ${w.aiAvailable === false ? `<div class="info-banner">${esc(t("wiz.noAi"))}</div>` : `<p class="screen-sub">${esc(t("wiz.reviewSub"))}</p>`}
-    ${w.quota ? `<p class="muted" style="font-size:12px;margin:0 0 8px">✨ ${esc(w.quota.subscription && w.quota.subscription.left > 0 ? t("ai.subLeft", { n: w.quota.subscription.left, total: w.quota.subscription.uses, date: new Date(w.quota.subscription.endDate).toLocaleDateString(LANG, { day: "numeric", month: "short" }) }) : w.quota.freeLeft > 0 ? t("ai.freeLeft", { n: w.quota.freeLeft, total: w.quota.freePerMonth }) : w.quota.creditsPerUse > 0 ? t("ai.paidPer", { n: w.quota.creditsPerUse, balance: w.quota.balance }) : t("ai.noMore"))}</p>` : ""}
+    ${w.quota ? `<p class="muted" style="font-size:12px;margin:0 0 8px">✨ ${esc(w.quota.subscription && w.quota.subscription.left > 0 ? t("ai.subLeft", { n: w.quota.subscription.left, total: w.quota.subscription.uses, date: new Date(w.quota.subscription.endDate).toLocaleDateString(LANG, { day: "numeric", month: "short" }) }) : w.quota.freeLeft > 0 ? t("ai.freeLeft", { n: w.quota.freeLeft, total: w.quota.freePerMonth }) : w.quota.creditsPerUse > 0 ? t("ai.paidPer", { n: usdNum(w.quota.creditsPerUse), balance: usdNum(w.quota.balance) }) : t("ai.noMore"))}</p>` : ""}
     <div class="wiz-top">${w.photos.slice(0, 4).map((p) => `<img src="${esc(p.preview)}" alt="">`).join("")}</div>
 
     <div class="field"><label>${esc(t("wiz.name"))}</label>
@@ -5568,11 +5579,11 @@ function screenAiPlans() {
     ${sub ? `<div class="card ai-current"><b>${esc(sub.name)}</b><p style="margin:4px 0 0">${esc(t("ai.subLeft", { n: sub.left, total: sub.uses, date: day(sub.endDate) }))}</p>
       <label class="switch-row" style="margin-top:8px"><span>${esc(t("ai.autoRenew"))}</span><span class="switch"><input type="checkbox" ${sub.autoRenew ? "checked" : ""} onchange="setAiAutoRenew(this.checked)" /><span class="track"></span></span></label>
       <p class="muted" style="margin:4px 0 0;font-size:12px">${esc(sub.autoRenew ? t("ai.autoRenewOn") : t("ai.autoRenewOff"))}</p></div>` : `<div class="info-banner">${esc(t("ai.noPlan"))}</div>`}
-    ${q ? `<p class="muted">${esc(t("ai.balanceLine", { n: q.balance }))} · <a onclick="S._wallet=null;go('wallet')">${esc(t("ai.topUp"))}</a></p>` : ""}
+    ${q ? `<p class="muted">${esc(t("ai.balanceLine", { n: usdNum(q.balance) }))} · <a onclick="S._wallet=null;go('wallet')">${esc(t("ai.topUp"))}</a></p>` : ""}
     ${f.error ? `<div class="error-banner">${esc(f.error)}</div>` : ""}
     ${f.packages.map((p) => `
       <div class="card ai-pack">
-        <div class="title-line"><strong>${esc(LANG === "ar" ? p.name : t("ai.pkg." + p.id) === "ai.pkg." + p.id ? p.name : t("ai.pkg." + p.id))}</strong><span class="price" style="color:var(--primary)">${esc(t("ai.price", { n: p.credits }))}</span></div>
+        <div class="title-line"><strong>${esc(LANG === "ar" ? p.name : t("ai.pkg." + p.id) === "ai.pkg." + p.id ? p.name : t("ai.pkg." + p.id))}</strong><span class="price" style="color:var(--primary)">${esc(t("ai.price", { n: usdNum(p.credits) }))}</span></div>
         <p class="muted" style="margin:6px 0">${esc(t("ai.packLine", { uses: p.uses, days: p.days }))}</p>
         <button class="btn" ${f.busy ? "disabled" : ""} onclick="buyAiPackage('${p.id}')">${esc(f.busy === p.id ? t("ai.buying") : sub ? t("ai.addMore") : t("ai.buy"))}</button>
       </div>`).join("")}
@@ -5591,7 +5602,7 @@ async function setAiAutoRenew(on) {
 async function buyAiPackage(id) {
   const f = S._aip;
   const pack = f.packages.find((p) => p.id === id);
-  if (!pack || !confirm(t("ai.confirmBuy", { name: pack.name, n: pack.credits }))) return;
+  if (!pack || !confirm(t("ai.confirmBuy", { name: pack.name, n: usdNum(pack.credits) }))) return;
   f.busy = id; f.error = null; render();
   const { ok, data } = await api("POST", "/products/ai-subscribe", { packageId: id });
   f.busy = null;
@@ -5660,7 +5671,7 @@ function photoMenuHtml() {
   const q = m.quota;
   const aiOff = q && q.photoEdit === false;
   const hasUndo = ((S._photoHist || {})[m.url] || []).length > 0;
-  const quotaLine = !q ? "" : q.subscription && q.subscription.left > 0 ? t("ai.subLeft", { n: q.subscription.left, total: q.subscription.uses, date: new Date(q.subscription.endDate).toLocaleDateString(LANG, { day: "numeric", month: "short" }) }) : q.freeLeft > 0 ? t("ai.freeLeft", { n: q.freeLeft, total: q.freePerMonth }) : q.creditsPerUse > 0 ? t("ai.paidPer", { n: q.creditsPerUse, balance: q.balance }) : t("ai.noMore");
+  const quotaLine = !q ? "" : q.subscription && q.subscription.left > 0 ? t("ai.subLeft", { n: q.subscription.left, total: q.subscription.uses, date: new Date(q.subscription.endDate).toLocaleDateString(LANG, { day: "numeric", month: "short" }) }) : q.freeLeft > 0 ? t("ai.freeLeft", { n: q.freeLeft, total: q.freePerMonth }) : q.creditsPerUse > 0 ? t("ai.paidPer", { n: usdNum(q.creditsPerUse), balance: usdNum(q.balance) }) : t("ai.noMore");
   const btn = (label, fn, ai) => `<button class="pm-act" ${m.busy || (ai && aiOff) ? "disabled" : ""} onclick="${fn}">${label}</button>`;
   return `
     <div class="pm-overlay" onclick="closePhotoMenu()">
@@ -5876,7 +5887,7 @@ function screenMarketplace() {
     <div class="card"><input id="mp-search" placeholder="ابحث عن منتج" value="${esc(m.q || '')}" onkeydown="if(event.key==='Enter')searchMarketplace()"><button class="btn" onclick="searchMarketplace()">بحث</button></div>
     ${S.token && !m.store ? `<div class="card"><h3>افتح متجرك الخاص</h3><p class="muted">بعد إنشاء متجرك تستطيع إضافة المنتجات ومشاركة صفحة متجرك مع الناس.</p><input id="mp-store-name" maxlength="70" placeholder="اسم المتجر"><textarea id="mp-store-description" maxlength="500" placeholder="وصف المتجر (اختياري)"></textarea><button class="btn" onclick="saveMyMarketplaceStore()">إنشاء المتجر</button><p id="mp-store-msg" class="muted"></p></div>` : ''}
     ${S.token && m.store ? `<div class="card"><h3>متجري: ${esc(m.store.name)}</h3><p>${esc(m.store.description || '')}</p><button class="btn outline" onclick="go('marketplaceStore',{storeId:'${esc(m.store.id)}'})">عرض متجري للناس</button></div><div class="card"><h3>منتج جديد بمتجري</h3><p class="muted">المجاني المتبقي هذا الشهر: ${quota.remaining} من ${quota.freeLimit}${quota.paid ? ' · لديك باقة فعالة' : ''}</p>
-      ${quota.remaining <= 0 && !quota.paid ? `<p>استهلكت إعلاناتك المجانية. اختر باقة للمتابعة:</p>${(m.plans || []).map(p => `<button class="btn outline" onclick="buyMarketplacePlan('${esc(p.id)}')">${esc(p.name)} · ${p.priceCredits == null ? 'السعر غير محدد' : p.priceCredits + ' رصيد'}</button>`).join('')}` : ''}
+      ${quota.remaining <= 0 && !quota.paid ? `<p>استهلكت إعلاناتك المجانية. اختر باقة للمتابعة:</p>${(m.plans || []).map(p => `<button class="btn outline" onclick="buyMarketplacePlan('${esc(p.id)}')">${esc(p.name)} · ${p.priceCredits == null ? 'السعر غير محدد' : esc(usd(p.priceCredits))}</button>`).join('')}` : ''}
       <input id="mp-title" maxlength="80" placeholder="اسم المنتج"><textarea id="mp-description" maxlength="1000" placeholder="وصف مختصر"></textarea>
       <input id="mp-price" type="number" min="0.01" step="0.01" placeholder="السعر"><select id="mp-condition"><option value="USED">مستعمل</option>${m.settings.allowNewProducts || quota.paid ? '<option value="NEW">جديد</option>' : ''}</select>
       <input id="mp-category" maxlength="60" placeholder="التصنيف (اختياري)"><input id="mp-phone" maxlength="30" placeholder="رقم للتواصل (اختياري)"><label>صورة المنتج (اختياري) <input id="mp-photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
@@ -5979,7 +5990,7 @@ function screenStore() {
         <div class="store-picks">${storeSlotsHtml(home, 3, 6)}</div>
       </div>
       <div class="store-slotstrip">${storeSlotsHtml(home, 0, 6)}</div>
-      <div class="store-adstrip"><span>📢 ${esc(home.adOffer ? t("ads.pitch", { price: home.adOffer.fromCredits, name: home.adOffer.creditName, days: home.adOffer.days }) : t("ads.pitchGeneric"))}</span><span class="store-adstrip-btns"><button onclick="openAdBooking('space')">${esc(t("ads.bookCta"))}</button><button onclick="openAdBooking('banner')">${esc(t("ads.bookBanner"))}</button></span></div>
+      <div class="store-adstrip"><span>📢 ${esc(home.adOffer ? t("ads.pitch", { price: usdNum(home.adOffer.fromCredits), days: home.adOffer.days }) : t("ads.pitchGeneric"))}</span><span class="store-adstrip-btns"><button onclick="openAdBooking('space')">${esc(t("ads.bookCta"))}</button><button onclick="openAdBooking('banner')">${esc(t("ads.bookBanner"))}</button></span></div>
       <div class="store-circles">${sections.map((x) => `
         <button onclick="storePickSection('${x.id}')"><span><img src="${esc(x.image)}" alt="" loading="lazy"></span><em>${esc(storeSecName(x))}</em></button>`).join("")}</div>
       ${storeSection(t("store.best"), home.bestSellers, "best")}
@@ -7865,14 +7876,14 @@ function setLang(code) {
 
 /* ================= PRICING PAGE ================= */
 
-/** What a plan costs, in the wallet's own unit. */
-function planPriceText(plan, credit) {
-  return plan.priceCredits === null ? t("pricing.notPriced") : plan.priceCredits === 0 ? t("pricing.free") : t("pricing.credits", { n: plan.priceCredits, credit });
+/** What a plan costs, in US dollars. */
+function planPriceText(plan) {
+  return plan.priceCredits === null ? t("pricing.notPriced") : plan.priceCredits === 0 ? t("pricing.free") : usd(plan.priceCredits);
 }
 
 function planCardHtml(plan, credit, action) {
   return `<div class="card plan-card">
-    <div class="title-line"><strong>${esc(plan.name)}</strong><span class="price">${plan.discountPercent > 0 && plan.originalPriceCredits ? `<s class="muted" style="font-weight:400;margin-inline-end:6px">${esc(t("pricing.credits", { n: plan.originalPriceCredits, credit }))}</s>` : ""}${esc(planPriceText(plan, credit))}</span></div>
+    <div class="title-line"><strong>${esc(plan.name)}</strong><span class="price">${plan.discountPercent > 0 && plan.originalPriceCredits ? `<s class="muted" style="font-weight:400;margin-inline-end:6px">${esc(usd(plan.originalPriceCredits))}</s>` : ""}${esc(planPriceText(plan, credit))}</span></div>
     ${plan.discountPercent > 0 ? `<div style="margin:4px 0"><span class="badge success">${esc(t("pricing.discountOff", { n: plan.discountPercent }))}</span>${plan.discountEndsAt ? ` <span class="muted">${esc(t("pricing.offerUntil", { date: String(plan.discountEndsAt).slice(0, 10) }))}</span>` : ""}</div>` : ""}
     ${plan.description ? `<p class="muted" style="margin:2px 0 6px">${esc(plan.description)}</p>` : ""}
     <div style="display:flex;flex-wrap:wrap;gap:4px;margin:6px 0">
@@ -7938,7 +7949,7 @@ function screenAllPlans() {
   const head = `${backRow()}<h1 class="screen-title">${esc(t("plans.title"))}</h1><p class="screen-sub">${esc(t("plans.subtitle"))}</p>`;
   if (state.loading) return head + spinner();
   if (!state.catalog) return head + `<div class="empty-state">${esc(t("plans.failed"))}</div>`;
-  const groups = (state.catalog.services || []).map(group => `<section class="card"><h2 class="section-title">${esc(t(`service.${group.service}`))}</h2>${group.plans.map(p => `<article class="card" style="margin:10px 0"><h3>${esc(p.name)}</h3><p class="muted">${esc(p.description || "")}</p><strong>${p.cashAmountCents === 0 ? esc(t("plans.free")) : esc(fmt(p.cashAmountCents, p.currency))}</strong><p class="muted">${p.durationDays} ${esc(t("plans.days"))}${p.trialDays ? ` · ${p.trialDays} ${esc(t("plans.trialDays"))}` : ""}</p><ul>${(p.features || []).map(f => `<li>${esc(f.text)}</li>`).join("")}</ul>${p.trialDays ? `<button class="btn" onclick="startServicePlan('${esc(p.id)}','${esc(p.service)}','${esc(p.source)}',${p.cashAmountCents === 0},${p.trialDays})">${esc(t("plans.startTrial"))}</button>` : p.cashAmountCents === 0 ? `<button class="btn" onclick="startServicePlan('${esc(p.id)}','${esc(p.service)}','${esc(p.source)}',true,0)">${esc(t("plans.subscribe"))}</button>` : `<button class="btn" onclick="startServicePlan('${esc(p.id)}','${esc(p.service)}','${esc(p.source)}',false,0,'STRIPE')">${esc(t("plans.payCard"))}</button>${p.paypalAvailable ? ` <button class="btn outline" onclick="startServicePlan('${esc(p.id)}','${esc(p.service)}','${esc(p.source)}',false,0,'PAYPAL')">${esc(t("plans.payPaypal"))}</button>` : ""}`}</article>`).join("")}</section>`).join("");
+  const groups = (state.catalog.services || []).map(group => `<section class="card"><h2 class="section-title">${esc(t(`service.${group.service}`))}</h2>${group.plans.map(p => `<article class="card" style="margin:10px 0"><h3>${esc(p.name)}</h3><p class="muted">${esc(p.description || "")}</p><strong>${p.cashAmountCents === 0 ? esc(t("plans.free")) : p.priceCredits != null ? esc(usd(p.priceCredits)) : esc(fmt(p.cashAmountCents, p.currency))}</strong><p class="muted">${p.durationDays} ${esc(t("plans.days"))}${p.trialDays ? ` · ${p.trialDays} ${esc(t("plans.trialDays"))}` : ""}</p><ul>${(p.features || []).map(f => `<li>${esc(f.text)}</li>`).join("")}</ul>${p.trialDays ? `<button class="btn" onclick="startServicePlan('${esc(p.id)}','${esc(p.service)}','${esc(p.source)}',${p.cashAmountCents === 0},${p.trialDays})">${esc(t("plans.startTrial"))}</button>` : p.cashAmountCents === 0 ? `<button class="btn" onclick="startServicePlan('${esc(p.id)}','${esc(p.service)}','${esc(p.source)}',true,0)">${esc(t("plans.subscribe"))}</button>` : `<button class="btn" onclick="startServicePlan('${esc(p.id)}','${esc(p.service)}','${esc(p.source)}',false,0,'STRIPE')">${esc(t("plans.payCard"))}</button>${p.paypalAvailable ? ` <button class="btn outline" onclick="startServicePlan('${esc(p.id)}','${esc(p.service)}','${esc(p.source)}',false,0,'PAYPAL')">${esc(t("plans.payPaypal"))}</button>` : ""}`}</article>`).join("")}</section>`).join("");
   const active = (state.subscriptions || []).map(sub => `<div class="title-line"><span><b>${esc(planNameInLang(sub.plan?.name) || t("plans.title"))}</b><div class="muted">${esc(t("plans.status." + sub.status))}${sub.currentPeriodEnd ? ` · <span dir="ltr">${esc(new Date(sub.currentPeriodEnd).toLocaleDateString())}</span>` : ""}</div></span>${sub.status === "ACTIVE" ? `<button class="btn small outline" onclick="cancelPlatformSubscription('${esc(sub.id)}')">${esc(t("plans.cancel"))}</button>` : ""}</div>`).join("");
   return head + (active ? `<section class="card"><h2 class="section-title">${esc(t("plans.mySubscriptions"))}</h2>${active}</section>` : "") + groups + errorBanner();
 }
@@ -8083,8 +8094,7 @@ function screenStorePlans() {
   if (sp.loading) return head + spinner();
   const d = sp.data;
   if (!d) return head + `<div class="error-banner">${esc(sp.error || t("sp.failed"))}</div>`;
-  const credit = d.creditName || "";
-  const price = (p) => (p.priceCredits === null ? t("pricing.notPriced") : p.priceCredits === 0 ? t("pricing.free") : t("pricing.credits", { n: p.priceCredits, credit }));
+  const price = (p) => planPriceText(p);
   const day = (iso) => new Date(iso).toLocaleDateString(LANG, { day: "numeric", month: "short", year: "numeric" });
   const open = `<button class="btn" onclick="S.merchantTab='catalog';S._catalog=null;go('merchantMode')">${esc(t("sp.open"))}</button>`;
   const current = d.current && d.active
@@ -8311,7 +8321,7 @@ function tabPromo() {
             <span class="badge ${b.status === "SENT" ? "success" : "neutral"}">${esc(PROMO_STATUS[b.status] || b.status)}</span></div>
           <p class="muted">${esc(b.body)}</p>
           ${b.status === "SENT" ? `<p class="muted">وصل إلى ${b.delivered} شخص</p>` : ""}
-          ${b.creditsCharged > 0 ? `<p class="muted">${b.status === "REJECTED" ? "أُعيد لمحفظتك" : "دفعت"} ${b.creditsCharged}</p>` : ""}
+          ${b.creditsCharged > 0 ? `<p class="muted">${b.status === "REJECTED" ? "أُعيد لمحفظتك" : "دفعت"} ${esc(usd(b.creditsCharged))}</p>` : ""}
           ${b.status === "REJECTED" && b.reviewNote ? `<p class="muted">السبب: ${esc(b.reviewNote)}</p>` : ""}
         </div>`).join("") : `<p class="muted">لا إعلانات بعد</p>`}
     </div>
@@ -8375,7 +8385,7 @@ async function promoPreview() {
   if (target) {
     const { ok, data } = await api("POST", "/broadcasts/preview", target);
     if (ok) {
-      const cost = data.price > 0 ? `تكلفة هذا الإعلان ${data.price} من رصيدك (رصيدك ${data.balance})` : "";
+      const cost = data.price > 0 ? `تكلفة هذا الإعلان ${usd(data.price)} من رصيدك (رصيدك ${usd(data.balance)})` : "";
       p.info = `سيصل لنحو ${data.count} شخص — المتبقّي لك هذا الشهر: ${data.remainingThisMonth} من ${data.limit}` + (cost ? " — " + cost : "");
     }
     else { p.info = null; p.error = promoError(data, "تعذّر الحساب"); }
@@ -8390,7 +8400,7 @@ async function promoSend() {
   if (target && !p.error) {
     // beyond the plan's included announcements each one is paid from the wallet: say so before it is taken
     const quote = await api("POST", "/broadcasts/preview", target);
-    if (quote.ok && quote.data.price > 0 && !confirm(`سيُخصم ${quote.data.price} من رصيد محفظتك لهذا الإعلان. متابعة؟`)) { render(); return; }
+    if (quote.ok && quote.data.price > 0 && !confirm(`سيُخصم ${usd(quote.data.price)} من رصيد محفظتك لهذا الإعلان. متابعة؟`)) { render(); return; }
     const body = { ...target, title: p.title.trim(), body: p.body.trim() };
     if (p.productId) body.productId = p.productId;
     if (p.discountId) body.discountId = p.discountId;
@@ -9144,9 +9154,8 @@ function screenWallet() {
     ${backRow()}
     <h1 class="screen-title">محفظتي</h1>
     <div class="member-card" style="margin-bottom:14px">
-      <div class="label">${esc(m.creditName)}</div>
-      <div class="member-number" style="font-size:30px">${w.balance}</div>
-      <div class="label">1 USD = ${m.creditsPerUsd} ${esc(m.creditName)}</div>
+      <div class="label">رصيدك</div>
+      <div class="member-number" style="font-size:30px">${esc(usd(w.balance))}</div>
     </div>
     <div class="section-title">شحن الرصيد</div>
     <div class="card">
@@ -9167,10 +9176,10 @@ function screenWallet() {
     ${(w.topups || []).map((t) => `
       <div class="card"><div class="title-line"><strong>${esc(t.method)}</strong>
         <span class="badge ${t.status === "APPROVED" ? "success" : t.status === "REJECTED" ? "danger" : "warning"}">${t.status === "APPROVED" ? "مقبول" : t.status === "REJECTED" ? "مرفوض" : "بانتظار التأكيد"}</span></div>
-        <p class="muted" style="overflow-wrap:anywhere">${esc(t.reference)}${t.amountCredits ? " — +" + t.amountCredits : ""}</p></div>`).join("")}
+        <p class="muted" style="overflow-wrap:anywhere">${esc(t.reference)}${t.amountCredits ? " — +" + esc(usd(t.amountCredits)) : ""}</p></div>`).join("")}
     ${(w.transactions || []).map((t) => `
       <div class="list-row" style="padding:5px 0"><span class="muted">${esc(t.type)} ${esc(t.ref || "")}</span>
-      <span class="price" style="color:${t.amount >= 0 ? "var(--success)" : "var(--danger)"}">${t.amount > 0 ? "+" : ""}${t.amount}</span></div>`).join("")}
+      <span class="price" style="color:${t.amount >= 0 ? "var(--success)" : "var(--danger)"}">${t.amount > 0 ? "+" : t.amount < 0 ? "-" : ""}${esc(usd(Math.abs(t.amount)))}</span></div>`).join("")}
   `;
 }
 
@@ -9222,7 +9231,7 @@ async function submitTopup() {
   S.error = null; S._walletMsg = null;
   const { ok, data } = await api("POST", "/wallet/topups", body);
   if (ok) {
-    S._walletMsg = data.status === "APPROVED" ? `تم! أُضيف ${data.amountCredits} إلى رصيدك` : "أُرسل الطلب — بانتظار تأكيد الإدارة";
+    S._walletMsg = data.status === "APPROVED" ? `تم! أُضيف ${usd(data.amountCredits)} إلى رصيدك` : "أُرسل الطلب — بانتظار تأكيد الإدارة";
     S._wallet = null;
     return render();
   }
@@ -9295,7 +9304,7 @@ function respOverview() {
       ${stats}
       <p class="muted" style="margin-top:6px">${esc(endInfo)}</p>
       ${st.status === "EXPIRED" ? `<div class="error-banner">انتهت المدة — الردود الآلية متوقفة. ادفع لتستمر الخدمة.</div>` : ""}
-      <p class="muted">رصيدك: <b>${st.balance}</b> ${esc(st.creditName)} · ردود AI في هذه الفترة: ${st.aiRepliesUsed}/${st.aiReplyLimit}</p>
+      <p class="muted">رصيدك: <b>${esc(usd(st.balance))}</b> · ردود AI في هذه الفترة: ${st.aiRepliesUsed}/${st.aiReplyLimit}</p>
       ${errorBanner()}
       ${S._resp.notice ? `<p class="badge success">${esc(S._resp.notice)}</p>` : ""}
       <div style="height:8px"></div>
@@ -9662,13 +9671,13 @@ async function respPayByCard(planId) {
 async function respActivate() {
   S.error = null;
   const { ok, data } = await api("POST", "/responder/activate");
-  if (!ok) S.error = errMsg(data, "تعذّر التفعيل") + (data.needed ? ` (المطلوب ${data.needed}، رصيدك ${data.balance})` : "");
+  if (!ok) S.error = errMsg(data, "تعذّر التفعيل") + (data.needed ? ` (المطلوب ${usd(data.needed)}، رصيدك ${usd(data.balance)})` : "");
   S._resp = { loading: true, tab: "overview" }; render(); loadResponder();
 }
 async function respRenew() {
   S.error = null;
   const { ok, data } = await api("POST", "/responder/renew");
-  if (!ok) S.error = errMsg(data, "تعذّر التجديد") + (data.needed ? ` (المطلوب ${data.needed}، رصيدك ${data.balance})` : "");
+  if (!ok) S.error = errMsg(data, "تعذّر التجديد") + (data.needed ? ` (المطلوب ${usd(data.needed)}، رصيدك ${usd(data.balance)})` : "");
   S._resp = { loading: true, tab: "overview" }; render(); loadResponder();
 }
 async function respSaveProfile() {

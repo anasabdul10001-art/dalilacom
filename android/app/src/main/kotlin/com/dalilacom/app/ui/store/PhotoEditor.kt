@@ -130,7 +130,7 @@ fun PhotoEditDialog(editor: PhotoEditor, onOpenPlans: () -> Unit = {}) {
                     when {
                         (q.subscription?.left ?: 0) > 0 -> stringResource(R.string.ai_sub_left, q.subscription!!.left, q.subscription.uses, q.subscription.endDate.take(10))
                         q.freeLeft > 0 -> stringResource(R.string.ai_free_left, q.freeLeft, q.freePerMonth)
-                        q.creditsPerUse > 0 -> stringResource(R.string.ai_paid_per, q.creditsPerUse, q.balance)
+                        q.creditsPerUse > 0 -> stringResource(R.string.ai_paid_per, com.dalilacom.app.data.network.Usd.num(q.creditsPerUse), com.dalilacom.app.data.network.Usd.num(q.balance))
                         else -> stringResource(R.string.ai_no_more)
                     },
                     color = MaterialTheme.colorScheme.primary, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, style = MaterialTheme.typography.bodySmall,

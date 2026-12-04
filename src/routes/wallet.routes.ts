@@ -13,6 +13,11 @@ const DUPLICATE_TOPUP = "هذا الطلب موجود سابقًا — رقم ا
 
 export const walletRouter = Router();
 
+/** Public: how many wallet units make one US dollar, so every screen can show prices and balances in USD (the unit itself is never shown). */
+walletRouter.get("/rate", route(async (_req, res) => {
+  res.json({ creditsPerUsd: (await getSettings()).creditsPerUsd });
+}));
+
 walletRouter.get("/", requireAuth, route(async (req, res) => {
   const settings = await getSettings();
   const wallet = await prisma.wallet.findUnique({ where: { userId: req.user!.id } });

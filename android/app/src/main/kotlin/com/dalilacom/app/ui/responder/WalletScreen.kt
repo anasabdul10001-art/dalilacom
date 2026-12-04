@@ -77,7 +77,7 @@ fun WalletScreen(factory: ViewModelFactory, onBack: () -> Unit) {
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
                     Text(AppStrings.get(R.string.s_f96a754e), style = MaterialTheme.typography.bodyMedium)
-                    Text("${wallet?.balance ?: 0} ${wallet?.creditName.orEmpty()}", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+                    Text(com.dalilacom.app.data.network.Usd.text(wallet?.balance ?: 0), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
                 }
             }
 
@@ -98,7 +98,6 @@ fun WalletScreen(factory: ViewModelFactory, onBack: () -> Unit) {
                 if (method == "USDT_TRC20") {
                     Text(AppStrings.get(R.string.s_2e3f9ed4), style = MaterialTheme.typography.bodySmall)
                     Text(methods?.usdtTrc20Address.orEmpty(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
-                    Text("1 USD = ${methods?.creditsPerUsd?.toInt() ?: 0} ${methods?.creditName.orEmpty()}", style = MaterialTheme.typography.bodySmall)
                 } else {
                     methods?.localWallets?.firstOrNull { it.key == method }?.let {
                         Text(AppStrings.get(R.string.fmt_transfer_to, it.accountNumber), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
@@ -125,7 +124,7 @@ fun WalletScreen(factory: ViewModelFactory, onBack: () -> Unit) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(txLabel(tx.type))
                     Text(
-                        (if (tx.amount > 0) "+" else "") + tx.amount,
+                        (if (tx.amount > 0) "+" else if (tx.amount < 0) "-" else "") + com.dalilacom.app.data.network.Usd.text(kotlin.math.abs(tx.amount)),
                         color = if (tx.amount > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                     )
                 }
