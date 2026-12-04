@@ -75,48 +75,111 @@ const hrName = (o) => (o ? o.firstName + " " + o.lastName : "");
 const hrRange = (a, b) => `<bdi>${esc(hrDay(a))} → ${esc(hrDay(b))}</bdi>`;
 
 /* ---- people: the company, its employees, invitations ---- */
+// today's state of one employee, from the attendance records: in (since), out (left at), on leave, or not yet
+const hrTime = (v) => new Date(v).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+const hrSameDay = (a, b) => { const x = new Date(a), y = new Date(b); return x.getFullYear() === y.getFullYear() && x.getMonth() === y.getMonth() && x.getDate() === y.getDate(); };
+function hrToday(e, recs) {
+  if (e.employmentStatus === "ON_LEAVE") return { key: "leave", tone: "warn", text: t("hr.status.ON_LEAVE") };
+  const rec = (recs || []).filter((r) => r.employee && r.employee.id === e.id && hrSameDay(r.checkIn, Date.now())).sort((a, b) => new Date(b.checkIn) - new Date(a.checkIn))[0];
+  if (!rec) return { key: "absent", tone: "", text: t("hr.today.absent") };
+  if (!rec.checkOut) return { key: "in", tone: "ok", text: t("hr.today.in", { t: hrTime(rec.checkIn) }) };
+  return { key: "out", tone: "info", text: t("hr.today.out", { t: hrTime(rec.checkOut) }) };
+}
+/** The figures over the people and attendance pages: how many, who is here today, on leave, the monthly salaries. */
+function hrKpis(emps, recs, cur) {
+  const active = emps.filter((e) => e.employmentStatus !== "TERMINATED");
+  const states = active.map((e) => hrToday(e, recs).key);
+  const salaries = active.reduce((sum, e) => sum + Number(e.baseSalary || 0), 0);
+  return `<div class="hr-kpis">
+    <div class="hr-kpi"><small>${esc(t("hr.kpi.people"))}</small><b>${active.length}</b></div>
+    <div class="hr-kpi ok"><small>${esc(t("hr.kpi.present"))}</small><b>${states.filter((k) => k === "in" || k === "out").length}<span>/${active.length - states.filter((k) => k === "leave").length}</span></b></div>
+    <div class="hr-kpi warn"><small>${esc(t("hr.kpi.leave"))}</small><b>${states.filter((k) => k === "leave").length}</b></div>
+    ${hrCan("payroll") ? `<div class="hr-kpi pay"><small>${esc(t("hr.kpi.payroll"))}</small><b>${esc(hrMoney(salaries, cur))}</b></div>` : ""}
+  </div>`;
+}
+function hrToggleEmp(id) { const h = hrState(); h.openEmp = h.openEmp === id ? null : id; if (h.salFor && h.salFor !== h.openEmp) h.salFor = null; render(); }
+function hrToggleAdd() { const h = hrState(); h.addOpen = !h.addOpen; render(); if (h.addOpen) setTimeout(() => { const el = document.getElementById("hr-e-first"); if (el) el.focus(); }, 50); }
+function hrSetDeptFilter(id) { hrState().deptFilter = id || null; render(); }
+// the search filters the rows already on the page, so typing never loses the cursor
+function hrFilterEmps(q) {
+  const v = String(q || "").trim().toLowerCase();
+  document.querySelectorAll(".emp-row").forEach((row) => { row.style.display = !v || row.dataset.find.includes(v) ? "" : "none"; });
+}
 function hrPeople() {
   const ov = hrState().ov;
   if (!ov.manage) {
-    return `<div class="card" style="text-align:center"><div style="font-size:44px">🏢</div><h2>${esc(t("hr.company.create"))}</h2>
+    return `<div class="card hr-start"><div class="hr-start-ico">🏢</div><h2>${esc(t("hr.company.create"))}</h2>
       <p class="muted">${esc(t("hr.company.createHint"))}</p>
       <div class="field"><label>${esc(t("hr.company.name"))}</label><input id="hr-co-name" /></div>
       <button class="btn" onclick="hrCreateCompany(this)">${esc(t("hr.company.createBtn"))}</button></div>`;
   }
+  const h = hrState();
   const emps = hrData("employees", "/hr/employees");
   const depts = hrData("depts", "/hr/departments");
-  if (emps === null || depts === null) return skeleton("list", 3);
+  const recs = hrCan("attendance") ? hrData("attrec", "/hr/attendance?from=" + new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10)) : [];
+  if (emps === null || depts === null || recs === null) return skeleton("list", 3);
   const cur = ov.manage.currency;
   const isOwner = ov.manage.role === "OWNER";
-  const list = emps.length === 0 ? uiEmpty("👥", t("hr.people.empty")) : emps.map((e) => {
+  const shown = h.deptFilter ? emps.filter((e) => e.department && e.department.id === h.deptFilter) : emps;
+  const row = (e) => {
     const name = hrName(e);
+    const open = h.openEmp === e.id;
     const tone = e.employmentStatus === "ACTIVE" ? "ok" : e.employmentStatus === "ON_LEAVE" ? "warn" : "bad";
-    const more = `<span>${esc(t("hr.f.hire"))}: <bdi>${esc(hrDay(e.hireDate))}</bdi></span>${e.email ? `<span>${esc(t("hr.f.email"))}: <bdi>${esc(e.email)}</bdi></span>` : ""}<span>${esc(e.userId ? t("hr.linked") : t("hr.notLinked"))}</span>${e.deviceCode ? `<span>${esc(t("hr.f.deviceCode"))}: <bdi>${esc(e.deviceCode)}</bdi></span>` : ""}`;
-    return `<div class="item">${uiAvatar(name)}<div class="item-main">
-        <div class="item-title">${esc(name)}</div><div class="item-sub">${esc(e.position || t("hr.role." + e.role))}</div>
-        <div class="emp-meta"><span class="emp-status ${tone}">${esc(t("hr.status." + e.employmentStatus))}</span>${[e.position ? t("hr.role." + e.role) : "", e.department ? e.department.name : "", e.userId ? t("hr.linked") : ""].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join("")}</div>
-        ${uiFold(t("hr.details"), more)}
-        <div class="btn-row">${hrCan("payroll") ? `<button class="btn small soft" onclick="hrSalaryOpen('${e.id}')">${esc(t("hr.sal.open"))}</button>` : ""}${hrCan("peopleEdit") ? `<button class="btn small soft" onclick="hrSetDeviceCode('${e.id}')">${esc(t("hr.dev.setCode"))}</button><button class="btn small soft" onclick="hrTrackToggle(this,'${e.id}',${e.tracksLocation ? "false" : "true"})">${esc(t(e.tracksLocation ? "hr.trk.turnOff" : "hr.trk.turnOn"))}</button>${e.userId && e.employmentStatus !== "TERMINATED" ? `<button class="btn small soft" onclick="hrPhoneReset(this,'${e.id}')">${esc(t("hr.lock.reset"))}</button>` : ""}${e.userId || e.employmentStatus === "TERMINATED" ? "" : `<button class="btn small soft" onclick="hrInvite(this,'${e.id}')">${esc(t("hr.invite"))}</button>`}` : ""}</div>
-        ${isOwner && e.employmentStatus !== "TERMINATED" ? `<div class="field"><label>${esc(t("hr.f.role"))}</label><select onchange="hrSetRole(this,'${e.id}')">${hrRoleOptions(e.role)}</select></div>` : ""}
-      </div>${e.baseSalary != null ? `<div class="item-end">${esc(hrMoney(e.baseSalary, cur))}</div>` : ""}</div>`;
-  }).join("");
+    const today = hrCan("attendance") && e.employmentStatus !== "TERMINATED" ? hrToday(e, recs) : null;
+    const facts = [
+      [t("hr.f.hire"), hrDay(e.hireDate)],
+      isOwner && e.employmentStatus !== "TERMINATED" ? null : [t("hr.f.role"), t("hr.role." + e.role)],
+      e.department ? [t("hr.f.dept"), e.department.name] : null,
+      e.email ? [t("hr.f.email"), e.email] : null,
+      e.deviceCode ? [t("hr.f.deviceCode"), e.deviceCode] : null,
+      [t("hr.f.account"), e.userId ? t("hr.linked") : t("hr.notLinked")],
+    ].filter(Boolean);
+    const actions = [
+      hrCan("payroll") ? `<button class="btn small soft" onclick="hrSalaryOpen('${e.id}')">${esc(t("hr.sal.open"))}</button>` : "",
+      hrCan("peopleEdit") ? `<button class="btn small soft" onclick="hrSetDeviceCode('${e.id}')">${esc(t("hr.dev.setCode"))}</button>` : "",
+      hrCan("peopleEdit") ? `<button class="btn small soft" onclick="hrTrackToggle(this,'${e.id}',${e.tracksLocation ? "false" : "true"})">${esc(t(e.tracksLocation ? "hr.trk.turnOff" : "hr.trk.turnOn"))}</button>` : "",
+      hrCan("peopleEdit") && e.userId && e.employmentStatus !== "TERMINATED" ? `<button class="btn small soft" onclick="hrPhoneReset(this,'${e.id}')">${esc(t("hr.lock.reset"))}</button>` : "",
+      hrCan("peopleEdit") && !e.userId && e.employmentStatus !== "TERMINATED" ? `<button class="btn small" onclick="hrInvite(this,'${e.id}')">${esc(t("hr.invite"))}</button>` : "",
+    ].filter(Boolean).join("");
+    return `<div class="emp-row${open ? " open" : ""}" data-find="${esc((name + " " + (e.position || "") + " " + (e.department ? e.department.name : "")).toLowerCase())}">
+      <button class="emp-head" onclick="hrToggleEmp('${e.id}')" aria-expanded="${open}">
+        ${uiAvatar(name)}
+        <span class="emp-main"><b>${esc(name)}</b><small>${esc(e.position || t("hr.role." + e.role))}${e.department ? " · " + esc(e.department.name) : ""}</small></span>
+        <span class="emp-side">
+          ${today ? `<span class="emp-today ${today.tone}">${esc(today.text)}</span>` : `<span class="emp-status ${tone}">${esc(t("hr.status." + e.employmentStatus))}</span>`}
+          ${e.baseSalary != null && hrCan("payroll") ? `<span class="emp-pay">${esc(hrMoney(e.baseSalary, cur))}</span>` : ""}
+        </span>
+        <span class="emp-chev" aria-hidden="true"></span>
+      </button>
+      ${open ? `<div class="emp-panel">
+        <div class="emp-facts">${facts.map(([k, v]) => `<div><small>${esc(k)}</small><span><bdi>${esc(v)}</bdi></span></div>`).join("")}</div>
+        ${actions ? `<div class="emp-actions">${actions}</div>` : ""}
+        ${isOwner && e.employmentStatus !== "TERMINATED" ? `<div class="field emp-role"><label>${esc(t("hr.f.role"))}</label><select onchange="hrSetRole(this,'${e.id}')">${hrRoleOptions(e.role)}</select></div>` : ""}
+        ${h.salFor === e.id ? hrSalaryCard(emps, cur) : ""}
+      </div>` : ""}
+    </div>`;
+  };
   const deptOpts = `<option value="">${esc(t("hr.dept.none"))}</option>` + depts.map((d) => `<option value="${d.id}">${esc(d.name)}</option>`).join("");
-  const deptList = depts.length === 0 ? uiEmpty("🏷️", t("hr.dept.empty")) : depts.map((d) => `<div class="item"><span class="avatar" style="--h:${hrHue(d.name)}">${esc(d.name.slice(0, 1).toUpperCase())}</span><div class="item-main">
-      <div class="item-title">${esc(d.name)}</div><div class="item-sub">${esc(t("hr.dept.count", { n: d._count ? d._count.employees : 0 }))}</div>
-      <div class="btn-row"><button class="btn small soft" onclick="hrDeptRename('${d.id}')">${esc(t("hr.dept.rename"))}</button><button class="btn small outline" onclick="hrDeptDelete(this,'${d.id}')" aria-label="${esc(t("accounting.delete"))}">🗑</button></div></div></div>`).join("");
-  return `${hrCan("payroll") ? hrSalaryCard(emps, cur) : ""}<div class="panel-title">${esc(ov.manage.companyName)} <small>${esc(t("hr.people.count", { n: emps.length }))}</small></div>${list}
-    <div class="panel-title" style="margin-top:16px">${esc(t("hr.dept.title"))}</div>${deptList}
-    ${!hrCan("peopleEdit") ? "" : `<div class="card"><div class="field"><label>${esc(t("hr.dept.name"))}</label><input id="hr-d-name" maxlength="80" /></div>
-      <button class="btn soft" onclick="hrDeptAdd(this)">${esc(t("hr.dept.add"))}</button></div>
-    <div class="card"><h2>${esc(t("hr.people.add"))}</h2>
+  const deptList = depts.length === 0 ? `<p class="muted">${esc(t("hr.dept.empty"))}</p>` : depts.map((d) => `<div class="dept-row"><span class="dept-dot" style="--h:${hrHue(d.name)}"></span><b>${esc(d.name)}</b><small>${esc(t("hr.dept.count", { n: d._count ? d._count.employees : 0 }))}</small>
+      ${hrCan("peopleEdit") ? `<button class="btn small ghost" onclick="hrDeptRename('${d.id}')">${esc(t("hr.dept.rename"))}</button><button class="btn small ghost danger" onclick="hrDeptDelete(this,'${d.id}')">${esc(t("accounting.delete"))}</button>` : ""}</div>`).join("");
+  const addForm = !hrCan("peopleEdit") || !h.addOpen ? "" : `<div class="card hr-form"><div class="hr-form-head"><h2>${esc(t("hr.people.add"))}</h2><button class="btn small ghost" onclick="hrToggleAdd()">${esc(t("adr.cancel"))}</button></div>
       <div class="row"><div class="field"><label>${esc(t("hr.f.first"))}</label><input id="hr-e-first" /></div><div class="field"><label>${esc(t("hr.f.last"))}</label><input id="hr-e-last" /></div></div>
-      <div class="row"><div class="field"><label>${esc(t("hr.f.email"))}</label><input id="hr-e-email" type="email" /></div><div class="field"><label>${esc(t("hr.f.position"))}</label><input id="hr-e-pos" /></div></div>
+      <div class="row"><div class="field"><label>${esc(t("hr.f.position"))}</label><input id="hr-e-pos" /></div><div class="field"><label>${esc(t("hr.f.dept"))}</label><select id="hr-e-dept">${deptOpts}</select></div></div>
       <div class="row"><div class="field"><label>${esc(t("hr.f.hire"))}</label><input id="hr-e-hire" type="date" value="${new Date().toISOString().slice(0, 10)}" /></div>${hrCan("payroll") ? `<div class="field"><label>${esc(t("hr.f.salary", { c: cur }))}</label><input id="hr-e-salary" inputmode="decimal" /></div>` : ""}</div>
-      <div class="field"><label>${esc(t("hr.f.dept"))}</label><select id="hr-e-dept">${deptOpts}</select></div>
-      <div class="field"><label>${esc(t("hr.f.deviceCode"))}</label><input id="hr-e-code" maxlength="40" /></div>
+      <div class="row"><div class="field"><label>${esc(t("hr.f.email"))}</label><input id="hr-e-email" type="email" /></div><div class="field"><label>${esc(t("hr.f.deviceCode"))}</label><input id="hr-e-code" maxlength="40" /></div></div>
       ${isOwner ? `<div class="field"><label>${esc(t("hr.f.role"))}</label><select id="hr-e-role">${hrRoleOptions("EMPLOYEE")}</select><p class="muted">${esc(t("hr.role.hint"))}</p></div>` : ""}
-      <button class="btn" onclick="hrAddEmployee(this)">${esc(t("hr.people.addBtn"))}</button>
-    </div>`}`;
+      <button class="btn" onclick="hrAddEmployee(this)">${esc(t("hr.people.addBtn"))}</button></div>`;
+  return `${hrKpis(emps, recs, cur)}
+    <div class="hr-bar">
+      <div class="hr-bar-title"><b>${esc(ov.manage.companyName)}</b><small>${esc(t("hr.people.count", { n: emps.length }))}</small></div>
+      ${hrCan("peopleEdit") && !h.addOpen ? `<button class="btn small" onclick="hrToggleAdd()">+ ${esc(t("hr.people.add"))}</button>` : ""}
+    </div>
+    ${addForm}
+    ${emps.length > 4 ? `<input class="hr-search" type="search" placeholder="${esc(t("hr.people.search"))}" oninput="hrFilterEmps(this.value)" />` : ""}
+    ${depts.length ? `<div class="hr-filter"><button class="${!h.deptFilter ? "on" : ""}" onclick="hrSetDeptFilter('')">${esc(t("hr.dept.all"))}</button>${depts.map((d) => `<button class="${h.deptFilter === d.id ? "on" : ""}" onclick="hrSetDeptFilter('${d.id}')">${esc(d.name)}</button>`).join("")}</div>` : ""}
+    <div class="emp-list">${shown.length === 0 ? uiEmpty("👥", t("hr.people.empty")) : shown.map(row).join("")}</div>
+    <details class="fold hr-depts"${depts.length ? "" : " open"}><summary>${esc(t("hr.dept.title"))} <small>${depts.length}</small></summary><div class="fold-body">${deptList}
+      ${hrCan("peopleEdit") ? `<div class="hr-inline-add"><input id="hr-d-name" maxlength="80" placeholder="${esc(t("hr.dept.name"))}" /><button class="btn small soft" onclick="hrDeptAdd(this)">${esc(t("hr.dept.add"))}</button></div>` : ""}</div></details>`;
 }
 const HR_ROLES = ["EMPLOYEE", "MANAGER", "ACCOUNTANT", "SECRETARY", "ATTENDANCE_SUPERVISOR", "HR"];
 const hrRoleOptions = (cur) => HR_ROLES.map((r) => `<option value="${r}"${r === cur ? " selected" : ""}>${esc(t("hr.role." + r))}</option>`).join("");
@@ -159,18 +222,7 @@ function hrAttendance() {
       <div class="item-sub">${r.latest ? esc(t("hr.trk.last", { t: new Date(r.latest.recordedAt).toLocaleString() })) : esc(t("hr.trk.noPoint"))}</div>
       <div class="btn-row"><button class="btn small soft" onclick="hrRouteMap('${r.employee.id}','${esc(hrName(r.employee)).replace(/'/g, "")}')">${esc(t("hr.trk.map"))}</button></div></div></div>`).join("") : uiEmpty("📍", t("hr.trk.none"))}`;
   const lockOn = !!(co && co.deviceLockRequired);
-  const lockCard = !hrCan("devices") ? "" : `<div class="panel-title" style="margin-top:16px">${esc(t("hr.lock.title"))}</div><p class="muted">${esc(t("hr.lock.intro"))}</p>
-    <div class="card"><div class="chips">${uiChip(t(lockOn ? "hr.lock.on" : "hr.lock.off"), lockOn ? "ok" : "warn")}</div>
-      <div class="btn-row">${hrCan("company") ? `<button class="btn small soft" onclick="hrLockToggle(this,${lockOn ? "false" : "true"})">${esc(t(lockOn ? "hr.lock.turnOff" : "hr.lock.turnOn"))}</button>` : ""}</div></div>
-    <div class="panel-title">${esc(t("hr.lock.reqTitle"))}</div>
-    ${Array.isArray(reqs) && reqs.length ? reqs.map((r) => `<div class="item">${uiAvatar(hrName(r.employee))}<div class="item-main"><div class="item-title">${esc(hrName(r.employee))}</div>
-      <div class="item-sub">${esc(r.deviceName || "—")} · ${when(r.createdAt)}</div>
-      <div class="btn-row"><button class="btn small" onclick="hrLockDecide(this,'${r.id}','APPROVE')">${esc(t("hr.lock.approve"))}</button><button class="btn small outline" onclick="hrLockDecide(this,'${r.id}','REJECT')">${esc(t("hr.lock.reject"))}</button></div></div></div>`).join("") : uiEmpty("📱", t("hr.lock.noReq"))}`;
   const codeOn = !!(co && co.attendanceCodeRequired);
-  const codeCard = `<div class="panel-title">${esc(t("hr.code.title"))}</div><p class="muted">${esc(t("hr.code.intro"))}</p>
-    <div class="card"><div class="chips">${uiChip(t(codeOn ? "hr.code.on" : "hr.code.off"), codeOn ? "ok" : "warn")}</div>
-      <div class="btn-row"><button class="btn small" onclick="hrCodeScreen()">${esc(t("hr.code.show"))}</button>
-        ${hrCan("company") ? `<button class="btn small soft" onclick="hrCodeToggle(this,${codeOn ? "false" : "true"})">${esc(t(codeOn ? "hr.code.turnOff" : "hr.code.turnOn"))}</button>` : ""}</div></div>`;
   const when = (v) => (v ? `<bdi>${esc(new Date(v).toLocaleString())}</bdi>` : "—");
   const keyCard = h.newKey ? `<div class="card" style="border:2px solid var(--brand, #f60)"><strong>${esc(t("hr.dev.keyTitle", { n: h.newKey.name }))}</strong>
       <p class="muted">${esc(t("hr.dev.keyNote"))}</p>
@@ -184,20 +236,43 @@ function hrAttendance() {
       <div class="btn-row"><button class="btn small soft" onclick="hrDevToggle(this,'${d.id}',${d.active ? "false" : "true"})">${esc(t(d.active ? "hr.dev.switchOff" : "hr.dev.switchOn"))}</button>
         <button class="btn small soft" onclick="hrDevRotate(this,'${d.id}')">${esc(t("hr.dev.rotate"))}</button>
         <button class="btn small outline" onclick="hrDevDelete(this,'${d.id}')" aria-label="${esc(t("accounting.delete"))}">🗑</button></div></div></div>`).join("");
-  const recList = recs.length === 0 ? uiEmpty("🕒", t("hr.att.empty")) : recs.slice(0, 40).map((r) => `<div class="item"><span class="avatar" style="--h:${hrHue(hrName(r.employee))}">${esc(hrName(r.employee).slice(0, 1).toUpperCase())}</span><div class="item-main">
-      <div class="item-title">${esc(hrName(r.employee))}</div>
-      <div class="item-sub">${when(r.checkIn)} → ${r.checkOut ? when(r.checkOut) : esc(t("hr.att.open"))}</div>
-      <div class="chips">${uiChip(t("hr.att.src." + r.source), r.source === "DEVICE" ? "info" : "")}</div></div></div>`).join("");
-  return `${keyCard}${codeCard}${lockCard}${locCard}<div class="panel-title" style="margin-top:16px">${esc(t("hr.dev.title"))}</div><p class="muted">${esc(t("hr.dev.intro"))}</p>${devList}
-    <div class="card"><div class="field"><label>${esc(t("hr.dev.name"))}</label><input id="hr-dv-name" maxlength="80" /></div>
-      <div class="field"><label>${esc(t("hr.dev.kind"))}</label><select id="hr-dv-kind">${HR_DEV_KINDS.map((k) => `<option value="${k}">${esc(t("hr.dev.kind." + k))}</option>`).join("")}</select></div>
-      <button class="btn soft" onclick="hrDevAdd(this)">${esc(t("hr.dev.add"))}</button></div>
-    <div class="panel-title" style="margin-top:16px">${esc(t("hr.imp.title"))}</div>
-    <div class="card"><p class="muted">${esc(t("hr.imp.hint"))}</p>
-      <input id="hr-imp-file" type="file" accept=".csv,.txt,text/csv,text/plain" onchange="hrImportFile(this)" />
-      <div class="field"><label>${esc(t("hr.imp.paste"))}</label><textarea id="hr-imp-text" rows="5" dir="ltr" placeholder="17, 2026-03-02 08:00:00, IN"></textarea></div>
-      <button class="btn" onclick="hrImportRun(this)">${esc(t("hr.imp.run"))}</button>${h.impResult ? `<p class="muted">${esc(h.impResult)}</p>` : ""}</div>
-    <div class="panel-title" style="margin-top:16px">${esc(t("hr.att.recent"))}</div>${recList}`;
+  // today first: every employee with where they are now; then the last days as a table; the settings fold away at the end
+  const emps = hrData("employees", "/hr/employees");
+  if (emps === null) return skeleton("list", 3);
+  const people = (Array.isArray(emps) ? emps : []).filter((e) => e.employmentStatus !== "TERMINATED");
+  const order = { in: 0, out: 1, absent: 2, leave: 3 };
+  const todayRows = people.map((e) => ({ e, st: hrToday(e, recs) })).sort((a, b) => order[a.st.key] - order[b.st.key]);
+  const todayHtml = `<div class="card hr-today">
+      <div class="hr-today-head"><b>${esc(t("hr.today.title"))}</b><small>${esc(new Date().toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" }))}</small></div>
+      ${todayRows.length === 0 ? `<p class="muted">${esc(t("hr.people.empty"))}</p>` : todayRows.map(({ e, st }) => `<div class="hr-today-row">${uiAvatar(hrName(e))}<span class="emp-main"><b>${esc(hrName(e))}</b><small>${esc(e.position || t("hr.role." + e.role))}</small></span><span class="emp-today ${st.tone}">${esc(st.text)}</span></div>`).join("")}
+    </div>`;
+  const dur = (r) => { if (!r.checkOut) return "—"; const m = Math.max(0, Math.round((new Date(r.checkOut) - new Date(r.checkIn)) / 60000)); return Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0"); };
+  const byDay = [];
+  recs.slice(0, 120).forEach((r) => { const key = new Date(r.checkIn).toDateString(); let g = byDay.find((x) => x.key === key); if (!g) byDay.push(g = { key, at: r.checkIn, rows: [] }); g.rows.push(r); });
+  const weekHtml = recs.length === 0 ? uiEmpty("🕒", t("hr.att.empty")) : `<div class="hr-table-wrap"><table class="hr-table">
+      <thead><tr><th>${esc(t("hr.att.colName"))}</th><th>${esc(t("hr.att.colIn"))}</th><th>${esc(t("hr.att.colOut"))}</th><th>${esc(t("hr.att.colHours"))}</th></tr></thead>
+      ${byDay.map((g) => `<tbody><tr class="hr-day"><th colspan="4">${esc(new Date(g.at).toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" }))}</th></tr>
+        ${g.rows.map((r) => `<tr><td><b>${esc(hrName(r.employee))}</b>${r.source === "DEVICE" ? ` <span class="chip info">${esc(t("hr.att.src.DEVICE"))}</span>` : ""}</td><td><bdi>${esc(hrTime(r.checkIn))}</bdi></td><td>${r.checkOut ? `<bdi>${esc(hrTime(r.checkOut))}</bdi>` : `<span class="emp-today ok">${esc(t("hr.att.open"))}</span>`}</td><td><bdi>${dur(r)}</bdi></td></tr>`).join("")}</tbody>`).join("")}
+    </table></div>`;
+  const pendingReqs = Array.isArray(reqs) && reqs.length ? `<div class="panel-title">${esc(t("hr.lock.reqTitle"))} <small>${reqs.length}</small></div>${reqs.map((r) => `<div class="item">${uiAvatar(hrName(r.employee))}<div class="item-main"><div class="item-title">${esc(hrName(r.employee))}</div>
+      <div class="item-sub">${esc(r.deviceName || "—")} · ${when(r.createdAt)}</div>
+      <div class="btn-row"><button class="btn small" onclick="hrLockDecide(this,'${r.id}','APPROVE')">${esc(t("hr.lock.approve"))}</button><button class="btn small outline" onclick="hrLockDecide(this,'${r.id}','REJECT')">${esc(t("hr.lock.reject"))}</button></div></div></div>`).join("")}` : "";
+  // a setting is one line: what it is, whether it is on, and its buttons
+  const setting = (title, intro, on, onLabel, offLabel, buttons) => `<div class="hr-setting"><div><b>${esc(title)}</b><p>${esc(intro)}</p></div><div class="hr-setting-end">${uiChip(t(on ? onLabel : offLabel), on ? "ok" : "")}${buttons}</div></div>`;
+  const settings = `
+    ${setting(t("hr.code.title"), t("hr.code.intro"), codeOn, "hr.code.on", "hr.code.off", `<button class="btn small" onclick="hrCodeScreen()">${esc(t("hr.code.show"))}</button>${hrCan("company") ? `<button class="btn small soft" onclick="hrCodeToggle(this,${codeOn ? "false" : "true"})">${esc(t(codeOn ? "hr.code.turnOff" : "hr.code.turnOn"))}</button>` : ""}`)}
+    ${!hrCan("devices") ? "" : setting(t("hr.lock.title"), t("hr.lock.intro"), lockOn, "hr.lock.on", "hr.lock.off", hrCan("company") ? `<button class="btn small soft" onclick="hrLockToggle(this,${lockOn ? "false" : "true"})">${esc(t(lockOn ? "hr.lock.turnOff" : "hr.lock.turnOn"))}</button>` : "")}
+    ${!hrCan("tracking") || (Array.isArray(locs) && locs.length) ? "" : `<div class="hr-setting"><div><b>${esc(t("hr.trk.title"))}</b><p>${esc(t("hr.trk.note"))} ${esc(t("hr.trk.none"))}</p></div></div>`}
+    <div class="hr-sub-title">${esc(t("hr.dev.title"))}</div><p class="muted">${esc(t("hr.dev.intro"))}</p>${devs.length ? devList : ""}
+    <div class="hr-inline-add"><input id="hr-dv-name" maxlength="80" placeholder="${esc(t("hr.dev.name"))}" /><select id="hr-dv-kind">${HR_DEV_KINDS.map((k) => `<option value="${k}">${esc(t("hr.dev.kind." + k))}</option>`).join("")}</select><button class="btn small soft" onclick="hrDevAdd(this)">${esc(t("hr.dev.add"))}</button></div>
+    <div class="hr-sub-title">${esc(t("hr.imp.title"))}</div><p class="muted">${esc(t("hr.imp.hint"))}</p>
+    <input id="hr-imp-file" type="file" accept=".csv,.txt,text/csv,text/plain" onchange="hrImportFile(this)" />
+    <div class="field"><label>${esc(t("hr.imp.paste"))}</label><textarea id="hr-imp-text" rows="4" dir="ltr" placeholder="17, 2026-03-02 08:00:00, IN"></textarea></div>
+    <button class="btn small" onclick="hrImportRun(this)">${esc(t("hr.imp.run"))}</button>${h.impResult ? `<p class="muted">${esc(h.impResult)}</p>` : ""}`;
+  return `${keyCard}${hrKpis(people, recs, (hrState().ov.manage || {}).currency)}${todayHtml}${pendingReqs}
+    ${hrCan("tracking") && Array.isArray(locs) && locs.length ? locCard : ""}
+    <div class="panel-title" style="margin-top:18px">${esc(t("hr.att.recent"))}</div>${weekHtml}
+    <details class="fold hr-settings"><summary>${esc(t("hr.att.settings"))}</summary><div class="fold-body">${settings}</div></details>`;
 }
 async function hrDevAdd(btn) {
   const name = hrVal("hr-dv-name").trim();
@@ -341,7 +416,7 @@ async function hrDeptDelete(btn, id) {
 }
 
 /* ---- salary structure of one employee: base salary plus additions and deductions ---- */
-function hrSalaryOpen(id) { const h = hrState(); h.salFor = id; h.data = h.data || {}; delete h.data["sal:" + id]; render(); }
+function hrSalaryOpen(id) { const h = hrState(); h.salFor = h.salFor === id ? null : id; h.openEmp = id; h.data = h.data || {}; delete h.data["sal:" + id]; render(); }
 function hrSalaryClose() { hrState().salFor = null; render(); }
 function hrSalaryCard(emps, cur) {
   const h = hrState(); if (!h.salFor) return "";
@@ -358,7 +433,7 @@ function hrSalaryCard(emps, cur) {
       <button class="btn small outline" onclick="hrSalaryRemove(this,'${emp.id}','${k.id}')">${esc(t("hr.sal.remove"))}</button></div>`;
   }).join("");
   const compOpts = `<option value="">${esc(t("hr.sal.pickComp"))}</option>` + comps.map((k) => `<option value="${k.id}" data-calc="${k.calcType}">${esc(k.name)} (${esc(t(k.calcType === "FIXED" ? "hr.sal.fixed" : "hr.sal.percent"))})</option>`).join("");
-  return `<div class="card"><div class="section-title">${esc(t("hr.sal.title"))}: ${esc(hrName(emp))}</div>
+  return `<div class="hr-salary"><div class="section-title">${esc(t("hr.sal.title"))}</div>
     <div class="field"><label>${esc(t("hr.sal.base", { c: cur }))}</label><input id="hr-s-base" inputmode="decimal" value="${sal.baseSalary != null ? (sal.baseSalary / 100).toFixed(2) : ""}" /></div>
     <button class="btn soft" onclick="hrSalarySaveBase(this,'${emp.id}')">${esc(t("hr.sal.saveBase"))}</button>
     <div class="panel-title" style="margin-top:14px">${esc(t("hr.sal.items"))}</div>${items}
@@ -417,9 +492,8 @@ function hrLeave() {
     </div></div>`).join("");
   return `<div class="panel-title">${esc(t("hr.leave.pending"))} <small>${open.length}</small></div>${list}
     ${!hrCan("leaveEdit") ? "" : `<div class="card"><h2>${esc(t("hr.leave.types"))}</h2>
-      ${types.length ? `<div class="chips">${types.map((x) => uiChip(x.name + " · " + t("hr.leave.days", { n: x.defaultBalance }), "info")).join("")}</div>` : uiEmpty("📅", t("hr.leave.noTypes"))}
-      <div class="row"><div class="field"><label>${esc(t("hr.leave.typeName"))}</label><input id="hr-lt-name" /></div><div class="field"><label>${esc(t("hr.leave.typeDays"))}</label><input id="hr-lt-days" inputmode="numeric" value="14" /></div></div>
-      <button class="btn small" onclick="hrAddLeaveType(this)">${esc(t("hr.leave.addType"))}</button></div>`}`;
+      ${types.length ? types.map((x) => `<div class="dept-row"><span class="dept-dot" style="--h:${hrHue(x.name)}"></span><b>${esc(x.name)}</b><small>${esc(t("hr.leave.days", { n: x.defaultBalance }))}</small></div>`).join("") : `<p class="muted">${esc(t("hr.leave.noTypes"))}</p>`}
+      <div class="hr-inline-add"><input id="hr-lt-name" placeholder="${esc(t("hr.leave.typeName"))}" /><input id="hr-lt-days" class="hr-num" inputmode="numeric" value="14" aria-label="${esc(t("hr.leave.typeDays"))}" title="${esc(t("hr.leave.typeDays"))}" /><button class="btn small soft" onclick="hrAddLeaveType(this)">${esc(t("hr.leave.addType"))}</button></div></div>`}`;
 }
 async function hrDecide(btn, kind, id, decision) { await uiBusy(btn, () => hrDo("POST", `/hr/${kind}/${id}/decision`, { decision }, "hr.decided")); }
 async function hrAddLeaveType(btn) {
@@ -449,11 +523,11 @@ function hrPayroll() {
       ${r.status !== "DRAFT" && r.totals ? `<div class="tiles">${uiTile(t("hr.pay.gross"), hrMoney(r.totals.grossPay, cur), "net")}${uiTile(t("hr.pay.deductions"), hrMoney(r.totals.totalDeductions, cur), "expense")}${uiTile(t("hr.pay.net"), hrMoney(r.totals.netPay, cur), "income")}${uiTile(t("hr.pay.cost"), hrMoney(r.totals.cost, cur), "payroll")}</div>` : ""}
       <div class="btn-row">${act(r)}</div></div>`).join("");
   return `<div class="panel-title">${esc(t("hr.pay.runs"))}</div>
-    <p class="muted">${esc(t("hr.pay.note"))}</p><p class="muted">${esc(t("hr.pay.attNote"))}</p>
+    <div class="hr-note">${esc(t("hr.pay.note"))} ${esc(t("hr.pay.attNote"))}</div>
     ${paidCost > 0 ? `<div class="tiles">${uiTile(t("hr.pay.paidTotalLabel"), hrMoney(paidCost, cur), "payroll", true)}</div>` : ""}
     ${unifiedSummaryCard(unified)}
     ${runCards}
-    <div class="card"><h2>${esc(t("hr.pay.create"))}</h2>
+    <div class="card hr-form"><h2>${esc(t("hr.pay.create"))}</h2>
       <div class="row"><div class="field"><label>${esc(t("hr.pay.from"))}</label><input id="hr-run-from" type="date" /></div><div class="field"><label>${esc(t("hr.pay.to"))}</label><input id="hr-run-to" type="date" /></div></div>
       <button class="btn" onclick="hrCreateRun(this)">${esc(t("hr.pay.create"))}</button></div>
     ${pendingAdv.length ? `<div class="panel-title">${esc(t("hr.adv.pending"))} <small>${pendingAdv.length}</small></div>${pendingAdv.map((a) => `<div class="item">${uiAvatar(hrName(a.employee))}<div class="item-main">
