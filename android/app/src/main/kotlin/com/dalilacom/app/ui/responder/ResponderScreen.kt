@@ -108,7 +108,8 @@ private fun reasonText(reason: String?): Int? = when (reason) {
 @Composable
 fun ResponderScreen(
     factory: ViewModelFactory,
-    onBack: () -> Unit,
+    /** Null inside the section frame, which already shows the back button and the title. */
+    onBack: (() -> Unit)? = null,
     onOpenWallet: () -> Unit,
     /** Come back from the browser through dalilacom://responder/meta (null unless we were sent there). */
     metaOk: Boolean? = null,
@@ -137,7 +138,7 @@ fun ResponderScreen(
     loginUrl?.let { MetaLoginWebView(url = it, onClose = { loginUrl = null }) }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        Row(
+        if (onBack != null) Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
