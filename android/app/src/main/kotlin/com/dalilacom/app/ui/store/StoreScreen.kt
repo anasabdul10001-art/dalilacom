@@ -452,18 +452,22 @@ fun StoreScreen(
                 }
                 item {
                     val offer = ui.adOffer
-                    Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 10.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant).border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                    // the pitch on top, then the two choices side by side with the same size: the main one filled, the other outlined
+                    Column(
+                        Modifier.fillMaxWidth().padding(horizontal = 10.dp).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceVariant).border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp)).padding(16.dp),
                     ) {
                         Text(
                             if (offer != null) stringResource(R.string.ads_pitch, com.dalilacom.app.data.network.Usd.num(offer.fromCredits), offer.days) else stringResource(R.string.ads_pitch_generic),
-                            color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, modifier = Modifier.weight(1f),
+                            color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, lineHeight = 21.sp,
                         )
-                        Spacer(Modifier.width(10.dp))
-                        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(stringResource(R.string.ads_book_cta), color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 12.5.sp, modifier = Modifier.background(MaterialTheme.colorScheme.primary, RoundedCornerShape(4.dp)).clickable { onBookAd("space") }.padding(horizontal = 12.dp, vertical = 7.dp))
-                            Text(stringResource(R.string.ads_book_banner), color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 12.5.sp, modifier = Modifier.background(MaterialTheme.colorScheme.primary, RoundedCornerShape(4.dp)).clickable { onBookAd("banner") }.padding(horizontal = 12.dp, vertical = 7.dp))
+                        Spacer(Modifier.height(12.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            com.dalilacom.app.ui.common.AppButton(onClick = { onBookAd("space") }, modifier = Modifier.weight(1f)) {
+                                Text(stringResource(R.string.ads_book_cta), fontWeight = FontWeight.Bold, maxLines = 1)
+                            }
+                            com.dalilacom.app.ui.common.AppOutlinedButton(onClick = { onBookAd("banner") }, modifier = Modifier.weight(1f)) {
+                                Text(stringResource(R.string.ads_book_banner), fontWeight = FontWeight.Bold, maxLines = 1)
+                            }
                         }
                     }
                 }
@@ -655,7 +659,7 @@ private fun BrandSlide(active: Boolean, onClick: () -> Unit) {
                 Text(stringResource(R.string.store_brand_tag2), color = Color.White.copy(alpha = 0.92f), fontWeight = FontWeight.Black, fontSize = 22.sp, lineHeight = 28.sp)
                 Text(
                     stringResource(R.string.store_shop_now), color = Color(0xFFC4552B), fontWeight = FontWeight.Bold, fontSize = 13.sp,
-                    modifier = Modifier.padding(top = 10.dp).graphicsLayer { alpha = btnIn; translationY = (1f - btnIn) * 14.dp.toPx() }.background(Color.White, RoundedCornerShape(4.dp)).padding(horizontal = 20.dp, vertical = 8.dp),
+                    modifier = Modifier.padding(top = 10.dp).graphicsLayer { alpha = btnIn; translationY = (1f - btnIn) * 14.dp.toPx() }.background(Color.White, RoundedCornerShape(12.dp)).padding(horizontal = 20.dp, vertical = 8.dp),
                 )
             }
         }
@@ -682,7 +686,7 @@ private fun PromoSlide(key: String, onClick: () -> Unit) {
                 if (badge != null) Text(badge, color = Color(0xFF3A2A00), fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, modifier = Modifier.background(Color(0xFFFFD54A), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 3.dp))
                 Text(stringResource(promo.title), color = Color.White, fontWeight = FontWeight.Black, fontSize = 22.sp, lineHeight = 28.sp)
                 Text(stringResource(promo.sub), color = Color.White.copy(alpha = 0.92f), fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 18.sp)
-                Text(stringResource(if (trial) R.string.promo_start else R.string.promo_open), color = colors[0], fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp).background(Color.White, RoundedCornerShape(4.dp)).padding(horizontal = 20.dp, vertical = 7.dp))
+                Text(stringResource(if (trial) R.string.promo_start else R.string.promo_open), color = colors[0], fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp).background(Color.White, RoundedCornerShape(12.dp)).padding(horizontal = 20.dp, vertical = 7.dp))
             }
         }
     }
@@ -699,7 +703,7 @@ private fun InviteSlide(onClick: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.ads_invite_t), color = Color.White, fontWeight = FontWeight.Black, fontSize = 21.sp, lineHeight = 26.sp)
                 Text(stringResource(R.string.ads_invite_s), color = Color.White.copy(alpha = 0.92f), fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 18.sp)
-                Text(stringResource(R.string.ads_book_banner), color = Color(0xFFC4552B), fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp).background(Color.White, RoundedCornerShape(4.dp)).padding(horizontal = 20.dp, vertical = 8.dp))
+                Text(stringResource(R.string.ads_book_banner), color = Color(0xFFC4552B), fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp).background(Color.White, RoundedCornerShape(12.dp)).padding(horizontal = 20.dp, vertical = 8.dp))
             }
         }
     }
