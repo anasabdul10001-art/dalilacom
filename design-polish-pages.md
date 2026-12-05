@@ -39,20 +39,20 @@
 - ✓ خطط الذكاء الاصطناعي (aiPlans)
 
 ## المهن
-- رعاية الطبيب ومواعيده (doctorCare, doctorAppointments)
-- ملف المدرب وخططه (fitnessProfile, fitnessPlans, myFitnessPlans)
+- ✓ رعاية الطبيب ومواعيده (doctorCare, doctorAppointments)
+- ✓ ملف المدرب وخططه (fitnessProfile, fitnessPlans, myFitnessPlans)
 
 ## إدارة المحل (التاجر)
-- تسجيل النشاط (merchantRegister)
-- ملف المحل (merchantProfile)
-- وضع التاجر (merchantMode)
-- الفروع (merchantBranches)
-- الشحن (shippingMethods)
-- الخصومات وإضافة خصم (discounts, discountForm)
-- إضافة منتج وتعديله (productWizard, productEdit)
-- باقات المتجر (storePlans)
-- حجز مساحة إعلان وبانر (adBook, bannerBooking)
-- إعلاناتي (myAds)
+- ✓ تسجيل النشاط (merchantRegister)
+- ✓ ملف المحل (merchantProfile)
+- ✓ وضع التاجر (merchantMode)
+- ✓ الفروع (merchantBranches)
+- ✓ الشحن (shippingMethods)
+- ✓ الخصومات وإضافة خصم (discounts, discountForm)
+- ✓ إضافة منتج وتعديله (productWizard, productEdit)
+- ✓ باقات المتجر (storePlans)
+- ✓ حجز مساحة إعلان وبانر (adBook, bannerBooking)
+- ✓ إعلاناتي (myAds)
 
 ## الإدارة
 - مراجعة المنتجات (adminReview)

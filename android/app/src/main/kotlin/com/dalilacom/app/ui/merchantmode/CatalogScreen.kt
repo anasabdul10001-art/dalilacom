@@ -137,7 +137,10 @@ fun CatalogScreen(
             state.products.isEmpty() -> item {
                 Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        com.dalilacom.app.ui.common.SymbolIcon("🛍️", 28.dp, tint = MaterialTheme.colorScheme.primary)
+                        // the icon sits in the same soft tile as every other empty state
+                        Box(Modifier.size(52.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f), RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
+                            com.dalilacom.app.ui.common.SymbolIcon("🛍️", 26.dp, tint = androidx.compose.ui.graphics.Color(0xFFC4552B))
+                        }
                         Text(stringResource(R.string.merchant_manage_empty_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Text(stringResource(R.string.merchant_manage_empty_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }

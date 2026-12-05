@@ -233,7 +233,7 @@ private fun MerchantHome(
         } else {
             Surface(
                 shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.18f),
+                color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -263,11 +263,20 @@ private fun MerchantHome(
                         }
                     }
                     Spacer(Modifier.height(10.dp))
-                    SetupStep(1, steps.location, R.string.ms_s_location, R.string.ms_h_location, onLocation)
-                    SetupStep(2, steps.hours, R.string.ms_s_hours, R.string.ms_h_hours, onHours)
-                    SetupStep(3, steps.discount, R.string.ms_s_discount, R.string.ms_h_discount, onDiscount)
-                    SetupStep(4, steps.product, R.string.ms_s_product, R.string.ms_h_product, onProduct)
-                    SetupStep(5, steps.approved, R.string.ms_s_approved, R.string.ms_h_approved, null)
+                    // the steps as one list split by hairlines (the same as the website), not cards inside a card
+                    Surface(shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
+                        Column {
+                            SetupStep(1, steps.location, R.string.ms_s_location, R.string.ms_h_location, onLocation)
+                            androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            SetupStep(2, steps.hours, R.string.ms_s_hours, R.string.ms_h_hours, onHours)
+                            androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            SetupStep(3, steps.discount, R.string.ms_s_discount, R.string.ms_h_discount, onDiscount)
+                            androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            SetupStep(4, steps.product, R.string.ms_s_product, R.string.ms_h_product, onProduct)
+                            androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            SetupStep(5, steps.approved, R.string.ms_s_approved, R.string.ms_h_approved, null)
+                        }
+                    }
                 }
             }
         }
@@ -313,15 +322,13 @@ private fun MerchantHome(
 private fun SetupStep(number: Int, done: Boolean, @androidx.annotation.StringRes title: Int, @androidx.annotation.StringRes hint: Int, onClick: (() -> Unit)?) {
     val clickable = !done && onClick != null
     Surface(
-        shape = RoundedCornerShape(14.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         color = MaterialTheme.colorScheme.surface,
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(14.dp)).let { if (clickable) it.clickable(onClick = onClick!!) else it },
+        modifier = Modifier.fillMaxWidth().let { if (clickable) it.clickable(onClick = onClick!!) else it },
     ) {
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-            Surface(shape = androidx.compose.foundation.shape.CircleShape, color = if (done) Color(0xFF1E8E3E) else MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), modifier = Modifier.size(30.dp)) {
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+            Surface(shape = androidx.compose.foundation.shape.CircleShape, color = if (done) Color(0xFF1E8E3E).copy(alpha = 0.14f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), modifier = Modifier.size(30.dp)) {
                 Box(contentAlignment = Alignment.Center) {
-                    Text(if (done) "✓" else "$number", color = if (done) Color.White else MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                    Text(if (done) "✓" else "$number", color = if (done) Color(0xFF1E8E3E) else MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
                 }
             }
             Spacer(Modifier.padding(horizontal = 6.dp))

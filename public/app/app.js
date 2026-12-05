@@ -8442,7 +8442,7 @@ function screenBranches() {
           <span><button class="link-btn" onclick="branchForm(S._br.list.find((z) => z.id === '${b.id}'))">${esc(t("br.edit"))}</button>
           <button class="link-btn" onclick="deleteBranch('${b.id}')">${esc(t("br.delete"))}</button></span></div>
         <p class="muted" style="margin:4px 0 0">${esc([b.city, b.address].filter(Boolean).join(" · "))}${b.phone ? " · " + esc(b.phone) : ""}</p>
-      </div>`).join("") : `<p class="muted">${esc(t("br.none"))}</p>`}
+      </div>`).join("") : `<p class="empty">${esc(t("br.none"))}</p>`}
     <button class="btn" onclick="branchForm(null)">+ ${esc(t("br.add"))}</button>`;
 }
 
