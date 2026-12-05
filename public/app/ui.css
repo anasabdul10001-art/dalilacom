@@ -1,5 +1,5 @@
 /* UI kit for the HR, accounting and auto-responder sections: buttons, loaders that look like the page, tiles, list items, steps, folds. */
-.site .btn { transition: transform .12s ease, box-shadow .2s ease, filter .2s ease; box-shadow: 0 8px 18px -10px var(--primary); }
+.site .btn { transition: transform .12s ease, box-shadow .2s ease, filter .2s ease; box-shadow: 0 1px 2px rgba(30, 10, 10, .12), 0 6px 14px -8px rgba(30, 10, 10, .3); }
 .site .btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.04); }
 .site .btn:active:not(:disabled) { transform: scale(.98); }
 .site .btn.outline, .site .btn.secondary, .site .btn.danger, .site .btn.soft { box-shadow: none; }
@@ -19,7 +19,7 @@
 
 .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 8px 0; }
 .tile { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); animation: rise .35s ease both; }
-.tile::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 4px; background: var(--tone, var(--primary)); }
+.tile small::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-inline-end: 6px; vertical-align: 0.05em; background: var(--tone, var(--primary)); }
 .tile small { color: var(--text-muted); font-size: 12px; font-weight: 700; }
 .tile b { font-size: 19px; font-weight: 800; unicode-bidi: plaintext; }
 .tone-income { --tone: var(--success); } .tone-expense { --tone: var(--danger); } .tone-net { --tone: var(--primary); } .tone-payroll { --tone: #c58a00; }
@@ -61,7 +61,7 @@ details.fold .fold-body { padding-top: 8px; font-size: 13px; display: grid; gap:
 .store-slot.is-ph .ph-badge { position: absolute; z-index: 2; top: 10px; inset-inline-end: 10px; padding: 4px 11px; border-radius: 999px; background: #fff; color: #c4552b; font-size: 12px; font-weight: 800; box-shadow: 0 8px 16px -10px rgba(0, 0, 0, .6); }
 
 /* the launch offer on the home page of each paid section */
-.site-offer { display: flex; align-items: center; gap: 12px; margin: 12px 0; padding: 14px 16px; border-radius: 20px; background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 16%, var(--surface)), var(--surface)); border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border)); }
+.site-offer { display: flex; align-items: center; gap: 12px; margin: 12px 0; padding: 14px 16px; border-radius: 20px; background: color-mix(in srgb, var(--primary) 7%, var(--surface)); border: 1px solid color-mix(in srgb, var(--primary) 25%, var(--border)); }
 .site-offer > span { font-size: 28px; }
 .site-offer b { display: block; font-size: 15.5px; font-weight: 800; color: var(--text); }
 .site-offer small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--text-muted); line-height: 1.6; }

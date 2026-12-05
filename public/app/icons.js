@@ -74,6 +74,7 @@
     wallet: '<path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"/>',
     mosque: '<path d="M12 2c2 2 3 3.5 3 5.5a3 3 0 0 1-6 0C9 5.5 10 4 12 2z"/><path d="M5 22V12h14v10"/><path d="M2 22h20"/><path d="M10 22v-4a2 2 0 0 1 4 0v4"/>',
     // the shop sections on the map's filter row
+    check: '<polyline points="20 6 9 17 4 12"/>',
     medal: '<circle cx="12" cy="15" r="6"/><path d="M8.5 9.8L5 2h4l3 6 3-6h4l-3.5 7.8"/>',
     plug: '<path d="M9 2v6"/><path d="M15 2v6"/><path d="M6 8h12v4a6 6 0 0 1-12 0z"/><path d="M12 18v4"/>',
     factory: '<path d="M2 21V10l6 4v-4l6 4V3h6v18z"/><line x1="2" y1="21" x2="22" y2="21"/>',
@@ -104,6 +105,7 @@
     '🔨': 'hammer', '👁': 'eye', '❓': 'help', '👋': 'smile', '🎯': 'target', '🔊': 'vol', '🔇': 'volx', '⛔': 'ban', '🔁': 'repeat', '🚩': 'flag',
     '🔋': 'battery', '☰': 'menu', '📥': 'down', '📤': 'up', '✂': 'scissors', '✂️': 'scissors', '🎨': 'palette', '🧼': 'zap', '🧰': 'sliders',
     '🖐': 'fingerprint', '🖐️': 'fingerprint', '👛': 'wallet', '🧮': 'chart', '📒': 'doc', '🏖': 'cal', '🏖️': 'cal', '🤝': 'users', '🕌': 'mosque', '👆': 'target',
+    '✓': 'check', '✔': 'check', '✔️': 'check',
     '🏅': 'medal', '🔌': 'plug', '🏭': 'factory', '🌐': 'globe', '🛠': 'wrench', '🛠️': 'wrench', '🎓': 'cap', '🏠': 'home', '⚖': 'scale', '⚖️': 'scale',
     '🛋': 'sofa', '🛋️': 'sofa', '✈': 'plane', '✈️': 'plane', '🧸': 'smile', '🐾': 'paw', '🌾': 'sprout', '💍': 'gem', '📚': 'book', '🎬': 'film',
     '🍽': 'utensils', '🍽️': 'utensils', '☕': 'coffee', '👗': 'shirt', '👔': 'shirt', '💇': 'scissors', '💇‍♀️': 'scissors', '💈': 'scissors', '🧵': 'scissors',
