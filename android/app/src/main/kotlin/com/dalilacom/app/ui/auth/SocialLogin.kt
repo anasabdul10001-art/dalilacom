@@ -66,14 +66,14 @@ fun SocialButtons(viewModel: AuthViewModel) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(AppStrings.get(R.string.social_or), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (providers.google) {
-            AppOutlinedButton(onClick = { open("google") }, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+            AppOutlinedButton(onClick = { open("google") }, colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface), border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                 Image(painterResource(R.drawable.ic_google), contentDescription = null, modifier = Modifier.size(22.dp))
                 Spacer(Modifier.width(10.dp))
                 Text(AppStrings.get(R.string.social_google))
             }
         }
         if (providers.facebook || com.dalilacom.app.ui.common.ComingSoon.FACEBOOK_LOGIN) {
-            AppOutlinedButton(onClick = { if (com.dalilacom.app.ui.common.ComingSoon.FACEBOOK_LOGIN) com.dalilacom.app.ui.common.ComingSoon.say(context, AppStrings.get(R.string.soon_facebook)) else open("facebook") }, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().graphicsLayer(alpha = 0.7f)) {
+            AppOutlinedButton(onClick = { if (com.dalilacom.app.ui.common.ComingSoon.FACEBOOK_LOGIN) com.dalilacom.app.ui.common.ComingSoon.say(context, AppStrings.get(R.string.soon_facebook)) else open("facebook") }, colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface), border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().graphicsLayer(alpha = 0.7f)) {
                 Image(painterResource(R.drawable.ic_facebook), contentDescription = null, modifier = Modifier.size(22.dp))
                 Spacer(Modifier.width(10.dp))
                 Text(AppStrings.get(R.string.social_facebook))

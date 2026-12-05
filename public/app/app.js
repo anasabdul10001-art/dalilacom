@@ -914,14 +914,14 @@ function screenLogin() {
     ${authLogoHtml()}
     <h1 class="screen-title">تسجيل الدخول</h1>
     <p class="screen-sub">أهلًا بك في دليلكم — أدخل بياناتك</p>
-    ${authFeaturesHtml()}
     <div class="field"><label>البريد الإلكتروني</label><input id="f-email" type="email" placeholder="name@example.com" value="${esc(draft.email || "")}" /></div>
     <div class="field"><label>كلمة السر</label><input id="f-password" type="password" placeholder="••••••••" value="${esc(draft.password || "")}" /></div>
+    <div class="auth-forgot"><button class="link-btn" onclick="go('forgot')">نسيت كلمة السر؟</button></div>
     ${errorBanner()}
     <button class="btn" onclick="doLogin()">دخول</button>
     ${socialButtonsHtml()}
-    <button class="link-btn" onclick="go('forgot')">نسيت كلمة السر؟</button>
-    <button class="link-btn" onclick="reset('register')">ليس لديك حساب؟ سجّل حسابًا جديدًا</button>
+    <p class="auth-switch">ليس لديك حساب؟ <button class="link-btn" onclick="reset('register')">سجّل حسابًا جديدًا</button></p>
+    ${authFeaturesHtml()}
     ${followUsHtml(true)}
     ${legalLinksHtml()}
   `;
@@ -962,7 +962,6 @@ function screenRegister() {
   return `
     <button class="back-btn" onclick="backToMap()">‹ رجوع للخريطة</button>
     <h1 class="screen-title">إنشاء حساب جديد</h1>
-    ${authFeaturesHtml()}
     <p class="screen-sub">${esc(t("reg.who"))}</p>
     <div class="intent-cards">
       <button class="intent-card ${intent === "MERCHANT" ? "on" : ""}" onclick="setRegisterIntent('MERCHANT')">
@@ -982,7 +981,8 @@ function screenRegister() {
     <label class="check-row"><input type="checkbox" id="f-terms" ${draft.terms ? "checked" : ""} /> <span>${esc(t("reg.acceptTerms"))}</span></label>
     <button class="btn" onclick="doRegister()">إنشاء الحساب</button>
     ${socialButtonsHtml()}
-    <button class="link-btn" onclick="reset('login')">هل لديك حساب أصلًا؟ سجّل الدخول</button>
+    <p class="auth-switch">هل لديك حساب أصلًا؟ <button class="link-btn" onclick="reset('login')">سجّل الدخول</button></p>
+    ${authFeaturesHtml()}
     ${followUsHtml(true)}
     ${legalLinksHtml()}
   `;

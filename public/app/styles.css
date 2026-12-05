@@ -2441,3 +2441,11 @@ html[dir="rtl"] .pd-seller-go::after { transform: scaleX(-1); }
 .store-slot.is-ph .ph-body { padding: 24px 12px 28px; }
 .store-slot.is-ph .ph-text small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .store-slotstrip .store-slot.is-ph { width: 212px; }
+/* Sign-in pages polish (2026-12-05): the form comes first, provider buttons are neutral, the switch link is its own line */
+.auth-forgot { display: flex; justify-content: flex-end; margin: -6px 0 8px; }
+.auth-forgot .link-btn { padding: 4px 0; font-size: 12.5px; }
+.auth-switch { margin: 14px 0 18px; text-align: center; font-size: 13px; color: var(--text-muted); }
+.auth-switch .link-btn { padding: 0 2px; }
+.btn.outline.social-btn { background: var(--surface); color: var(--text); border: 1px solid var(--border); box-shadow: none; }
+.btn.outline.social-btn:hover { border-color: color-mix(in srgb, var(--text) 35%, var(--border)); background: var(--surface); }
+.auth-feats { margin-top: 6px; }

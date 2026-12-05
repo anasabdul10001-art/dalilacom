@@ -83,9 +83,6 @@ fun RegisterScreen(
         Spacer(Modifier.height(12.dp))
         Text(AppStrings.get(R.string.s_bb6cc0f4), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(16.dp))
-        com.dalilacom.app.ui.common.AuthFeatures()
-        Spacer(Modifier.height(16.dp))
-
         Text(stringResource(R.string.reg_who), style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(8.dp))
         IntentCard("🏪", stringResource(R.string.reg_biz_title), stringResource(R.string.reg_biz_sub), signupIntent == SignupIntent.MERCHANT) { signupIntent = SignupIntent.MERCHANT }
@@ -172,6 +169,7 @@ fun RegisterScreen(
         AppTextButton(onClick = onNavigateToLogin) {
             Text(AppStrings.get(R.string.s_d97a32ee))
         }
+        com.dalilacom.app.ui.common.AuthFeatures()
         Spacer(Modifier.height(8.dp))
         com.dalilacom.app.ui.common.FollowUsButton(Modifier.fillMaxWidth())
         com.dalilacom.app.ui.common.LegalLinks()

@@ -42,7 +42,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -75,7 +74,7 @@ fun LoginScreen(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Brush.verticalGradient(listOf(BrandOrangeDeep, BrandOrange)))
+                .background(BrandOrangeDeep)
                 .padding(top = 56.dp, bottom = 64.dp),
             contentAlignment = Alignment.Center,
         ) {
@@ -150,8 +149,8 @@ fun LoginScreen(
                 )
             }
             Spacer(Modifier.height(8.dp))
-            com.dalilacom.app.ui.common.AuthFeatures()
             AppTextButton(onClick = onNavigateToRegister) { Text(AppStrings.get(R.string.s_60e251d0)) }
+            com.dalilacom.app.ui.common.AuthFeatures()
             AppTextButton(onClick = onBrowseAsGuest) { Text(AppStrings.get(R.string.s_d2cbe1d2), color = MaterialTheme.colorScheme.onSurfaceVariant) }
             Spacer(Modifier.height(8.dp))
             com.dalilacom.app.ui.common.FollowUsButton(Modifier.fillMaxWidth())
