@@ -123,7 +123,10 @@ fun StorePic(product: StoreProductDto, modifier: Modifier = Modifier, emojiSize:
             contentDescription = product.name,
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize(),
-        ) else Text(product.icon, fontSize = emojiSize)
+        ) else Icon( // a quiet outline (its section's icon, or a bag), the same as on the website
+            com.dalilacom.app.ui.common.symbolVector(product.icon) ?: Icons.Outlined.ShoppingBag, contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.30f), modifier = Modifier.size((emojiSize.value * 0.85f).dp),
+        )
     }
 }
 

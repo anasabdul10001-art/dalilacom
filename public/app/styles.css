@@ -2476,3 +2476,21 @@ html[dir="rtl"] .pd-seller-go::after { transform: scaleX(-1); }
 .mkt-search .btn { width: auto; margin: 0; padding-inline: 22px; flex: none; }
 .mkt-guest { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .mkt-guest .btn { width: auto; margin: 0; }
+/* Shop page and product tiles (2026-12-05): on phones the shop's search gets its own row instead of a squeezed pill beside a long name; a product without a photo shows a quiet outline, not a heavy black icon */
+@media (max-width: 560px) {
+  .shop-page .store-head { flex-wrap: wrap; row-gap: 8px; }
+  .shop-page .store-head .store-brand { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 19px; }
+  .shop-page .store-head .store-search { order: 5; flex-basis: 100%; }
+}
+.store-pic .store-emoji { color: color-mix(in srgb, var(--text) 30%, transparent); }
+.store-pic .store-emoji svg { width: 46px; height: 46px; stroke-width: 1.5; }
+.store-pic:has(.store-emoji)::after { display: none; }
+/* Browser surfaces (2026-12-05): native controls, text selection and the caret carry the brand instead of browser defaults */
+:root { accent-color: var(--primary-deep, #c4552b); }
+.location-radius-slider { accent-color: var(--primary-deep, #c4552b); }
+::selection { background: color-mix(in srgb, var(--primary) 28%, transparent); color: inherit; }
+input, textarea { caret-color: var(--primary-deep, #c4552b); }
+/* No nested cards (2026-12-05): a card that only groups other cards becomes a plain section; the sign-in pages show one logo, not two */
+.card:has(> .card) { background: none; border: 0; box-shadow: none; padding-inline: 0; }
+.card:has(> .card) > .card { margin-bottom: 10px; }
+.screen-body:has(.auth-logo) > .brand-mark { display: none; }
