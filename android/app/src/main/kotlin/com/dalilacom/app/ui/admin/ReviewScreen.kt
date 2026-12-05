@@ -126,13 +126,13 @@ fun ReviewScreen(factory: ViewModelFactory, onBack: () -> Unit) {
         LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             item {
                 Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f), modifier = Modifier.fillMaxWidth()) {
-                    Text("ℹ️  " + AppStrings.get(R.string.review_hint), style = MaterialTheme.typography.bodyMedium, lineHeight = 24.sp, modifier = Modifier.padding(14.dp))
+                    Text(AppStrings.get(R.string.review_hint), style = MaterialTheme.typography.bodyMedium, lineHeight = 24.sp, modifier = Modifier.padding(14.dp))
                 }
                 state.message?.let { Text(it, color = green, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp)) }
                 state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp)) }
             }
             if (state.items.isEmpty()) item {
-                Text(AppStrings.get(R.string.review_empty), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 24.dp))
+                com.dalilacom.app.ui.common.EmptyHint("📥", AppStrings.get(R.string.review_empty))
             }
             items(state.items, key = { it.id }) { item ->
                 val shop = item.sender?.merchantProfile?.businessName ?: item.sender?.email ?: "—"

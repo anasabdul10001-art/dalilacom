@@ -90,7 +90,7 @@ fun PlanPayScreen(container: AppContainer, planId: String, onBack: () -> Unit) {
                 } else {
                     val none = !o.methods.card && !o.methods.paypal && !o.methods.bank
                     if (none) Text(stringResource(R.string.planpay_none), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    else Text(stringResource(R.string.planpay_choose), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    else Text(stringResource(R.string.planpay_choose), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 8.dp))
                     fun online(provider: String) {
                         busy = true; message = ""
                         scope.launch {

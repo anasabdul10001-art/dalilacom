@@ -2549,3 +2549,6 @@ div.empty, p.empty { border: 1px solid var(--border); background: var(--surface)
 input[type="file"] { font: inherit; font-size: 13px; color: var(--text-muted); max-width: 100%; }
 input[type="file"]::file-selector-button { font: inherit; font-size: 13px; font-weight: 700; padding: 9px 14px; margin-inline-end: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
 input[type="file"]::file-selector-button:hover { border-color: var(--primary); }
+/* Plan payment (2026-12-05): the ways to pay sit on the page under a small heading, not as cards inside a card */
+.pay-choose { margin: 18px 0 8px; }
+.pay-choose-t { font-size: 15px; font-weight: 800; margin: 0 0 10px; color: var(--text); }

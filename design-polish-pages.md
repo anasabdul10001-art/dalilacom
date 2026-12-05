@@ -9,7 +9,7 @@
 - ✓ تسجيل الدخول (login)
 - ✓ إنشاء حساب (register)
 - ✓ نسيت كلمة السر (forgot)
-- إكمال البريد بعد Google (socialEmail)
+- ✓ إكمال البريد بعد Google (socialEmail)
 - ✓ البحث عن موقع (locationSearch)
 - ✓ صفحة المحل (merchantDetail)
 - ✓ ساعات عمل المحل (merchantHours)
@@ -28,8 +28,8 @@
 - ✓ المحفظة (wallet)
 - ✓ سجل الخصومات (discountHistory)
 - ✓ التسويق بالعمولة (affiliateMine)
-- الدفع للباقة (planPay)
-- الإشعارات (notifications، أندرويد)
+- ✓ الدفع للباقة (planPay)
+- ✓ الإشعارات (notifications، أندرويد)
 
 ## أقسام الأعمال
 - ✓ المحاسب (accounting)
@@ -55,5 +55,5 @@
 - ✓ إعلاناتي (myAds)
 
 ## الإدارة
-- مراجعة المنتجات (adminReview)
-- لوحة الإدارة (أندرويد admin)
+- ✓ مراجعة المنتجات (adminReview)
+- ✓ لوحة الإدارة (أندرويد admin)

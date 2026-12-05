@@ -28,6 +28,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -123,7 +124,7 @@ fun NotificationsScreen(factory: ViewModelFactory, onBack: () -> Unit, onOpen: (
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                if (state.items.isEmpty()) item { Text(stringResource(R.string.notifications_empty), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                if (state.items.isEmpty()) item { com.dalilacom.app.ui.common.EmptyHint("📥", stringResource(R.string.notifications_empty)) }
                 items(state.items, key = { it.id }) { item ->
                     NotificationRow(item) {
                         viewModel.open(item)
@@ -142,7 +143,8 @@ private fun NotificationRow(item: NotificationDto, onClick: () -> Unit) {
     val unread = item.readAt == null
     Surface(
         shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(if (unread) 2.dp else 1.dp, if (unread) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        color = if (unread) MaterialTheme.colorScheme.primary.copy(alpha = 0.05f).compositeOver(MaterialTheme.colorScheme.surface) else MaterialTheme.colorScheme.surface,
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
     ) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.Top) {
@@ -159,13 +161,19 @@ private fun NotificationRow(item: NotificationDto, onClick: () -> Unit) {
 @Composable
 private fun PreferencesSection(preferences: Map<String, String>, onCycle: (String) -> Unit) {
     Column(Modifier.padding(top = 12.dp)) {
-        Text(stringResource(R.string.notifications_settings), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.notifications_settings), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
         Text(stringResource(R.string.notifications_settings_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(8.dp))
-        WIRED_TYPES.forEach { type ->
-            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(stringResource(typeLabel(type)), modifier = Modifier.weight(1f))
-                AppOutlinedButton(onClick = { onCycle(type) }, shape = RoundedCornerShape(12.dp)) { Text(stringResource(modeLabel(preferences[type] ?: "FULL"))) }
+        // the settings as one panel split by hairlines, the same grouped look as the account page
+        Surface(shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), modifier = Modifier.fillMaxWidth()) {
+            Column {
+                WIRED_TYPES.forEachIndexed { i, type ->
+                    if (i > 0) androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(stringResource(typeLabel(type)), modifier = Modifier.weight(1f))
+                        AppOutlinedButton(onClick = { onCycle(type) }, shape = RoundedCornerShape(12.dp)) { Text(stringResource(modeLabel(preferences[type] ?: "FULL"))) }
+                    }
+                }
             }
         }
     }

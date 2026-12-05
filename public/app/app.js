@@ -860,7 +860,7 @@ function screenSocialEmail() {
     <div class="field"><label>البريد الإلكتروني</label><input id="se-email" placeholder="name@example.com" type="email" dir="ltr" autocomplete="email" /></div>
     ${errorBanner()}
     <button class="btn" onclick="doSocialEmail()">إنشاء الحساب</button>
-    <button class="link-btn" onclick="reset('login')">رجوع</button>
+    <div class="auth-switch"><button class="link-btn" onclick="reset('login')">رجوع</button></div>
   `;
 }
 
@@ -4295,10 +4295,10 @@ function screenAdminReview() {
       <h1 class="screen-title">${esc(t("adr.title"))}</h1>
       <button class="btn small outline" style="width:auto" onclick="S._adr=null;render()">↻ ${esc(t("adr.refresh"))}</button>
     </div>
-    <div class="adr-hint">ℹ️ ${esc(t("adr.hint"))}</div>
+    <div class="adr-hint">${esc(t("adr.hint"))}</div>
     ${a.msg ? `<div class="adr-note">${esc(a.msg)}</div>` : ""}
     ${a.err ? `<div class="error-banner">${esc(a.err)}</div>` : ""}
-    ${a.items.length ? a.items.map(adrCardHtml).join("") : `<div class="empty-state">✅ ${esc(t("adr.empty"))}</div>`}
+    ${a.items.length ? a.items.map(adrCardHtml).join("") : `<div class="empty-state">${esc(t("adr.empty"))}</div>`}
   `;
 }
 
@@ -8196,7 +8196,7 @@ function screenPlanPay() {
     o.methods.paypal ? method("paypal", t("pay.paypal"), t("pay.paypalHint"), `payPlanOnline('PAYPAL')`) : "",
     o.methods.bank ? method("bank", t("pay.bank"), t("pay.bankHint"), `payPlanBank()`) : "",
   ].join("");
-  return head + summary + (list ? `<section class="card"><p class="muted" style="margin-top:0">${esc(t("pay.choose"))}</p><div class="pay-methods">${list}</div></section>` : `<div class="empty-state">${esc(t("pay.none"))}</div>`) + errorBanner();
+  return head + summary + (list ? `<section class="pay-choose"><h2 class="pay-choose-t">${esc(t("pay.choose"))}</h2><div class="pay-methods">${list}</div></section>` : `<div class="empty-state">${esc(t("pay.none"))}</div>`) + errorBanner();
 }
 async function payPlanOnline(provider) {
   if (S.busy || !S._pay) return;
