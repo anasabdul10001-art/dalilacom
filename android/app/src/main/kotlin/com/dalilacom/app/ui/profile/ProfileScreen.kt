@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.res.stringResource
 import com.dalilacom.app.R
 import androidx.compose.ui.unit.sp
@@ -145,9 +146,9 @@ if (role == "CUSTOMER") {
     ) {
         // header
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp))
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant)
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(28.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp))
                 .padding(horizontal = 16.dp, vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -402,8 +403,8 @@ private fun plainLabel(text: String) = text.trimStart { !it.isLetterOrDigit() }
 @Composable
 private fun ProfileTile(icon: String, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Column(
-        modifier.clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp)).clickable(onClick = onClick).padding(vertical = 14.dp, horizontal = 6.dp),
+        modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(vertical = 14.dp, horizontal = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Box(Modifier.size(40.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) { com.dalilacom.app.ui.common.SymbolIcon(icon, 22.dp, tint = MaterialTheme.colorScheme.primary) }
@@ -414,11 +415,12 @@ private fun ProfileTile(icon: String, label: String, onClick: () -> Unit, modifi
 /** A group of the account page: a header (icon, title, a line of what is inside, a chevron) that opens the group's content. */
 @Composable
 private fun ProfileSection(icon: String, title: String, sub: String, expanded: Boolean, onToggle: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    val border = if (expanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surface).border(1.dp, border, RoundedCornerShape(22.dp))) {
+    // calm: one hairline border whether open or not; the open group is told apart by a faint tint and its filled icon
+    val bg = if (expanded) MaterialTheme.colorScheme.primary.copy(alpha = 0.03f).compositeOver(MaterialTheme.colorScheme.surface) else MaterialTheme.colorScheme.surface
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(bg).border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))) {
         Row(Modifier.fillMaxWidth().clickable(onClick = onToggle).padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(
-                Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(if (expanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant),
+                Modifier.size(42.dp).clip(RoundedCornerShape(12.dp)).background(if (expanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center,
             ) { com.dalilacom.app.ui.common.SymbolIcon(icon, 22.dp, tint = if (expanded) androidx.compose.ui.graphics.Color.White else MaterialTheme.colorScheme.primary) }
             Column(Modifier.weight(1f)) {
@@ -435,7 +437,7 @@ private fun ProfileSection(icon: String, title: String, sub: String, expanded: B
 @Composable
 private fun ProfileRow(icon: String, label: String, sub: String? = null, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 11.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         com.dalilacom.app.ui.common.SymbolIcon(icon, 22.dp, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.width(30.dp))

@@ -145,7 +145,11 @@ fun FoldSection(title: String, content: @Composable () -> Unit) {
 @Composable
 fun EmptyHint(icon: String, text: String) {
     Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        SymbolIcon(icon, 44.dp, tint = MaterialTheme.colorScheme.primary)
+        // the same calm look as the website: the icon sits in a soft tinted tile
+        Box(Modifier.size(52.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f), RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
+            SymbolIcon(icon, 26.dp, tint = Color(0xFFC4552B))
+        }
+        Spacer(Modifier.height(6.dp))
         Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
     }
 }

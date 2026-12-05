@@ -2449,3 +2449,30 @@ html[dir="rtl"] .pd-seller-go::after { transform: scaleX(-1); }
 .btn.outline.social-btn { background: var(--surface); color: var(--text); border: 1px solid var(--border); box-shadow: none; }
 .btn.outline.social-btn:hover { border-color: color-mix(in srgb, var(--text) 35%, var(--border)); background: var(--surface); }
 .auth-feats { margin-top: 6px; }
+/* Account page polish (2026-12-05): the sections read as one grouped list with hairline dividers; calmer radii; no coloured glow on the open section */
+.prof-head { border-radius: 20px; }
+.prof-quick button { border-radius: 16px; }
+.acc-list { gap: 0; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); overflow: hidden; }
+.acc-list > .acc { border: 0; border-radius: 0; border-top: 1px solid var(--border); background: none; }
+.acc-list > .acc:first-child { border-top: 0; }
+.acc-list > .acc.open { box-shadow: none; background: color-mix(in srgb, var(--primary) 3%, var(--surface)); }
+.acc-ico { border-radius: 12px; }
+.prof-row { border-radius: 12px; }
+/* Empty states (2026-12-05): every "nothing here yet" message gets the same calm look as the cart's: a soft icon tile above the line */
+.empty-state:not(.cart-empty)::before, .empty:not(:has(.ico))::before { content: ""; display: block; width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 16px; background: color-mix(in srgb, var(--primary) 10%, var(--surface)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c4552b' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12h-6l-2 3h-4l-2-3H2'/%3E%3Cpath d='M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'/%3E%3C/svg%3E") center / 26px no-repeat; }
+.empty-state { font-size: 13.5px; line-height: 1.6; padding: 36px 16px; }
+.empty { border: 1px solid var(--border); background: var(--surface); border-radius: 14px; }
+.sheet .empty-state::before, .store-empty::before, .emp-list > .empty::before { display: none; }
+/* Used-products market (2026-12-05): its own inputs take the site's field look; the search is one row */
+.mkt input:not([type="file"]), .mkt select, .mkt textarea { display: block; width: 100%; margin: 8px 0; padding: 11px 13px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 14px; }
+.mkt textarea { min-height: 84px; resize: vertical; }
+.mkt input:focus, .mkt select:focus, .mkt textarea:focus { outline: none; border-color: var(--primary); }
+.mkt label { display: block; margin: 8px 0; font-size: 13px; color: var(--text-muted); }
+.mkt .card h3 { margin: 0 0 4px; font-size: 16px; }
+.mkt .card .btn { margin-top: 6px; }
+.mkt > h2 { margin: 22px 0 10px; font-size: 18px; }
+.mkt-search { display: flex; gap: 8px; align-items: center; margin: 12px 0; }
+.mkt-search input { margin: 0 !important; flex: 1; }
+.mkt-search .btn { width: auto; margin: 0; padding-inline: 22px; flex: none; }
+.mkt-guest { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.mkt-guest .btn { width: auto; margin: 0; }
