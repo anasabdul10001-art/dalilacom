@@ -2419,6 +2419,6 @@ html[dir="rtl"] .pd-seller-go::after { transform: scaleX(-1); }
 .marker-cluster div { color: #fff; font: 700 12px/30px "Cairo", "Tajawal", sans-serif; font-variant-numeric: tabular-nums; box-shadow: 0 3px 8px -2px rgba(30, 10, 10, 0.45); }
 .marker-cluster span { line-height: 30px; }
 /* the raised auto-responder tab keeps its name on one line */
-.tabbar button.hero { flex: 1.3; white-space: nowrap; }
+@media (max-width: 899px) { .tabbar button.hero { flex: 1.3; white-space: nowrap; } } /* phones only: on wide screens the bar is a side rail */
 @media (max-width: 420px) { .tabbar { padding-inline: 4px; } .tabbar button { font-size: 10px; letter-spacing: -0.2px; padding-inline: 0; } }
 .area-btn { white-space: nowrap; }
