@@ -168,6 +168,7 @@
     <string name="profile_favorites">Saved places</string>
     <string name="profile_responder">Auto-responder</string>
     <string name="profile_wallet">My wallet</string>
+    <string name="profile_wallet_balance">Balance and top-up</string>
     <string name="profile_logout">Sign out</string>
     <string name="verify_title">Email not verified</string>
     <string name="verify_sub">Verify your email to protect your account and recover your password.</string>

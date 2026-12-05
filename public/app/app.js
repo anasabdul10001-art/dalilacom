@@ -3934,7 +3934,7 @@ function tabProfile() {
   ].join("");
 
   const wallet = [
-    profRow("👛", t("profile.wallet"), "go('wallet')"),
+    profRow("👛", t("profile.walletBalance"), "go('wallet')"),
     profRow("⭐", t("plans.title"), "S._allPlans=null;go('allPlans')"),
     // every payout service here is Syrian: the server says available:false outside Syria, and the box is not shown at all
     S._sellerPays && S._sellerPays.available === false ? "" : `<div class="acc-sub">${sellerPayoutSettingsHtml()}</div>`,
@@ -4593,7 +4593,7 @@ function screenMerchantDetail() {
             <p>${esc(catName(x.category))}${x.distanceKm != null ? " · " + x.distanceKm.toFixed(1) + " " + esc(t("unit.km")) : ""}</p>
             <div class="shop-stats">
               ${votes ? `<span><b class="star">★ ${avg.toFixed(1)}</b> (${votes})</span>` : ""}
-              <span><b>${storeCount(followers)}</b> ${esc(t("shop.followers"))}</span>
+              ${followers ? `<span><b>${storeCount(followers)}</b> ${esc(t("shop.followers"))}</span>` : ""}
               <span><b>${products.length}</b> ${esc(t("shop.products"))}</span>
               ${sold ? `<span><b>${storeCount(sold)}</b> ${esc(t("shop.sold"))}</span>` : ""}
               ${openBadge(x.openStatus)}

@@ -1279,7 +1279,7 @@ DICT.de = {
   "store.allGovernorates": "Alle Provinzen",
   "store.allCities": "Alle Städte",
   "store.needLocation": "Schalten Sie den Standort ein, um Shops in Ihrer Nähe zu sehen",
-  "profile.wallet": "💰 Meine Wallet",
+  "profile.wallet": "💰 Meine Wallet", "profile.walletBalance": "Guthaben und Aufladen",
   "profile.logout": "Abmelden",
   "verify.title": "✉️ E-Mail nicht bestätigt",
   "verify.sub": "Bestätigen Sie Ihre E-Mail, um Ihr Konto zu schützen und Ihr Passwort wiederherzustellen.",

@@ -127,6 +127,7 @@
     <string name="profile_favorites">Gespeicherte Orte</string>
     <string name="profile_responder">Autoresponder</string>
     <string name="profile_wallet">Meine Wallet</string>
+    <string name="profile_wallet_balance">Guthaben und Aufladen</string>
     <string name="profile_logout">Abmelden</string>
     <string name="verify_title">E-Mail nicht bestätigt</string>
     <string name="verify_sub">Bestätigen Sie Ihre E-Mail, um Ihr Konto zu schützen und Ihr Passwort wiederherzustellen.</string>

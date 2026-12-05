@@ -194,7 +194,7 @@ if (role == "CUSTOMER") {
         }
         // wallet: the balance, and how the person gets paid for what they sell
         ProfileSection("👛", stringResource(R.string.prof_sec_wallet), stringResource(R.string.prof_sec_wallet_sub), openSection == "wallet", { toggle("wallet") }) {
-            ProfileRow("👛", stringResource(R.string.profile_wallet), onClick = onOpenWallet)
+            ProfileRow("👛", stringResource(R.string.profile_wallet_balance), onClick = onOpenWallet)
         if (payoutAvailable) Card(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
                 Text(AppStrings.get(R.string.s_b179bf25), style = MaterialTheme.typography.titleMedium)

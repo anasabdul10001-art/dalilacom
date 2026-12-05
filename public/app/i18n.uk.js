@@ -2057,7 +2057,7 @@ DICT.uk = {
   "store.allGovernorates": "Усі провінції",
   "store.allCities": "Усі міста",
   "store.needLocation": "Увімкніть геолокацію, щоб бачити магазини поруч із вами",
-  "profile.wallet": "💰 Мій гаманець",
+  "profile.wallet": "💰 Мій гаманець", "profile.walletBalance": "Баланс і поповнення",
   "profile.logout": "Вийти",
   "verify.title": "✉️ Ел. пошту не підтверджено",
   "verify.sub": "Підтвердіть ел. пошту, щоб захистити акаунт і мати змогу відновити пароль.",

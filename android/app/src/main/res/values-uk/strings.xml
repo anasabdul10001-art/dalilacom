@@ -168,6 +168,7 @@
     <string name="profile_favorites">Збережені місця</string>
     <string name="profile_responder">Автовідповідач</string>
     <string name="profile_wallet">Мій гаманець</string>
+    <string name="profile_wallet_balance">Баланс і поповнення</string>
     <string name="profile_logout">Вийти</string>
     <string name="verify_title">Ел. пошту не підтверджено</string>
     <string name="verify_sub">Підтвердіть ел. пошту, щоб захистити акаунт і мати змогу відновити пароль.</string>

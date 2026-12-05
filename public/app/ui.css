@@ -95,3 +95,6 @@ details.fold .fold-body { padding-top: 8px; font-size: 13px; display: grid; gap:
 .store-slide .bs-orb { display: none !important; }
 /* the merchant dashboard leaves room under its last shortcut for the camera button, so nothing stays hidden under it */
 #screen-body[data-screen="merchantMode"] { padding-bottom: 180px; }
+
+/* on a phone the location notice keeps clear of the zoom buttons at the map's right edge */
+@media (max-width: 899px) { .mapfull .float-note { margin-right: 52px; max-width: calc(100% - 52px); } }

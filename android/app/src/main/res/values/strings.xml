@@ -172,6 +172,7 @@
     <string name="profile_favorites">أماكني المحفوظة</string>
     <string name="profile_responder">المجيب الآلي</string>
     <string name="profile_wallet">محفظتي</string>
+    <string name="profile_wallet_balance">الرصيد والشحن</string>
     <string name="profile_logout">تسجيل الخروج</string>
     <string name="verify_title">بريدك غير موثّق</string>
     <string name="verify_sub">وثّق بريدك لتحمي حسابك وتتمكن من استرجاع كلمة السر.</string>

@@ -189,7 +189,7 @@ fun MerchantDetailScreen(
                                 Spacer(Modifier.height(10.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                                     if (avg > 0) Text("★ %.1f (%d)".format(java.util.Locale.US, avg, votes), color = Color(0xFFFFD04A), fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
-                                    Text("${state.followers} " + stringResource(R.string.shop_followers), color = Color.White, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                                    if (state.followers > 0) Text("${state.followers} " + stringResource(R.string.shop_followers), color = Color.White, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
                                     Text("${products.size} " + stringResource(R.string.shop_products), color = Color.White, fontSize = 12.5.sp)
                                     if (sold > 0) Text(stringResource(R.string.store_sold_short, if (sold >= 1000) "%.1fk+".format(java.util.Locale.US, sold / 1000.0) else sold.toString()), color = Color.White, fontSize = 12.5.sp)
                                     Spacer(Modifier.weight(1f))

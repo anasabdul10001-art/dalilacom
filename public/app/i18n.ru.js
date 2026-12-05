@@ -2057,7 +2057,7 @@ DICT.ru = {
   "store.allGovernorates": "Все провинции",
   "store.allCities": "Все города",
   "store.needLocation": "Включите геолокацию, чтобы видеть магазины рядом с вами",
-  "profile.wallet": "💰 Мой кошелёк",
+  "profile.wallet": "💰 Мой кошелёк", "profile.walletBalance": "Баланс и пополнение",
   "profile.logout": "Выйти",
   "verify.title": "✉️ Эл. почта не подтверждена",
   "verify.sub": "Подтвердите эл. почту, чтобы защитить аккаунт и иметь возможность восстановить пароль.",
