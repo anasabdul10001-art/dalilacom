@@ -487,7 +487,7 @@ DICT.ar = {
   "site.hr.slide2.t": "رواتب بضغطة",
   "site.hr.slide2.d": "كشوف رواتب شهرية، مع خصم الغياب وأقساط السلف تلقائيًا.",
   "site.hr.slide3.t": "إجازات وسلف دون ورق",
-  "site.hr.slide3.d": "طلب وموافقة بسلسلة (مدير ثم HR)، ويُحتسب الرصيد تلقائيًا.",
+  "site.hr.slide3.d": "طلب وموافقة بسلسلة (المدير ثم الموارد البشرية)، ويُحتسب الرصيد تلقائيًا.",
   "site.hr.st1.n": "🕒",
   "site.hr.st1.l": "يسجّل الموظف حضوره من هاتفه",
   "site.hr.st2.n": "💵",
@@ -897,6 +897,7 @@ DICT.ar = {
 
   "place.call": "اتصال", "place.whatsapp": "واتساب", "place.directions": "الاتجاهات", "place.share": "مشاركة",
   "place.save": "حفظ", "place.saved": "محفوظ", "place.discounts": "الحسوم", "place.products": "المنتجات",
+  "qty.less": "إنقاص الكمية", "qty.more": "زيادة الكمية", "place.notFoundHint": "ربما أُغلق هذا المحل أو لم تتم الموافقة عليه بعد.", "place.backToMap": "العودة إلى الخريطة", "product.notFoundHint": "ربما بيع هذا المنتج أو حذفه صاحب النشاط.",
   "place.noProducts": "لا توجد منتجات بعد", "place.notFound": "هذا المحل غير متوفر", "place.unavailable": "غير متوفر",
   "place.forMembers": "لأعضاء دليلكم", "place.linkCopied": "تم نسخ الرابط ✅", "place.copyLink": "انسخ الرابط:",
   "place.shareText": "{name} على دليلكم",

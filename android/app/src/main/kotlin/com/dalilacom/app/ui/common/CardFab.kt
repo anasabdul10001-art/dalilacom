@@ -42,7 +42,8 @@ import kotlinx.coroutines.launch
 private val AUTH_AND_CARD = listOf("splash", "socialReturn", "login", "register", "card", "merchantRegister", "accountSettings", "profileEdit", "productWizard", "merchantProduct")
 private val STORE_SCREENS = listOf("store", "product/")
 
-fun showCardFabOn(route: String?): Boolean = route != null && AUTH_AND_CARD.none { route.startsWith(it) }
+/** The customer's card button stays off the merchant dashboard: a shop's tools and the customer's activity are kept apart (AGENTS.md). */
+fun showCardFabOn(route: String?): Boolean = route != null && AUTH_AND_CARD.none { route.startsWith(it) } && !route.startsWith("merchantMode")
 fun showMerchantFabOn(route: String?): Boolean = route != null && (AUTH_AND_CARD + STORE_SCREENS).none { route.startsWith(it) }
 
 /** Screens that have a bottom bar: the buttons stand above it, where the map's own round buttons stand. */

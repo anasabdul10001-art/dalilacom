@@ -880,11 +880,11 @@ private fun MerchantCard(
                     }
                 }
             }
-            Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AppButton(onClick = onDetails, shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f)) { Text(stringResource(R.string.card_details)) }
-                if (merchant.latitude != null && merchant.longitude != null) {
-                    AppOutlinedButton(onClick = onDirections, shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f)) {
+            // the whole card opens the shop: no big orange "details" button on every row, only the quiet directions one
+            if (merchant.latitude != null && merchant.longitude != null) {
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AppOutlinedButton(onClick = onDirections, shape = RoundedCornerShape(12.dp)) {
                         Icon(Icons.Filled.Directions, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(stringResource(R.string.card_directions))

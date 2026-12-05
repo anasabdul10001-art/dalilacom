@@ -112,9 +112,8 @@ private fun countLabel(n: Int): String = if (n >= 1000) "%.1fk+".format(java.uti
 /** The product picture: its photo when it has one, otherwise a soft tile with its icon (the shops' own photos replace it). */
 @Composable
 fun StorePic(product: StoreProductDto, modifier: Modifier = Modifier, emojiSize: TextUnit = 56.sp) {
-    val hue = product.hue.toFloat()
     Box(
-        modifier = modifier.background(Brush.verticalGradient(listOf(Color.hsl(hue, 0.30f, 0.97f), Color.hsl(hue, 0.24f, 0.89f)))),
+        modifier = modifier.background(MaterialTheme.colorScheme.surfaceVariant),
         contentAlignment = Alignment.Center,
     ) {
         val photo = product.imageUrl
@@ -193,7 +192,7 @@ fun StoreProductCard(product: StoreProductDto, added: Boolean, onOpen: () -> Uni
         Column(Modifier.padding(top = 8.dp, start = 2.dp, end = 2.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(product.name, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             StorePrice(product)
-            product.section?.let { Text("#" + it.label(), color = StoreTag, fontSize = 12.sp) }
+            product.section?.let { Text(it.label(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp) }
             if (product.ratingCount > 0) Row {
                 Text("★ %.1f".format(product.rating), color = Color(0xFFE6A100), fontSize = 11.5.sp)
                 Spacer(Modifier.width(10.dp))
@@ -626,7 +625,7 @@ private fun DealsSlide(up: Int, onClick: () -> Unit) {
     }
 }
 
-/** The Dalilacom slide: floating circles, the logo drifting in and floating, the line rising (replays every time it comes back). */
+/** The Dalilacom slide: the logo drifting in and floating, the line rising (replays every time it comes back). */
 @Composable
 private fun BrandSlide(active: Boolean, onClick: () -> Unit) {
     var shown by remember { mutableStateOf(false) }
@@ -637,23 +636,9 @@ private fun BrandSlide(active: Boolean, onClick: () -> Unit) {
     val btnIn by androidx.compose.animation.core.animateFloatAsState(if (shown) 1f else 0f, androidx.compose.animation.core.tween(800, delayMillis = if (shown) 550 else 0, easing = ease), label = "btnIn")
     val loop = androidx.compose.animation.core.rememberInfiniteTransition(label = "brandLoop")
     val float by loop.animateFloat(0f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(4200, easing = ease), androidx.compose.animation.core.RepeatMode.Reverse), label = "float")
-    val drift by loop.animateFloat(0f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(6500, easing = androidx.compose.animation.core.LinearEasing), androidx.compose.animation.core.RepeatMode.Reverse), label = "drift")
-    val ring = Color.White.copy(alpha = 0.14f)
-    val fill = Color.White.copy(alpha = 0.05f)
     Box(
         Modifier.fillMaxWidth().height(170.dp).background(Color(0xFFC4552B)).clickable(onClick = onClick),
     ) {
-        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
-            val d = drift * 16.dp.toPx()
-            val big = androidx.compose.ui.geometry.Offset(size.width * 0.05f + d, -10.dp.toPx() + d)
-            val mid = androidx.compose.ui.geometry.Offset(size.width * 0.78f - d, size.height + 10.dp.toPx() - d)
-            val stroke = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx())
-            drawCircle(fill, radius = 110.dp.toPx(), center = big)
-            drawCircle(ring, radius = 110.dp.toPx(), center = big, style = stroke)
-            drawCircle(fill, radius = 75.dp.toPx(), center = mid)
-            drawCircle(ring, radius = 75.dp.toPx(), center = mid, style = stroke)
-            drawCircle(fill, radius = 34.dp.toPx(), center = androidx.compose.ui.geometry.Offset(size.width * 0.55f, size.height * 0.2f + d))
-        }
         Row(Modifier.fillMaxSize().padding(horizontal = 22.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             androidx.compose.foundation.Image(
                 painterResource(R.drawable.brand_logo_full_white), contentDescription = "DALILACOM", contentScale = ContentScale.Fit,
@@ -680,7 +665,7 @@ private fun BrandSlide(active: Boolean, onClick: () -> Unit) {
 @Composable
 private fun PromoSlide(key: String, onClick: () -> Unit) {
     val promo = STORE_PROMOS.first { it.key == key }
-    val bg = if (key == "card") Color(0xFFB84C24) else promoColor(key, dark = false)
+    val bg = promoColor(key, dark = false)
     val colors = listOf(bg)
     val badge = promoBadge(key)
     val trial = badge != null
@@ -688,7 +673,7 @@ private fun PromoSlide(key: String, onClick: () -> Unit) {
         Row(Modifier.fillMaxSize().padding(horizontal = 22.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             com.dalilacom.app.ui.common.SymbolIcon(promo.icon, 64.dp, tint = Color.White)
             Column(Modifier.weight(1f)) {
-                if (badge != null) Text(badge, color = Color(0xFF3A2A00), fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, modifier = Modifier.background(Color(0xFFFFD54A), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 3.dp))
+                if (badge != null) Text(badge, color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, modifier = Modifier.background(Color.White.copy(alpha = 0.18f), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 3.dp))
                 Text(stringResource(promo.title), color = Color.White, fontWeight = FontWeight.Black, fontSize = 22.sp, lineHeight = 28.sp)
                 Text(stringResource(promo.sub), color = Color.White.copy(alpha = 0.92f), fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 18.sp)
                 Text(stringResource(if (trial) R.string.promo_start else R.string.promo_open), color = colors[0], fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp).background(Color.White, RoundedCornerShape(12.dp)).padding(horizontal = 20.dp, vertical = 7.dp))
@@ -767,15 +752,9 @@ private fun PromoTile(i: Int, onClick: () -> Unit) {
     }
 }
 
-/** Each section of the app keeps one colour of its own, used flat (a lighter shade on the dark theme). */
-private fun promoColor(key: String, dark: Boolean): Color = when (key) {
-    "map" -> if (dark) Color(0xFF6FA8E8) else Color(0xFF1A5FA8)
-    "card" -> if (dark) Color(0xFFE0B050) else Color(0xFF9A6A00)
-    "accounting" -> if (dark) Color(0xFF4CC7A8) else Color(0xFF0F6B5A)
-    "hr" -> if (dark) Color(0xFF9A9DF5) else Color(0xFF3B3FB8)
-    "responder" -> if (dark) Color(0xFFC78AE8) else Color(0xFF7A2FB0)
-    else -> if (dark) Color(0xFFF48050) else Color(0xFFC4552B)
-}
+/** Every section's slide and tile uses the one brand colour, flat (a lighter shade on the dark theme), like the website. */
+@Suppress("UNUSED_PARAMETER")
+private fun promoColor(key: String, dark: Boolean): Color = if (dark) Color(0xFFF48050) else Color(0xFFC4552B)
 
 /** (No longer used by the store: the old tile that invited shops to advertise in a space nobody rents.) */
 @Composable

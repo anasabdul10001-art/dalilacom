@@ -97,6 +97,8 @@
     <string name="place_products">المنتجات</string>
     <string name="place_no_products">لا توجد منتجات بعد</string>
     <string name="place_not_found">هذا المحل غير متوفر</string>
+    <string name="place_not_found_hint">ربما أُغلق هذا المحل أو لم تتم الموافقة عليه بعد.</string>
+    <string name="place_go_back">رجوع</string>
     <string name="place_unavailable">غير متوفر</string>
     <string name="place_member_price">%1$s  →  %2$s لأعضاء دليلكم</string>
 

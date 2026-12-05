@@ -642,7 +642,7 @@
     <string name="site_hr_slide2_t" formatted="false">رواتب بضغطة</string>
     <string name="site_hr_slide2_d" formatted="false">كشوف رواتب شهرية، مع خصم الغياب وأقساط السلف تلقائيًا.</string>
     <string name="site_hr_slide3_t" formatted="false">إجازات وسلف دون ورق</string>
-    <string name="site_hr_slide3_d" formatted="false">طلب وموافقة بسلسلة (مدير ثم HR)، ويُحتسب الرصيد تلقائيًا.</string>
+    <string name="site_hr_slide3_d" formatted="false">طلب وموافقة بسلسلة (المدير ثم الموارد البشرية)، ويُحتسب الرصيد تلقائيًا.</string>
     <string name="site_hr_st1_n" formatted="false"></string>
     <string name="site_hr_st1_l" formatted="false">يسجّل الموظف حضوره من هاتفه</string>
     <string name="site_hr_st2_n" formatted="false"></string>

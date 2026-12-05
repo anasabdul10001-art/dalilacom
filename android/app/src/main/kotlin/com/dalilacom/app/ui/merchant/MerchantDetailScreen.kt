@@ -145,7 +145,13 @@ fun MerchantDetailScreen(
 
         when {
             state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-            state.error != null -> Text(state.error!!, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp))
+            // a shop that is not there: a calm message with the way out, not a bare red line
+            state.error != null -> Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                com.dalilacom.app.ui.common.EmptyHint("🏪", state.error!!)
+                Text(stringResource(R.string.place_not_found_hint), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Spacer(Modifier.height(14.dp))
+                com.dalilacom.app.ui.common.AppButton(onClick = onBack) { Text(stringResource(R.string.place_go_back)) }
+            }
             else -> {
                 val merchant = state.merchant!!
                 val products = state.products

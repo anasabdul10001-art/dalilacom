@@ -93,6 +93,8 @@
     <string name="place_products">Products</string>
     <string name="place_no_products">No products yet</string>
     <string name="place_not_found">This place isn\'t available</string>
+    <string name="place_not_found_hint">This shop may have closed or is not approved yet.</string>
+    <string name="place_go_back">Go back</string>
     <string name="place_unavailable">Unavailable</string>
     <string name="place_member_price">%1$s  →  %2$s for Dalilacom members</string>
 

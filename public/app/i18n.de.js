@@ -508,6 +508,7 @@ DICT.de = {
   "place.discounts": "Rabatte",
   "place.products": "Produkte",
   "place.noProducts": "Noch keine Produkte",
+  "qty.less": "Menge verringern", "qty.more": "Menge erhöhen", "place.notFoundHint": "Dieses Geschäft wurde vielleicht geschlossen oder ist noch nicht freigegeben.", "place.backToMap": "Zurück zur Karte", "product.notFoundHint": "Dieses Produkt ist vielleicht ausverkauft oder wurde vom Verkäufer entfernt.",
   "place.notFound": "Dieser Ort ist nicht verfügbar",
   "place.unavailable": "Nicht verfügbar",
   "place.forMembers": "für Dalilacom-Mitglieder",

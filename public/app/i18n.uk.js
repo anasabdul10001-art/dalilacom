@@ -1071,6 +1071,7 @@ DICT.uk = {
   "place.discounts": "Знижки",
   "place.products": "Товари",
   "place.noProducts": "Товарів поки немає",
+  "qty.less": "Зменшити кількість", "qty.more": "Збільшити кількість", "place.notFoundHint": "Можливо, цей магазин закрито або ще не схвалено.", "place.backToMap": "Повернутися до карти", "product.notFoundHint": "Можливо, товар розпродано або видалено продавцем.",
   "place.notFound": "Це місце недоступне",
   "place.unavailable": "Недоступно",
   "place.forMembers": "для учасників Dalilacom",

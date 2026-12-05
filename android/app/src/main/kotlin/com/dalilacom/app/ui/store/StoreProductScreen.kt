@@ -262,7 +262,7 @@ fun StoreProductScreen(
                     Text(product.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
                     StoreStars(product)
                     if (product.soldCount > 0) Text(stringResource(R.string.store_sold, product.soldCount), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
-                    Box(Modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Color(0x14FA6338), RoundedCornerShape(6.dp)).padding(12.dp)) { StorePrice(product, big = true) }
+                    Box(Modifier.fillMaxWidth()) { StorePrice(product, big = true) }
                     if (product.memberDiscountEnabled) Text(stringResource(R.string.store_member_price), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                     product.description?.let { Text(it, style = MaterialTheme.typography.bodyLarge, lineHeight = 24.sp) }
                     if (product.specs.isNotEmpty() || product.condition != null) {
@@ -286,8 +286,8 @@ fun StoreProductScreen(
                             Text(stringResource(R.string.store_sold_by).trimEnd(':', '：', ' '), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                             Text(product.merchant.name, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         }
-                        Text(stringResource(R.string.store_visit_shop) + (if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) " ‹" else " ›"), fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, color = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(MaterialTheme.colorScheme.primary).padding(horizontal = 14.dp, vertical = 7.dp))
+                        Text(stringResource(R.string.store_visit_shop), fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(MaterialTheme.colorScheme.surface).border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(999.dp)).padding(horizontal = 14.dp, vertical = 7.dp))
                     }
                     if (product.shipping.isNotEmpty()) {
                         Surface(shape = RoundedCornerShape(8.dp), border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {

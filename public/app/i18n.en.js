@@ -898,6 +898,7 @@ DICT.en = {
 
   "place.call": "Call", "place.whatsapp": "WhatsApp", "place.directions": "Directions", "place.share": "Share",
   "place.save": "Save", "place.saved": "Saved", "place.discounts": "Discounts", "place.products": "Products",
+  "qty.less": "Decrease quantity", "qty.more": "Increase quantity", "place.notFoundHint": "This shop may have closed or is not approved yet.", "place.backToMap": "Back to the map", "product.notFoundHint": "This product may have sold out or been removed by the seller.",
   "place.noProducts": "No products yet", "place.notFound": "This place isn't available", "place.unavailable": "Unavailable",
   "place.forMembers": "for Dalilacom members", "place.linkCopied": "Link copied ✅", "place.copyLink": "Copy the link:",
   "place.shareText": "{name} on Dalilacom",

@@ -1071,6 +1071,7 @@ DICT.ru = {
   "place.discounts": "Скидки",
   "place.products": "Товары",
   "place.noProducts": "Товаров пока нет",
+  "qty.less": "Уменьшить количество", "qty.more": "Увеличить количество", "place.notFoundHint": "Возможно, этот магазин закрыт или ещё не одобрен.", "place.backToMap": "Вернуться к карте", "product.notFoundHint": "Возможно, товар распродан или удалён продавцом.",
   "place.notFound": "Это место недоступно",
   "place.unavailable": "Недоступно",
   "place.forMembers": "для участников Dalilacom",

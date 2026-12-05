@@ -71,3 +71,27 @@ details.fold .fold-body { padding-top: 8px; font-size: 13px; display: grid; gap:
 .ui-ask-card { width: min(380px, 100%); background: var(--card, #fff); border-radius: 22px; padding: 20px; box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .5); }
 .ui-ask-card label { display: block; font-weight: 800; margin-bottom: 10px; }
 .ui-ask-card input { width: 100%; font-size: 18px; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line, #ece0dd); background: var(--bg, #fdfbfa); }
+
+/* ---- design review 2026-12-05 (UI Design Review + Design add-ons) ---- */
+/* quantity: 44px targets (the old 26px buttons were too small for a thumb); ui.css .stepper is the progress steps, so this has its own class */
+.stepper.qty-stepper { display: inline-flex; align-items: center; gap: 4px; margin: 0; padding: 2px; border: 1px solid var(--border); border-radius: 12px; flex: none; }
+.stepper.qty-stepper button { width: 44px; height: 44px; border-radius: 10px; font-size: 18px; background: transparent; }
+.stepper.qty-stepper button:hover { background: var(--surface-alt); }
+.stepper.qty-stepper span { min-width: 28px; }
+/* the orange button keeps no dark outline inside the store */
+.store .btn:not(.outline) { border-color: transparent; }
+/* the store's header and its tabs stick to the very top on a phone, edge to edge, instead of floating 18px down with the page showing above them */
+@media (max-width: 760px) {
+  .screen-body > .store > .store-head, .screen-body > div > .store > .store-head { top: -18px; margin-inline: -18px; padding-inline: 18px; }
+  .screen-body > .store > .store-tabs, .screen-body > div > .store > .store-tabs { top: 44px; margin-inline: -18px; padding-inline: 18px; }
+}
+/* a card that opens on Enter shows where the keyboard is */
+[role="button"][tabindex]:focus-visible { outline: 2px solid var(--primary-deep, #c4552b); outline-offset: 2px; }
+/* a shop or product that is not there: a calm message with the way out */
+.store > .empty-state { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 36px 16px; }
+.store > .empty-state > div { font-weight: 800; font-size: 17px; color: var(--text); }
+.store > .empty-state p { margin: 0 0 6px; }
+/* no floating decorative circles on any slide: they said nothing (design review 2026-12-05) */
+.store-slide .bs-orb { display: none !important; }
+/* the merchant dashboard leaves room under its last shortcut for the camera button, so nothing stays hidden under it */
+#screen-body[data-screen="merchantMode"] { padding-bottom: 180px; }

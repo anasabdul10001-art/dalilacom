@@ -310,7 +310,7 @@ function root() {
 
 /* ---- the round floating buttons: the member card for everyone, the discount button for shops ---- */
 
-const FAB_HIDDEN = ["login", "register", "merchantRegister", "locationSearch", "forgot", "socialEmail"];
+const FAB_HIDDEN = ["login", "register", "merchantRegister", "locationSearch", "forgot", "socialEmail", "merchantMode"];
 const FAB_STORE = ["store", "productDetail"]; // the shop's discount button is not shown on the store screens
 const FAB_CARD_SVG = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.6"/><path d="M2.5 10h19"/><path d="M6.5 15h4"/></svg>`;
 const FAB_TAG_SVG = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/></svg>`;
@@ -601,6 +601,7 @@ async function render() {
   const chipsAt = el.querySelector(".float-chips") ? el.querySelector(".float-chips").scrollLeft : null; // the row of filters stays where the person scrolled it
   el.innerHTML = brandMarkHtml() + renderScreen() + photoMenuHtml() + floatingButtonsHtml() + socialDockHtml() + landmarkClaimHtml() + landmarkSimilarHtml() + adImageAddHtml() + cityGateHtml();
   wireUpAfterRender();
+  makeClickablesFocusable(el);
   wireChipRows(chipsAt);
   placeDiscPopup();
   trDom(el); // translate the rendered Arabic when another language is on
@@ -616,6 +617,23 @@ async function render() {
   }
   if (S.screen === "locationSearch") renderLocationSearchMap();
 }
+
+/** Cards and rows that open something on a click are not buttons in the page: give them a place in the Tab order and a role, so a keyboard or a screen reader reaches them too. */
+function makeClickablesFocusable(box) {
+  box.querySelectorAll("div[onclick], article[onclick], li[onclick], span[onclick]").forEach((e) => {
+    if (e.hasAttribute("tabindex") || e.closest("button, a")) return;
+    if (/shade|backdrop|overlay/.test(e.className)) return; // the dark layer behind a menu only closes it
+    e.tabIndex = 0;
+    if (!e.hasAttribute("role")) e.setAttribute("role", "button");
+  });
+}
+document.addEventListener("keydown", (ev) => {
+  if (ev.key !== "Enter" && ev.key !== " ") return;
+  const e = ev.target;
+  if (!e || !e.getAttribute || e.getAttribute("role") !== "button" || !e.hasAttribute("onclick") || /^(BUTTON|A|INPUT|TEXTAREA|SELECT)$/.test(e.tagName)) return;
+  ev.preventDefault();
+  e.click();
+});
 
 function statusBadge(status) {
   const map = {
@@ -1613,7 +1631,7 @@ function dealEntryCard(x) {
   if (x.kind === "product") {
     const p = x.product;
     const pct = dealPercent(x);
-    return `<article class="deal-product-card" onclick="go('productDetail',{productId:'${p.id}'})"><div class="deal-product-image">${storePic(p)}<b>−${pct}%</b></div><div class="deal-product-copy"><small>${esc(x.merchant.businessName || p.merchant?.name || "")}</small><strong>${esc(p.name)}</strong><p>${esc(priceText(p, true))} <s>${esc(priceText(p, false))}</s></p><div class="deal-meta">${distance}${p.section?.name ? `<span>#${esc(p.section.name)}</span>` : ""}</div><span class="deal-card-link">${esc(t("dealsPage.viewProduct"))} ←</span></div></article>`;
+    return `<article class="deal-product-card" onclick="go('productDetail',{productId:'${p.id}'})"><div class="deal-product-image">${storePic(p)}<b>−${pct}%</b></div><div class="deal-product-copy"><small>${esc(x.merchant.businessName || p.merchant?.name || "")}</small><strong>${esc(p.name)}</strong><p>${esc(priceText(p, true))} <s>${esc(priceText(p, false))}</s></p><div class="deal-meta">${distance}${p.section?.name ? `<span>${esc(p.section.name)}</span>` : ""}</div><span class="deal-card-link">${esc(t("dealsPage.viewProduct"))}</span></div></article>`;
   }
   const m = x.merchant, d = x.discount;
   const scope = d.scope === "PRODUCTS" && d.productNames?.length ? d.productNames.slice(0, 2).join("، ") : d.scope === "SECTION" ? d.section?.name || t("disc.onAll") : t("dealsPage.wholeShop");
@@ -2375,7 +2393,7 @@ function merchantRowHtml(m) {
   const selected = S._discover && S._discover.selectedId === m.id;
   const hasCoords = m.latitude != null && m.longitude != null;
   return `
-    <div class="card place-card clickable ${selected ? "selected" : ""}" onclick="go('merchantDetail', {merchantId:'${m.id}'})">
+    <div class="card place-card clickable ${selected ? "selected" : ""}" aria-label="${esc(m.businessName)}" onclick="go('merchantDetail', {merchantId:'${m.id}'})">
       <div class="title-line">
         <div style="display:flex;align-items:center;gap:10px;min-width:0">
           ${avatarHtml(m.avatarUrl, m.businessName)}
@@ -2391,7 +2409,6 @@ function merchantRowHtml(m) {
         ${(m.discounts || []).map((dc) => `<span class="badge info">🏷️ ${esc(dc.title)} — ${dc.percent}%${dc.peopleLeft != null ? " · " + esc(t("disc.placesLeftShort", { n: dc.peopleLeft })) : ""}${dc.endDate ? ` · ⏳ ${countdownHtml(dc.endDate)}` : ""}</span>`).join("")}
       </div>
       <div class="place-card-actions">
-        <button class="btn small" style="width:auto" onclick="event.stopPropagation();go('merchantDetail',{merchantId:'${m.id}'})">${esc(t("card.details"))}</button>
         ${hasCoords ? `<button class="btn small outline" style="width:auto" onclick="event.stopPropagation();startRoute('${m.id}')">${esc(t("card.directions"))}</button>` : ""}
       </div>
     </div>`;
@@ -2545,10 +2562,10 @@ function cartItemHtml(i) {
       <p class="muted">${esc(i.product.merchant.businessName)}</p>
       <p>${discounted ? `<span class="price strike">${fmt(i.regularPriceCents)}</span> <span class="price" style="color:var(--primary)">${fmt(i.unitPriceCents)}</span>` : `<span class="price">${fmt(i.unitPriceCents)}</span>`}</p>
       <div class="list-row" style="margin-top:8px">
-        <div class="stepper">
-          <button onclick="changeCartQty('${i.id}', ${i.quantity - 1})">−</button>
+        <div class="stepper qty-stepper">
+          <button aria-label="${esc(t("qty.less"))}" onclick="changeCartQty('${i.id}', ${i.quantity - 1})">−</button>
           <span>${i.quantity}</span>
-          <button onclick="changeCartQty('${i.id}', ${i.quantity + 1})">+</button>
+          <button aria-label="${esc(t("qty.more"))}" onclick="changeCartQty('${i.id}', ${i.quantity + 1})">+</button>
         </div>
         <span class="price">${fmt(i.lineTotalCents)}</span>
       </div>
@@ -4500,7 +4517,7 @@ function screenMerchantDetail() {
   }
   const m = S._merchantDetail;
   if (m.loading) return `<div class="store">${backRow()}${spinner()}</div>`;
-  if (!m.merchant) return `<div class="store">${backRow()}<div class="error-banner">${esc(t("place.notFound"))}</div></div>`;
+  if (!m.merchant) return `<div class="store">${backRow()}<div class="empty-state"><div>${esc(t("place.notFound"))}</div><p class="muted">${esc(t("place.notFoundHint"))}</p><button class="btn" style="width:auto" onclick="setHomeTab('discover')">${esc(t("place.backToMap"))}</button></div></div>`;
   const x = m.merchant;
   const hasCoords = x.latitude != null && x.longitude != null;
   const phone = (x.phone || "").trim();
@@ -6031,7 +6048,7 @@ function storeCard(p) {
       <div class="store-card-body">
         <div class="store-name">${esc(p.name)}</div>
         ${storePrice(p)}
-        ${p.section ? `<div class="store-hash">#${esc(storeSecName(p.section))}</div>` : ""}
+        ${p.section ? `<div class="store-hash">${esc(storeSecName(p.section))}</div>` : ""}
         <div class="store-meta">${p.ratingCount ? `<span class="star">★ ${p.rating.toFixed(1)}</span>` : ""}${p.soldCount ? `<span>${esc(t("store.soldShort", { n: storeCount(p.soldCount) }))}</span>` : ""}</div>
       </div>
     </div>`;
@@ -6203,7 +6220,7 @@ function screenProductDetail() {
   }
   const p = S._productDetail;
   if (p.loading) return `<div class="store">${backRow()}${spinner()}</div>`;
-  if (!p.product) return `<div class="store">${backRow()}<div class="error-banner">هذا المنتج غير متوفر</div></div>`;
+  if (!p.product) return `<div class="store">${backRow()}<div class="empty-state"><div>هذا المنتج غير متوفر</div><p class="muted">${esc(t("product.notFoundHint"))}</p><button class="btn" style="width:auto" onclick="openStore()">${esc(t("cart.browse"))}</button></div></div>`;
   const prod = p.product;
   const available = prod.stock > 0;
   const off = storeOff(prod);
@@ -6241,7 +6258,7 @@ function screenProductDetail() {
           ${(prod.shipping || []).length ? `<div class="pd-ship"><b>🚚 ${esc(t("ship.methods"))}</b>${prod.shipping.map((m) => `<div><span>${esc(m.name)}</span><span>${m.costCents ? fmt(m.costCents) : esc(t("ship.free"))}</span></div>`).join("")}</div>` : ""}
           ${prod.auction ? auctionBodyHtml(prod, p) : ""}
           ${available && !prod.auction ? `
-            <div class="stepper"><button onclick="changeProductQty(-1)">−</button><span>${p.qty}</span><button onclick="changeProductQty(1)">+</button></div>
+            <div class="stepper qty-stepper"><button aria-label="${esc(t("qty.less"))}" onclick="changeProductQty(-1)">−</button><span aria-live="polite">${p.qty}</span><button aria-label="${esc(t("qty.more"))}" onclick="changeProductQty(1)">+</button></div>
             <div class="pd-actions">
               <button class="btn" ${p.adding ? "disabled" : ""} onclick="addProductToCart(false)">${ICON.bag} ${esc(t("store.add"))}</button>
               <button class="btn outline" ${p.adding ? "disabled" : ""} onclick="addProductToCart(true)">${esc(t("store.buyNow"))}</button>
@@ -7394,8 +7411,15 @@ async function resendVerification() {
 function avatarHtml(url, name, cls) {
   const extra = cls ? " " + cls : "";
   return url
-    ? `<img class="avatar${extra}" src="${esc(url)}" alt="">`
+    ? `<img class="avatar${extra}" src="${esc(url)}" alt="" data-i="${esc((name || "?").slice(0, 1))}" onerror="avatarFail(this)">`
     : `<div class="avatar${extra}">${esc((name || "?").slice(0, 1))}</div>`;
+}
+
+function avatarFail(img) {
+  const d = document.createElement("div");
+  d.className = img.className;
+  d.textContent = img.dataset.i || "?";
+  img.replaceWith(d);
 }
 
 async function loadProfile() {

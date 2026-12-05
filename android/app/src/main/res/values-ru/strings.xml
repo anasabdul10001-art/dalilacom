@@ -93,6 +93,8 @@
     <string name="place_products">Товары</string>
     <string name="place_no_products">Товаров пока нет</string>
     <string name="place_not_found">Это место недоступно</string>
+    <string name="place_not_found_hint">Возможно, этот магазин закрыт или ещё не одобрен.</string>
+    <string name="place_go_back">Назад</string>
     <string name="place_unavailable">Недоступно</string>
     <string name="place_member_price">%1$s  →  %2$s для участников Dalilacom</string>
 
