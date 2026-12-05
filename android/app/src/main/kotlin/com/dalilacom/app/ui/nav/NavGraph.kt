@@ -446,6 +446,7 @@ fun DalilacomNavGraph(
                     ResponderScreen(
                         factory = factory,
                         onOpenWallet = { navController.navigate("wallet") },
+                        onPayPlan = { navController.navigate("planPay/$it") },
                         metaOk = entry.arguments?.getString("ok")?.let { it == "1" },
                         metaConnectionId = entry.arguments?.getString("connectionId"),
                         metaSessionId = entry.arguments?.getString("session"),

@@ -2798,8 +2798,8 @@ async function sitePickPlan(kind, id) {
   if (!plan || S.busy) return;
   if (kind === "responder") {
     if (!S._resp || S._resp.loading) { S._resp = { loading: true, tab: "overview" }; await loadResponder(); }
-    await respChoosePlan(id);
-    if (!S.error) setSiteTab("responder", "overview");
+    const went = await respChoosePlan(id);
+    if (went !== "pay" && !S.error) setSiteTab("responder", "overview");
     return;
   }
   await startServicePlan(plan.id, plan.service, plan.source, plan.priceCredits === 0, plan.trialDays);
@@ -9956,8 +9956,11 @@ async function respChoosePlan(id, offerId) {
   const { ok, data } = await api("POST", endpoint, offerId ? { offerId } : {});
   S.busy = false;
   if (!ok) {
+    const short = !!(data?.needed || data?.error?.details?.needed);
+    // not enough in the wallet: the plan's payment page, with PayPal, card or a bank transfer, instead of a dead end
+    if (short && !offerId) { S._resp.needsTopUp = false; openPlanPay(id); return "pay"; }
     S.error = errMsg(data, t("pricing.failed"));
-    S._resp.needsTopUp = !!(data?.needed || data?.error?.details?.needed);
+    S._resp.needsTopUp = short;
     return render();
   }
   S._resp.notice = useTrial ? t("responder.trialStarted") : t("pricing.subscribed");

@@ -114,6 +114,8 @@ fun ResponderScreen(
     /** Null inside the section frame, which already shows the back button and the title. */
     onBack: (() -> Unit)? = null,
     onOpenWallet: () -> Unit,
+    /** A plan's payment page (PayPal, card or bank transfer), when the wallet does not cover it. */
+    onPayPlan: (String) -> Unit = {},
     /** Come back from the browser through dalilacom://responder/meta (null unless we were sent there). */
     metaOk: Boolean? = null,
     metaConnectionId: String? = null,
@@ -122,6 +124,7 @@ fun ResponderScreen(
 ) {
     val viewModel: ResponderViewModel = viewModel(factory = factory)
     val state by viewModel.uiState.collectAsState()
+    LaunchedEffect(state.payPlanId) { state.payPlanId?.let { viewModel.payPlanOpened(); onPayPlan(it) } }
 
     // The browser handed the flow back: either it already connected a Page, or it wants the app to pick one.
     LaunchedEffect(metaOk, metaConnectionId) {

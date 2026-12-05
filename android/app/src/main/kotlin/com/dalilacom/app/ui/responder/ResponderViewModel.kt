@@ -29,6 +29,8 @@ data class ResponderUiState(
     val error: String? = null,
     val info: String? = null,
     val needsTopUp: Boolean = false,
+    /** Not enough in the wallet for the plan just picked: the screen opens that plan's payment page (PayPal, card, bank). */
+    val payPlanId: String? = null,
     val status: ResponderStatusDto? = null,
     val plans: List<ResponderPlanDto> = emptyList(),
     val stats: com.dalilacom.app.data.network.ResponderStatsDto? = null,
@@ -291,16 +293,25 @@ class ResponderViewModel(private val repository: ResponderRepository, private va
         }
     }
 
+    private var pendingPlanId: String? = null
+
+    fun payPlanOpened() = _uiState.update { it.copy(payPlanId = null) }
+
     private fun act(success: String?, block: suspend () -> Result<*>) {
+        val planToPay = pendingPlanId
+        pendingPlanId = null
         viewModelScope.launch {
             _uiState.update { it.copy(isBusy = true, error = null, info = null, needsTopUp = false) }
             val result = block()
             val failure = result.exceptionOrNull()
+            val short = failure?.message?.contains(AppStrings.get(R.string.s_a2750cc7)) == true
+            val toPay = if (short) planToPay else null
             _uiState.update {
                 it.copy(
                     isBusy = false,
-                    error = failure?.message,
-                    needsTopUp = failure?.message?.contains(AppStrings.get(R.string.s_a2750cc7)) == true,
+                    error = if (toPay != null) null else failure?.message,
+                    needsTopUp = short && toPay == null,
+                    payPlanId = toPay,
                     info = if (failure == null) success else null,
                 )
             }
@@ -321,6 +332,7 @@ class ResponderViewModel(private val repository: ResponderRepository, private va
 
     fun choosePlan(plan: ResponderPlanDto, offerId: String?) {
         if (plan.priceCredits == null || _uiState.value.isBusy) return
+        pendingPlanId = if (offerId == null && !plan.trialAvailable) plan.id else null
         act(AppStrings.get(if (plan.trialAvailable && offerId == null) R.string.responder_trial_started else R.string.responder_plan_selected)) {
             if (plan.trialAvailable && offerId == null) repository.startPlanTrial(plan.id) else repository.purchasePlan(plan.id, offerId)
         }
