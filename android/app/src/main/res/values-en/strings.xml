@@ -1311,4 +1311,7 @@
     <string name="bank_need_number">Enter the transfer number</string>
     <string name="cart_browse">Browse the store</string>
     <string name="merchant_manage_branches_hint">All your branches in one place</string>
+    <string name="care_no_requests">You have no new requests.</string>
+    <string name="care_no_doctors">You have not linked your account to a doctor yet.</string>
+    <string name="care_no_patients">You have not requested to connect with any patients yet.</string>
 </resources>

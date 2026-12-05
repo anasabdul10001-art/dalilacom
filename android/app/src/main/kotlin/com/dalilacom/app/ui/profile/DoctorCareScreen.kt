@@ -45,12 +45,13 @@ fun DoctorCareScreen(container: AppContainer, onBack: () -> Unit) {
         if (busy && data == null) CircularProgressIndicator()
         data?.let { care ->
             if (doctorMode) {
-                Text(stringResource(R.string.care_patients), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.care_patients), style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
                 if (care.doctor?.approved != true) Text(stringResource(R.string.care_approval_needed), color = MaterialTheme.colorScheme.error)
                 else {
                     OutlinedTextField(email, { email = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.care_patient_email)) }, singleLine = true)
                     AppButton(enabled = email.contains('@') && !busy, onClick = { scope.launch { busy = true; container.doctorCareRepository.request(email.trim()).onSuccess { email = ""; refresh() }.onFailure { error = it.message }; busy = false } }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.care_send_request)) }
                 }
+                if (care.patients.isEmpty()) com.dalilacom.app.ui.common.EmptyHint("👥", stringResource(R.string.care_no_patients))
                 care.patients.forEach { link ->
                     ElevatedCard(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -61,7 +62,8 @@ fun DoctorCareScreen(container: AppContainer, onBack: () -> Unit) {
                     }
                 }
             } else {
-                Text(stringResource(R.string.care_requests), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.care_requests), style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
+                if (care.requests.isEmpty()) com.dalilacom.app.ui.common.EmptyHint("📥", stringResource(R.string.care_no_requests))
                 care.requests.forEach { link ->
                     ElevatedCard(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -74,7 +76,8 @@ fun DoctorCareScreen(container: AppContainer, onBack: () -> Unit) {
                         }
                     }
                 }
-                Text(stringResource(R.string.care_my_doctors), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.care_my_doctors), style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
+                if (care.doctors.isEmpty()) com.dalilacom.app.ui.common.EmptyHint("🩺", stringResource(R.string.care_no_doctors))
                 care.doctors.forEach { link ->
                     ElevatedCard(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

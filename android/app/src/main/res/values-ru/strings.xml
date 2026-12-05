@@ -1311,4 +1311,7 @@
     <string name="bank_need_number">Введите номер перевода</string>
     <string name="cart_browse">Перейти в магазин</string>
     <string name="merchant_manage_branches_hint">Все филиалы в одном месте</string>
+    <string name="care_no_requests">Новых запросов нет.</string>
+    <string name="care_no_doctors">Вы пока не связали свой аккаунт с врачом.</string>
+    <string name="care_no_patients">Вы пока не отправляли запросы пациентам.</string>
 </resources>

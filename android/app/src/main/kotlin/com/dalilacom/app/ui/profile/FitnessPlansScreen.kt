@@ -146,9 +146,9 @@ fun FitnessPlansScreen(container: AppContainer, onBack: () -> Unit) {
                 }
             }
         }
-        if (!busy && items.isEmpty()) Text(stringResource(R.string.fit_auto_d7644cdb), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (!busy && items.isEmpty()) com.dalilacom.app.ui.common.EmptyHint("📋", stringResource(R.string.fit_auto_d7644cdb))
         Text(if (coachMode) stringResource(R.string.fit_auto_80861134) else stringResource(R.string.fit_auto_458c9253), style = MaterialTheme.typography.titleLarge)
-        if (enrollments.isEmpty()) Text(stringResource(R.string.fit_auto_dff8acbb), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (enrollments.isEmpty()) com.dalilacom.app.ui.common.EmptyHint("📥", stringResource(R.string.fit_auto_dff8acbb))
         enrollments.forEach { enrollment ->
             ElevatedCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

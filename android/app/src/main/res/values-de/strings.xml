@@ -1404,4 +1404,7 @@
     <string name="bank_need_number">Gib die Überweisungsnummer ein</string>
     <string name="cart_browse">Zum Shop</string>
     <string name="merchant_manage_branches_hint">Alle Filialen an einem Ort</string>
+    <string name="care_no_requests">Sie haben keine neuen Anfragen.</string>
+    <string name="care_no_doctors">Sie haben Ihr Konto noch nicht mit einem Arzt verknüpft.</string>
+    <string name="care_no_patients">Sie haben noch keine Patienten angefragt.</string>
 </resources>
