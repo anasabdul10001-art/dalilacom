@@ -39,7 +39,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -304,7 +303,7 @@ private fun PriceCard(plan: CatalogPlanDto, name: String, ribbon: String?, featu
                 ribbon,
                 color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 12.5.sp,
                 modifier = Modifier.align(Alignment.TopCenter).offset(y = (-12).dp)
-                    .clip(CircleShape).background(Brush.linearGradient(listOf(primary, Deep))).padding(horizontal = 16.dp, vertical = 5.dp),
+                    .clip(CircleShape).background(Deep).padding(horizontal = 16.dp, vertical = 5.dp),
             )
         }
     }

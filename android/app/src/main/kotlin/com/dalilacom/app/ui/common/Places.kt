@@ -16,7 +16,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
 import com.dalilacom.app.data.network.absoluteUrl
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -95,7 +94,7 @@ fun OpenBadge(status: OpenStatusDto?, modifier: Modifier = Modifier) {
 @Composable
 fun Avatar(name: String, size: Dp = 48.dp, modifier: Modifier = Modifier, imageUrl: String? = null) {
     Box(
-        modifier = modifier.size(size).clip(CircleShape).background(Brush.linearGradient(listOf(BrandOrangeDeep, BrandOrange))),
+        modifier = modifier.size(size).clip(CircleShape).background(BrandOrangeDeep),
         contentAlignment = Alignment.Center,
     ) {
         Text(name.take(1), color = Color.White, fontSize = (size.value * 0.42f).sp, fontWeight = FontWeight.Bold)

@@ -50,7 +50,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
@@ -266,7 +265,7 @@ private fun SiteHome(kind: SiteKind, signedIn: Boolean, onLogin: () -> Unit, onR
             if (open == i) Text(stringResource(kind.faqA[i]), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp, lineHeight = 22.sp, modifier = Modifier.padding(top = 8.dp))
         }
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Brush.linearGradient(listOf(Color(0xFFB84C24), Color(0xFFE0653A)))).padding(22.dp),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Color(0xFFB84C24)).padding(22.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(stringResource(R.string.site_ctaTitle), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
@@ -290,7 +289,7 @@ private fun SiteSlider(kind: SiteKind, primaryLabel: String, onPrimary: () -> Un
     LaunchedEffect(page, seconds) { delay(seconds * 1000L); page = (page + 1) % 3 }
     Box(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(30.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFFFFF6EE), Color(0xFFFDE3D1), Color(0xFFFBCDB2)))),
+            .background(MaterialTheme.colorScheme.surface).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.09f)),
     ) {
         Crossfade(targetState = page, animationSpec = tween(500), label = "slide") { i ->
             Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 52.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -33,7 +33,6 @@ import java.time.Instant
 import java.time.temporal.ChronoUnit
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -150,7 +149,7 @@ private fun MembershipCardContent(state: CardUiState, onRenew: () -> Unit) {
         ) {
             Column(
                 modifier = Modifier
-                    .background(Brush.verticalGradient(listOf(BrandOrangeDeep, BrandOrange)))
+                    .background(BrandOrangeDeep)
                     .fillMaxWidth()
                     .padding(24.dp),
             ) {

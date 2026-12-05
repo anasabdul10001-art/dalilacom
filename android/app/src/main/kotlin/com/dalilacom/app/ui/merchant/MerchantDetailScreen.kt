@@ -6,7 +6,6 @@ import android.content.Context
 import com.dalilacom.app.ui.store.StoreProductGrid
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
@@ -164,7 +163,8 @@ fun MerchantDetailScreen(
                     item {
                         Box(
                             Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 0.dp).clip(RoundedCornerShape(8.dp))
-                                .background(Brush.linearGradient(listOf(Color(0xFFB84C24), Color(0xFFE0653A)))) // one fixed brand gradient for every shop.padding(16.dp),
+                                .background(Color(0xFFB84C24)) // one fixed brand colour for every shop
+                                .padding(16.dp),
                         ) {
                             Column {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
