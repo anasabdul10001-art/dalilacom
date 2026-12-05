@@ -334,29 +334,6 @@ fun StoreScreen(
         }
 
         LazyColumn(contentPadding = PaddingValues(top = 10.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxSize()) {
-            if (!ui.filtering) item {
-                StoreCard {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(R.string.auc_sell_cta), fontWeight = FontWeight.ExtraBold)
-                        Text(stringResource(R.string.auc_sell_cta_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        AppButton(onClick = {
-                            scope.launch {
-                                if (!container.authRepository.hasStoredSession()) { onLogin(); return@launch }
-                                container.merchantRepository.becomePersonalSeller().onSuccess { onAuctionSale() }.onFailure { e -> android.widget.Toast.makeText(context, e.message ?: "", android.widget.Toast.LENGTH_LONG).show() }
-                            }
-                        }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.auc_sell_cta_btn)) }
-                    }
-                }
-            }
-            if (role == "CUSTOMER") item {
-                StoreCard {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(R.string.store_start_selling), fontWeight = FontWeight.ExtraBold)
-                        Text(stringResource(R.string.profile_start_selling_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        AppButton(onClick = onStartSelling, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.profile_register_merchant)) }
-                    }
-                }
-            }
             // where: the whole country, one city, or around me
             item {
                 val where = when (ui.scope) {
@@ -501,6 +478,30 @@ fun StoreScreen(
                 item { HomeSection(stringResource(R.string.store_best), "best", ui.bestSellers, ui.justAdded, onOpenProduct, vm::addToCart, vm::seeAll) }
                 item { HomeSection(stringResource(R.string.store_deals), "deals", ui.deals, ui.justAdded, onOpenProduct, vm::addToCart, vm::seeAll) }
                 item { HomeSection(stringResource(R.string.store_newest), "new", ui.newest, ui.justAdded, onOpenProduct, vm::addToCart, vm::seeAll) }
+    // the invitations to sell sit below the products (2026-12-05): the store opens on things to buy, not on pitches to sellers
+            item {
+                StoreCard {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.auc_sell_cta), fontWeight = FontWeight.ExtraBold)
+                        Text(stringResource(R.string.auc_sell_cta_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        com.dalilacom.app.ui.common.AppOutlinedButton(onClick = {
+                            scope.launch {
+                                if (!container.authRepository.hasStoredSession()) { onLogin(); return@launch }
+                                container.merchantRepository.becomePersonalSeller().onSuccess { onAuctionSale() }.onFailure { e -> android.widget.Toast.makeText(context, e.message ?: "", android.widget.Toast.LENGTH_LONG).show() }
+                            }
+                        }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.auc_sell_cta_btn)) }
+                    }
+                }
+            }
+            if (role == "CUSTOMER") item {
+                StoreCard {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.store_start_selling), fontWeight = FontWeight.ExtraBold)
+                        Text(stringResource(R.string.profile_start_selling_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        com.dalilacom.app.ui.common.AppOutlinedButton(onClick = onStartSelling, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.profile_register_merchant)) }
+                    }
+                }
+            }
                 item { com.dalilacom.app.ui.common.FollowUsButton(showNote = false, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) }
                 item { com.dalilacom.app.ui.common.LegalLinks(Modifier.padding(bottom = 80.dp)) } // clear of the floating card button
             }
@@ -762,7 +763,7 @@ private fun PromoTile(i: Int, onClick: () -> Unit) {
         val trial = badge != null
         // the paid sections say on the tile that the first months are free (the responder's days come from its plans)
         if (badge != null) Text(badge, color = accent, fontWeight = FontWeight.ExtraBold, fontSize = 10.5.sp, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).background(accent.copy(alpha = 0.11f), RoundedCornerShape(999.dp)).padding(horizontal = 8.dp, vertical = 2.dp))
-        Text(stringResource(if (trial) R.string.promo_start else R.string.promo_open) + " ←", color = accent, fontWeight = FontWeight.ExtraBold, fontSize = 11.5.sp, modifier = Modifier.align(Alignment.BottomEnd).padding(horizontal = 12.dp, vertical = 7.dp))
+        Text(stringResource(if (trial) R.string.promo_start else R.string.promo_open), color = accent, fontWeight = FontWeight.ExtraBold, fontSize = 11.5.sp, modifier = Modifier.align(Alignment.BottomEnd).padding(horizontal = 12.dp, vertical = 7.dp))
     }
 }
 

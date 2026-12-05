@@ -1,12 +1,13 @@
 :root {
   /* palette taken from the reference page: coral orange on cream, white cards, near-black text */
-  --bg: #fcf4ec;
-  --phone-bg: #fcf8f4;
+  /* neutral ground (2026-12-05): the warm cream ground with a terracotta accent is the commonest tell of a generated page (frontend-design); the brand orange stays, the ground and lines turn neutral */
+  --bg: #f5f5f6;
+  --phone-bg: #f7f7f8;
   --surface: #ffffff;
-  --surface-alt: #fbf1e7;
+  --surface-alt: #f1f1f3;
   --text: #1c1c20;
   --text-muted: #6b6b70;
-  --border: #efe4d8;
+  --border: #e6e6ea;
   --primary: #f48050;
   --primary-deep: #c4552b;
   --on-primary: #1c1c20;
@@ -2552,3 +2553,7 @@ input[type="file"]::file-selector-button:hover { border-color: var(--primary); }
 /* Plan payment (2026-12-05): the ways to pay sit on the page under a small heading, not as cards inside a card */
 .pay-choose { margin: 18px 0 8px; }
 .pay-choose-t { font-size: 15px; font-weight: 800; margin: 0 0 10px; color: var(--text); }
+/* Store invitations to sell (2026-12-05): below the products, as one quiet grouped panel, outlined buttons so the products keep the strong colour */
+.store-sell-group { margin: 18px 12px 6px; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--border); display: grid; gap: 1px; }
+.store-sell-group .store-seller-cta { margin: 0; border: 0; border-radius: 0; background: var(--surface); }
+.store-sell-group .store-seller-cta button { background: var(--surface); color: var(--primary-deep, #c4552b); border: 1.5px solid color-mix(in srgb, var(--primary) 55%, var(--border)); }

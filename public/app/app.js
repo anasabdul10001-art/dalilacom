@@ -1619,7 +1619,7 @@ function dealEntryCard(x) {
   const scope = d.scope === "PRODUCTS" && d.productNames?.length ? d.productNames.slice(0, 2).join("، ") : d.scope === "SECTION" ? d.section?.name || t("disc.onAll") : t("dealsPage.wholeShop");
   const productId = d.scope === "PRODUCTS" && d.productIds?.length === 1 ? d.productIds[0] : null;
   const open = productId ? `go('productDetail',{productId:'${productId}'})` : `go('merchantDetail',{merchantId:'${m.id}',tab:'offers'})`;
-  return `<article class="deal-shop-card" onclick="${open}"><div class="deal-shop-icon">🏪</div><div class="deal-shop-copy"><small>${esc(m.category?.name || m.category?.nameArabic || t("dealsPage.shop"))}</small><strong>${esc(m.businessName)}</strong><span class="deal-shop-off">${esc(d.title)} · <b>${d.percent}%</b></span><p>${esc(scope)}</p><div class="deal-meta">${distance}${m.address ? `<span>📍 ${esc(m.address)}</span>` : ""}</div><span class="deal-card-link">${esc(productId ? t("dealsPage.viewProduct") : t("dealsPage.viewOffer"))} ←</span></div><span class="deal-heart">♡</span></article>`;
+  return `<article class="deal-shop-card" onclick="${open}"><div class="deal-shop-icon">🏪</div><div class="deal-shop-copy"><small>${esc(m.category?.name || m.category?.nameArabic || t("dealsPage.shop"))}</small><strong>${esc(m.businessName)}</strong><span class="deal-shop-off">${esc(d.title)} · <b>${d.percent}%</b></span><p>${esc(scope)}</p><div class="deal-meta">${distance}${m.address ? `<span>📍 ${esc(m.address)}</span>` : ""}</div><span class="deal-card-link">${esc(productId ? t("dealsPage.viewProduct") : t("dealsPage.viewOffer"))}</span></div><span class="deal-heart">♡</span></article>`;
 }
 function openDealsMap() {
   const d = discoverState();
@@ -5178,7 +5178,7 @@ function storePromoTile(i) {
       <div class="ph-body">
         <span class="ph-ico" aria-hidden="true">${p.icon}</span>
         <span class="ph-text"><b>${esc(t("promo." + p.key + "T"))}</b><small>${esc(t("promo." + p.key + "S"))}</small></span>
-        <span class="ph-cta">${esc(t(trial ? "promo.start" : "promo.open"))} ←</span>
+        <span class="ph-cta">${esc(t(trial ? "promo.start" : "promo.open"))}</span>
       </div>
     </div>`;
 }
@@ -6169,6 +6169,7 @@ function screenStore() {
       ${storeSection(t("store.deals"), home.deals, "deals")}
       ${storeSection(t("store.newest"), home.newest, "new")}
       ${!home.bestSellers.length && !home.newest.length ? `<div class="store-empty"><span class="store-empty-ico">${ICON.bag}</span><b>${esc(t("store.emptyT"))}</b><small>${esc(t("store.emptyS"))}</small>${S.role !== "MERCHANT" ? `<button class="btn" onclick="${S.token ? "go('merchantRegister',{mode:'store'})" : "go('login')"}">${esc(t("profile.openOnlineStore"))}</button>` : ""}</div>` : ""}
+      <div class="store-sell-group">${!filtering ? `<section class="store-seller-cta"><div><b>🔨 ${esc(t("auc.sellCta"))}</b><small>${esc(t("auc.sellCtaSub"))}</small></div><button onclick="startAuctionSale()">${esc(t("auc.sellCtaBtn"))}</button></section>` : ""}${S.token && S.role === "CUSTOMER" ? `<section class="store-seller-cta"><div><b>🛍️ ${esc(t("merchant.storeFrontCta"))}</b><small>${esc(t("merchant.storeFrontSub"))}</small></div><button onclick="go('merchantRegister',{mode:'store'})">${esc(t("profile.openOnlineStore"))}</button></section>` : ""}</div>
       ${followUsHtml(false)}
       ${legalLinksHtml()}`;
   }
@@ -6189,8 +6190,6 @@ function screenStore() {
         ${sections.map((x) => `<button class="${st.section === x.id ? "on" : ""}" onclick="storePickSection('${x.id}')">${esc(storeSecName(x))}</button>`).join("")}
       </div>
       ${storeScopeBar(st)}
-      ${!filtering ? `<section class="store-seller-cta"><div><b>🔨 ${esc(t("auc.sellCta"))}</b><small>${esc(t("auc.sellCtaSub"))}</small></div><button onclick="startAuctionSale()">${esc(t("auc.sellCtaBtn"))} ←</button></section>` : ""}
-      ${S.token && S.role === "CUSTOMER" ? `<section class="store-seller-cta"><div><b>🛍️ ${esc(t("merchant.storeFrontCta"))}</b><small>${esc(t("merchant.storeFrontSub"))}</small></div><button onclick="go('merchantRegister',{mode:'store'})">${esc(t("profile.openOnlineStore"))} ←</button></section>` : ""}
       ${errorBanner()}
       ${body}
     </div>`;
