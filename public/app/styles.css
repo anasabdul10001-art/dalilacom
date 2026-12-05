@@ -2494,3 +2494,18 @@ input, textarea { caret-color: var(--primary-deep, #c4552b); }
 .card:has(> .card) { background: none; border: 0; box-shadow: none; padding-inline: 0; }
 .card:has(> .card) > .card { margin-bottom: 10px; }
 .screen-body:has(.auth-logo) > .brand-mark { display: none; }
+/* Section pages (2026-12-05): the four features read as one panel with hairline dividers instead of four floating cards; on phones the icon sits beside its text */
+.site-grid { gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; }
+.site-feat { border: 0; border-radius: 0; background: var(--surface); }
+.site-feat:hover { transform: none; box-shadow: none; background: color-mix(in srgb, var(--primary) 3%, var(--surface)); }
+.site-feat span { width: 42px; height: 42px; border-radius: 12px; font-size: 22px; color: var(--primary-deep, #c4552b); background: color-mix(in srgb, var(--primary) 10%, var(--surface)); }
+@media (max-width: 420px) {
+  .site-feat { display: grid; grid-template-columns: 42px 1fr; column-gap: 14px; padding: 16px; }
+  .site-feat span { grid-row: span 2; margin: 2px 0 0; }
+}
+.empty .ico { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 16px; font-size: 25px; color: var(--primary-deep, #c4552b); background: color-mix(in srgb, var(--primary) 10%, var(--surface)); }
+div.empty, p.empty { border: 1px solid var(--border); background: var(--surface); border-radius: 14px; }
+.empty .ico svg, .empty .ico .ico-wrap, .empty .ico i.ico { width: 26px; height: 26px; }
+.card div.empty, .card p.empty, .card .empty-state { border: 0; background: none; padding-block: 18px; margin: 0; }
+/* Big standalone icons (2026-12-05): the start-your-company and wizard-done icons sit in the same soft tile as the empty states instead of a heavy black glyph */
+.hr-start-ico, .wiz-done-ico { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 18px; font-size: 30px; color: var(--primary-deep, #c4552b); background: color-mix(in srgb, var(--primary) 10%, var(--surface)); }

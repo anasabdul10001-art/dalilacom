@@ -91,6 +91,10 @@
     utensils: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>',
     coffee: '<path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/>',
     shirt: '<path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
+    x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+    hourglass: '<path d="M6 2h12M6 22h12M7 2v4a5 5 0 0 0 10 0V2M7 22v-4a5 5 0 0 1 10 0v4"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+    undo: '<polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/>',
   };
   // emoji (with or without the variation selector) -> icon name
   const map = {
@@ -110,6 +114,7 @@
     '🛋': 'sofa', '🛋️': 'sofa', '✈': 'plane', '✈️': 'plane', '🧸': 'smile', '🐾': 'paw', '🌾': 'sprout', '💍': 'gem', '📚': 'book', '🎬': 'film',
     '🍽': 'utensils', '🍽️': 'utensils', '☕': 'coffee', '👗': 'shirt', '👔': 'shirt', '💇': 'scissors', '💇‍♀️': 'scissors', '💈': 'scissors', '🧵': 'scissors',
     '👩‍💼': 'user', '👨‍💼': 'user', '🧑‍💻': 'user', '👩‍🔧': 'user', '👨‍🏭': 'user',
+    '✕': 'x', '⏳': 'hourglass', '⬇': 'download', '⬇️': 'download', '↩': 'undo', '↩️': 'undo', '↻': 'repeat',
   };
   const keys = Object.keys(map).sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   const re = new RegExp('(' + keys.join('|') + ')', 'g');
@@ -124,7 +129,7 @@
   function scan(root) {
     if (!root) return;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-      acceptNode: (n) => (n.parentElement && !skip.has(n.parentElement.tagName) && !n.parentElement.closest('.ico,[contenteditable="true"]') && re.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
+      acceptNode: (n) => (n.parentElement && !skip.has(n.parentElement.tagName) && !n.parentElement.closest('i.ico,[contenteditable="true"]') && re.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
     });
     re.lastIndex = 0;
     const nodes = [];
