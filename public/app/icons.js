@@ -73,6 +73,23 @@
     fingerprint: '<path d="M12 11c0 3-1 5-2 7"/><path d="M8 8a4 4 0 0 1 8 0c0 2-.3 4-1 6"/><path d="M5 12a7 7 0 0 1 14 0c0 3-.5 5-1.5 7"/><path d="M5 18c.7-1.5 1-3 1-5"/>',
     wallet: '<path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"/>',
     mosque: '<path d="M12 2c2 2 3 3.5 3 5.5a3 3 0 0 1-6 0C9 5.5 10 4 12 2z"/><path d="M5 22V12h14v10"/><path d="M2 22h20"/><path d="M10 22v-4a2 2 0 0 1 4 0v4"/>',
+    // the shop sections on the map's filter row
+    medal: '<circle cx="12" cy="15" r="6"/><path d="M8.5 9.8L5 2h4l3 6 3-6h4l-3.5 7.8"/>',
+    plug: '<path d="M9 2v6"/><path d="M15 2v6"/><path d="M6 8h12v4a6 6 0 0 1-12 0z"/><path d="M12 18v4"/>',
+    factory: '<path d="M2 21V10l6 4v-4l6 4V3h6v18z"/><line x1="2" y1="21" x2="22" y2="21"/>',
+    wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+    cap: '<path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+    scale: '<path d="M12 3v18"/><path d="M5 21h14"/><path d="M3 7h18"/><path d="M6 7l-3 7a3 3 0 0 0 6 0z"/><path d="M18 7l-3 7a3 3 0 0 0 6 0z"/>',
+    sofa: '<path d="M4 11V8a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v3"/><path d="M2 13a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v5H2z"/><path d="M4 18v2"/><path d="M20 18v2"/>',
+    plane: '<path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+    paw: '<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.05Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10z"/>',
+    sprout: '<path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>',
+    gem: '<path d="M6 3h12l4 6-10 13L2 9z"/><path d="M2 9h20"/><path d="M12 22L8 9l2-6"/><path d="M12 22l4-13-2-6"/>',
+    book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+    film: '<rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/>',
+    utensils: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>',
+    coffee: '<path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/>',
+    shirt: '<path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
   };
   // emoji (with or without the variation selector) -> icon name
   const map = {
@@ -87,6 +104,9 @@
     '🔨': 'hammer', '👁': 'eye', '❓': 'help', '👋': 'smile', '🎯': 'target', '🔊': 'vol', '🔇': 'volx', '⛔': 'ban', '🔁': 'repeat', '🚩': 'flag',
     '🔋': 'battery', '☰': 'menu', '📥': 'down', '📤': 'up', '✂': 'scissors', '✂️': 'scissors', '🎨': 'palette', '🧼': 'zap', '🧰': 'sliders',
     '🖐': 'fingerprint', '🖐️': 'fingerprint', '👛': 'wallet', '🧮': 'chart', '📒': 'doc', '🏖': 'cal', '🏖️': 'cal', '🤝': 'users', '🕌': 'mosque', '👆': 'target',
+    '🏅': 'medal', '🔌': 'plug', '🏭': 'factory', '🌐': 'globe', '🛠': 'wrench', '🛠️': 'wrench', '🎓': 'cap', '🏠': 'home', '⚖': 'scale', '⚖️': 'scale',
+    '🛋': 'sofa', '🛋️': 'sofa', '✈': 'plane', '✈️': 'plane', '🧸': 'smile', '🐾': 'paw', '🌾': 'sprout', '💍': 'gem', '📚': 'book', '🎬': 'film',
+    '🍽': 'utensils', '🍽️': 'utensils', '☕': 'coffee', '👗': 'shirt', '👔': 'shirt', '💇': 'scissors', '💇‍♀️': 'scissors', '💈': 'scissors', '🧵': 'scissors',
     '👩‍💼': 'user', '👨‍💼': 'user', '🧑‍💻': 'user', '👩‍🔧': 'user', '👨‍🏭': 'user',
   };
   const keys = Object.keys(map).sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));

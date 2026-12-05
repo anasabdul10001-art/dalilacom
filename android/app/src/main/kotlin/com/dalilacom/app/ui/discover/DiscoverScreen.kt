@@ -428,10 +428,10 @@ fun DiscoverScreen(
                     if (!dealsMode) item { MapChip(stringResource(R.string.filter_discounts), state.discountsOnly) { viewModel.onDiscountsOnlyChange(!state.discountsOnly) } }
                     item { MapChip(stringResource(R.string.filter_sections), false) { viewModel.openBrowse() } }
                     state.selectedCategoryId?.let { picked ->
-                        categoryIndex[picked]?.let { node -> item { MapChip("${node.icon.orEmpty()} ${node.name} ✕", true) { viewModel.onCategorySelected(null) } } }
+                        categoryIndex[picked]?.let { node -> item { MapChip("${node.name} ✕", true, symbol = node.icon) { viewModel.onCategorySelected(null) } } }
                     }
                     items(state.categories.filter { it.id != state.selectedCategoryId }) { category ->
-                        MapChip("${category.icon.orEmpty()} ${category.name}".trim(), state.selectedCategoryId == category.id) { viewModel.onCategorySelected(category.id) }
+                        MapChip(category.name, state.selectedCategoryId == category.id, symbol = category.icon) { viewModel.onCategorySelected(category.id) }
                     }
                 }
                 if (route == null && dealsMode && state.userLocation == null && state.searchCenter == null) {
@@ -705,7 +705,7 @@ private fun SuggestionsPanel(
 }
 
 @Composable
-private fun MapChip(label: String, selected: Boolean, onClick: () -> Unit) {
+private fun MapChip(label: String, selected: Boolean, symbol: String? = null, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(20.dp),
@@ -713,7 +713,13 @@ private fun MapChip(label: String, selected: Boolean, onClick: () -> Unit) {
         color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
         contentColor = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
     ) {
-        Text(label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
+        // a section's old emoji is drawn as a line icon; an emoji with no icon stays in front of the name as before
+        val vector = com.dalilacom.app.ui.common.symbolVector(symbol)
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (vector != null) { Icon(vector, contentDescription = null, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)) }
+            val text = if (vector == null && !symbol.isNullOrBlank()) "$symbol $label" else label
+            Text(text, style = MaterialTheme.typography.labelLarge)
+        }
     }
 }
 
@@ -999,9 +1005,9 @@ private fun NavBottomBar(nav: NavUi, onRecenter: () -> Unit, onVoice: () -> Unit
                 Text(stringResource(R.string.nav_eta, eta), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
                 Text("${formatDuration(nav.remainingSeconds)} · ${formatDistance(nav.remainingMeters)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (!nav.follow) MapChip("◎", false, onRecenter)
+            if (!nav.follow) MapChip("◎", false, onClick = onRecenter)
             Spacer(Modifier.width(8.dp))
-            MapChip(if (nav.voice) "))" else "×", false, onVoice)
+            MapChip(if (nav.voice) "))" else "×", false, onClick = onVoice)
             Spacer(Modifier.width(8.dp))
             Surface(onClick = onEnd, shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.error, contentColor = Color.White) {
                 Text(stringResource(R.string.nav_end), fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))

@@ -2403,3 +2403,22 @@ html[dir="rtl"] .pd-seller-go::after { transform: scaleX(-1); }
 .unified-line b { color: var(--text); unicode-bidi: plaintext; white-space: nowrap; }
 .unified-line.net { border-top: 1px solid var(--border); margin-top: 4px; padding-top: 8px; color: var(--text); font-weight: 800; }
 .unified-line.net b { font-size: 16px; }
+
+/* ---- home map polish (2026-12-05) ---- */
+/* phones: the floating logo sits beside the search box, not on top of its search icon */
+@media (max-width: 899px) {
+  .mapfull .map-top .map-search { margin-inline-start: 46px; }
+  .screen-body.map-mode > .brand-mark { top: calc(15px + env(safe-area-inset-top, 0px)); }
+  /* "search this area" sits just above the results sheet, so it never covers the notes under the filters */
+  .mapfull .area-btn, .mapfull.routing .area-btn { top: auto; bottom: calc(var(--sheet-h, 232px) + 18px); transition: bottom 0.25s; }
+}
+/* the map's grouped pins in the brand colours instead of the library's green, yellow and orange */
+.marker-cluster-small, .marker-cluster-medium, .marker-cluster-large { background: color-mix(in srgb, var(--primary) 30%, transparent); }
+.marker-cluster-small div, .marker-cluster-medium div { background: var(--primary); }
+.marker-cluster-large div { background: var(--primary-deep); }
+.marker-cluster div { color: #fff; font: 700 12px/30px "Cairo", "Tajawal", sans-serif; font-variant-numeric: tabular-nums; box-shadow: 0 3px 8px -2px rgba(30, 10, 10, 0.45); }
+.marker-cluster span { line-height: 30px; }
+/* the raised auto-responder tab keeps its name on one line */
+.tabbar button.hero { flex: 1.3; white-space: nowrap; }
+@media (max-width: 420px) { .tabbar { padding-inline: 4px; } .tabbar button { font-size: 10px; letter-spacing: -0.2px; padding-inline: 0; } }
+.area-btn { white-space: nowrap; }
