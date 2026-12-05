@@ -687,7 +687,7 @@ DICT.de = {
   "store.added": "Hinzugefügt",
   "store.all": "Alle",
   "store.more": "Mehr anzeigen",
-  "store.noResults": "Keine passenden Produkte",
+  "store.noResults": "Keine passenden Produkte", "store.emptyT": "Noch keine Produkte in deinem Land", "store.emptyS": "Eröffne deinen Online-Shop und verkaufe hier als Erster.",
   "store.resultsFor": "Ergebnisse für",
   "store.searchPlaceholder": "Produkte oder Shops suchen",
   "store.heroTitle": "Kaufen Sie in allen Shops Ihrer Stadt",

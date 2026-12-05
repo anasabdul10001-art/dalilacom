@@ -990,7 +990,7 @@ DICT.ar = {
   "ref.team": "فريقي", "ref.noTeam": "لا يوجد مسوّقون في فريقك بعد", "ref.off": "موقوف", "ref.memberRow": "جلب {n} شخص — ربح {e}", "ref.none": "حسابك ليس حساب مسوّق. تواصل مع الإدارة إذا أردت أن تصبح مسوّقًا.",
   "ref.enter": "هل لديك رمز إحالة؟", "ref.apply": "تطبيق الرمز", "ref.ok": "تم تطبيق الرمز ✓", "ref.bad": "الرمز غير صحيح", "ref.already": "أنت مسجّل برمز إحالة أصلًا", "ref.codeOptional": "رمز الإحالة (اختياري)",
   "profile.store": "🛍️ المتجر", "profile.affiliates": "فريق مسوّقي متجري", "profile.merchantOnlyTeam": "إدارة فريق المسوّقين متاحة لصاحب المتجر.", "profile.responder": "🤖 المجيب الآلي",
-  "store.add": "أضف للسلة", "store.added": "أُضيف", "store.all": "الكل", "store.more": "عرض المزيد", "store.noResults": "لم نجد منتجات مطابقة",
+  "store.add": "أضف للسلة", "store.added": "أُضيف", "store.all": "الكل", "store.more": "عرض المزيد", "store.noResults": "لم نجد منتجات مطابقة", "store.emptyT": "لا توجد منتجات معروضة في بلدك بعد", "store.emptyS": "افتح متجرك الإلكتروني وكن أول من يعرض منتجاته هنا.",
   "store.resultsFor": "نتائج البحث عن", "store.searchPlaceholder": "ابحث عن منتج أو متجر",
   "store.heroTitle": "تسوّق من كل متاجر مدينتك", "store.heroSub": "آلاف المنتجات في مكان واحد، وأسعار خاصة لأعضاء دليلكم",
   "store.deals": "عروض الأعضاء", "store.best": "الأكثر مبيعًا", "store.newest": "وصل حديثًا", "store.related": "منتجات مشابهة",

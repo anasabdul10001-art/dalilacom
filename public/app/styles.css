@@ -1640,17 +1640,17 @@ html[dir="rtl"] .store-slide.has-img::before { background: linear-gradient(270de
 .social-btn.soon { opacity: 0.7; }
 
 /* the invitation tiles in the advertising spaces: a Dalilacom tile where nobody advertises yet */
-.store-slot.is-ph { background: linear-gradient(135deg, #c4552b, #f48050 70%); color: #fff; aspect-ratio: 16 / 10; }
-.store-slot.is-ph.ph-1 { background: linear-gradient(135deg, #1c1413, #c4552b 80%); }
-.store-slot.is-ph.ph-2 { background: linear-gradient(135deg, #f48050, #e0653a 75%); }
+.store-slot.is-ph { --pk: var(--primary-deep, #c4552b); background: var(--surface); border: 1px solid var(--border); color: var(--text); aspect-ratio: 16 / 10; transition: border-color .15s, transform .15s; }
+.store-slot.is-ph:hover { border-color: color-mix(in srgb, var(--pk) 45%, var(--border)); transform: translateY(-1px); }
 .store-picks .store-slot.is-ph { aspect-ratio: 16 / 9.4; }
 .ph-body { position: absolute; inset: 0; display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
-.ph-ico { flex: none; font-size: 34px; line-height: 1; }
+.ph-ico { flex: none; width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; line-height: 1; background: color-mix(in srgb, var(--pk) 11%, var(--surface)); color: var(--pk); }
+.ph-ico svg { width: 24px; height: 24px; stroke: currentColor; }
 .ph-logo { flex: none; height: 56%; width: auto; max-height: 64px; }
 .ph-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .ph-text b { font-family: "Cairo", "Tajawal", sans-serif; font-size: 14px; line-height: 1.3; }
-.ph-text small { font-size: 11.5px; opacity: 0.9; line-height: 1.4; }
-.ph-cta { position: absolute; inset-inline-end: 8px; bottom: 8px; padding: 3px 10px; border-radius: 999px; background: #fff; color: #f48050; font-size: 11px; font-weight: 800; }
+.ph-text small { font-size: 11.5px; color: var(--text-muted); line-height: 1.4; }
+.ph-cta { position: absolute; inset-inline-end: 12px; bottom: 9px; color: var(--pk); font-size: 12px; font-weight: 800; }
 .store-slide.invite-slide { background-image: linear-gradient(120deg, #1c1413, #c4552b 55%, #f48050); gap: clamp(18px, 4vw, 54px); justify-content: center; overflow: hidden; }
 .invite-slide .bs-orb { position: absolute; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.05); pointer-events: none; }
 .invite-slide .bs-orb.o1 { width: 200px; height: 200px; inset-inline-end: -50px; top: -80px; }
@@ -2422,3 +2422,22 @@ html[dir="rtl"] .pd-seller-go::after { transform: scaleX(-1); }
 @media (max-width: 899px) { .tabbar button.hero { flex: 1.3; white-space: nowrap; } } /* phones only: on wide screens the bar is a side rail */
 @media (max-width: 420px) { .tabbar { padding-inline: 4px; } .tabbar button { font-size: 10px; letter-spacing: -0.2px; padding-inline: 0; } }
 .area-btn { white-space: nowrap; }
+
+/* Store polish (2026-12-05): each section keeps its own colour, used flat; tiles sit on the page surface */
+.is-ph.pk-map { --pk: #1a5fa8; } .is-ph.pk-deals { --pk: #c4552b; } .is-ph.pk-card { --pk: #9a6a00; } .is-ph.pk-accounting { --pk: #0f6b5a; } .is-ph.pk-hr { --pk: #3b3fb8; } .is-ph.pk-responder { --pk: #7a2fb0; }
+.promo-slide.pr-accounting { background: #0f6b5a; } .promo-slide.pr-hr { background: #3b3fb8; } .promo-slide.pr-responder { background: #7a2fb0; } .promo-slide.pr-map { background: #1a5fa8; } .promo-slide.pr-card { background: #b84c24; }
+.store-slide.brand-slide { background: #c4552b; }
+.promo-slide .ps-ico { filter: none; }
+.store-adstrip button.alt { background: transparent; color: var(--primary-deep, #c4552b); box-shadow: inset 0 0 0 1.5px currentColor; }
+.store-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 12px; padding: 44px 20px; text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+.store-empty-ico { width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--primary) 10%, var(--surface)); color: var(--primary-deep, #c4552b); margin-bottom: 4px; }
+.store-empty-ico svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.store-empty b { font-family: "Cairo", "Tajawal", sans-serif; font-size: 17px; color: var(--text); }
+.store-empty small { color: var(--text-muted); font-size: 13.5px; max-width: 42ch; line-height: 1.6; }
+.store-empty .btn { margin-top: 10px; width: auto; padding-inline: 28px; }
+@media (min-width: 900px) { .store > .store-empty { margin-inline: 28px; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .is-ph.pk-map { --pk: #6fa8e8; } :root:not([data-theme="light"]) .is-ph.pk-deals { --pk: #f48050; } :root:not([data-theme="light"]) .is-ph.pk-card { --pk: #e0b050; } :root:not([data-theme="light"]) .is-ph.pk-accounting { --pk: #4cc7a8; } :root:not([data-theme="light"]) .is-ph.pk-hr { --pk: #9a9df5; } :root:not([data-theme="light"]) .is-ph.pk-responder { --pk: #c78ae8; } }
+:root[data-theme="dark"] .is-ph.pk-map { --pk: #6fa8e8; } :root[data-theme="dark"] .is-ph.pk-deals { --pk: #f48050; } :root[data-theme="dark"] .is-ph.pk-card { --pk: #e0b050; } :root[data-theme="dark"] .is-ph.pk-accounting { --pk: #4cc7a8; } :root[data-theme="dark"] .is-ph.pk-hr { --pk: #9a9df5; } :root[data-theme="dark"] .is-ph.pk-responder { --pk: #c78ae8; }
+.store-slot.is-ph .ph-body { padding: 24px 12px 28px; }
+.store-slot.is-ph .ph-text small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.store-slotstrip .store-slot.is-ph { width: 212px; }

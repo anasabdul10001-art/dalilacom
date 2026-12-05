@@ -495,6 +495,8 @@
     <string name="store_all">All</string>
     <string name="store_more">Show more</string>
     <string name="store_no_results">No matching products</string>
+    <string name="store_empty_t">No products in your country yet</string>
+    <string name="store_empty_s">Open your online store and be the first to sell here.</string>
     <string name="store_results_for">Results for “%1$s”</string>
     <string name="store_search">Search products or shops</string>
     <string name="store_hero_title">Shop every store in your city</string>

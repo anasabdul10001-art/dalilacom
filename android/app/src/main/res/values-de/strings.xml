@@ -437,6 +437,8 @@
     <string name="store_all">Alle</string>
     <string name="store_more">Mehr anzeigen</string>
     <string name="store_no_results">Keine passenden Produkte</string>
+    <string name="store_empty_t">Noch keine Produkte in deinem Land</string>
+    <string name="store_empty_s">Eröffne deinen Online-Shop und verkaufe hier als Erster.</string>
     <string name="store_results_for">Ergebnisse für „%1$s“</string>
     <string name="store_search">Produkte oder Shops suchen</string>
     <string name="store_hero_title">Kaufen Sie in allen Shops Ihrer Stadt</string>

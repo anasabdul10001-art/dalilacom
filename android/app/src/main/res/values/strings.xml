@@ -499,6 +499,8 @@
     <string name="store_all">الكل</string>
     <string name="store_more">عرض المزيد</string>
     <string name="store_no_results">لم نجد منتجات مطابقة</string>
+    <string name="store_empty_t">لا توجد منتجات معروضة في بلدك بعد</string>
+    <string name="store_empty_s">افتح متجرك الإلكتروني وكن أول من يعرض منتجاته هنا.</string>
     <string name="store_results_for">نتائج البحث عن «%1$s»</string>
     <string name="store_search">ابحث عن منتج أو متجر</string>
     <string name="store_hero_title">تسوّق من كل متاجر مدينتك</string>

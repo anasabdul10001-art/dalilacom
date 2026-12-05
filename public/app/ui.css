@@ -58,7 +58,7 @@ details.fold .fold-body { padding-top: 8px; font-size: 13px; display: grid; gap:
 @media (prefers-reduced-motion: reduce) { .skel::after, .item, .tile, .pulse-dot { animation: none; } }
 
 /* the store tiles that advertise a paid section carry the free-trial badge */
-.store-slot.is-ph .ph-badge { position: absolute; z-index: 2; top: 10px; inset-inline-end: 10px; padding: 4px 11px; border-radius: 999px; background: #fff; color: #c4552b; font-size: 12px; font-weight: 800; box-shadow: 0 8px 16px -10px rgba(0, 0, 0, .6); }
+.store-slot.is-ph .ph-badge { position: absolute; z-index: 2; top: 10px; inset-inline-end: 10px; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--pk, #c4552b) 11%, var(--surface)); color: var(--pk, #c4552b); font-size: 11.5px; font-weight: 800; }
 
 /* the launch offer on the home page of each paid section */
 .site-offer { display: flex; align-items: center; gap: 12px; margin: 12px 0; padding: 14px 16px; border-radius: 20px; background: color-mix(in srgb, var(--primary) 7%, var(--surface)); border: 1px solid color-mix(in srgb, var(--primary) 25%, var(--border)); }

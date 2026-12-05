@@ -65,6 +65,7 @@ import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -493,7 +494,7 @@ fun StoreScreen(
                         }
                     }
                 }
-                if (ui.bestSellers.isEmpty() && ui.newest.isEmpty()) item { Text(stringResource(R.string.store_no_results), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth().padding(40.dp)) }
+                if (ui.bestSellers.isEmpty() && ui.newest.isEmpty()) item { StoreEmpty() }
                 item { HomeSection(stringResource(R.string.store_best), "best", ui.bestSellers, ui.justAdded, onOpenProduct, vm::addToCart, vm::seeAll) }
                 item { HomeSection(stringResource(R.string.store_deals), "deals", ui.deals, ui.justAdded, onOpenProduct, vm::addToCart, vm::seeAll) }
                 item { HomeSection(stringResource(R.string.store_newest), "new", ui.newest, ui.justAdded, onOpenProduct, vm::addToCart, vm::seeAll) }
@@ -603,7 +604,7 @@ private fun BannerSlide(b: com.dalilacom.app.data.network.StoreBannerDto, onClic
 @Composable
 private fun DealsSlide(up: Int, onClick: () -> Unit) {
     Box(
-        Modifier.fillMaxWidth().height(170.dp).background(Brush.linearGradient(listOf(Color(0xFFF48050), Color(0xFFE0653A), Color(0xFFC4552B)))).clickable(onClick = onClick).padding(22.dp),
+        Modifier.fillMaxWidth().height(170.dp).background(Color(0xFFC4552B)).clickable(onClick = onClick).padding(22.dp),
     ) {
         Row(Modifier.align(Alignment.CenterStart), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -636,7 +637,7 @@ private fun BrandSlide(active: Boolean, onClick: () -> Unit) {
     val ring = Color.White.copy(alpha = 0.14f)
     val fill = Color.White.copy(alpha = 0.05f)
     Box(
-        Modifier.fillMaxWidth().height(170.dp).background(Brush.linearGradient(listOf(Color(0xFFC4552B), Color(0xFFF48050), Color(0xFFE0653A)))).clickable(onClick = onClick),
+        Modifier.fillMaxWidth().height(170.dp).background(Color(0xFFC4552B)).clickable(onClick = onClick),
     ) {
         androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
             val d = drift * 16.dp.toPx()
@@ -675,18 +676,13 @@ private fun BrandSlide(active: Boolean, onClick: () -> Unit) {
 @Composable
 private fun PromoSlide(key: String, onClick: () -> Unit) {
     val promo = STORE_PROMOS.first { it.key == key }
-    val colors = when (key) {
-        "accounting" -> listOf(Color(0xFF0F6B5A), Color(0xFF1FA58A))
-        "hr" -> listOf(Color(0xFF3B3FB8), Color(0xFF6A6FF0))
-        "responder" -> listOf(Color(0xFF7A2FB0), Color(0xFFB35BE0))
-        "map" -> listOf(Color(0xFF1A5FA8), Color(0xFF3A97E0))
-        else -> listOf(Color(0xFFC4552B), Color(0xFFF48050))
-    }
+    val bg = if (key == "card") Color(0xFFB84C24) else promoColor(key, dark = false)
+    val colors = listOf(bg)
     val badge = promoBadge(key)
     val trial = badge != null
-    Box(Modifier.fillMaxWidth().height(170.dp).background(Brush.linearGradient(colors)).clickable(onClick = onClick)) {
+    Box(Modifier.fillMaxWidth().height(170.dp).background(bg).clickable(onClick = onClick)) {
         Row(Modifier.fillMaxSize().padding(horizontal = 22.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            com.dalilacom.app.ui.common.SymbolIcon(promo.icon, 64.dp, tint = MaterialTheme.colorScheme.primary)
+            com.dalilacom.app.ui.common.SymbolIcon(promo.icon, 64.dp, tint = Color.White)
             Column(Modifier.weight(1f)) {
                 if (badge != null) Text(badge, color = Color(0xFF3A2A00), fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, modifier = Modifier.background(Color(0xFFFFD54A), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 3.dp))
                 Text(stringResource(promo.title), color = Color.White, fontWeight = FontWeight.Black, fontSize = 22.sp, lineHeight = 28.sp)
@@ -701,7 +697,7 @@ private fun PromoSlide(key: String, onClick: () -> Unit) {
 @Composable
 private fun InviteSlide(onClick: () -> Unit) {
     Box(
-        Modifier.fillMaxWidth().height(170.dp).background(Brush.linearGradient(listOf(Color(0xFF1C1413), Color(0xFFC4552B), Color(0xFFF48050)))).clickable(onClick = onClick),
+        Modifier.fillMaxWidth().height(170.dp).background(Color(0xFF1C1413)).clickable(onClick = onClick),
     ) {
         Row(Modifier.fillMaxSize().padding(horizontal = 22.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             androidx.compose.foundation.Image(painterResource(R.drawable.brand_logo_full_white), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.height(96.dp), alpha = 0.95f)
@@ -746,25 +742,35 @@ private val STORE_PROMOS = listOf(
 @Composable
 private fun PromoTile(i: Int, onClick: () -> Unit) {
     val promo = STORE_PROMOS[i % STORE_PROMOS.size]
-    val colors = when (i % 3) {
-        0 -> listOf(Color(0xFFC4552B), Color(0xFFF48050))
-        1 -> listOf(Color(0xFF1C1413), Color(0xFFC4552B))
-        else -> listOf(Color(0xFFF48050), Color(0xFFE0653A))
-    }
-    Box(Modifier.width(168.dp).aspectRatio(1.4f).clip(RoundedCornerShape(6.dp)).background(Brush.linearGradient(colors)).clickable(onClick = onClick)) {
-        Row(Modifier.fillMaxSize().padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            com.dalilacom.app.ui.common.SymbolIcon(promo.icon, 30.dp, tint = MaterialTheme.colorScheme.primary)
+    val scheme = MaterialTheme.colorScheme
+    val accent = promoColor(promo.key, dark = scheme.surface.luminance() < 0.5f)
+    val shape = RoundedCornerShape(10.dp)
+    Box(Modifier.width(212.dp).height(132.dp).clip(shape).background(scheme.surface).border(1.dp, scheme.outlineVariant, shape).clickable(onClick = onClick)) {
+        Row(Modifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, top = 24.dp, bottom = 26.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(Modifier.size(44.dp).background(accent.copy(alpha = 0.11f), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+                com.dalilacom.app.ui.common.SymbolIcon(promo.icon, 24.dp, tint = accent)
+            }
             Column(Modifier.weight(1f)) {
-                Text(stringResource(promo.title), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, lineHeight = 17.sp)
-                Text(stringResource(promo.sub), color = Color.White.copy(alpha = 0.9f), fontSize = 10.5.sp, lineHeight = 14.sp)
+                Text(stringResource(promo.title), color = scheme.onSurface, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, lineHeight = 17.sp, maxLines = 2)
+                Text(stringResource(promo.sub), color = scheme.onSurfaceVariant, fontSize = 10.5.sp, lineHeight = 14.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
         }
         val badge = promoBadge(promo.key)
         val trial = badge != null
         // the paid sections say on the tile that the first months are free (the responder's days come from its plans)
-        if (badge != null) Text(badge, color = Color(0xFFC4552B), fontWeight = FontWeight.ExtraBold, fontSize = 10.5.sp, modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).background(Color.White, RoundedCornerShape(999.dp)).padding(horizontal = 8.dp, vertical = 3.dp))
-        Text(stringResource(if (trial) R.string.promo_start else R.string.promo_open), color = Color(0xFFC4552B), fontWeight = FontWeight.ExtraBold, fontSize = 10.5.sp, modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp).background(Color.White, RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 2.dp))
+        if (badge != null) Text(badge, color = accent, fontWeight = FontWeight.ExtraBold, fontSize = 10.5.sp, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).background(accent.copy(alpha = 0.11f), RoundedCornerShape(999.dp)).padding(horizontal = 8.dp, vertical = 2.dp))
+        Text(stringResource(if (trial) R.string.promo_start else R.string.promo_open) + " ←", color = accent, fontWeight = FontWeight.ExtraBold, fontSize = 11.5.sp, modifier = Modifier.align(Alignment.BottomEnd).padding(horizontal = 12.dp, vertical = 7.dp))
     }
+}
+
+/** Each section of the app keeps one colour of its own, used flat (a lighter shade on the dark theme). */
+private fun promoColor(key: String, dark: Boolean): Color = when (key) {
+    "map" -> if (dark) Color(0xFF6FA8E8) else Color(0xFF1A5FA8)
+    "card" -> if (dark) Color(0xFFE0B050) else Color(0xFF9A6A00)
+    "accounting" -> if (dark) Color(0xFF4CC7A8) else Color(0xFF0F6B5A)
+    "hr" -> if (dark) Color(0xFF9A9DF5) else Color(0xFF3B3FB8)
+    "responder" -> if (dark) Color(0xFFC78AE8) else Color(0xFF7A2FB0)
+    else -> if (dark) Color(0xFFF48050) else Color(0xFFC4552B)
 }
 
 /** (No longer used by the store: the old tile that invited shops to advertise in a space nobody rents.) */
@@ -811,5 +817,24 @@ private fun AdSlot(sl: com.dalilacom.app.data.network.StoreSlotDto, onOpen: () -
         Surface(onClick = onAdd, shape = CircleShape, color = Color.White, contentColor = Color(0xFF111111), shadowElevation = 3.dp, modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp).size(28.dp)) {
             Box(contentAlignment = Alignment.Center) { Icon(Icons.Outlined.ShoppingBag, contentDescription = null, modifier = Modifier.size(16.dp)) }
         }
+    }
+}
+
+/** The store with nothing to show in this country yet: an icon, one line on why, one line on what to do. */
+@Composable
+private fun StoreEmpty() {
+    val scheme = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(12.dp)
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 10.dp).clip(shape).background(scheme.surface).border(1.dp, scheme.outlineVariant, shape).padding(horizontal = 20.dp, vertical = 36.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.size(56.dp).background(scheme.primary.copy(alpha = 0.10f), RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
+            Icon(Icons.Outlined.ShoppingBag, contentDescription = null, tint = Color(0xFFC4552B), modifier = Modifier.size(28.dp))
+        }
+        Spacer(Modifier.height(12.dp))
+        Text(stringResource(R.string.store_empty_t), color = scheme.onSurface, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Spacer(Modifier.height(6.dp))
+        Text(stringResource(R.string.store_empty_s), color = scheme.onSurfaceVariant, fontSize = 13.sp, lineHeight = 20.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }

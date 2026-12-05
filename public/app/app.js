@@ -5172,12 +5172,12 @@ function storePromoTile(i) {
   // the paid sections say right on the tile that they have a free plan
   const trial = !!promoBadge(p.key);
   return `
-    <div class="store-slot is-ph ph-${i % 3}" role="button" tabindex="0" onclick="${p.go}">
+    <div class="store-slot is-ph pk-${p.key}" role="button" tabindex="0" onclick="${p.go}">
       ${trial ? `<span class="ph-badge">${esc(promoBadge(p.key))}</span>` : ""}
       <div class="ph-body">
         <span class="ph-ico" aria-hidden="true">${p.icon}</span>
         <span class="ph-text"><b>${esc(t("promo." + p.key + "T"))}</b><small>${esc(t("promo." + p.key + "S"))}</small></span>
-        <span class="ph-cta">${esc(t(trial ? "promo.start" : "promo.open"))}</span>
+        <span class="ph-cta">${esc(t(trial ? "promo.start" : "promo.open"))} ←</span>
       </div>
     </div>`;
 }
@@ -6161,13 +6161,13 @@ function screenStore() {
         <div class="store-picks">${storeSlotsHtml(home, 3, 6)}</div>
       </div>
       <div class="store-slotstrip">${storeSlotsHtml(home, 0, 6)}</div>
-      <div class="store-adstrip"><span>📢 ${esc(home.adOffer ? t("ads.pitch", { price: usdNum(home.adOffer.fromCredits), days: home.adOffer.days }) : t("ads.pitchGeneric"))}</span><span class="store-adstrip-btns"><button onclick="openAdBooking('space')">${esc(t("ads.bookCta"))}</button><button onclick="openAdBooking('banner')">${esc(t("ads.bookBanner"))}</button></span></div>
-      <div class="store-circles">${sections.map((x) => `
-        <button onclick="storePickSection('${x.id}')"><span><img src="${esc(x.image)}" alt="" loading="lazy"></span><em>${esc(storeSecName(x))}</em></button>`).join("")}</div>
+      <div class="store-adstrip"><span>📢 ${esc(home.adOffer ? t("ads.pitch", { price: usdNum(home.adOffer.fromCredits), days: home.adOffer.days }) : t("ads.pitchGeneric"))}</span><span class="store-adstrip-btns"><button onclick="openAdBooking('space')">${esc(t("ads.bookCta"))}</button><button class="alt" onclick="openAdBooking('banner')">${esc(t("ads.bookBanner"))}</button></span></div>
+      ${sections.length ? `<div class="store-circles">${sections.map((x) => `
+        <button onclick="storePickSection('${x.id}')"><span><img src="${esc(x.image)}" alt="" loading="lazy"></span><em>${esc(storeSecName(x))}</em></button>`).join("")}</div>` : ""}
       ${storeSection(t("store.best"), home.bestSellers, "best")}
       ${storeSection(t("store.deals"), home.deals, "deals")}
       ${storeSection(t("store.newest"), home.newest, "new")}
-      ${!home.bestSellers.length && !home.newest.length ? `<div class="empty">${esc(t("store.noResults"))}</div>` : ""}
+      ${!home.bestSellers.length && !home.newest.length ? `<div class="store-empty"><span class="store-empty-ico">${ICON.bag}</span><b>${esc(t("store.emptyT"))}</b><small>${esc(t("store.emptyS"))}</small>${S.role !== "MERCHANT" ? `<button class="btn" onclick="${S.token ? "go('merchantRegister',{mode:'store'})" : "go('login')"}">${esc(t("profile.openOnlineStore"))}</button>` : ""}</div>` : ""}
       ${followUsHtml(false)}
       ${legalLinksHtml()}`;
   }
