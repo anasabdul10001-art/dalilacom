@@ -1287,8 +1287,8 @@
     <string name="planpay_title">طريقة الدفع</string>
     <string name="planpay_choose">اختر كيف تريد أن تدفع اشتراك هذه الباقة.</string>
     <string name="planpay_amount">المبلغ</string>
-    <string name="planpay_card">بطاقة بنكية</string>
-    <string name="planpay_card_hint">دفع فوري، وتبدأ الباقة مباشرة.</string>
+    <string name="planpay_card">بطاقة أو حساب بنكي</string>
+    <string name="planpay_card_hint">تنتقل إلى صفحة دفع آمنة، وتختار بطاقتك أو بنكك، فيفتح تطبيق البنك أو موقعه لتأكيد الدفع.</string>
     <string name="planpay_paypal">باي بال</string>
     <string name="planpay_paypal_hint">ادفع من حسابك في باي بال، وتبدأ الباقة مباشرة.</string>
     <string name="planpay_bank">تحويل بنكي</string>

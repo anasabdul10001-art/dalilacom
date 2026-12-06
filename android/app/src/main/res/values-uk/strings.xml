@@ -1283,8 +1283,8 @@
     <string name="planpay_title">Спосіб оплати</string>
     <string name="planpay_choose">Оберіть, як оплатити цей тариф.</string>
     <string name="planpay_amount">Сума</string>
-    <string name="planpay_card">Банківська картка</string>
-    <string name="planpay_card_hint">Миттєва оплата, тариф починається одразу.</string>
+    <string name="planpay_card">Картка або банківський рахунок</string>
+    <string name="planpay_card_hint">Ви переходите на захищену сторінку оплати, обираєте картку або свій банк, і для підтвердження відкривається застосунок або сайт банку.</string>
     <string name="planpay_paypal">PayPal</string>
     <string name="planpay_paypal_hint">Оплатіть зі свого рахунку PayPal, тариф починається одразу.</string>
     <string name="planpay_bank">Банківський переказ</string>

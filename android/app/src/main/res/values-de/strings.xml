@@ -1376,8 +1376,8 @@
     <string name="planpay_title">Zahlungsart</string>
     <string name="planpay_choose">Wähle, wie du diesen Tarif bezahlen möchtest.</string>
     <string name="planpay_amount">Betrag</string>
-    <string name="planpay_card">Bankkarte</string>
-    <string name="planpay_card_hint">Sofortzahlung, der Tarif startet sofort.</string>
+    <string name="planpay_card">Karte oder Bankkonto</string>
+    <string name="planpay_card_hint">Sie gelangen zu einer sicheren Zahlungsseite, wählen Ihre Karte oder Ihre Bank, und Ihre Banking-App oder Website öffnet sich zur Bestätigung.</string>
     <string name="planpay_paypal">PayPal</string>
     <string name="planpay_paypal_hint">Zahle mit deinem PayPal-Konto, der Tarif startet sofort.</string>
     <string name="planpay_bank">Banküberweisung</string>

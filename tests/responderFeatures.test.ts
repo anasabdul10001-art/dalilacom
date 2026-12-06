@@ -252,7 +252,7 @@ describe("Paying for a responder plan by card", () => {
       const checkout = await request(app).post("/billing/checkout").set(owner.auth).send({ planId: chosen.id, provider: "STRIPE" });
       expect(checkout.status).toBe(200);
       const sent = String(sentTo("api.stripe.com")[0].body);
-      expect(sent).not.toContain("sepa_debit"); // a dollar price
+      expect(sent).not.toContain("payment_method_types"); // Stripe picks the methods, banks included
       const subscription = await prisma.platformSubscription.findFirstOrThrow({ where: { userId: owner.id } });
       const stripeId = `sub_${newId()}`;
       expect((await stripeEvent("checkout.session.completed", { metadata: { dalilacomSubscriptionId: subscription.id }, subscription: stripeId, payment_status: "paid" })).status).toBe(200);

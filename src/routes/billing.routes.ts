@@ -112,9 +112,9 @@ billingRouter.post("/checkout", requireAuth, route(async (req, res) => {
   const sub = await prisma.platformSubscription.create({ data: { userId: req.user!.id, planId: priced.plan.id, provider: "STRIPE", amountCents: priced.amountCents, currency: priced.currency.toUpperCase(), currentPeriodEnd: new Date(Date.now() + priced.plan.durationDays * DAY) } });
   const params = new URLSearchParams();
   params.set("mode", "subscription");
-  params.set("payment_method_types[0]", "card");
-  // SEPA debit exists in euros only: asking for it with another currency makes Stripe refuse the whole session.
-  if (priced.currency.toUpperCase() === "EUR") params.set("payment_method_types[1]", "sepa_debit");
+  // No payment_method_types: Stripe then offers every method switched on in its dashboard that fits this
+  // currency, the customer's country and a recurring payment (card, Apple/Google Pay, SEPA, and bank-redirect
+  // methods such as Bancontact or iDEAL that open the customer's own bank app or site).
   params.set("client_reference_id", sub.id);
   params.set("line_items[0][quantity]", "1");
   params.set("line_items[0][price_data][currency]", priced.currency.toLowerCase());

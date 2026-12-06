@@ -1283,8 +1283,8 @@
     <string name="planpay_title">Способ оплаты</string>
     <string name="planpay_choose">Выберите, как оплатить этот тариф.</string>
     <string name="planpay_amount">Сумма</string>
-    <string name="planpay_card">Банковская карта</string>
-    <string name="planpay_card_hint">Мгновенная оплата, тариф начинается сразу.</string>
+    <string name="planpay_card">Карта или банковский счёт</string>
+    <string name="planpay_card_hint">Вы переходите на защищённую страницу оплаты, выбираете карту или свой банк, и для подтверждения открывается приложение или сайт банка.</string>
     <string name="planpay_paypal">PayPal</string>
     <string name="planpay_paypal_hint">Оплатите со своего счёта PayPal, тариф начинается сразу.</string>
     <string name="planpay_bank">Банковский перевод</string>

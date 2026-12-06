@@ -1283,8 +1283,8 @@
     <string name="planpay_title">Payment method</string>
     <string name="planpay_choose">Choose how you want to pay for this plan.</string>
     <string name="planpay_amount">Amount</string>
-    <string name="planpay_card">Bank card</string>
-    <string name="planpay_card_hint">Instant payment, the plan starts right away.</string>
+    <string name="planpay_card">Card or bank account</string>
+    <string name="planpay_card_hint">You go to a secure payment page, choose your card or your bank, and your bank app or website opens to confirm.</string>
     <string name="planpay_paypal">PayPal</string>
     <string name="planpay_paypal_hint">Pay from your PayPal account, the plan starts right away.</string>
     <string name="planpay_bank">Bank transfer</string>
