@@ -266,6 +266,30 @@ describe("Paying for a responder plan by card", () => {
     }
   });
 
+  it("records a renewal sent in Stripe's current invoice shape, also when it arrives first", async () => {
+    Object.assign(process.env, { STRIPE_SECRET_KEY: "sk_test_x", STRIPE_WEBHOOK_SECRET: "whsec_test", PUBLIC_APP_URL: "https://app.example.test" });
+    try {
+      const owner = await account("cardrenew");
+      const chosen = await plan();
+      expect((await request(app).post("/billing/checkout").set(owner.auth).send({ planId: chosen.id, provider: "STRIPE" })).status).toBe(200);
+      const subscription = await prisma.platformSubscription.findFirstOrThrow({ where: { userId: owner.id } });
+      const stripeId = `sub_${newId()}`;
+      const invoice = (id: string, end: number) => ({ id, parent: { subscription_details: { subscription: stripeId, metadata: { dalilacomSubscriptionId: subscription.id } } }, lines: { data: [{ period: { end } }] } });
+      const now = Math.floor(Date.now() / 1000);
+      await stripeEvent("invoice.paid", invoice(`in_${newId()}`, now + 30 * 86400));
+      expect((await request(app).get("/responder/status").set(owner.auth)).body.running).toBe(true);
+      await stripeEvent("invoice.paid", invoice(`in_${newId()}`, now + 60 * 86400));
+      const renewed = await prisma.platformSubscription.findUniqueOrThrow({ where: { id: subscription.id } });
+      expect(renewed.currentPeriodEnd.getTime()).toBe((now + 60 * 86400) * 1000);
+      await stripeEvent("invoice.payment_failed", invoice(`in_${newId()}`, now + 90 * 86400));
+      expect((await prisma.platformSubscription.findUniqueOrThrow({ where: { id: subscription.id } })).status).toBe("PAST_DUE");
+    } finally {
+      delete process.env.STRIPE_SECRET_KEY;
+      delete process.env.STRIPE_WEBHOOK_SECRET;
+      delete process.env.PUBLIC_APP_URL;
+    }
+  });
+
   it("starts a working trial from the all-plans page too", async () => {
     const owner = await account("billingtrial");
     const chosen = await plan();

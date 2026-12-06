@@ -209,6 +209,11 @@ function verifyStripe(rawBody: Buffer, header: string | undefined, secret: strin
   return signatures.some(value => { try { const got = Buffer.from(value, "hex"); return got.length === expected.length && timingSafeEqual(got, expected); } catch { return false; } });
 }
 
+/** Stripe API 2025-03-31 moved an invoice's subscription id under `parent`; older webhook versions keep it on top. */
+function invoiceSubscriptionId(invoice: Record<string, any>) {
+  return String(invoice.parent?.subscription_details?.subscription || invoice.subscription || "");
+}
+
 async function deactivatePlan(tx: Prisma.TransactionClient, userId: string, service: ServiceKind, planId: string) {
   const now = new Date();
   if (service === "RESPONDER_BASIC") await tx.responderEntitlement.updateMany({ where: { userId, planId, status: { in: ["ACTIVE", "TRIAL"] } }, data: { status: "EXPIRED", periodEnd: now } });
@@ -242,19 +247,22 @@ billingRouter.post("/webhook/stripe", route(async (req, res) => {
       }
     }
   } else if (event.type === "invoice.paid") {
-    const externalId = String(object.subscription || "");
+    const externalId = invoiceSubscriptionId(object);
     const invoiceId = String(object.id || "");
-    const sub = externalId ? await prisma.platformSubscription.findUnique({ where: { providerSubscriptionId: externalId }, include: { plan: true } }) : null;
+    let sub = externalId ? await prisma.platformSubscription.findUnique({ where: { providerSubscriptionId: externalId }, include: { plan: true } }) : null;
+    // A delayed first payment (SEPA) arrives before we know Stripe's subscription id: find it by our own id.
+    const localId = object.parent?.subscription_details?.metadata?.dalilacomSubscriptionId || object.subscription_details?.metadata?.dalilacomSubscriptionId;
+    if (!sub && externalId && typeof localId === "string") sub = await prisma.platformSubscription.findFirst({ where: { id: localId, provider: "STRIPE", status: "PENDING" }, include: { plan: true } });
     if (sub && invoiceId && sub.latestInvoiceId !== invoiceId) {
       const periodEndUnix = object.lines?.data?.[0]?.period?.end;
       const endsAt = typeof periodEndUnix === "number" ? new Date(periodEndUnix * 1000) : new Date(Date.now() + sub.plan.durationDays * DAY);
       await prisma.$transaction(async tx => {
-        await tx.platformSubscription.update({ where: { id: sub.id }, data: { status: "ACTIVE", latestInvoiceId: invoiceId, currentPeriodEnd: endsAt } });
-        await activatePlan(tx, sub.userId, sub.planId, sub.plan.service, endsAt);
+        await tx.platformSubscription.update({ where: { id: sub.id }, data: { status: "ACTIVE", providerSubscriptionId: externalId, latestInvoiceId: invoiceId, currentPeriodEnd: endsAt } });
+        await activatePlan(tx, sub!.userId, sub!.planId, sub!.plan.service, endsAt);
       });
     }
   } else if (event.type === "invoice.payment_failed") {
-    const externalId = String(object.subscription || "");
+    const externalId = invoiceSubscriptionId(object);
     if (externalId) await prisma.platformSubscription.updateMany({ where: { providerSubscriptionId: externalId }, data: { status: "PAST_DUE" } });
   } else if (event.type === "customer.subscription.deleted") {
     const externalId = String(object.id || "");
