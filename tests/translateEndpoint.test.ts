@@ -7,7 +7,7 @@ vi.mock("../src/services/ai.service", async (original) => ({
   ...(await original<typeof import("../src/services/ai.service")>()),
   translateBatch: vi.fn(async (texts: string[], target: string) => {
     calls.push(texts);
-    return texts.map((t) => (target === "English" && t === "ردود ثابتة بلا حد" ? "Unlimited fixed replies" : null));
+    return texts.map((t) => (target === "English" && t === "ردود ثابتة بلا حد" ? "Unlimited fixed replies" : t === "بي بال PayPal" ? t : null));
   }),
 }));
 
@@ -30,5 +30,13 @@ describe("the website's translation safety net", () => {
   it("refuses an unknown language quietly and a bad request loudly", async () => {
     expect((await request(app).post("/i18n/translate").send({ lang: "xx", texts: ["نص"] })).body.translations).toEqual({});
     expect((await request(app).post("/i18n/translate").send({ lang: "en", texts: [] })).status).toBe(400);
+  });
+});
+
+describe("a text the AI leaves as it is", () => {
+  it("is remembered as done, so the AI is asked once only", async () => {
+    await request(app).post("/i18n/translate").send({ lang: "en", texts: ["بي بال PayPal"] });
+    await request(app).post("/i18n/translate").send({ lang: "en", texts: ["بي بال PayPal"] });
+    expect(calls.length).toBe(1);
   });
 });

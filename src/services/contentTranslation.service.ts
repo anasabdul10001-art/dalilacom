@@ -44,8 +44,9 @@ async function fetchAndStore(missing: string[], lang: string, fresh: Map<string,
       const rows: { sourceHash: string; lang: string; text: string }[] = [];
       chunk.forEach((original, k) => {
         const translated = out[k];
-        if (translated && translated !== original) {
-          fresh.set(original, translated);
+        if (translated) {
+          // an answer equal to the original (a brand name, a code) is kept too: it means "nothing to translate", so nobody asks the AI again
+          if (translated !== original) fresh.set(original, translated);
           rows.push({ sourceHash: hashOf(original), lang, text: translated });
         }
       });
@@ -68,7 +69,7 @@ export async function translateTexts(texts: string[], lang: string): Promise<Map
   const missing: string[] = [];
   for (const text of wanted) {
     const hit = byHash.get(hashOf(text));
-    if (hit) result.set(text, hit);
+    if (hit) { if (hit !== text) result.set(text, hit); }
     else missing.push(text);
   }
   if (!missing.length || Date.now() < pausedUntil) return result;
