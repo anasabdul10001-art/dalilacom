@@ -454,6 +454,9 @@ fun DalilacomNavGraph(
                 },
             )
         }
+        composable("subscriptions") {
+            com.dalilacom.app.ui.profile.SubscriptionsScreen(container = container, onBack = { navController.popBackStack() })
+        }
         composable("wallet") {
             WalletScreen(factory = factory, onBack = { navController.popBackStack() })
         }

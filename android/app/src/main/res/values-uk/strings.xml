@@ -1324,4 +1324,16 @@
     <string name="care_no_requests">Нових запитів немає.</string>
     <string name="care_no_doctors">Ви поки не повʼязали свій акаунт із лікарем.</string>
     <string name="care_no_patients">Ви поки не надсилали запити пацієнтам.</string>
+    <string name="subs_title">Мої підписки</string>
+    <string name="subs_stop">Вимкнути продовження</string>
+    <string name="subs_stop_confirm">Вимкнути автопродовження? Підписка залишиться активною до кінця оплаченого періоду.</string>
+    <string name="subs_stopped_toast">Автопродовження вимкнено.</string>
+    <string name="subs_renews_on">Продовжиться автоматично %1$s</string>
+    <string name="subs_renewal_stopped">Продовження вимкнено. Тариф діє до %1$s</string>
+    <string name="subs_ends_on">Закінчується %1$s</string>
+    <string name="subs_status_active">Активна</string>
+    <string name="subs_status_pending">Очікує</string>
+    <string name="subs_status_past_due">Прострочена</string>
+    <string name="subs_status_cancelled">Скасована</string>
+    <string name="subs_status_failed">Не вдалася</string>
 </resources>

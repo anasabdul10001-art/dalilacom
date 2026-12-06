@@ -345,6 +345,7 @@ interface ApiService {
     @POST("accounting/invoices/{id}/confirm") suspend fun confirmAccountingInvoice(@Path("id") id: String, @Body body: AccountingInvoiceConfirmRequest): Response<AccountingEntryDto>
     @GET("plans/catalog") suspend fun planCatalog(): Response<PlanCatalogDto>
     @GET("billing/mine") suspend fun myBillingSubscriptions(): Response<List<MySubscriptionDto>>
+    @POST("billing/{id}/cancel") suspend fun cancelBillingSubscription(@Path("id") id: String): Response<kotlinx.serialization.json.JsonElement>
     @POST("billing/checkout") suspend fun beginBillingCheckout(@Body body: BillingRequest): Response<BillingCheckoutDto>
     @GET("billing/pay-options") suspend fun planPayOptions(@Query("planId") planId: String): Response<PayOptionsDto>
     @POST("billing/bank/start") suspend fun startBankTransfer(@Body body: BillingRequest): Response<BankStartDto>

@@ -175,13 +175,19 @@ billingRouter.post("/activate-free", requireAuth, route(async (req, res) => {
   res.status(201).json({ ok: true, endsAt });
 }));
 
+/** Will money be taken again by itself? Only a card or PayPal subscription does that: trials, free plans, bank
+ *  transfers and one-time PayPal payments just end, so there is nothing to stop. */
+function renews(sub: { provider: string; status: string; providerSubscriptionId: string | null; cancelAtPeriodEnd: boolean }) {
+  return ["STRIPE", "PAYPAL"].includes(sub.provider) && !!sub.providerSubscriptionId && !sub.cancelAtPeriodEnd && ["ACTIVE", "PAST_DUE"].includes(sub.status);
+}
+
 billingRouter.get("/mine", requireAuth, route(async (req, res) => {
   const subscriptions = await prisma.platformSubscription.findMany({ where: { userId: req.user!.id }, include: { plan: { select: { name: true, service: true } } }, orderBy: { createdAt: "desc" }, take: 20 });
-  res.json(subscriptions);
+  res.json(subscriptions.map(sub => ({ ...sub, renews: renews(sub) })));
 }));
 
 billingRouter.post("/:id/cancel", requireAuth, route(async (req, res) => {
-  const sub = await prisma.platformSubscription.findFirst({ where: { id: req.params.id, userId: req.user!.id, provider: { in: ["STRIPE", "PAYPAL"] }, status: "ACTIVE" } });
+  const sub = await prisma.platformSubscription.findFirst({ where: { id: req.params.id, userId: req.user!.id, provider: { in: ["STRIPE", "PAYPAL"] }, status: { in: ["ACTIVE", "PAST_DUE"] } } });
   if (!sub?.providerSubscriptionId) return sendError(res, 404, "NOT_FOUND", "الاشتراك النشط غير موجود");
   if (sub.provider === "STRIPE") {
     const key = process.env.STRIPE_SECRET_KEY;
@@ -196,6 +202,7 @@ billingRouter.post("/:id/cancel", requireAuth, route(async (req, res) => {
     const response = await fetch(`${base}/v1/billing/subscriptions/${encodeURIComponent(sub.providerSubscriptionId)}/cancel`, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ reason: "Customer requested cancellation" }) });
     if (!response.ok) return sendError(res, 502, "PAYMENT_PROVIDER_ERROR", "تعذر إلغاء التجديد الآن");
   }
+  await prisma.platformSubscription.update({ where: { id: sub.id }, data: { cancelAtPeriodEnd: true } });
   res.json({ ok: true, endsAt: sub.currentPeriodEnd });
 }));
 

@@ -1496,8 +1496,8 @@ data class ShopTransactionsDto(val summary: TxSummaryDto = TxSummaryDto(), val i
 @Serializable data class BankPaymentDto(val id: String = "", val code: String = "", val amountCents: Int = 0, val currency: String = "", val status: String = "", val transferNumber: String? = null, val payerName: String? = null, val hasReceipt: Boolean = false, val adminNote: String? = null)
 @Serializable data class BankStartDto(val payment: BankPaymentDto = BankPaymentDto(), val bank: BankAccountDto = BankAccountDto())
 @Serializable data class BankSubmitRequest(val transferNumber: String, val payerName: String? = null)
-@Serializable data class MySubscriptionPlanDto(val service: String = "")
-@Serializable data class MySubscriptionDto(val id: String = "", val status: String = "", val currentPeriodEnd: String? = null, val plan: MySubscriptionPlanDto? = null)
+@Serializable data class MySubscriptionPlanDto(val service: String = "", val name: String = "")
+@Serializable data class MySubscriptionDto(val id: String = "", val status: String = "", val currentPeriodEnd: String? = null, val plan: MySubscriptionPlanDto? = null, val planId: String = "", val renews: Boolean = false, val cancelAtPeriodEnd: Boolean = false)
 
 // ---- the staff of a business owner (they work inside the owner's accounting)
 @Serializable data class StaffAmountDto(val currency: String = "EUR", val cents: Long = 0)

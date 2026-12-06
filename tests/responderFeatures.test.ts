@@ -281,8 +281,13 @@ describe("Paying for a responder plan by card", () => {
       await stripeEvent("invoice.paid", invoice(`in_${newId()}`, now + 60 * 86400));
       const renewed = await prisma.platformSubscription.findUniqueOrThrow({ where: { id: subscription.id } });
       expect(renewed.currentPeriodEnd.getTime()).toBe((now + 60 * 86400) * 1000);
+      const mine = async () => (await request(app).get("/billing/mine").set(owner.auth)).body.find((s: any) => s.id === subscription.id);
+      expect((await mine()).renews).toBe(true);
       await stripeEvent("invoice.payment_failed", invoice(`in_${newId()}`, now + 90 * 86400));
       expect((await prisma.platformSubscription.findUniqueOrThrow({ where: { id: subscription.id } })).status).toBe("PAST_DUE");
+      // a late payment can still be stopped from renewing, and the list then says so
+      expect((await request(app).post(`/billing/${subscription.id}/cancel`).set(owner.auth)).status).toBe(200);
+      expect(await mine()).toMatchObject({ renews: false, cancelAtPeriodEnd: true });
     } finally {
       delete process.env.STRIPE_SECRET_KEY;
       delete process.env.STRIPE_WEBHOOK_SECRET;

@@ -292,6 +292,7 @@ fun HomeShell(rootNavController: NavHostController, container: AppContainer) {
                         onOpenNotifications = { rootNavController.navigate("notifications") },
                         onOpenMyAds = { rootNavController.navigate("myAds") },
                         onOpenWallet = { rootNavController.navigate("wallet") },
+                        onOpenSubscriptions = { rootNavController.navigate("subscriptions") },
                         onOpenFavorites = { rootNavController.navigate("favorites") },
                         onOpenOrders = { rootNavController.navigate("orders") },
                         onOpenCart = { selectedTab = HomeTab.Cart },

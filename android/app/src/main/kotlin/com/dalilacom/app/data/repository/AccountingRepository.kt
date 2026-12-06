@@ -40,6 +40,9 @@ class AccountingRepository(private val api: ApiService) {
         val body = response.body()
         return if (response.isSuccessful && body != null) Result.success(body) else Result.failure(Exception(AppStrings.get(R.string.s_f03c2218)))
     }
+    /** The person's own subscriptions, newest first; null when they could not be read. */
+    suspend fun mySubscriptions(): List<com.dalilacom.app.data.network.MySubscriptionDto>? = safeApiCall { api.myBillingSubscriptions() }?.takeIf { it.isSuccessful }?.body()
+    suspend fun stopRenewal(id: String): Result<Unit> = resultMsg { api.cancelBillingSubscription(id) }
     suspend fun trial(planId: String): Result<Unit> = result { api.beginBillingTrial(BillingRequest(planId)) }
     suspend fun payOptions(planId: String): Result<com.dalilacom.app.data.network.PayOptionsDto> = bodyOf { api.planPayOptions(planId) }
     suspend fun startBank(planId: String): Result<com.dalilacom.app.data.network.BankStartDto> = bodyOf { api.startBankTransfer(BillingRequest(planId)) }

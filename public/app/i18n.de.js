@@ -48,7 +48,7 @@ DICT.de = {
   "plans.mySubscriptions": "Meine Online-Abonnements",
   "plans.cancel": "Verlängerung beenden",
   "plans.cancelConfirm": "Automatische Verlängerung beenden? Ihr Zugang bleibt bis zum Ende der bezahlten Laufzeit aktiv.",
-  "plans.cancelled": "Automatische Verlängerung beendet.",
+  "plans.cancelled": "Automatische Verlängerung beendet.", "plans.renewsOn": "Verlängert sich automatisch am {date}", "plans.renewalStopped": "Verlängerung ist beendet. Der Tarif bleibt bis zum {date} aktiv", "plans.endsOn": "Endet am {date}",
   "service.MEMBERSHIP": "Kundenmitgliedschaft (Rabattkarte)",
   "service.MERCHANT_ACCOUNT": "Business-Tarife",
   "service.RESPONDER_CUSTOMER": "Autoresponder – Kunden",

@@ -82,7 +82,7 @@ DICT.uk = {
   "plans.mySubscriptions": "Мої онлайн-підписки",
   "plans.cancel": "Вимкнути продовження",
   "plans.cancelConfirm": "Вимкнути автопродовження? Підписка залишиться активною до кінця оплаченого періоду.",
-  "plans.cancelled": "Автопродовження вимкнено.",
+  "plans.cancelled": "Автопродовження вимкнено.", "plans.renewsOn": "Продовжиться автоматично {date}", "plans.renewalStopped": "Продовження вимкнено. Тариф діє до {date}", "plans.endsOn": "Закінчується {date}",
   "service.MEMBERSHIP": "Членство клієнта (картка знижок)",
   "service.MERCHANT_ACCOUNT": "Тарифи для бізнесу",
   "service.RESPONDER_CUSTOMER": "Автовідповідач — для клієнтів",

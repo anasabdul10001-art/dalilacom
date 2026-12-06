@@ -2559,3 +2559,7 @@ input[type="file"]::file-selector-button:hover { border-color: var(--primary); }
 .store-sell-group { margin: 18px 12px 6px; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--border); display: grid; gap: 1px; }
 .store-sell-group .store-seller-cta { margin: 0; border: 0; border-radius: 0; background: var(--surface); }
 .store-sell-group .store-seller-cta button { background: var(--surface); color: var(--primary-deep, #c4552b); border: 1.5px solid color-mix(in srgb, var(--primary) 55%, var(--border)); }
+
+/* my subscriptions: one clear block per subscription */
+.title-line.sub-row { padding: 14px 0; gap: 12px; }
+.title-line.sub-row + .title-line.sub-row { border-top: 1px solid rgba(127, 127, 127, .2); }

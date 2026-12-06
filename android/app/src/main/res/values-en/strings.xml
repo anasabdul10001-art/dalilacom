@@ -1324,4 +1324,16 @@
     <string name="care_no_requests">You have no new requests.</string>
     <string name="care_no_doctors">You have not linked your account to a doctor yet.</string>
     <string name="care_no_patients">You have not requested to connect with any patients yet.</string>
+    <string name="subs_title">My subscriptions</string>
+    <string name="subs_stop">Stop renewal</string>
+    <string name="subs_stop_confirm">Stop automatic renewal? Your subscription remains active until the paid period ends.</string>
+    <string name="subs_stopped_toast">Automatic renewal stopped.</string>
+    <string name="subs_renews_on">Renews automatically on %1$s</string>
+    <string name="subs_renewal_stopped">Renewal is off. The plan stays active until %1$s</string>
+    <string name="subs_ends_on">Ends on %1$s</string>
+    <string name="subs_status_active">Active</string>
+    <string name="subs_status_pending">Pending</string>
+    <string name="subs_status_past_due">Past due</string>
+    <string name="subs_status_cancelled">Cancelled</string>
+    <string name="subs_status_failed">Failed</string>
 </resources>

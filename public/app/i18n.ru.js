@@ -82,7 +82,7 @@ DICT.ru = {
   "plans.mySubscriptions": "Мои онлайн-подписки",
   "plans.cancel": "Отключить продление",
   "plans.cancelConfirm": "Отключить автопродление? Подписка останется активной до конца оплаченного периода.",
-  "plans.cancelled": "Автопродление отключено.",
+  "plans.cancelled": "Автопродление отключено.", "plans.renewsOn": "Продлится автоматически {date}", "plans.renewalStopped": "Продление отключено. Тариф действует до {date}", "plans.endsOn": "Заканчивается {date}",
   "service.MEMBERSHIP": "Членство клиента (карта скидок)",
   "service.MERCHANT_ACCOUNT": "Тарифы для бизнеса",
   "service.RESPONDER_CUSTOMER": "Автоответчик — для клиентов",

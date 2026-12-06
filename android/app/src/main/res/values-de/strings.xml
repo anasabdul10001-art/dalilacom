@@ -1417,4 +1417,16 @@
     <string name="care_no_requests">Sie haben keine neuen Anfragen.</string>
     <string name="care_no_doctors">Sie haben Ihr Konto noch nicht mit einem Arzt verknüpft.</string>
     <string name="care_no_patients">Sie haben noch keine Patienten angefragt.</string>
+    <string name="subs_title">Meine Abonnements</string>
+    <string name="subs_stop">Verlängerung beenden</string>
+    <string name="subs_stop_confirm">Automatische Verlängerung beenden? Ihr Zugang bleibt bis zum Ende der bezahlten Laufzeit aktiv.</string>
+    <string name="subs_stopped_toast">Automatische Verlängerung beendet.</string>
+    <string name="subs_renews_on">Verlängert sich automatisch am %1$s</string>
+    <string name="subs_renewal_stopped">Verlängerung ist beendet. Der Tarif bleibt bis zum %1$s aktiv</string>
+    <string name="subs_ends_on">Endet am %1$s</string>
+    <string name="subs_status_active">Aktiv</string>
+    <string name="subs_status_pending">Ausstehend</string>
+    <string name="subs_status_past_due">Überfällig</string>
+    <string name="subs_status_cancelled">Storniert</string>
+    <string name="subs_status_failed">Fehlgeschlagen</string>
 </resources>

@@ -440,6 +440,8 @@ model PlatformSubscription {
   amountCents            Int
   currency               String
   currentPeriodEnd       DateTime?
+  /// The customer stopped the automatic renewal; the plan stays on until currentPeriodEnd.
+  cancelAtPeriodEnd      Boolean                    @default(false)
   createdAt              DateTime                   @default(now())
   updatedAt              DateTime                   @updatedAt
 

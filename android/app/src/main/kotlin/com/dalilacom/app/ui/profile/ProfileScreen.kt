@@ -73,6 +73,7 @@ fun ProfileScreen(
     onOpenStore: () -> Unit = {},
     onOpenMyAds: () -> Unit = {},
     onOpenWallet: () -> Unit,
+    onOpenSubscriptions: () -> Unit = {},
     onOpenFavorites: () -> Unit = {},
     onOpenOrders: () -> Unit = {},
     onOpenCart: () -> Unit = {},
@@ -103,6 +104,9 @@ var fitnessProvider by remember { mutableStateOf(false) }
     var hasFitnessPlan by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
+    // the subscriptions line exists only for someone who has really subscribed to something
+    var hasSubscriptions by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { hasSubscriptions = !container.accountingRepository.mySubscriptions().isNullOrEmpty() }
 
     LaunchedEffect(role) {
         // all four at once, the name and photo first on screen: they used to arrive one request after the other
@@ -195,6 +199,7 @@ if (role == "CUSTOMER") {
         // wallet: the balance, and how the person gets paid for what they sell
         ProfileSection("👛", stringResource(R.string.prof_sec_wallet), stringResource(R.string.prof_sec_wallet_sub), openSection == "wallet", { toggle("wallet") }) {
             ProfileRow("👛", stringResource(R.string.profile_wallet_balance), onClick = onOpenWallet)
+            if (hasSubscriptions) ProfileRow("⭐", stringResource(R.string.subs_title), onClick = onOpenSubscriptions)
         if (payoutAvailable) Card(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
                 Text(AppStrings.get(R.string.s_b179bf25), style = MaterialTheme.typography.titleMedium)

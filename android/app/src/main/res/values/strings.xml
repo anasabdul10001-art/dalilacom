@@ -1328,4 +1328,16 @@
     <string name="care_no_requests">لا توجد لديك طلبات جديدة.</string>
     <string name="care_no_doctors">لم تربط حسابك بطبيب بعد.</string>
     <string name="care_no_patients">لم ترسل طلبات إلى مرضى بعد.</string>
+    <string name="subs_title">اشتراكاتي</string>
+    <string name="subs_stop">إيقاف التجديد</string>
+    <string name="subs_stop_confirm">هل تريد إيقاف التجديد التلقائي؟ سيبقى الاشتراك فعالًا حتى نهاية الفترة المدفوعة.</string>
+    <string name="subs_stopped_toast">تم إيقاف التجديد التلقائي.</string>
+    <string name="subs_renews_on">يتجدد تلقائيًا في %1$s</string>
+    <string name="subs_renewal_stopped">التجديد متوقف. تبقى الباقة فعّالة حتى %1$s</string>
+    <string name="subs_ends_on">تنتهي في %1$s</string>
+    <string name="subs_status_active">فعّالة</string>
+    <string name="subs_status_pending">قيد الانتظار</string>
+    <string name="subs_status_past_due">متأخرة</string>
+    <string name="subs_status_cancelled">ملغاة</string>
+    <string name="subs_status_failed">فشلت</string>
 </resources>
