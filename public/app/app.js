@@ -600,7 +600,7 @@ async function render() {
   const keepQ = active && (active.id === "disc-q" || active.id === "mr-name" || active.id === "loc-search-q") ? active : null;
   const caret = keepQ ? [keepQ.selectionStart, keepQ.selectionEnd] : null;
   const chipsAt = el.querySelector(".float-chips") ? el.querySelector(".float-chips").scrollLeft : null; // the row of filters stays where the person scrolled it
-  el.innerHTML = brandMarkHtml() + renderScreen() + photoMenuHtml() + floatingButtonsHtml() + socialDockHtml() + landmarkClaimHtml() + landmarkSimilarHtml() + adImageAddHtml() + cityGateHtml();
+  el.innerHTML = brandMarkHtml() + renderScreen() + photoMenuHtml() + floatingButtonsHtml() + socialDockHtml() + landmarkClaimHtml() + landmarkSimilarHtml() + adImageAddHtml() + cityGateHtml() + mainNavHtml();
   wireUpAfterRender();
   makeClickablesFocusable(el);
   wireChipRows(chipsAt);
@@ -1165,13 +1165,39 @@ function screenHomeShell() {
   }[S.homeTab]();
   return `
     <div>${body}</div>
-    <div class="tabbar" id="home-tabbar">
+  `;
+}
+
+/** The main bar (Store, Map, Deals, Responder, HR, Accounting, Account): drawn by render() on EVERY screen, in every language, so it never disappears. The shop's own dashboard has its own bar in the same place. */
+function mainNavActiveTab() {
+  if (S.screen === "home") return S.homeTab === "cart" ? "profile" : S.homeTab;
+  if (S.screen === "responder") return "responder";
+  if (S.screen === "accounting") return "accounting";
+  if (["store", "marketplace", "marketplaceStore", "productDetail", "merchantDetail"].includes(S.screen)) return "store";
+  if (["account", "profileEdit", "wallet", "favorites", "orderDetail"].includes(S.screen)) return "profile";
+  return "";
+}
+function mainNavHtml() {
+  if (S.screen === "merchantMode") return "";
+  const on = mainNavActiveTab();
+  return `<div class="tabbar" id="home-tabbar">
       ${HOME_TABS.map((tab) => `
-        <button class="${S.homeTab === tab.id || (tab.id === "profile" && S.homeTab === "cart") ? "active" : ""} ${tab.hero ? "hero" : ""}" onclick="setHomeTab('${tab.id}')">
+        <button class="${on === tab.id ? "active" : ""} ${tab.hero ? "hero" : ""}" onclick="navTab('${tab.id}')">
           ${ICON[tab.icon]}<span>${esc(t(tab.label))}</span>
         </button>`).join("")}
-    </div>
-  `;
+    </div>`;
+}
+/** A tap on the main bar from any screen: go back to the home shell on that tab. */
+function navTab(id) {
+  if (S.screen === "responder" && id === "responder") return;
+  if (S.screen !== "home") {
+    stopQrLoop();
+    S.stack = [];
+    S.screen = "home";
+    S.params = {};
+    S.error = null;
+  }
+  setHomeTab(id);
 }
 
 /* ---- Card tab ---- */

@@ -1054,7 +1054,11 @@ img.avatar { object-fit: cover; background: var(--surface-alt); }
 .nav-end { background: var(--danger); color: #fff; border: none; font-weight: 700; }
 
 .mapfull.navigating .sheet, .mapfull.navigating .area-btn, .mapfull.navigating .map-fab { display: none !important; }
-body.navigating .tabbar { display: none; }
+@media (max-width: 899px) { body.navigating .tabbar { display: none; } } /* only the phone's full-screen turn-by-turn hides the bar; on a wide screen it stays */
+/* the round floating logo is removed from the site for good (the slim logo row on phones stays) */
+.brand-mark { display: none !important; }
+.screen-body:not(.map-mode) > .brand-mark { display: block !important; }
+@media (min-width: 900px) { .screen-body:not(.map-mode) > .brand-mark { display: none !important; } }
 
 .nav-me-wrap { background: none; border: none; }
 .nav-me { position: relative; width: 34px; height: 34px; }
@@ -1063,9 +1067,6 @@ body.navigating .tabbar { display: none; }
 
 @media (min-width: 900px) {
   .mapfull.routing .sheet { padding-top: 300px; }
-  body.navigating #discover-map-slot { inset-inline-start: 0; }
-  body.navigating .mapfull { inset-inline-start: 0; }
-  body.navigating .screen-body.map-mode { padding-inline-start: 0; }
   .nav-bottom { inset-inline: auto; inset-inline-start: 12px; width: 420px; }
   body.navigating .mapfull .leaflet-top.leaflet-right { right: 0; left: auto; }
 }
