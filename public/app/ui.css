@@ -151,3 +151,12 @@ html[dir="rtl"] .store-slide.photo-slide::before { background: linear-gradient(2
 /* the white logo gets a dark pill so it reads on any photo */
 .store-slide.photo-slide .bs-logo { padding: 10px 14px; border-radius: 16px; background: rgba(28, 16, 11, .78); }
 @media (max-width: 899px) { .store-slide.photo-slide::before { content: none; background: none; } }
+
+/* ===== glass panels: see-through, the photo shows behind; the blur keeps the words readable ===== */
+.store-slide.photo-slide .bs-text, .store-slide.photo-slide .store-slide-text { background: rgba(255, 255, 255, .26); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); border: 1px solid rgba(255, 255, 255, .5); box-shadow: 0 8px 28px -14px rgba(0, 0, 0, .35); }
+.store-slide.photo-slide .bs-text h1, .store-slide.photo-slide .bs-text h1 em { color: #120b08; text-shadow: 0 0 12px rgba(255, 255, 255, .8), 0 1px 2px rgba(255, 255, 255, .6); font-weight: 900; }
+.store-slide.photo-slide .bs-logo { background: rgba(28, 16, 11, .45); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.store-slot.is-ph.has-photo .ph-body { background: rgba(255, 255, 255, .3); -webkit-backdrop-filter: blur(12px) saturate(1.3); backdrop-filter: blur(12px) saturate(1.3); border-top: 1px solid rgba(255, 255, 255, .5); }
+.store-slot.has-photo .ph-text b { color: #120b08; font-weight: 800; text-shadow: 0 0 10px rgba(255, 255, 255, .85); }
+.store-slot.has-photo .ph-cta { color: #8f3a17; text-shadow: 0 0 8px rgba(255, 255, 255, .85); }
+.store-slot.has-photo .ph-cta { color: #5a1f08; font-weight: 900; }
