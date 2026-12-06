@@ -5098,9 +5098,8 @@ function storePromoSlide(key, on, i) {
   const p = STORE_PROMOS.find((x) => x.key === key);
   const trial = !!promoBadge(key);
   return `
-    <button class="store-slide promo-slide pr-${key} ${on ? "on" : ""}" onclick="storeBannerGo(${i})">
-      <span class="bs-orb o1"></span><span class="bs-orb o2"></span>
-      <span class="ps-ico" aria-hidden="true">${p.icon}</span>
+    <button class="store-slide promo-slide photo-slide pr-${key} ${on ? "on" : ""}" onclick="storeBannerGo(${i})">
+      <img class="sl-photo" src="/app/img/promo_${key}.jpg" alt="" ${i === 0 ? "" : 'loading="lazy"'} decoding="async">
       <span class="bs-text">
         ${trial ? `<span class="ps-badge">${esc(promoBadge(key))}</span>` : ""}
         <h1>${esc(t("promo." + key + "T"))}<br><em>${esc(t("promo." + key + "S"))}</em></h1>
@@ -5116,16 +5115,16 @@ function storeSlider(st, home) {
   return `
     <div class="store-slider" id="store-slider">
       ${list.map((b, i) => b.invite ? `
-        <button class="store-slide invite-slide ${i === idx ? "on" : ""}" onclick="storeBannerGo(${i})">
-          <span class="bs-orb o1"></span><span class="bs-orb o2"></span>
+        <button class="store-slide invite-slide photo-slide ${i === idx ? "on" : ""}" onclick="storeBannerGo(${i})">
+          <img class="sl-photo" src="/app/img/promo_invite.jpg" alt="" loading="lazy" decoding="async">
           <span class="bs-logo"><img src="${logoSrc("vertical", "white")}" alt="" aria-hidden="true" /></span>
           <span class="bs-text">
             <h1>${esc(t("ads.inviteT"))}<br><em>${esc(t("ads.inviteS"))}</em></h1>
             <span class="btn-pill">${esc(t("ads.bookBanner"))}</span>
           </span>
         </button>` : b.promo ? storePromoSlide(b.promo, i === idx, i) : b.brand ? `
-        <button class="store-slide brand-slide ${i === idx ? "on" : ""}" onclick="storeBannerGo(${i})" aria-label="DALILACOM">
-          <span class="bs-orb o1"></span><span class="bs-orb o2"></span><span class="bs-orb o3"></span>
+        <button class="store-slide brand-slide photo-slide ${i === idx ? "on" : ""}" onclick="storeBannerGo(${i})" aria-label="DALILACOM">
+          <img class="sl-photo" src="/app/img/promo_brand.jpg" alt="" decoding="async">
           <span class="bs-logo"><img src="${logoSrc("vertical", "white")}" alt="DALILACOM" /></span>
           <span class="bs-text">
             <h1>${esc(t("store.brandTag1"))}<br><em>${esc(t("store.brandTag2"))}</em></h1>

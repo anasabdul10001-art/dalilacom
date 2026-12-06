@@ -117,3 +117,19 @@ details.fold .fold-body { padding-top: 8px; font-size: 13px; display: grid; gap:
 .store-slot.has-photo::before { background: linear-gradient(to top, rgba(20, 10, 6, .92) 0%, rgba(20, 10, 6, .62) 45%, rgba(20, 10, 6, .05) 85%); }
 .store-slot.is-ph.has-photo .ph-body { padding: 12px 12px 28px; }
 .store-slot.has-photo .ph-cta { position: absolute; inset-inline-end: 12px; bottom: 9px; margin: 0; }
+
+/* the big banner slides of the store: a real photo fills the slide, the words sit on a dark fade at the text side */
+.store-slide.photo-slide, .store-slide.photo-slide.pr-accounting, .store-slide.photo-slide.pr-hr, .store-slide.photo-slide.pr-responder, .store-slide.photo-slide.pr-map, .store-slide.photo-slide.pr-card, .store-slide.photo-slide.pr-deals { background: #2a1d17; background-image: none; overflow: hidden; justify-content: flex-start; }
+.store-slide .sl-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.store-slide.photo-slide::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20, 10, 6, .82) 0%, rgba(20, 10, 6, .55) 45%, rgba(20, 10, 6, .05) 85%); }
+html[dir="rtl"] .store-slide.photo-slide::before { background: linear-gradient(270deg, rgba(20, 10, 6, .82) 0%, rgba(20, 10, 6, .55) 45%, rgba(20, 10, 6, .05) 85%); }
+.store-slide.photo-slide .bs-text, .store-slide.photo-slide .bs-logo { position: relative; z-index: 1; }
+.store-slide.photo-slide .btn-pill { background: #fff; color: #c4552b; }
+.store-slide.photo-slide .ps-badge { background: #fff; color: #c4552b; }
+@media (max-width: 899px) { .store-slide.brand-slide.photo-slide, .store-slide.invite-slide.photo-slide { justify-content: center; } .store-slide.photo-slide::before { background: rgba(20, 10, 6, .6); } }
+.store-slide.brand-slide.photo-slide, .store-slide.invite-slide.photo-slide { gap: clamp(12px, 2vw, 32px); justify-content: flex-start; }
+.store-slide.brand-slide.photo-slide .bs-logo img, .store-slide.invite-slide.photo-slide .bs-logo img, html[lang="en"] .brand-slide.photo-slide .bs-logo img, html[lang="en"] .invite-slide.photo-slide .bs-logo img { height: auto; width: clamp(96px, 14vw, 210px); }
+.store-slide.brand-slide.photo-slide .bs-text, .store-slide.invite-slide.photo-slide .bs-text { flex: 1; min-width: 0; }
+.store-slide.brand-slide.photo-slide h1, .store-slide.invite-slide.photo-slide h1 { font-size: clamp(16px, 2.1vw, 34px); line-height: 1.2; }
+.store-slide.invite-slide.photo-slide h1 em, .store-slide.brand-slide.photo-slide h1 em { font-size: .72em; }
+.store-slide.photo-slide .btn-pill { white-space: nowrap; }
