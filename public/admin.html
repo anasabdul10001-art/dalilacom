@@ -270,6 +270,7 @@
       </div>
       <div class="nav-group collapsed"><div class="nav-title" role="button" tabindex="0" onclick="toggleAdminGroup(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAdminGroup(this)}">النظام</div>
         <div class="nav-item" data-section="ai" onclick="showSection('ai')"><span class="ni">🧠</span><span class="nt">حالة الذكاء الاصطناعي</span></div>
+        <div class="nav-item" data-section="translations" onclick="showSection('translations'); loadTranslations(1)"><span class="ni">🌐</span><span class="nt">الترجمات</span></div>
         <div class="nav-item" data-section="appfile" onclick="showSection('appfile'); loadAppDownload()"><span class="ni">📱</span><span class="nt">تحميل التطبيق (APK)</span></div>
         <div class="nav-item" data-section="social" onclick="showSection('social'); loadSocialLinks()"><span class="ni">🔗</span><span class="nt">روابط التواصل الاجتماعي</span></div>
         <div class="nav-item" data-section="launch" onclick="showSection('launch'); loadLaunchReset()"><span class="ni">🚀</span><span class="nt">تهيئة الإطلاق</span></div>
@@ -860,6 +861,39 @@
     </div>
 
     <!-- AI PROVIDER STATUS -->
+    <div class="section" id="section-translations" style="display:none">
+      <h2>الترجمات</h2>
+      <p class="subtitle">كل نص ترجمه الذكاء الاصطناعي بينحفظ هون مرة وحدة. إذا لقيت ترجمة غلط، عدّلها واضغط «حفظ»: بتثبت ولا بتنبدّل. وإذا حذفتها بترجع بتنترجم من جديد لما حدا يحتاجها. التعديل بيوصل للزوار خلال يوم.</p>
+      <div class="card">
+        <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+          <div><label>اللغة</label><select id="tr-lang"><option value="">كل اللغات</option><option value="en">English</option><option value="de">Deutsch</option><option value="ru">Русский</option><option value="uk">Українська</option><option value="ar">العربية</option></select></div>
+          <div style="flex:1;min-width:180px"><label>بحث</label><input id="tr-q" placeholder="كلمة من النص الأصلي أو من الترجمة" onkeydown="if(event.key==='Enter')loadTranslations(1)"></div>
+          <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="tr-edited" onchange="loadTranslations(1)"> المعدّلة بالإيد بس</label>
+          <button onclick="loadTranslations(1)">بحث</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>إضافة ترجمة بالإيد</h3>
+        <p class="muted">لنص بدك تثبّت ترجمتو قبل ما الذكاء الاصطناعي يترجمو.</p>
+        <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+          <div style="flex:1;min-width:180px"><label>النص الأصلي</label><input id="tr-new-source"></div>
+          <div><label>اللغة</label><select id="tr-new-lang"><option value="en">English</option><option value="de">Deutsch</option><option value="ru">Русский</option><option value="uk">Українська</option><option value="ar">العربية</option></select></div>
+          <div style="flex:1;min-width:180px"><label>الترجمة</label><input id="tr-new-text"></div>
+          <button onclick="addTranslation()">إضافة</button>
+        </div>
+        <span id="tr-msg" class="muted"></span>
+      </div>
+      <div class="card">
+        <div id="tr-count" class="muted"></div>
+        <div id="tr-list"></div>
+        <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+          <button class="secondary small" id="tr-prev" onclick="loadTranslations(trPage-1)">السابق</button>
+          <span id="tr-page" class="muted"></span>
+          <button class="secondary small" id="tr-next" onclick="loadTranslations(trPage+1)">التالي</button>
+        </div>
+      </div>
+    </div>
+
     <div class="section" id="section-ai" style="display:none">
       <h2>حالة الذكاء الاصطناعي</h2>
       <p class="subtitle">أي مزوّد مضبوط على الخادم، ومن أجاب فعليًا — من ذاكرة الخدمة الحالية ومن قاعدة البيانات.</p>

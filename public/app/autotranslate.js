@@ -18,13 +18,15 @@
     if (cacheLang === lang()) return;
     cacheLang = lang();
     tried.clear();
-    try { cache = JSON.parse(localStorage.getItem("dlk_tr_" + cacheLang) || "{}"); } catch { cache = {}; }
+    // kept for a day, so a correction made by the admin reaches everybody the next day
+    try { const saved = JSON.parse(localStorage.getItem("dlk_tr_" + cacheLang) || "{}"); cache = saved.t && Date.now() - saved.t < 864e5 ? saved.m || {} : {}; } catch { cache = {}; }
   }
   function save() {
     try {
       const keys = Object.keys(cache);
       if (keys.length > 3000) keys.slice(0, keys.length - 3000).forEach((k) => delete cache[k]);
-      localStorage.setItem("dlk_tr_" + cacheLang, JSON.stringify(cache));
+      const old = (() => { try { return JSON.parse(localStorage.getItem("dlk_tr_" + cacheLang) || "{}"); } catch { return {}; } })();
+      localStorage.setItem("dlk_tr_" + cacheLang, JSON.stringify({ t: old.t && Date.now() - old.t < 864e5 ? old.t : Date.now(), m: cache }));
     } catch { /* storage full: the server keeps them anyway */ }
   }
 

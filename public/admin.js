@@ -2830,3 +2830,52 @@ async function lmAddKind() {
 
 // ---- boot ----
 if (state.token) enterApp();
+
+
+/* ---------- translations the AI made: read, fix, delete ---------- */
+let trPage = 1;
+async function loadTranslations(page) {
+  trPage = Math.max(1, page || 1);
+  const params = new URLSearchParams({ page: String(trPage) });
+  const lang = document.getElementById('tr-lang').value, q = document.getElementById('tr-q').value.trim();
+  if (lang) params.set('lang', lang);
+  if (q) params.set('q', q);
+  if (document.getElementById('tr-edited').checked) params.set('edited', '1');
+  const { ok, data } = await api('GET', '/admin/translations?' + params);
+  if (!ok) { document.getElementById('tr-list').innerHTML = '<p class="muted">' + esc(errText(data, 'ما انجلبت الترجمات')) + '</p>'; return; }
+  document.getElementById('tr-count').textContent = data.total + ' ترجمة';
+  const pages = Math.max(1, Math.ceil(data.total / 50));
+  document.getElementById('tr-page').textContent = 'صفحة ' + data.page + ' من ' + pages;
+  document.getElementById('tr-prev').disabled = data.page <= 1;
+  document.getElementById('tr-next').disabled = data.page >= pages;
+  document.getElementById('tr-list').innerHTML = data.items.length ? data.items.map(r => `
+    <div style="border-top:1px solid var(--border,#eee);padding:10px 0" id="tr-${esc(r.id)}">
+      <div class="muted" style="font-size:12px">${esc(r.lang)} ${r.edited ? '· <b>معدّلة بالإيد</b>' : ''}</div>
+      <div dir="auto" style="margin:4px 0">${r.source ? esc(r.source) : '<span class="muted">(النص الأصلي غير محفوظ: ترجمة قديمة)</span>'}</div>
+      <textarea dir="auto" rows="2" style="width:100%" id="tr-text-${esc(r.id)}">${esc(r.text)}</textarea>
+      <div style="margin-top:6px;display:flex;gap:8px">
+        <button class="small" onclick="saveTranslation('${esc(r.id)}')">حفظ</button>
+        <button class="secondary small" onclick="deleteTranslation('${esc(r.id)}')">حذف</button>
+        <span class="muted" id="tr-row-msg-${esc(r.id)}"></span>
+      </div>
+    </div>`).join('') : '<p class="muted">ما في ترجمات بهالفلتر.</p>';
+}
+async function saveTranslation(id) {
+  const text = document.getElementById('tr-text-' + id).value.trim();
+  const msg = document.getElementById('tr-row-msg-' + id);
+  const { ok, data } = await api('PUT', '/admin/translations/' + id, { text });
+  msg.textContent = ok ? 'انحفظت وثبتت' : errText(data, 'ما انحفظت');
+}
+async function deleteTranslation(id) {
+  if (!confirm('تحذف هالترجمة؟ بترجع بتنترجم من جديد لما حدا يحتاجها.')) return;
+  const { ok, data } = await api('DELETE', '/admin/translations/' + id);
+  if (ok) document.getElementById('tr-' + id)?.remove(); else alert(errText(data, 'ما انحذفت'));
+}
+async function addTranslation() {
+  const source = document.getElementById('tr-new-source').value.trim(), text = document.getElementById('tr-new-text').value.trim();
+  const lang = document.getElementById('tr-new-lang').value, msg = document.getElementById('tr-msg');
+  if (!source || !text) { msg.textContent = 'اكتب النص الأصلي والترجمة'; return; }
+  const { ok, data } = await api('POST', '/admin/translations', { source, lang, text });
+  msg.textContent = ok ? 'انضافت وثبتت' : errText(data, 'ما انضافت');
+  if (ok) { document.getElementById('tr-new-source').value = ''; document.getElementById('tr-new-text').value = ''; loadTranslations(1); }
+}

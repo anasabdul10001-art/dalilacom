@@ -2717,9 +2717,14 @@ model ContentTranslation {
   sourceHash String
   lang       String
   text       String
+  /// The original text, kept so the admin can read and correct the translation.
+  source     String?
+  /// A person fixed it: it is never replaced and stays as written.
+  edited     Boolean  @default(false)
   createdAt  DateTime @default(now())
 
   @@unique([sourceHash, lang])
+  @@index([lang, createdAt])
 }
 
 // The categories a shop files its PRODUCTS under: departments > categories > kinds. Not the professions a shop is registered

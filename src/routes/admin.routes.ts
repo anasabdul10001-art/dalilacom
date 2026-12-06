@@ -29,6 +29,7 @@ import bcrypt from "bcryptjs";
 import { eraseAccount } from "../services/accountDeletion.service";
 import { previewLaunchReset, resetEnabled, RESET_PHRASE, runLaunchReset } from "../services/launchReset.service";
 import { isSupportedLanguage } from "../lib/languages";
+import { hashOf } from "../services/contentTranslation.service";
 import { editPhotoWithAi, imageEditAvailable, lastImageEditError } from "../services/aiImage.service";
 import sharp from "sharp";
 import { invalidateProductCategories } from "../services/productCategory.service";
@@ -1080,6 +1081,52 @@ adminRouter.post("/ai-image-test", route(async (_req, res) => {
   const started = Date.now();
   const edited = await editPhotoWithAi({ mime: "image/png", data: sample }, "Change the colour of this picture to blue. Output only the edited image.");
   res.json({ ok: !!edited, ms: Date.now() - started, reason: edited ? null : lastImageEditError() });
+}));
+
+/* ---------- translations the AI made: read them, fix one, delete one (it is translated again next time) ---------- */
+adminRouter.get("/translations", route(async (req, res) => {
+  const q = typeof req.query.q === "string" ? req.query.q.trim() : "";
+  const lang = typeof req.query.lang === "string" && req.query.lang ? req.query.lang : undefined;
+  const editedOnly = req.query.edited === "1";
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const where: Prisma.ContentTranslationWhereInput = {
+    ...(lang ? { lang } : {}),
+    ...(editedOnly ? { edited: true } : {}),
+    ...(q ? { OR: [{ text: { contains: q, mode: "insensitive" } }, { source: { contains: q, mode: "insensitive" } }] } : {}),
+  };
+  const [total, items] = await Promise.all([
+    prisma.contentTranslation.count({ where }),
+    prisma.contentTranslation.findMany({ where, orderBy: { createdAt: "desc" }, skip: (page - 1) * 50, take: 50 }),
+  ]);
+  res.json({ total, page, items });
+}));
+
+adminRouter.put("/translations/:id", route(async (req, res) => {
+  const parsed = z.object({ text: z.string().trim().min(1).max(1500) }).safeParse(req.body);
+  if (!parsed.success) return sendValidationError(res, parsed.error);
+  const row = await prisma.contentTranslation.findUnique({ where: { id: req.params.id } });
+  if (!row) return sendError(res, 404, "NOT_FOUND", "الترجمة غير موجودة");
+  res.json(await prisma.contentTranslation.update({ where: { id: row.id }, data: { text: parsed.data.text, edited: true } }));
+}));
+
+// a translation for a text the AI has not met yet (or to replace a deleted one): written by hand, kept as written
+adminRouter.post("/translations", route(async (req, res) => {
+  const parsed = z.object({ source: z.string().trim().min(1).max(1500), lang: z.string().min(2).max(5), text: z.string().trim().min(1).max(1500) }).safeParse(req.body);
+  if (!parsed.success) return sendValidationError(res, parsed.error);
+  const lang = parsed.data.lang.toLowerCase();
+  if (!isSupportedLanguage(lang)) return sendError(res, 400, "BAD_REQUEST", "اللغة غير مدعومة");
+  const sourceHash = hashOf(parsed.data.source);
+  const row = await prisma.contentTranslation.upsert({
+    where: { sourceHash_lang: { sourceHash, lang } },
+    create: { sourceHash, lang, text: parsed.data.text, source: parsed.data.source, edited: true },
+    update: { text: parsed.data.text, source: parsed.data.source, edited: true },
+  });
+  res.status(201).json(row);
+}));
+
+adminRouter.delete("/translations/:id", route(async (req, res) => {
+  await prisma.contentTranslation.deleteMany({ where: { id: req.params.id } });
+  res.json({ ok: true });
 }));
 
 adminRouter.get("/ai-status", route(async (_req, res) => {

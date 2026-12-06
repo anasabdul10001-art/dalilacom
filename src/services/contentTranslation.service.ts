@@ -41,13 +41,13 @@ async function fetchAndStore(missing: string[], lang: string, fresh: Map<string,
       const chunk = missing.slice(i, i + BATCH);
       const out = await translateBatch(chunk, targetName(lang));
       if (!out) { pausedUntil = Date.now() + 60_000; return; }
-      const rows: { sourceHash: string; lang: string; text: string }[] = [];
+      const rows: { sourceHash: string; lang: string; text: string; source: string }[] = [];
       chunk.forEach((original, k) => {
         const translated = out[k];
         if (translated) {
           // an answer equal to the original (a brand name, a code) is kept too: it means "nothing to translate", so nobody asks the AI again
           if (translated !== original) fresh.set(original, translated);
-          rows.push({ sourceHash: hashOf(original), lang, text: translated });
+          rows.push({ sourceHash: hashOf(original), lang, text: translated, source: original });
         }
       });
       if (rows.length) await prisma.contentTranslation.createMany({ data: rows, skipDuplicates: true });
