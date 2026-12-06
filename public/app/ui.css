@@ -133,3 +133,21 @@ html[dir="rtl"] .store-slide.photo-slide::before { background: linear-gradient(2
 .store-slide.brand-slide.photo-slide h1, .store-slide.invite-slide.photo-slide h1 { font-size: clamp(16px, 2.1vw, 34px); line-height: 1.2; }
 .store-slide.invite-slide.photo-slide h1 em, .store-slide.brand-slide.photo-slide h1 em { font-size: .72em; }
 .store-slide.photo-slide .btn-pill { white-space: nowrap; }
+
+/* ===== readable words on photos: the photo stays bright and clear, the words sit on their own light panel ===== */
+/* small tiles: the photo on top, a light strip with dark words at the bottom */
+.store-slot.has-photo::before { content: none; }
+.store-slot.is-ph.has-photo .ph-body { inset: auto 0 0 0; top: auto; padding: 7px 10px 24px; background: rgba(255, 255, 255, .94); justify-content: flex-start; }
+.store-slot.has-photo .ph-text b { color: #1d1512; text-shadow: none; font-size: 12.5px; }
+.store-slot.has-photo .ph-cta { color: #c4552b; bottom: 6px; font-size: 11.5px; }
+.store-slot.is-ph.has-photo .ph-badge { background: #c4552b; color: #fff; }
+/* big slides: no dark fade; the words in a light frosted panel */
+.store-slide.photo-slide::before { content: none; }
+.store-slide.photo-slide .bs-text, .store-slide.photo-slide .store-slide-text { flex: 0 1 auto; max-width: min(62%, 460px); padding: 14px 20px 16px; border-radius: 16px; background: rgba(255, 255, 255, .92); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .45); color: #1d1512; }
+.store-slide.photo-slide .bs-text h1 { color: #1d1512; text-shadow: none; }
+.store-slide.photo-slide .bs-text h1 em { color: #6b5750; opacity: 1; }
+.store-slide.photo-slide .btn-pill { background: #c4552b; color: #fff; border-radius: 999px; }
+.store-slide.photo-slide .ps-badge { background: #c4552b; color: #fff; }
+/* the white logo gets a dark pill so it reads on any photo */
+.store-slide.photo-slide .bs-logo { padding: 10px 14px; border-radius: 16px; background: rgba(28, 16, 11, .78); }
+@media (max-width: 899px) { .store-slide.photo-slide::before { content: none; background: none; } }
