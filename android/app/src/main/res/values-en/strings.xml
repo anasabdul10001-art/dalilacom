@@ -502,6 +502,13 @@
     <string name="store_empty_s">Open your online store and be the first to sell here.</string>
     <string name="store_results_for">Results for “%1$s”</string>
     <string name="store_search">Search products or shops</string>
+    <string name="store_f_open">Filter</string>
+    <string name="store_f_merchant">Shop name</string>
+    <string name="store_f_from">From date</string>
+    <string name="store_f_to">To date</string>
+    <string name="store_f_min_sold">Minimum sales</string>
+    <string name="store_f_apply">Apply</string>
+    <string name="store_f_clear">Clear filter</string>
     <string name="store_hero_title">Shop every store in your city</string>
     <string name="store_start_selling">Have products to sell?</string>
     <string name="store_hero_sub">Thousands of products in one place, with special prices for Dalilacom members</string>

@@ -444,6 +444,13 @@
     <string name="store_empty_s">Eröffne deinen Online-Shop und verkaufe hier als Erster.</string>
     <string name="store_results_for">Ergebnisse für „%1$s“</string>
     <string name="store_search">Produkte oder Shops suchen</string>
+    <string name="store_f_open">Filtern</string>
+    <string name="store_f_merchant">Shop-Name</string>
+    <string name="store_f_from">Ab Datum</string>
+    <string name="store_f_to">Bis Datum</string>
+    <string name="store_f_min_sold">Mindestverkäufe</string>
+    <string name="store_f_apply">Anwenden</string>
+    <string name="store_f_clear">Filter löschen</string>
     <string name="store_hero_title">Kaufen Sie in allen Shops Ihrer Stadt</string>
     <string name="store_hero_sub">Tausende Produkte an einem Ort, mit Sonderpreisen für Dalilacom-Mitglieder</string>
     <string name="store_deals">Mitgliederangebote</string>

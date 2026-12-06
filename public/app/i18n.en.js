@@ -993,7 +993,7 @@ DICT.en = {
   "ref.enter": "Have a referral code?", "ref.apply": "Apply the code", "ref.ok": "Code applied ✓", "ref.bad": "That code is not valid", "ref.already": "You already signed up with a referral code", "ref.codeOptional": "Referral code (optional)",
   "profile.store": "🛍️ Store", "profile.affiliates": "My shop's marketing team", "profile.merchantOnlyTeam": "Only shop owners can manage a marketing team.", "profile.responder": "🤖 Auto-responder",
   "store.add": "Add to cart", "store.added": "Added", "store.all": "All", "store.more": "Show more", "store.noResults": "No matching products", "store.emptyT": "No products in your country yet", "store.emptyS": "Open your online store and be the first to sell here.",
-  "store.resultsFor": "Results for", "store.searchPlaceholder": "Search products or shops",
+  "store.resultsFor": "Results for", "store.searchPlaceholder": "Search products or shops", "store.fOpen": "Filter", "store.fMerchant": "Shop name", "store.fFrom": "From date", "store.fTo": "To date", "store.fMinSold": "Minimum sales", "store.fApply": "Apply", "store.fClear": "Clear filter",
   "store.heroTitle": "Shop every store in your city", "store.heroSub": "Thousands of products in one place, with special prices for Dalilacom members",
   "store.deals": "Member deals", "store.best": "Best sellers", "store.newest": "New arrivals", "store.related": "Similar products",
   "store.soldBy": "Sold by:", "store.inStock": "In stock", "store.buyNow": "Buy now", "store.addedToCart": "Added to your cart",

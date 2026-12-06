@@ -992,7 +992,7 @@ DICT.ar = {
   "ref.enter": "هل لديك رمز إحالة؟", "ref.apply": "تطبيق الرمز", "ref.ok": "تم تطبيق الرمز ✓", "ref.bad": "الرمز غير صحيح", "ref.already": "أنت مسجّل برمز إحالة أصلًا", "ref.codeOptional": "رمز الإحالة (اختياري)",
   "profile.store": "🛍️ المتجر", "profile.affiliates": "فريق مسوّقي متجري", "profile.merchantOnlyTeam": "إدارة فريق المسوّقين متاحة لصاحب المتجر.", "profile.responder": "🤖 المجيب الآلي",
   "store.add": "أضف للسلة", "store.added": "أُضيف", "store.all": "الكل", "store.more": "عرض المزيد", "store.noResults": "لم نجد منتجات مطابقة", "store.emptyT": "لا توجد منتجات معروضة في بلدك بعد", "store.emptyS": "افتح متجرك الإلكتروني وكن أول من يعرض منتجاته هنا.",
-  "store.resultsFor": "نتائج البحث عن", "store.searchPlaceholder": "ابحث عن منتج أو متجر",
+  "store.resultsFor": "نتائج البحث عن", "store.searchPlaceholder": "ابحث عن منتج أو متجر", "store.fOpen": "تصفية", "store.fMerchant": "اسم المتجر", "store.fFrom": "من تاريخ", "store.fTo": "إلى تاريخ", "store.fMinSold": "أقل عدد مبيعات", "store.fApply": "تطبيق", "store.fClear": "مسح التصفية",
   "store.heroTitle": "تسوّق من كل متاجر مدينتك", "store.heroSub": "آلاف المنتجات في مكان واحد، وأسعار خاصة لأعضاء دليلكم",
   "store.deals": "عروض الأعضاء", "store.best": "الأكثر مبيعًا", "store.newest": "وصل حديثًا", "store.related": "منتجات مشابهة",
   "store.soldBy": "البائع:", "store.inStock": "متوفر", "store.buyNow": "اشترِ الآن", "store.addedToCart": "تمت الإضافة للسلة",

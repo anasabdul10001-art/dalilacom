@@ -1132,6 +1132,13 @@ img.avatar { object-fit: cover; background: var(--surface-alt); }
 .store-sec-head button { border: 0; background: none; color: var(--mute); font: inherit; font-size: 13px; cursor: pointer; }
 .store-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 12px; padding: 14px; background: var(--surface); border-radius: 8px 8px 0 0; }
 .store-bar h2 small { color: var(--mute); font-weight: 500; font-size: 13px; margin-inline-start: 6px; }
+.store-adv { margin: 8px 0; }
+.store-adv-btn { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+.store-adv-btn.on { border-color: var(--primary-deep); color: var(--primary-deep); }
+.store-adv-panel { margin-top: 8px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.store-adv-panel label { display: grid; gap: 4px; font-size: 12px; color: var(--text-muted); }
+.store-adv-panel input { padding: 9px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 14px; min-height: 40px; }
+.store-adv-actions { grid-column: 1 / -1; display: flex; gap: 8px; }
 .store-sort { padding: 8px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; }
 .store-more { text-align: center; padding: 22px 0 8px; }
 .store-more .btn { width: auto; padding: 0 36px; }

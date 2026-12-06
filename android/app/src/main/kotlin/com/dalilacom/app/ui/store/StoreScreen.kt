@@ -267,6 +267,11 @@ fun StoreScreen(
     var query by rememberSaveable { mutableStateOf("") }
     var sortOpen by remember { mutableStateOf(false) }
     var whereOpen by remember { mutableStateOf(false) }
+    var advOpen by remember { mutableStateOf(false) }
+    var advShop by rememberSaveable { mutableStateOf("") }
+    var advFrom by rememberSaveable { mutableStateOf("") }
+    var advTo by rememberSaveable { mutableStateOf("") }
+    var advSold by rememberSaveable { mutableStateOf("") }
 
     fun locate() {
         scope.launch { vm.setPosition(LocationHelper.current(context)) }
@@ -280,7 +285,7 @@ fun StoreScreen(
         else permission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
     }
     fun goBack() {
-        if (vm.clearFilters()) query = "" else onBack()
+        if (vm.clearFilters()) { query = ""; advShop = ""; advFrom = ""; advTo = ""; advSold = "" } else onBack()
     }
 
     BackHandler { goBack() }
@@ -369,6 +374,29 @@ fun StoreScreen(
                 }
             }
 
+            // the shop name, listing dates and sales filter
+            item {
+                Column(Modifier.padding(horizontal = 10.dp)) {
+                    Surface(onClick = { advOpen = !advOpen }, shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, if (ui.advancedOn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant), color = MaterialTheme.colorScheme.surface) {
+                        Text(stringResource(R.string.store_f_open) + if (ui.advancedOn) " •" else "", fontSize = 12.5.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
+                    }
+                    if (advOpen) Surface(Modifier.padding(top = 8.dp).fillMaxWidth(), shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surface) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            androidx.compose.material3.OutlinedTextField(value = advShop, onValueChange = { advShop = it.take(80) }, label = { Text(stringResource(R.string.store_f_merchant)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                androidx.compose.material3.OutlinedTextField(value = advFrom, onValueChange = { advFrom = it.take(10) }, label = { Text(stringResource(R.string.store_f_from)) }, placeholder = { Text("2026-01-31") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Text), modifier = Modifier.weight(1f))
+                                androidx.compose.material3.OutlinedTextField(value = advTo, onValueChange = { advTo = it.take(10) }, label = { Text(stringResource(R.string.store_f_to)) }, placeholder = { Text("2026-12-31") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Text), modifier = Modifier.weight(1f))
+                            }
+                            androidx.compose.material3.OutlinedTextField(value = advSold, onValueChange = { advSold = it.filter { c -> c.isDigit() }.take(7) }, label = { Text(stringResource(R.string.store_f_min_sold)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number), modifier = Modifier.fillMaxWidth())
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                com.dalilacom.app.ui.common.AppButton(onClick = { vm.setAdvanced(advShop, advFrom, advTo, advSold.toIntOrNull() ?: 0); advOpen = false }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.store_f_apply)) }
+                                if (ui.advancedOn) AppOutlinedButton(onClick = { advShop = ""; advFrom = ""; advTo = ""; advSold = ""; vm.setAdvanced("", "", "", 0); advOpen = false }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.store_f_clear)) }
+                            }
+                        }
+                    }
+                }
+            }
+
             if (ui.loading) item { Box(Modifier.fillMaxWidth().padding(60.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }
             else if (ui.filtering) {
                 item {
@@ -377,6 +405,7 @@ fun StoreScreen(
                             val title = when {
                                 ui.byPhoto != null -> stringResource(R.string.photo_results_for, ui.byPhoto!!.title)
                                 ui.query.isNotBlank() -> stringResource(R.string.store_results_for, ui.query)
+                                ui.shopName.isNotBlank() -> stringResource(R.string.store_results_for, ui.shopName)
                                 ui.auctionsOnly -> stringResource(R.string.auc_filter)
                                 ui.dealsOnly -> stringResource(R.string.store_deals)
                                 else -> ui.sections.firstOrNull { it.id == ui.section }?.label().orEmpty()

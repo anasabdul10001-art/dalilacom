@@ -133,6 +133,27 @@ describe("the store only shows a shopper their own country's shops", () => {
   });
 });
 
+describe("search by shop name, listing date and number sold", () => {
+  it("finds one shop's products by its name, never another country's shop", async () => {
+    const byName = await request(app).get("/store/products").query({ merchant: `سوري ${tag}`, limit: 60 }).set("CF-IPCountry", "SY");
+    expect(names(byName)).toEqual([syProduct]);
+    const other = await request(app).get("/store/products").query({ merchant: `German ${tag}`, limit: 60 }).set("CF-IPCountry", "SY");
+    expect(names(other)).toEqual([]);
+  });
+
+  it("narrows by the day a product was listed and by how many were sold", async () => {
+    await prisma.product.update({ where: { id: syProduct }, data: { soldCount: 7, createdAt: new Date("2025-03-10T12:00:00Z") } });
+    const get = (q: object) => request(app).get("/store/products").query({ merchant: `سوري ${tag}`, ...q }).set("CF-IPCountry", "SY");
+    expect(names(await get({ from: "2025-03-10", to: "2025-03-10" }))).toEqual([syProduct]);
+    expect(names(await get({ from: "2025-03-11" }))).toEqual([]);
+    expect(names(await get({ to: "2025-03-09" }))).toEqual([]);
+    expect(names(await get({ minSold: 7 }))).toEqual([syProduct]);
+    expect(names(await get({ minSold: 8 }))).toEqual([]);
+    expect(names(await get({ maxSold: 6 }))).toEqual([]);
+    expect((await get({ from: "not-a-date" })).status).toBe(400);
+  });
+});
+
 describe("the product page knows the shop's logo", () => {
   it("gives the seller's id, name and logo (the owner's photo, or none), so the page can show a card that opens the shop", async () => {
     const withLogo = await request(app).get(`/store/products/${syProduct}`).set("CF-IPCountry", "SY");

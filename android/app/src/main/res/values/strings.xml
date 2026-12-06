@@ -506,6 +506,13 @@
     <string name="store_empty_s">افتح متجرك الإلكتروني وكن أول من يعرض منتجاته هنا.</string>
     <string name="store_results_for">نتائج البحث عن «%1$s»</string>
     <string name="store_search">ابحث عن منتج أو متجر</string>
+    <string name="store_f_open">تصفية</string>
+    <string name="store_f_merchant">اسم المتجر</string>
+    <string name="store_f_from">من تاريخ</string>
+    <string name="store_f_to">إلى تاريخ</string>
+    <string name="store_f_min_sold">أقل عدد مبيعات</string>
+    <string name="store_f_apply">تطبيق</string>
+    <string name="store_f_clear">مسح التصفية</string>
     <string name="store_hero_title">تسوّق من كل متاجر مدينتك</string>
     <string name="store_start_selling">هل لديك منتجات للبيع؟</string>
     <string name="store_hero_sub">آلاف المنتجات في مكان واحد، وأسعار خاصة لأعضاء دليلكم</string>

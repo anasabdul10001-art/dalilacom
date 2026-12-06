@@ -502,6 +502,13 @@
     <string name="store_empty_s">Откройте свой интернет-магазин и станьте первым продавцом здесь.</string>
     <string name="store_results_for">Результаты по запросу «%1$s»</string>
     <string name="store_search">Поиск товаров или магазинов</string>
+    <string name="store_f_open">Фильтр</string>
+    <string name="store_f_merchant">Название магазина</string>
+    <string name="store_f_from">С даты</string>
+    <string name="store_f_to">По дату</string>
+    <string name="store_f_min_sold">Мин. число продаж</string>
+    <string name="store_f_apply">Применить</string>
+    <string name="store_f_clear">Сбросить фильтр</string>
     <string name="store_hero_title">Покупайте во всех магазинах вашего города</string>
     <string name="store_start_selling">Есть товары на продажу?</string>
     <string name="store_hero_sub">Тысячи товаров в одном месте, с особыми ценами для участников Dalilacom</string>

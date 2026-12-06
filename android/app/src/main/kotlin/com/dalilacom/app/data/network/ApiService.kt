@@ -560,6 +560,10 @@ interface ApiService {
         @Query("lat") lat: Double?,
         @Query("lng") lng: Double?,
         @Query("auctions") auctions: String? = null,
+        @Query("merchant") merchant: String? = null,
+        @Query("from") from: String? = null,
+        @Query("to") to: String? = null,
+        @Query("minSold") minSold: Int? = null,
     ): Response<StoreListDto>
 
     @GET("store/products/{id}")

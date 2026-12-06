@@ -45,8 +45,8 @@ class StoreRepository(private val api: ApiService) {
     suspend fun home(s: StoreScope): StoreHomeDto? =
         safeApiCall { api.storeHome(s.scope, s.cityId, s.radiusKm, s.lat, s.lng) }?.takeIf { it.isSuccessful }?.body()?.also { if (it.currency.isNotBlank()) Market.currency = it.currency }
 
-    suspend fun products(q: String?, section: String?, deals: Boolean, sort: String, offset: Int, s: StoreScope, merchantId: String? = null, limit: Int = 24, auctions: Boolean = false): StoreListDto? =
-        safeApiCall { api.storeProducts(q?.ifBlank { null }, section?.ifBlank { null }, if (deals) "1" else null, merchantId, sort, limit, offset, s.scope, s.cityId, s.radiusKm, s.lat, s.lng, if (auctions) "1" else null) }
+    suspend fun products(q: String?, section: String?, deals: Boolean, sort: String, offset: Int, s: StoreScope, merchantId: String? = null, limit: Int = 24, auctions: Boolean = false, merchant: String? = null, from: String? = null, to: String? = null, minSold: Int? = null): StoreListDto? =
+        safeApiCall { api.storeProducts(q?.ifBlank { null }, section?.ifBlank { null }, if (deals) "1" else null, merchantId, sort, limit, offset, s.scope, s.cityId, s.radiusKm, s.lat, s.lng, if (auctions) "1" else null, merchant?.ifBlank { null }, from?.ifBlank { null }, to?.ifBlank { null }, minSold?.takeIf { it > 0 }) }
             ?.takeIf { it.isSuccessful }?.body()?.also { if (it.currency.isNotBlank()) Market.currency = it.currency }
 
     private fun jpeg(bytes: ByteArray) = bytes.toRequestBody("image/jpeg".toMediaType())

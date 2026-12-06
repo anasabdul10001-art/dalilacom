@@ -37,6 +37,11 @@ data class StoreUi(
     val section: String = "",
     val dealsOnly: Boolean = false,
     val auctionsOnly: Boolean = false,
+    /** The shop-name / date / sales filter. */
+    val shopName: String = "",
+    val fromDate: String = "",
+    val toDate: String = "",
+    val minSold: Int = 0,
     /** Searching with a photo: what it showed (blank while still looking) and the picture itself. */
     val byPhoto: PhotoSearchUi? = null,
     val sort: String = "popular",
@@ -57,7 +62,8 @@ data class StoreUi(
     val needLogin: Boolean = false,
     val error: String? = null,
 ) {
-    val filtering get() = query.isNotBlank() || section.isNotBlank() || dealsOnly || auctionsOnly || byPhoto != null
+    val advancedOn get() = shopName.isNotBlank() || fromDate.isNotBlank() || toDate.isNotBlank() || minSold > 0
+    val filtering get() = query.isNotBlank() || section.isNotBlank() || dealsOnly || auctionsOnly || byPhoto != null || advancedOn
 }
 
 /** The online store: every shop's products of the shopper's own country, narrowed by city or by kilometres around them. */
@@ -120,7 +126,7 @@ class StoreViewModel(
         val s = _ui.value
         _ui.value = s.copy(busy = true, items = if (append) s.items else emptyList(), total = if (append) s.total else 0)
         viewModelScope.launch {
-            val result = store.products(s.query, s.section, s.dealsOnly, s.sort, if (append) s.items.size else 0, scope(), auctions = s.auctionsOnly)
+            val result = store.products(s.query, s.section, s.dealsOnly, s.sort, if (append) s.items.size else 0, scope(), auctions = s.auctionsOnly, merchant = s.shopName, from = s.fromDate, to = s.toDate, minSold = s.minSold)
             val now = _ui.value
             _ui.value = now.copy(busy = false, items = if (append) now.items + (result?.items ?: emptyList()) else result?.items ?: emptyList(), total = result?.total ?: now.total)
         }
@@ -152,6 +158,17 @@ class StoreViewModel(
         loadList(false)
     }
 
+    /** Shop name, listing dates (YYYY-MM-DD) and the least number sold; a date that is not in that form is ignored. */
+    fun setAdvanced(shop: String, from: String, to: String, minSold: Int) {
+        val day = Regex("^\\d{4}-\\d{2}-\\d{2}$")
+        _ui.value = _ui.value.copy(
+            shopName = shop.trim(), fromDate = from.trim().takeIf { day.matches(it) } ?: "", toDate = to.trim().takeIf { day.matches(it) } ?: "",
+            minSold = minSold.coerceAtLeast(0), dealsOnly = false, auctionsOnly = false, byPhoto = null,
+            sort = if (_ui.value.sort == "ending") "popular" else _ui.value.sort,
+        )
+        if (_ui.value.filtering) loadList(false)
+    }
+
     fun setSort(sort: String) {
         _ui.value = _ui.value.copy(sort = sort)
         loadList(false)
@@ -160,7 +177,7 @@ class StoreViewModel(
     /** Back inside the store first clears the search/section; true when it did so. */
     fun clearFilters(): Boolean {
         if (!_ui.value.filtering) return false
-        _ui.value = _ui.value.copy(query = "", section = "", dealsOnly = false, auctionsOnly = false, byPhoto = null)
+        _ui.value = _ui.value.copy(query = "", section = "", dealsOnly = false, auctionsOnly = false, byPhoto = null, shopName = "", fromDate = "", toDate = "", minSold = 0)
         return true
     }
 

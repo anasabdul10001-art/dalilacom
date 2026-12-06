@@ -4946,6 +4946,10 @@ async function loadStoreList(append) {
   if (st.section) params.set("section", st.section);
   if (st.deals) params.set("deals", "1");
   if (st.auctions) params.set("auctions", "1");
+  if (st.mName) params.set("merchant", st.mName);
+  if (st.from) params.set("from", st.from);
+  if (st.to) params.set("to", st.to);
+  if (st.minSold) params.set("minSold", String(st.minSold));
   storeScopeParams(st, params);
   const { ok, data } = await api("GET", "/store/products?" + params);
   st.busy = false;
@@ -5012,9 +5016,42 @@ function storePickAuctions() {
 
 function storeSetSort(v) { S._store.sort = v; loadStoreList(false); }
 
+/** The shop-name / date / sales filter is on. */
+function storeAdvOn(st) { return !!(st.mName || st.from || st.to || st.minSold); }
+
+function storeFilterPanel(st) {
+  const on = storeAdvOn(st);
+  return `
+    <div class="store-adv">
+      <button class="store-adv-btn${on ? " on" : ""}" onclick="S._store.advOpen=!S._store.advOpen;render()">${esc(t("store.fOpen"))}${on ? " •" : ""}</button>
+      ${st.advOpen ? `<div class="store-adv-panel">
+        <label>${esc(t("store.fMerchant"))}<input type="search" maxlength="80" value="${esc(st.mName || "")}" oninput="S._store.mName=this.value.trim()" onkeydown="if(event.key==='Enter')storeApplyAdv()"></label>
+        <label>${esc(t("store.fFrom"))}<input type="date" value="${esc(st.from || "")}" onchange="S._store.from=this.value"></label>
+        <label>${esc(t("store.fTo"))}<input type="date" value="${esc(st.to || "")}" onchange="S._store.to=this.value"></label>
+        <label>${esc(t("store.fMinSold"))}<input type="number" inputmode="numeric" min="0" value="${st.minSold || ""}" oninput="S._store.minSold=Math.max(0,parseInt(latinDigits(this.value),10)||0)"></label>
+        <div class="store-adv-actions"><button class="btn" onclick="storeApplyAdv()">${esc(t("store.fApply"))}</button>${on ? `<button class="btn outline" onclick="storeClearAdv()">${esc(t("store.fClear"))}</button>` : ""}</div>
+      </div>` : ""}
+    </div>`;
+}
+
+function storeApplyAdv() {
+  const st = S._store;
+  st.byPhoto = null; st.deals = false; st.auctions = false; st.advOpen = false;
+  if (st.sort === "ending") st.sort = "popular";
+  if (!storeAdvOn(st) && !st.q && !st.section) { render(); return; }
+  loadStoreList(false);
+}
+
+function storeClearAdv() {
+  const st = S._store;
+  st.mName = ""; st.from = ""; st.to = ""; st.minSold = 0; st.advOpen = false;
+  if (!st.q && !st.section) { render(); return; }
+  loadStoreList(false);
+}
+
 function storeBack() {
   const st = S._store;
-  if (st && (st.q || st.section || st.deals || st.auctions || st.byPhoto)) { st.q = ""; st.section = ""; st.deals = false; st.auctions = false; st.byPhoto = null; window.scrollTo(0, 0); render(); return; }
+  if (st && (st.q || st.section || st.deals || st.auctions || st.byPhoto || storeAdvOn(st))) { st.q = ""; st.section = ""; st.mName = ""; st.from = ""; st.to = ""; st.minSold = 0; st.deals = false; st.auctions = false; st.byPhoto = null; window.scrollTo(0, 0); render(); return; }
   if (S.screen === "home") return; // on the store tab there is nothing behind it: only a search or a filter can be left
   S._store = null;
   back();
@@ -6181,12 +6218,12 @@ function screenStore() {
   const st = storeState();
   const home = st.home;
   const sections = home ? home.sections : [];
-  const filtering = !!(st.q || st.section || st.deals || st.auctions || st.byPhoto);
+  const filtering = !!(st.q || st.section || st.deals || st.auctions || st.byPhoto || storeAdvOn(st));
   const activeSection = sections.find((x) => x.id === st.section);
   let body;
   if (st.loading) body = spinner();
   else if (filtering) {
-    const title = st.byPhoto ? t("photo.resultsFor", { name: st.byPhoto.title || "" }) : st.q ? `${t("store.resultsFor")} «${st.q}»` : st.auctions ? t("auc.filter") : st.deals ? t("store.deals") : storeSecName(activeSection) || t("store.best");
+    const title = st.byPhoto ? t("photo.resultsFor", { name: st.byPhoto.title || "" }) : st.q ? `${t("store.resultsFor")} «${st.q}»` : st.mName ? `${t("store.resultsFor")} «${st.mName}»` : st.auctions ? t("auc.filter") : st.deals ? t("store.deals") : storeSecName(activeSection) || t("store.best");
     body = `
       ${st.byPhoto ? `<div class="photo-seen">${st.byPhoto.preview ? `<img src="${esc(st.byPhoto.preview)}" alt="">` : ""}<span>${esc(t("photo.seen"))}: <b>${esc(st.byPhoto.title || "")}</b></span></div>` : ""}
       <div class="store-bar"><h2>${esc(title)} <small>${st.total ? st.total : ""}</small></h2>
@@ -6233,6 +6270,7 @@ function screenStore() {
         ${sections.map((x) => `<button class="${st.section === x.id ? "on" : ""}" onclick="storePickSection('${x.id}')">${esc(storeSecName(x))}</button>`).join("")}
       </div>
       ${storeScopeBar(st)}
+      ${storeFilterPanel(st)}
       ${errorBanner()}
       ${body}
     </div>`;

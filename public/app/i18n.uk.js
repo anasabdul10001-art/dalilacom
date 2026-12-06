@@ -1379,7 +1379,7 @@ DICT.uk = {
   "store.more": "Показати ще",
   "store.noResults": "Відповідних товарів немає", "store.emptyT": "У вашій країні ще немає товарів", "store.emptyS": "Відкрийте свій інтернет-магазин і станьте першим продавцем тут.",
   "store.resultsFor": "Результати за запитом",
-  "store.searchPlaceholder": "Пошук товарів або магазинів",
+  "store.searchPlaceholder": "Пошук товарів або магазинів", "store.fOpen": "Фільтр", "store.fMerchant": "Назва магазину", "store.fFrom": "З дати", "store.fTo": "До дати", "store.fMinSold": "Мін. кількість продажів", "store.fApply": "Застосувати", "store.fClear": "Скинути фільтр",
   "store.heroTitle": "Купуйте в усіх магазинах вашого міста",
   "store.heroSub": "Тисячі товарів в одному місці, зі спеціальними цінами для учасників Dalilacom",
   "store.deals": "Пропозиції для учасників",

@@ -164,6 +164,11 @@ const listSchema = z.object({
   q: z.string().trim().max(80).optional(),
   section: z.string().optional(),
   merchantId: z.string().uuid().optional(),
+  merchant: z.string().trim().max(80).optional(), // part of a shop's name: only that shop's products
+  from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), // listed on or after this day (YYYY-MM-DD)
+  to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), // listed on or before this day
+  minSold: z.coerce.number().int().min(0).max(1_000_000).optional(), // sold at least this many
+  maxSold: z.coerce.number().int().min(0).max(1_000_000).optional(), // sold at most this many
   deals: z.enum(["1"]).optional(), // only products with a member price
   auctions: z.enum(["1"]).optional(), // only products sold by auction
   sort: z.enum(["popular", "new", "rating", "price_asc", "price_desc", "ending"]).default("popular"),
@@ -174,12 +179,20 @@ const listSchema = z.object({
 storeRouter.get("/products", route(async (req, res) => {
   const parsed = listSchema.safeParse(req.query);
   if (!parsed.success) return sendValidationError(res, parsed.error);
-  const { q, section, merchantId, deals, auctions, sort, limit, offset } = parsed.data;
+  const { q, section, merchantId, merchant, from, to, minSold, maxSold, deals, auctions, sort, limit, offset } = parsed.data;
   if (section && !isStoreSection(section)) return sendError(res, 400, "BAD_REQUEST", "Unknown store section");
+  const fromDate = from ? new Date(`${from}T00:00:00.000Z`) : undefined;
+  const toDate = to ? new Date(`${to}T23:59:59.999Z`) : undefined;
+  if ((fromDate && Number.isNaN(fromDate.getTime())) || (toDate && Number.isNaN(toDate.getTime()))) return sendError(res, 400, "BAD_REQUEST", "Invalid date");
 
   const country = await viewerCountry(req);
+  const visible = await visibleFor(req.query, country);
   const where: Prisma.ProductWhereInput = {
-    ...(await visibleFor(req.query, country)),
+    ...visible,
+    // a shop's name narrows the shops already allowed for this country, it never widens them
+    ...(merchant ? { merchant: { AND: [visible.merchant as Prisma.MerchantProfileWhereInput, { businessName: { contains: merchant, mode: "insensitive" } }] } } : {}),
+    ...(fromDate || toDate ? { createdAt: { ...(fromDate ? { gte: fromDate } : {}), ...(toDate ? { lte: toDate } : {}) } } : {}),
+    ...(minSold !== undefined || maxSold !== undefined ? { soldCount: { ...(minSold !== undefined ? { gte: minSold } : {}), ...(maxSold !== undefined ? { lte: maxSold } : {}) } } : {}),
     ...(section ? { storeSection: section } : {}),
     ...(merchantId ? { merchantId } : {}),
     ...(deals ? { memberDiscountEnabled: true, memberPriceCents: { not: null } } : {}),

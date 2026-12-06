@@ -1379,7 +1379,7 @@ DICT.ru = {
   "store.more": "Показать ещё",
   "store.noResults": "Подходящих товаров нет", "store.emptyT": "В вашей стране пока нет товаров", "store.emptyS": "Откройте свой интернет-магазин и станьте первым продавцом здесь.",
   "store.resultsFor": "Результаты по запросу",
-  "store.searchPlaceholder": "Поиск товаров или магазинов",
+  "store.searchPlaceholder": "Поиск товаров или магазинов", "store.fOpen": "Фильтр", "store.fMerchant": "Название магазина", "store.fFrom": "С даты", "store.fTo": "По дату", "store.fMinSold": "Мин. число продаж", "store.fApply": "Применить", "store.fClear": "Сбросить фильтр",
   "store.heroTitle": "Покупайте во всех магазинах вашего города",
   "store.heroSub": "Тысячи товаров в одном месте, с особыми ценами для участников Dalilacom",
   "store.deals": "Предложения для участников",
