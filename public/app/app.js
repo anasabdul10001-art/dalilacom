@@ -159,6 +159,7 @@ async function api(method, path, body) {
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
     const data = await res.json().catch(() => ({}));
+    if (window.autoTranslateNoteNames) window.autoTranslateNoteNames(data); // names in the answer are never auto-translated
     if (method !== "GET" && res.ok && S._onboarding) S._onboarding.at = 0; // any write may change the setup checklist
     if (res.status === 401 && S.token) {
       // An expired/revoked session drops the visitor back onto the (public) store, not a login wall.

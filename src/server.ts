@@ -48,6 +48,7 @@ import { broadcastRouter } from "./routes/broadcast.routes";
 import { socialRouter } from "./routes/social.routes";
 import { referralRouter } from "./routes/referral.routes";
 import { legalRouter } from "./routes/legal.routes";
+import { translateRouter } from "./routes/translate.routes";
 import { getSettings } from "./services/settings.service";
 import { getVisibleSocialLinks } from "./services/socialLinks.service";
 import { landmarkRouter } from "./routes/landmark.routes";
@@ -210,6 +211,7 @@ app.use(express.static(path.join(__dirname, "..", "public")));
 
 app.use("/auth/social", socialRouter);
 app.use("/legal", legalRouter);
+app.use("/i18n/translate", translateRouter);
 app.use("/auth", authRouter);
 app.use("/membership", membershipRouter);
 app.use("/landmarks", landmarkRouter);

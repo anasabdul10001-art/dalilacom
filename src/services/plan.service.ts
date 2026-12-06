@@ -3,6 +3,7 @@ import { prisma } from "../prisma";
 import { getSettings } from "./settings.service";
 import { DEFAULT_LANGUAGE } from "../lib/languages";
 import { translateText } from "../i18n";
+import { translateRecords } from "./contentTranslation.service";
 import type { ResponderLimits } from "../lib/responderLimits";
 
 /**
@@ -164,6 +165,8 @@ export async function getCatalog(countryCode: string | null, lang: string = DEFA
   });
 
   const all = fromCatalog;
+  // what the phrase list does not know (a plan or feature the admin wrote later) is translated by the AI once and kept
+  await translateRecords(lang, [...all, ...all.flatMap((p) => p.features)] as unknown as Record<string, unknown>[], ["name", "description", "text"]);
 
 
   const services: CatalogService[] = SERVICE_ORDER.map((service) => ({
