@@ -5217,10 +5217,10 @@ function storePromoTile(i) {
   // the paid sections say right on the tile that they have a free plan
   const trial = !!promoBadge(p.key);
   return `
-    <div class="store-slot is-ph pk-${p.key}" role="button" tabindex="0" onclick="${p.go}">
+    <div class="store-slot is-ph has-photo pk-${p.key}" role="button" tabindex="0" onclick="${p.go}">
+      <img class="ph-photo" src="/app/img/promo_${p.key}.jpg" alt="" loading="lazy" decoding="async">
       ${trial ? `<span class="ph-badge">${esc(promoBadge(p.key))}</span>` : ""}
       <div class="ph-body">
-        <span class="ph-ico" aria-hidden="true">${p.icon}</span>
         <span class="ph-text"><b>${esc(t("promo." + p.key + "T"))}</b><small>${esc(t("promo." + p.key + "S"))}</small></span>
         <span class="ph-cta">${esc(t(trial ? "promo.start" : "promo.open"))}</span>
       </div>
