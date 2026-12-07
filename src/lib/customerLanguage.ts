@@ -3,11 +3,14 @@
  * follow the customer's language in their prompt). It only has to choose among the platform's own languages: another
  * Latin-script language gets English. Null means the text has no letters to judge by.
  */
-export type CustomerLanguage = "ar" | "en" | "de" | "ru" | "uk" | "tr";
+export type CustomerLanguage = "ar" | "en" | "de" | "ru" | "uk" | "tr" | "hi" | "ur";
 
 const ARABIC = /[؀-ۿ]/g;
 const CYRILLIC = /[Ѐ-ӿ]/g;
 const LATIN = /[A-Za-zÀ-ɏ]/g;
+const DEVANAGARI = /[ऀ-ॣ]/g;
+// Urdu shares the Arabic script: letters Arabic does not have, and a few everyday words without them.
+const URDU = /[ٹڈڑںھہۂۃےۓ]|(^|\s)(کیا|کتنی|کی|کا|سلام علیکم|شکریہ)(?=\s|[؟?!۔،]|$)/;
 
 // Letters Ukrainian has and Russian does not, and a few everyday words without them.
 const UKRAINIAN = /[іїєґ]|(^|[^а-яё])(дякую|будь ласка|добрий|що|коли|чому|замовлення)(?![а-яё])/i;
@@ -21,8 +24,10 @@ export function detectCustomerLanguage(text: string): CustomerLanguage | null {
   const arabic = text.match(ARABIC)?.length ?? 0;
   const cyrillic = text.match(CYRILLIC)?.length ?? 0;
   const latin = text.match(LATIN)?.length ?? 0;
+  const devanagari = text.match(DEVANAGARI)?.length ?? 0;
+  if (devanagari && devanagari >= Math.max(arabic, cyrillic, latin)) return "hi";
   if (!arabic && !cyrillic && !latin) return null;
-  if (arabic >= cyrillic && arabic >= latin) return "ar";
+  if (arabic >= cyrillic && arabic >= latin) return URDU.test(text) ? "ur" : "ar";
   if (cyrillic >= latin) return UKRAINIAN.test(text) ? "uk" : "ru";
   if (TURKISH.test(text)) return "tr";
   if (NOT_GERMAN.test(text)) return "en";

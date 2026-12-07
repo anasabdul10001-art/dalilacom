@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="offline_saved">फ़ोन में सेव हो गया। कनेक्शन लौटने पर अपने आप भेजा जाएगा।</string>
+    <string name="offline_pending">कनेक्शन के इंतज़ार में भेजे जाने वाले बदलाव: %d</string>
+    <string name="hr_job_inPending">आमद फ़ोन में सेव हो गई और भेजे जाने के इंतज़ार में है।</string>
+    <string name="offline_refused">कनेक्शन लौटने पर भेजे गए %d बदलाव सर्वर ने ठुकरा दिए और सेव नहीं हुए:</string>
+    <string name="offline_dismiss">हटाएँ</string>
+    <string name="hr_invite_copy">कोड कॉपी करें</string>
+    <string name="hr_invite_copied">कोड कॉपी हो गया।</string>
+</resources>

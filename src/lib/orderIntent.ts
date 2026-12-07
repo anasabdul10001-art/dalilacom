@@ -13,7 +13,9 @@ const BOOK_WORDS = list(
   "termin termine terminbuchung buchen " +
   "записаться запись записи прием приём забронировать бронь " +
   "записатися запис прийом забронювати " +
-  "randevu randevular rezervasyon rezerve ayırtmak ayırt",
+  "randevu randevular rezervasyon rezerve ayırtmak ayırt " +
+  "अपॉइंटमेंट बुकिंग बुक आरक्षण " +
+  "اپائنٹمنٹ بکنگ بک",
 );
 
 const ORDER_WORDS = list(
@@ -22,16 +24,19 @@ const ORDER_WORDS = list(
   "bestellen bestelle bestellung kaufen kaufe " +
   "заказать заказ закажу заказываю купить куплю " +
   "замовити замовлення замовлю замовляю купити " +
-  "sipariş siparişi satın almak alacağım",
+  "sipariş siparişi satın almak alacağım " +
+  "ऑर्डर आर्डर खरीदना ख़रीदना खरीदूँगा मंगवाना " +
+  "آرڈر خریدنا خریدنی خریدوں منگوانا",
 );
 
 const NEITHER = [
   // cancelling
   "الغاء", "الغي", "الغيت", "الغيه", "cancel", "cancelled", "canceled", "stornieren", "storniert", "absagen",
-  "отменить", "отмена", "отменяю", "скасувати", "скасування", "скасовую", "iptal", "iptal et", "iptal etmek", "vazgeçtim",
+  "отменить", "отмена", "отменяю", "скасувати", "скасування", "скасовую", "iptal", "iptal et", "iptal etmek", "vazgeçtim", "रद्द", "कैंसल", "منسوخ", "کینسل",
   // one they already have
   "طلبي", "طلبيتي", "حجزي", "موعدي", "my order", "my booking", "my appointment", "meine bestellung", "meiner bestellung", "mein termin", "meinen termin",
   "мой заказ", "моего заказа", "моя запись", "моє замовлення", "мого замовлення", "мій запис", "siparişim", "siparişimi", "randevum", "randevumu", "rezervasyonum",
+  "मेरा ऑर्डर", "मेरे ऑर्डर", "मेरी बुकिंग", "मेरी अपॉइंटमेंट", "میرا آرڈر", "میرے آرڈر", "میری بکنگ", "میری اپائنٹمنٹ",
 ].map(normalizeText);
 
 export interface Intent {

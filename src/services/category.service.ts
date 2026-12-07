@@ -26,7 +26,8 @@ export function normalizeText(input: string): string {
     if (code >= 0x0660 && code <= 0x0669) folded += String(code - 0x0660); // Arabic-Indic digits
     else folded += FOLD.has(code) ? ch(FOLD.get(code)!) : c;
   }
-  return folded.replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+  // Devanagari vowel signs are combining marks, not letters: they stay, or Hindi words break apart
+  return folded.replace(/[^\p{L}\p{N}\sऀ-ॣ]/gu, " ").replace(/\s+/g, " ").trim();
 }
 
 /** Drops the definite article so "الاطباء" finds "اطباء". */

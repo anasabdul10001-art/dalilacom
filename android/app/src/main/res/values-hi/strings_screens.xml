@@ -1,0 +1,1080 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts of the screens, keyed by a hash of the Arabic source. Same keys in every language; rename a key when you next touch its screen. (English) -->
+<resources>
+    <string name="s_00246e91" formatted="false">मेरे ऑर्डर</string>
+    <string name="s_004f489c" formatted="false">खुलने का समय तय करें</string>
+    <string name="s_01f05ae9" formatted="false">आपका अभी कोई ऑर्डर नहीं</string>
+    <string name="s_0224de46" formatted="false">चैनल जुड़ गया</string>
+    <string name="s_02cdc94a" formatted="false">Instagram जोड़ें</string>
+    <string name="s_04230bfd" formatted="false">कारोबार का विवरण</string>
+    <string name="s_04c5e56f" formatted="false">नक्शे पर अपनी दुकान की जगह तय करें</string>
+    <string name="s_064be38d" formatted="false">रसीद निकालें (PDF)</string>
+    <string name="s_06a4e0cc" formatted="false">वॉलेट लोड नहीं हो सका</string>
+    <string name="s_073f5f4b" formatted="false">फ़ोन (वैकल्पिक)</string>
+    <string name="s_0a2bc37f" formatted="false">टॉप-अप अनुरोध मिल गया — प्रशासन की पुष्टि के इंतज़ार में</string>
+    <string name="s_0a92494e" formatted="false">नाम</string>
+    <string name="s_0b149b76" formatted="false">छूट की पुष्टि करें</string>
+    <string name="s_0b9aea6f" formatted="false">मात्रा नहीं बदली जा सकी</string>
+    <string name="s_0be90459" formatted="false">खुलने का समय</string>
+    <string name="s_0c05c599" formatted="false">जवाब नहीं भेजा जा सका</string>
+    <string name="s_0c6c1d53" formatted="false">दुकान को ग्राहकों के सामने आने के लिए तैयार करें</string>
+    <string name="s_0ccab856" formatted="false">लोकेशन की अनुमति नहीं मिली — दुकान की जगह तय करने के लिए नक्शे पर टैप करें</string>
+    <string name="s_0e1bedb9" formatted="false">मेरी सेव की हुई जगहें</string>
+    <string name="s_10ceb09f" formatted="false">इस रूप में पंजीकरण:</string>
+    <string name="s_14293463" formatted="false">अभी उपलब्ध नहीं</string>
+    <string name="s_14737605" formatted="false">नियम जुड़ गया</string>
+    <string name="s_153612e1" formatted="false">छूट की रसीद</string>
+    <string name="s_1699cdea" formatted="false">छूट जोड़ें</string>
+    <string name="s_18d994f4" formatted="false">नया उत्पाद</string>
+    <string name="s_1aa879ba" formatted="false">सदस्य कीमत</string>
+    <string name="s_1b98cbb3" formatted="false">अभी कोई छूट नहीं</string>
+    <string name="s_1be55892" formatted="false">मेरे जुड़े चैनल</string>
+    <string name="s_1bef7f7d" formatted="false">WhatsApp (देश कोड के साथ, जैसे 9639xxxxxxxx)</string>
+    <string name="s_1dbf1d4a" formatted="false">ईमेल और पासवर्ड लिखें</string>
+    <string name="s_1e3477e2" formatted="false">खाता बनाने के बाद हम आपकी दुकान का विवरण पूछेंगे</string>
+    <string name="s_21019a65" formatted="false">पेज जोड़ें</string>
+    <string name="s_2136e58d" formatted="false">ऑटो-रिप्लाई</string>
+    <string name="s_21a1bc3f" formatted="false">विवरण (वैकल्पिक)</string>
+    <string name="s_221bae78" formatted="false">स्थिति लोड नहीं हो सकी</string>
+    <string name="s_222d012d" formatted="false">खुलने का समय सेव करें</string>
+    <string name="s_23e47d75" formatted="false">नक्शे पर आपकी दुकान की जगह</string>
+    <string name="s_249b177e" formatted="false">आपके शहर की पूरी गाइड</string>
+    <string name="s_261429f0" formatted="false">+ नया उत्पाद</string>
+    <string name="s_2a837234" formatted="false">चैनल जोड़ें</string>
+    <string name="s_2d2bbdc2" formatted="false">हटाएँ</string>
+    <string name="s_2e1a34c3" formatted="false">,</string>
+    <string name="s_2e3f9ed4" formatted="false">USDT (TRC20 नेटवर्क) इस पते पर भेजें, फिर लेन-देन ID (txid) चिपकाएँ — सर्वर इसे अपने आप जाँचता है:</string>
+    <string name="s_2f1a3ab7" formatted="false">अपने काम के दिन और घंटे तय करें — ग्राहक \"अभी खुला\" या \"बंद\" देखते हैं। आधी रात के बाद बंद करते हैं तो खुलने से पहले का बंद होने का समय चुनें (जैसे शाम 6:00 – रात 2:00)।</string>
+    <string name="s_305fe0fc" formatted="false">अपना डिजिटल कार्ड चालू करने के लिए प्लान लें</string>
+    <string name="s_328ddce5" formatted="false">वापस</string>
+    <string name="s_33093b21" formatted="false">सही बिल रकम लिखें</string>
+    <string name="s_341d926d" formatted="false">उत्पाद सेव नहीं हो सका</string>
+    <string name="s_347c4ba8" formatted="false">तस्वीर नहीं हटाई जा सकी</string>
+    <string name="s_38ceca24" formatted="false">तय जवाब</string>
+    <string name="s_3bb9ad91" formatted="false">जारी रखने के लिए पहले साइन इन करें</string>
+    <string name="s_3ea19382" formatted="false">साइन इन का विवरण गलत है</string>
+    <string name="s_3f8e51fe" formatted="false">मेरा कार्ड</string>
+    <string name="s_3fc7c056" formatted="false">मेरा कार्ट</string>
+    <string name="s_41066d88" formatted="false">पंजीकरण करें</string>
+    <string name="s_413c51af" formatted="false">कुल</string>
+    <string name="s_41b05461" formatted="false">सक्रिय</string>
+    <string name="s_42186a14" formatted="false">फ़ोटो हटाएँ</string>
+    <string name="s_424fa77c" formatted="false">उत्पाद नहीं हटाया जा सका</string>
+    <string name="s_43010e9c" formatted="false">दुकान का विवरण सेव नहीं हो सका</string>
+    <string name="s_432dc00c" formatted="false">उत्पाद लोड नहीं हो सका</string>
+    <string name="s_439b0d4e" formatted="false">चालू नहीं किया</string>
+    <string name="s_44048fac" formatted="false">पुष्ट</string>
+    <string name="s_46242623" formatted="false">अपना नाम लिखें</string>
+    <string name="s_471a369e" formatted="false">नियम नहीं जोड़ा जा सका</string>
+    <string name="s_47228890" formatted="false">हटाया नहीं जा सका</string>
+    <string name="s_47352f90" formatted="false">पहला उत्पाद जोड़ें</string>
+    <string name="s_47428e01" formatted="false">अपना जवाब लिखें</string>
+    <string name="s_48e7fe4b" formatted="false">सदस्यता नंबर और 6 अंकों का कोड लिखें</string>
+    <string name="s_4a3ccec5" formatted="false">खुलने का समय</string>
+    <string name="s_4b028e52" formatted="false">आपके जवाब का इंतज़ार</string>
+    <string name="s_4b860f78" formatted="false">पासवर्ड (कम से कम 8 अक्षर)</string>
+    <string name="s_4d977cf7" formatted="false">लेन-देन ID (txid)</string>
+    <string name="s_4e387930" formatted="false">मुफ़्त ट्रायल</string>
+    <string name="s_5059c36f" formatted="false">WhatsApp (वैकल्पिक, देश कोड के साथ)</string>
+    <string name="s_51963665" formatted="false">मौजूदा कोड</string>
+    <string name="s_51ed1058" formatted="false">भुगतान तरीका चुनें और लेन-देन नंबर लिखें</string>
+    <string name="s_53655660" formatted="false">चैनल</string>
+    <string name="s_53bd39b7" formatted="false">उपलब्ध चैनल</string>
+    <string name="s_54b49c02" formatted="false">AI के लिए निर्देश</string>
+    <string name="s_55cf1553" formatted="false">Facebook से जोड़ना शुरू नहीं हो सका</string>
+    <string name="s_56be3fdb" formatted="false">नियम का नाम और कम से कम एक कीवर्ड लिखें</string>
+    <string name="s_56ee6e0d" formatted="false">सेव करें</string>
+    <string name="s_571d102a" formatted="false">आपने अभी जगह तय नहीं की</string>
+    <string name="s_57833160" formatted="false">अभी कोई चैनल जुड़ा नहीं</string>
+    <string name="s_58c8a282" formatted="false">आगंतुक</string>
+    <string name="s_59539fc9" formatted="false">दुकान का नाम</string>
+    <string name="s_5bf826c5" formatted="false">बंद करें</string>
+    <string name="s_5f05466a" formatted="false">रद्द</string>
+    <string name="s_5f10f855" formatted="false">भुगतान के तरीके लोड नहीं हो सके</string>
+    <string name="s_5ffc2bb8" formatted="false">नियम का नाम</string>
+    <string name="s_60e251d0" formatted="false">खाता नहीं है? बनाएँ</string>
+    <string name="s_615e65ba" formatted="false">SKU (वैकल्पिक)</string>
+    <string name="s_621e568d" formatted="false">टॉप-अप करें</string>
+    <string name="s_625e3fc7" formatted="false">कारोबार</string>
+    <string name="s_6310b20d" formatted="false">पेज चुनें</string>
+    <string name="s_64cf6641" formatted="false">मेरी प्रोफ़ाइल</string>
+    <string name="s_6617ed19" formatted="false">आपकी लोकेशन नहीं मिली — हाथ से तय करने के लिए नक्शे पर टैप करें</string>
+    <string name="s_66414100" formatted="false">टॉप-अप हुआ और बैलेंस जुड़ गया</string>
+    <string name="s_67636cc3" formatted="false">टॉप-अप अनुरोध भेजें</string>
+    <string name="s_676f8348" formatted="false">कारोबार खाता दर्ज नहीं हो सका</string>
+    <string name="s_6793a69f" formatted="false">उत्पाद</string>
+    <string name="s_69bbe90d" formatted="false">अभी कोई उत्पाद नहीं</string>
+    <string name="s_69c86923" formatted="false">‹ वापस</string>
+    <string name="s_6c21e27c" formatted="false">कुछ गड़बड़ हुई</string>
+    <string name="s_6d05e053" formatted="false">जवाब का लहजा (जैसे: दोस्ताना और छोटा)</string>
+    <string name="s_6e274458" formatted="false">पेज नहीं जोड़ा जा सका</string>
+    <string name="s_6e3a209c" formatted="false">ऑर्डर नहीं मिला</string>
+    <string name="s_7009c3b0" formatted="false">%1$.5f, %2$.5f</string>
+    <string name="s_70a771db" formatted="false">छूट पक्की नहीं हो सकी</string>
+    <string name="s_7121fbcc" formatted="false">Facebook जुड़ गया ✅</string>
+    <string name="s_746ec1bd" formatted="false">सदस्य कीमत आम कीमत से कम होनी चाहिए</string>
+    <string name="s_749f9cfe" formatted="false">अपना कारोबार नक्शे पर जोड़ें</string>
+    <string name="s_760c65a1" formatted="false">फ़ोन</string>
+    <string name="s_77eb6cfd" formatted="false">आपके या आपकी दुकान के बारे में (ग्राहकों और बिल पर दिखता है)</string>
+    <string name="s_79e32d1f" formatted="false">⏳ आपका अनुरोध प्रशासन की मंज़ूरी के इंतज़ार में है — उससे पहले आपकी दुकान नक्शे पर नहीं दिखेगी।</string>
+    <string name="s_79e3c383" formatted="false">खुलने का समय सेव नहीं हो सका</string>
+    <string name="s_7b3296cc" formatted="false">अभी कोई संदेश नहीं</string>
+    <string name="s_7c75fec5" formatted="false">श्रेणी</string>
+    <string name="s_7d943798" formatted="false">अभी कोई ऑर्डर नहीं</string>
+    <string name="s_7ef9f7a4" formatted="false">कार्ट में जुड़ गया ✓</string>
+    <string name="s_7f9255f4" formatted="false">नियम जोड़ें</string>
+    <string name="s_7feb59f4" formatted="false">Dalilacom</string>
+    <string name="s_8008e7e0" formatted="false">दुकान का विवरण और लोकेशन</string>
+    <string name="s_8522fb76" formatted="false">सदस्यता नंबर</string>
+    <string name="s_8562adb5" formatted="false">साइन इन नहीं हो सका</string>
+    <string name="s_860f094a" formatted="false">ऑर्डर नहीं दिया जा सका</string>
+    <string name="s_864c0780" formatted="false">उत्पाद का नाम</string>
+    <string name="s_8970aed0" formatted="false">स्कैन किया कोड सही नहीं</string>
+    <string name="s_89a4c18a" formatted="false">सक्रिय</string>
+    <string name="s_8a3cd750" formatted="false">तैयारी शुरू करें</string>
+    <string name="s_8a942763" formatted="false">फ़ोटो जोड़ें</string>
+    <string name="s_8aed060f" formatted="false">लंबित</string>
+    <string name="s_8bf6ddd2" formatted="false">सदस्यता लें</string>
+    <string name="s_8c6117b6" formatted="false">साइन इन करें</string>
+    <string name="s_8c7eace2" formatted="false">Facebook से साइन इन करें और वह पेज चुनें जिस पर ऑटो-रिप्लाई काम करेगा — टोकन कॉपी करने की ज़रूरत नहीं।</string>
+    <string name="s_8c7ec7a1" formatted="false">मेरी मौजूदा लोकेशन इस्तेमाल करें</string>
+    <string name="s_8c818f60" formatted="false">स्थिति लोड नहीं हो सकी — वापस जाकर फिर कोशिश करें</string>
+    <string name="s_8d0496d3" formatted="false">उत्पाद का नाम, कीमत और स्टॉक जाँचें</string>
+    <string name="s_8f2679b1" formatted="false">अभी टॉप-अप के तरीके चालू नहीं — प्रशासन से संपर्क करें</string>
+    <string name="s_90a91c96" formatted="false">सार</string>
+    <string name="s_90cf87a4" formatted="false">भेजें</string>
+    <string name="s_911aafd4" formatted="false">पुष्टि करें</string>
+    <string name="s_92dc656f" formatted="false">दस्तावेज़ तैयार नहीं हो सका</string>
+    <string name="s_935d8234" formatted="false">रद्द करने का कारण</string>
+    <string name="s_937c3091" formatted="false">सदस्यता नवीनीकृत हो गई</string>
+    <string name="s_93a7f5f0" formatted="false">कार्ट पर जाएँ</string>
+    <string name="s_96a2838a" formatted="false">छूट का शीर्षक और 1 से 100 के बीच प्रतिशत लिखें</string>
+    <string name="s_97b1b92d" formatted="false">ग्राहक आपको ऐसे ही ढूँढते हैं — अपनी दुकान की जगह पर पिन रखने के लिए नक्शे पर टैप करें।</string>
+    <string name="s_9855a904" formatted="false">सदस्य छूट जोड़ें</string>
+    <string name="s_98bd1e1e" formatted="false">सेव नहीं हो सका</string>
+    <string name="s_98df46fb" formatted="false">वापस लें</string>
+    <string name="s_997f9752" formatted="false">✅ दुकान का विवरण सेव हो गया</string>
+    <string name="s_99ca558f" formatted="false">सदस्यता नहीं ली जा सकी</string>
+    <string name="s_9a2547dd" formatted="false">या सदस्यता का विवरण हाथ से लिखें</string>
+    <string name="s_9a40a38b" formatted="false">ऑर्डर करें</string>
+    <string name="s_9aa19dc9" formatted="false">Facebook जोड़ें</string>
+    <string name="s_9b30f06e" formatted="false">प्रतिशत %</string>
+    <string name="s_9b5be5df" formatted="false">उत्पाद नहीं जोड़ा जा सका</string>
+    <string name="s_9cb17c57" formatted="false">अभी कोई लेन-देन नहीं</string>
+    <string name="s_a0b697cb" formatted="false">उत्पाद बदलें</string>
+    <string name="s_a1ec84ae" formatted="false">कारोबार का विवरण सेव हो गया</string>
+    <string name="s_a24110f8" formatted="false">‹ ग्राहक खाते पर वापस</string>
+    <string name="s_a26cb7f2" formatted="false">बेहतर है कि ऊपर के \"Facebook जोड़ें\" बटन से जोड़ें — टोकन चिपकाने की ज़रूरत नहीं। नीचे के खाने ज़रूरत पड़ने पर हाथ से जोड़ने के लिए हैं।</string>
+    <string name="s_a2750cc7" formatted="false">आपका बैलेंस</string>
+    <string name="s_a2daab91" formatted="false">उत्पाद चालू है</string>
+    <string name="s_a2e93da9" formatted="false">कारण</string>
+    <string name="s_a3836012" formatted="false">चालू होने पर यह बटन सीधे Facebook पेज खोलता है।</string>
+    <string name="s_a3ac8fb2" formatted="false">तस्वीर पढ़ी नहीं जा सकी — दूसरी आज़माएँ</string>
+    <string name="s_a3e249b8" formatted="false">नियम लोड नहीं हो सके</string>
+    <string name="s_a3e7dfc4" formatted="false">इनबॉक्स</string>
+    <string name="s_a40a6e99" formatted="false">खाता बनाएँ</string>
+    <string name="s_a4409754" formatted="false">Facebook कनेक्शन की स्थिति लोड नहीं हो सकी</string>
+    <string name="s_a549b16b" formatted="false">जवाब दिया</string>
+    <string name="s_a5e584ae" formatted="false">जवाब का टेक्स्ट (ग्राहक के नाम के लिए {name} लिखें)</string>
+    <string name="s_a5f6da27" formatted="false">पोस्ट नहीं लाई जा सकीं</string>
+    <string name="s_a652e16c" formatted="false">यह उत्पाद उपलब्ध नहीं</string>
+    <string name="s_a6a44b5b" formatted="false">तैयारी में</string>
+    <string name="s_a6ed2a71" formatted="false">पुराना पड़ गया</string>
+    <string name="s_a6f73674" formatted="false">आने वाले संदेश</string>
+    <string name="s_a860cf2b" formatted="false">मेरी लोकेशन</string>
+    <string name="s_ab03953f" formatted="false">एडमिन की मंज़ूरी</string>
+    <string name="s_ac634572" formatted="false">✅ प्रोफ़ाइल सेव हो गई</string>
+    <string name="s_ada6e57a" formatted="false">आपकी प्रोफ़ाइल लोड नहीं हो सकी</string>
+    <string name="s_af7715dd" formatted="false">छूट की पुष्टि हो गई ✓</string>
+    <string name="s_afabc0f2" formatted="false">टॉप-अप अनुरोध नहीं भेजा जा सका</string>
+    <string name="s_b045d443" formatted="false">मेरे नियम</string>
+    <string name="s_b257b4e1" formatted="false">निकालें</string>
+    <string name="s_b4bbf18b" formatted="false">ऑर्डर रद्द करें</string>
+    <string name="s_b4f76c3a" formatted="false">बदलें</string>
+    <string name="s_b6066a1e" formatted="false">ट्रांसफ़र का लेन-देन नंबर</string>
+    <string name="s_b642dd5a" formatted="false">नियम</string>
+    <string name="s_b6aa0c7d" formatted="false">कीमत</string>
+    <string name="s_b89a6549" formatted="false">सर्वर पर Facebook कनेक्शन अभी चालू नहीं (इसके लिए Meta ऐप और अनुमति की मंज़ूरी चाहिए)।</string>
+    <string name="s_baffa49c" formatted="false">पता</string>
+    <string name="s_bb31982c" formatted="false">पहले खुले दिन का समय सब दिनों पर लगाएँ</string>
+    <string name="s_bb6cc0f4" formatted="false">नया खाता बनाएँ</string>
+    <string name="s_bb8520e6" formatted="false">छूटें</string>
+    <string name="s_bc12337c" formatted="false">कनेक्शन लोड नहीं हो सके</string>
+    <string name="s_bdb567d9" formatted="false">ऑर्डर रद्द नहीं हो सका</string>
+    <string name="s_beb6f577" formatted="false">कोड गलत या पुराना है</string>
+    <string name="s_c03965c6" formatted="false">दुकान, क्लिनिक, दफ़्तर या ऐसी किसी भी जगह के लिए जिसे लोग नक्शे पर पाएँ। उसका प्रकार चुनें और पता जोड़ें। ऑनलाइन दुकान खोलना अलग विकल्प है।</string>
+    <string name="s_c2cbfa91" formatted="false">बिल निकालें (PDF)</string>
+    <string name="s_c31663d5" formatted="false">मेरा वॉलेट</string>
+    <string name="s_c33c7465" formatted="false">आपका अभी कोई नियम नहीं</string>
+    <string name="s_c4973dca" formatted="false">छूट नहीं जोड़ी जा सकी</string>
+    <string name="s_c5324447" formatted="false">पहले सभी खाने भरें</string>
+    <string name="s_c5822564" formatted="false">सदस्यता</string>
+    <string name="s_c5ffc332" formatted="false">आए हुए ऑर्डर</string>
+    <string name="s_c758841f" formatted="false">पेज नहीं जुड़ा — फिर कोशिश करें</string>
+    <string name="s_c7a401f5" formatted="false">कोड नहीं लाया जा सका</string>
+    <string name="s_c89ae688" formatted="false">बिल की रकम</string>
+    <string name="s_c91b0e1d" formatted="false">जोड़ें</string>
+    <string name="s_c9cbc8b2" formatted="false">साइन इन करें</string>
+    <string name="s_c9fbbd3c" formatted="false">नया जवाब नियम</string>
+    <string name="s_ca575cfb" formatted="false">प्रोफ़ाइल सेव नहीं हो सकी</string>
+    <string name="s_ca70f840" formatted="false">चुनी हुई पोस्ट (Facebook / Instagram)</string>
+    <string name="s_cbc18737" formatted="false">निष्क्रिय</string>
+    <string name="s_cc6b3855" formatted="false">ईमेल</string>
+    <string name="s_cd1c71a4" formatted="false">पहले ऑटो-रिप्लाई चालू करें (ट्रायल या सदस्यता), फिर वह जुड़ सकता है।</string>
+    <string name="s_cdffc53b" formatted="false">ऑर्डर की स्थिति अपडेट नहीं हो सकी</string>
+    <string name="s_d036d6bd" formatted="false">कनेक्शन की स्थिति लोड नहीं हो सकी — ताज़ा करके देखें।</string>
+    <string name="s_d12fa511" formatted="false">कार्ट में डालें</string>
+    <string name="s_d14862b0" formatted="false">\?</string>
+    <string name="s_d1feb875" formatted="false">ऑर्डर की पुष्टि करें</string>
+    <string name="s_d2cbe1d2" formatted="false">बिना खाते के नक्शे पर लौटें</string>
+    <string name="s_d3f3e653" formatted="false">नियम हट गया</string>
+    <string name="s_d556272b" formatted="false">सर्वर तक नहीं पहुँच सके — इंटरनेट कनेक्शन जाँचें</string>
+    <string name="s_d59687ba" formatted="false">बंद</string>
+    <string name="s_d5a3c41f" formatted="false">दुकान का नाम लिखें और श्रेणी चुनें</string>
+    <string name="s_d685576e" formatted="false">आपके पेज लोड नहीं हो सके</string>
+    <string name="s_d697a2b1" formatted="false">स्टॉक</string>
+    <string name="s_d7359b3c" formatted="false">अनदेखा</string>
+    <string name="s_d766cb06" formatted="false">कैटलॉग</string>
+    <string name="s_d82b4deb" formatted="false">कीवर्ड (अल्पविराम से अलग)</string>
+    <string name="s_d9724d06" formatted="false">छूट की पुष्टि करें</string>
+    <string name="s_d97a32ee" formatted="false">पहले से खाता है? साइन इन करें</string>
+    <string name="s_da0717d9" formatted="false">चालू नहीं हो सका</string>
+    <string name="s_da1e9875" formatted="false">बैलेंस डालें</string>
+    <string name="s_daaa4ebe" formatted="false">नवीनीकरण नहीं हो सका</string>
+    <string name="s_db4175ae" formatted="false">पासवर्ड</string>
+    <string name="s_dc09c826" formatted="false">आपके कारोबार के बारे में (AI जवाब देते समय इसे इस्तेमाल करता है)</string>
+    <string name="s_dc26b57d" formatted="false">आपका कार्ट खाली है</string>
+    <string name="s_ddb9dbdc" formatted="false">पता</string>
+    <string name="s_de747706" formatted="false">छूट का शीर्षक</string>
+    <string name="s_e0501ddf" formatted="false">नियम सब पर लागू करने के लिए खाली छोड़ें, या पोस्ट चुनें तो वह सिर्फ़ उन पर आई टिप्पणियों का जवाब देगा।</string>
+    <string name="s_e172f208" formatted="false">✅ खुलने का समय सेव हो गया</string>
+    <string name="s_e19b16bd" formatted="false">पूरा नाम</string>
+    <string name="s_e2e9f99a" formatted="false">दुकान का विवरण और लोकेशन</string>
+    <string name="s_e470027c" formatted="false">जवाब भेज दिया</string>
+    <string name="s_e50b0785" formatted="false">आपकी भेजी रकम</string>
+    <string name="s_e51fe37e" formatted="false">चैनल लोड नहीं हो सके</string>
+    <string name="s_e644dc4b" formatted="false">नया लेन-देन</string>
+    <string name="s_e776b020" formatted="false">रद्द करें</string>
+    <string name="s_e78265a1" formatted="false">तस्वीर अपलोड नहीं हो सकी</string>
+    <string name="s_e7e5f1a0" formatted="false">आपकी अभी कोई सदस्यता नहीं</string>
+    <string name="s_e947849f" formatted="false">रास्ता नहीं निकाला जा सका</string>
+    <string name="s_ea16c0e6" formatted="false">डिलीवर हो गया</string>
+    <string name="s_eb92a991" formatted="false">उत्पाद कार्ट में नहीं जोड़ा जा सका</string>
+    <string name="s_ec6d9289" formatted="false">AI</string>
+    <string name="s_ed8f478b" formatted="false">कोड (6 अंक)</string>
+    <string name="s_ee5aea07" formatted="false">भेजना विफल</string>
+    <string name="s_eecf189f" formatted="false">पहले साइन इन करें</string>
+    <string name="s_ef73b75f" formatted="false">पेज जुड़ गया ✅</string>
+    <string name="s_ef8d4234" formatted="false">✅ फ़ोटो सेव हो गई</string>
+    <string name="s_f008af11" formatted="false">जल्द आ रहा है</string>
+    <string name="s_f1b27ce2" formatted="false">पहले कम से कम एक दिन चालू करें</string>
+    <string name="s_f353c2e2" formatted="false">कोड स्कैन करें</string>
+    <string name="s_f542f592" formatted="false">शिकायतों का जवाब कभी अपने आप नहीं दिया जाता — वे यहाँ आपके जवाब के लिए दिखती हैं।</string>
+    <string name="s_f5f6d8c4" formatted="false">चैनल नहीं जोड़ा जा सका</string>
+    <string name="s_f6b288e4" formatted="false">Dalilacom सदस्य छूट</string>
+    <string name="s_f79140d3" formatted="false">भेज दिया गया</string>
+    <string name="s_f835f24d" formatted="false">दुकान का नाम लिखें</string>
+    <string name="s_f85fd2a4" formatted="false">वॉलेट टॉप-अप करें</string>
+    <string name="s_f90416a9" formatted="false">फ़ोटो बदलें</string>
+    <string name="s_f90ad780" formatted="false">आपने अभी कोई जगह सेव नहीं की — नक्शे पर किसी भी दुकान पर टैप करें।</string>
+    <string name="s_f96a754e" formatted="false">बकाया</string>
+    <string name="s_faa866bc" formatted="false">AI उपलब्ध न हो तो वैकल्पिक जवाब (वैकल्पिक)</string>
+    <string name="s_fd85c447" formatted="false">चालू हो गया</string>
+    <string name="s_fd98f999" formatted="false">बदला नहीं जा सका</string>
+    <string name="s_fdc54283" formatted="false">इनबॉक्स लोड नहीं हो सका</string>
+    <string name="s_fe29f439" formatted="false">हाल के लेन-देन</string>
+    <string name="s_fe79250b" formatted="false">सत्यापित करें</string>
+    <string name="fit_auto_fd107e2a" formatted="false">प्रमाणपत्र या उपलब्धि की तस्वीर</string>
+    <string name="fit_auto_31d9b741" formatted="false">Syriatel Cash</string>
+    <string name="fit_auto_d79941c7" formatted="false">MTN Cash</string>
+    <string name="fit_auto_098683e9" formatted="false">Sham Cash</string>
+    <string name="fit_auto_13595e7a" formatted="false">भुगतान के उपलब्ध तरीके</string>
+    <string name="fit_auto_5b0421bf" formatted="false">भुगतान ऐप के बाहर सीधे कोच को किया जाता है।</string>
+    <string name="fit_auto_7a73da43" formatted="false">खाताधारक: %1$s</string>
+    <string name="fit_auto_27503bf2" formatted="false">मासिक ट्रेनिंग पैकेज</string>
+    <string name="fit_auto_4a0b14c3" formatted="false"> महीना · </string>
+    <string name="fit_auto_8e0d8542" formatted="false">जुड़ने का आपका अनुरोध कोच को भेज दिया गया</string>
+    <string name="fit_auto_aa2fb742" formatted="false">अनुरोध नहीं भेजा जा सका</string>
+    <string name="fit_auto_0c38fd67" formatted="false">कोच के जवाब के इंतज़ार में</string>
+    <string name="fit_auto_19837e3e" formatted="false">स्वीकृत</string>
+    <string name="fit_auto_58d8f68d" formatted="false">जुड़ने का अनुरोध करें</string>
+    <string name="fit_auto_1eaa192f" formatted="false">जुड़ने का अनुरोध करने के लिए साइन इन करें</string>
+    <string name="fit_auto_514b56ff" formatted="false">भुगतान ऐप में नहीं लिया जाता; तय करने के लिए कोच से संपर्क करें।</string>
+    <string name="fit_auto_11e83767" formatted="false">वापस</string>
+    <string name="fit_auto_f7175997" formatted="false">ट्रेनी और उनके प्लान</string>
+    <string name="fit_auto_cd78b295" formatted="false">मेरे फ़िटनेस और खान-पान के प्लान</string>
+    <string name="fit_auto_ec4ef902" formatted="false">प्लान कोच और ट्रेनी के बीच निजी होते हैं।</string>
+    <string name="fit_auto_0d1a0f67" formatted="false">प्लान बदलें · %1$s</string>
+    <string name="fit_auto_7ce78f07" formatted="false">ट्रेनी का दर्ज ईमेल</string>
+    <string name="fit_auto_5e657e68" formatted="false">कसरत</string>
+    <string name="fit_auto_2a48b04e" formatted="false">खान-पान</string>
+    <string name="fit_auto_384df087" formatted="false">प्लान का नाम</string>
+    <string name="fit_auto_6a2e4995" formatted="false">विवरण, हर पंक्ति में एक कसरत या भोजन</string>
+    <string name="fit_auto_3c4208fe" formatted="false">टिप्पणियाँ</string>
+    <string name="fit_auto_7625f9c4" formatted="false">प्लान की शुरू तारीख़ (YYYY-MM-DD, वैकल्पिक)</string>
+    <string name="fit_auto_44a5a9a7" formatted="false">प्लान की खत्म तारीख़ (YYYY-MM-DD, वैकल्पिक)</string>
+    <string name="fit_auto_61ec5484" formatted="false">साप्ताहिक कार्यक्रम (वैकल्पिक)</string>
+    <string name="fit_auto_70cbbabf" formatted="false">सोमवार</string>
+    <string name="fit_auto_b38d7fc2" formatted="false">मंगलवार</string>
+    <string name="fit_auto_2e5bdec0" formatted="false">बुधवार</string>
+    <string name="fit_auto_a6828d5b" formatted="false">गुरुवार</string>
+    <string name="fit_auto_66e535ba" formatted="false">शुक्रवार</string>
+    <string name="fit_auto_3cf0f7a6" formatted="false">शनिवार</string>
+    <string name="fit_auto_86aad79c" formatted="false">रविवार</string>
+    <string name="fit_auto_715af372" formatted="false"> · कसरत या भोजन, हर पंक्ति में एक</string>
+    <string name="fit_auto_0da9f8a8" formatted="false">सेव हो रहा है…</string>
+    <string name="fit_auto_ea76b8bc" formatted="false">बदलाव सेव करें</string>
+    <string name="fit_auto_e1b96d0a" formatted="false">प्लान भेजें</string>
+    <string name="fit_auto_c5f60175" formatted="false">बदलाव रद्द करें</string>
+    <string name="fit_auto_c66cd2de" formatted="false">ट्रेनी (%1$d)</string>
+    <string name="fit_auto_6d08f196" formatted="false">सभी</string>
+    <string name="fit_auto_eec3db7f" formatted="false">कसरत प्लान</string>
+    <string name="fit_auto_ed87a68b" formatted="false">खान-पान प्लान</string>
+    <string name="fit_auto_49215294" formatted="false">शुरू: %1$s</string>
+    <string name="fit_auto_bf43e2f7" formatted="false">खत्म: %1$s</string>
+    <string name="fit_auto_6b100af3" formatted="false">प्लान PDF में सेव करें</string>
+    <string name="fit_auto_4eb10593" formatted="false">प्लान बदलें</string>
+    <string name="fit_auto_df38da5b" formatted="false"> किग्रा · </string>
+    <string name="fit_auto_943bdb85" formatted="false">वज़न किलोग्राम में</string>
+    <string name="fit_auto_1d47217e" formatted="false">प्रगति की टिप्पणी</string>
+    <string name="fit_auto_6a2fcb7c" formatted="false">प्रगति दर्ज करें</string>
+    <string name="fit_auto_35db8764" formatted="false">ट्रेनी की प्रगति</string>
+    <string name="fit_auto_d7644cdb" formatted="false">अभी दिखाने को कोई प्लान नहीं।</string>
+    <string name="fit_auto_80861134" formatted="false">पैकेज में जुड़ने के अनुरोध</string>
+    <string name="fit_auto_458c9253" formatted="false">मेरे ट्रेनिंग पैकेज</string>
+    <string name="fit_auto_dff8acbb" formatted="false">अभी कोई अनुरोध या ट्रेनिंग पैकेज नहीं।</string>
+    <string name="fit_auto_4f4865b2" formatted="false">स्थिति: </string>
+    <string name="fit_auto_ab579793" formatted="false">अस्वीकृत</string>
+    <string name="fit_auto_f5eb0776" formatted="false">रद्द</string>
+    <string name="fit_auto_28cbdf83" formatted="false">खत्म हो गया</string>
+    <string name="fit_auto_c5a1a374" formatted="false">अवधि: %1$s – %2$s</string>
+    <string name="fit_auto_d7e02c92" formatted="false">स्वीकार करें</string>
+    <string name="fit_auto_b7dee974" formatted="false">अस्वीकार करें</string>
+    <string name="fit_auto_dfdf1a42" formatted="false">सदस्यता खत्म करें</string>
+    <string name="fit_auto_e06a23ff" formatted="false">अनुरोध रद्द करें</string>
+    <string name="fit_auto_817bd7c2" formatted="false">12 तस्वीरों तक</string>
+    <string name="fit_auto_77aa4468" formatted="false">प्रमाणपत्र और उपलब्धियाँ</string>
+    <string name="fit_auto_712ba737" formatted="false">ये तस्वीरें आगंतुक देख सकते हैं। Dalilacom ने प्रमाणपत्र सत्यापित नहीं किए।</string>
+    <string name="fit_auto_1b963ebd" formatted="false">प्रमाणपत्र या उपलब्धि की तस्वीर जोड़ें</string>
+    <string name="fit_auto_4b431162" formatted="false">तस्वीर नंबर</string>
+    <string name="fit_auto_3b9854e1" formatted="false">हटाएँ</string>
+    <string name="fit_auto_1a8b3258" formatted="false">भुगतान के तरीके और फ़ीस लेना</string>
+    <string name="fit_auto_6cbcb21f" formatted="false">अपना भुगतान विवरण जोड़ें ताकि ट्रेनी आपको भुगतान कर सकें। आगंतुक इसे आपके कोच पेज पर देखेंगे; भुगतान ऐप के बाहर होता है।</string>
+    <string name="fit_auto_909db8ed" formatted="false">खाताधारक का नाम</string>
+    <string name="fit_auto_6ff1570f" formatted="false">Syriatel Cash नंबर</string>
+    <string name="fit_auto_9bb5492f" formatted="false">MTN Cash नंबर</string>
+    <string name="fit_auto_04e0bcce" formatted="false">Sham Cash खाता</string>
+    <string name="fit_auto_043d5776" formatted="false">मासिक ट्रेनिंग पैकेज</string>
+    <string name="fit_auto_b2007fb0" formatted="false">साफ़ कीमत और अवधि जोड़ें ताकि आगंतुक आपके पैकेज देख सकें।</string>
+    <string name="fit_auto_9e1fb97e" formatted="false">पैकेज हटाएँ</string>
+    <string name="fit_auto_650b87df" formatted="false">क्या-क्या शामिल है?</string>
+    <string name="fit_auto_ae92351c" formatted="false">अवधि महीनों में</string>
+    <string name="fit_auto_fa59c355" formatted="false">कीमत</string>
+    <string name="fit_auto_72908aa4" formatted="false">पैकेज जोड़ें</string>
+    <string name="fit_auto_c2ed8d0d" formatted="false">ट्रेनी के प्लान</string>
+    <string name="fit_auto_d141a0e3" formatted="false">मेरे फ़िटनेस और खान-पान के प्लान</string>
+    <string name="fit_auto_b6b55b3a" formatted="false">पैकेज का नाम</string>
+    <string name="s_89f995b3" formatted="false">हम सेवा तक नहीं पहुँच सके</string>
+    <string name="s_f03c2218" formatted="false">ऑनलाइन भुगतान शुरू नहीं हो सका</string>
+    <string name="s_f1f017e4" formatted="false">बिल पढ़ा नहीं जा सका</string>
+    <string name="s_0a2edd30" formatted="false">प्रविष्टि सेव नहीं हो सकी</string>
+    <string name="s_364be4bc" formatted="false">लिस्टिंग प्रकाशित नहीं हो सकी</string>
+    <string name="s_37f81884" formatted="false">प्लान नहीं खरीदा जा सका</string>
+    <string name="s_cf802fc0" formatted="false">ट्रांसफ़र नंबर सेव नहीं हो सका</string>
+    <string name="s_9338c391" formatted="false">ट्रांसफ़र पक्का नहीं हो सका</string>
+    <string name="s_9179029e" formatted="false">भुगतान के तरीके सेव नहीं हो सके</string>
+    <string name="s_7b9c60b6" formatted="false">सेव हो गया</string>
+    <string name="s_11bc7d18">भुगतान तरीका · %1$s</string>
+    <string name="s_20f44d7f" formatted="false">Bank Al Sham</string>
+    <string name="s_66c40d1d" formatted="false">ट्रांसफ़र के बाद ऑर्डर पेज से लेन-देन नंबर भेजें। दुकान मालिक अपना खाता जाँचकर मिलने की पुष्टि करता है।</string>
+    <string name="s_cc3ae185">हर महीने %1$s उत्पाद · %2$s</string>
+    <string name="s_6152db49" formatted="false">पुराने और नए</string>
+    <string name="s_7d192e2b" formatted="false">सिर्फ़ पुराना सामान</string>
+    <string name="s_55270d0e" formatted="false">आपका मुफ़्त स्टोर पैकेज</string>
+    <string name="s_4a6a560a">प्राप्तकर्ता: %1$s</string>
+    <string name="s_2c0bca89">ट्रांसफ़र नंबर: %1$s</string>
+    <string name="s_16765e8a">भेजा गया लेन-देन नंबर: %1$s</string>
+    <string name="s_d701f388" formatted="false">भुगतान तरीका: </string>
+    <string name="s_6a069c95" formatted="false">ट्रांसफ़र के बाद लेन-देन नंबर</string>
+    <string name="s_9c976ca3" formatted="false">मैंने ट्रांसफ़र भेज दिया</string>
+    <string name="s_f5c962b6" formatted="false">दुकान मालिक से ट्रांसफ़र पहुँचने की पुष्टि का इंतज़ार।</string>
+    <string name="s_6b666b63" formatted="false">पुष्टि करें कि ट्रांसफ़र पहुँचा</string>
+    <string name="s_e4b4c234" formatted="false">समुदाय बाज़ार</string>
+    <string name="s_b179bf25" formatted="false">आप बिक्री का पैसा कैसे पाते हैं?</string>
+    <string name="s_2ace6138" formatted="false">अपने पास के तरीके चुनें। ग्राहक को ये आपसे उत्पाद ऑर्डर करने के बाद ही दिखते हैं।</string>
+    <string name="s_01a85ddc" formatted="false">खाते पर नाम</string>
+    <string name="s_54744a3d" formatted="false">खाता या वॉलेट नंबर</string>
+    <string name="s_4816f255" formatted="false">भुगतान के तरीके सेव हो गए</string>
+    <string name="s_40c2c372" formatted="false">भुगतान के तरीके सेव करें</string>
+    <string name="s_29c83806" formatted="false">तस्वीर जुड़ी है</string>
+    <string name="s_4810cb93" formatted="false">तस्वीर अपलोड नहीं हो सकी</string>
+    <string name="s_fa9309cd" formatted="false">← वापस</string>
+    <string name="s_ac6aac42" formatted="false">अपना स्टोर खोलें</string>
+    <string name="s_d4d43912" formatted="false">नाम चुनें, फिर उत्पाद जोड़ें और अपना स्टोर पेज शेयर करें।</string>
+    <string name="s_e72dca5d" formatted="false">स्टोर का नाम</string>
+    <string name="s_886333f5" formatted="false">स्टोर के बारे में (वैकल्पिक)</string>
+    <string name="s_2203e3d9" formatted="false">आपका स्टोर खुल गया</string>
+    <string name="s_01b266ff" formatted="false">स्टोर नहीं बन सका</string>
+    <string name="s_13adebab" formatted="false">स्टोर खोलें</string>
+    <string name="s_d7e8f7da" formatted="false">मेरा स्टोर देखें</string>
+    <string name="s_0ee0b71f" formatted="false">सामान डालें</string>
+    <string name="s_23a79f17">इस महीने बचे मुफ़्त विज्ञापन: %1$s / %2$s</string>
+    <string name="s_df644ae1" formatted="false">उत्पाद का नाम</string>
+    <string name="s_b5a7adde" formatted="false">विवरण</string>
+    <string name="s_3601146c" formatted="false">कीमत</string>
+    <string name="s_5e7ac625" formatted="false">संपर्क फ़ोन (वैकल्पिक)</string>
+    <string name="s_fe3ac683" formatted="false">तस्वीर जुड़ी ✓</string>
+    <string name="s_c5cd4e00" formatted="false">उत्पाद की तस्वीर जोड़ें</string>
+    <string name="s_019d1ca7" formatted="false">पुराना</string>
+    <string name="s_03c2e7e4" formatted="false">नया</string>
+    <string name="s_9cd5d5cd" formatted="false">जारी रखने के लिए मौजूद स्टोर पैकेज चुनें।</string>
+    <string name="s_a1272e5c" formatted="false">पैकेज चालू हो गया</string>
+    <string name="s_928735d6" formatted="false">बैलेंस</string>
+    <string name="s_43b0c75a" formatted="false">जाँच के लिए भेज दिया गया</string>
+    <string name="s_0b9aa735" formatted="false">जाँच के लिए भेजें</string>
+    <string name="s_985b09fd" formatted="false">मेरे विज्ञापन</string>
+    <string name="s_92e97e03" formatted="false">जाँच के इंतज़ार में</string>
+    <string name="s_bae1ccce" formatted="false">AI ने अस्वीकार किया</string>
+    <string name="s_9b9d8a97" formatted="false">प्रकाशित</string>
+    <string name="s_d85a8a38" formatted="false">बिका</string>
+    <string name="s_94f37dcd" formatted="false">कारण:\u0020</string>
+    <string name="s_9a7d8a0f" formatted="false">सामान डालने के लिए साइन इन करें</string>
+    <string name="s_b6d4223e" formatted="false">साइन इन करें</string>
+    <string name="s_318421e6" formatted="false">नया सामान</string>
+    <string name="s_72608e10" formatted="false">स्टोर:\u0020</string>
+    <string name="s_698d3436" formatted="false">संपर्क:\u0020</string>
+    <string name="s_1bf1c6ab" formatted="false">अभी कोई लिस्टिंग नहीं</string>
+    <string name="s_e767f75b" formatted="false">स्टोर लोड हो रहा है…</string>
+    <string name="s_9aba83cd" formatted="false">इस स्टोर में अभी कोई सामान प्रकाशित नहीं</string>
+    <string name="sec_why" formatted="false">आपको क्या मिलता है</string>
+    <string name="sec_how" formatted="false">यह कैसे काम करता है</string>
+    <string name="sec_about" formatted="false">ⓘ इस अनुभाग के बारे में</string>
+    <string name="sec_back" formatted="false">वापस</string>
+    <string name="sec_start" formatted="false">शुरू करें</string>
+    <string name="sec_login" formatted="false">शुरू करने के लिए साइन इन करें</string>
+    <string name="sec_register" formatted="false">खाता बनाएँ</string>
+    <string name="sec_acc_kicker" formatted="false">अकाउंटिंग</string>
+    <string name="sec_acc_title" formatted="false">आपकी दुकान का हिसाब एक जगह</string>
+    <string name="sec_acc_sub" formatted="false">अपनी आमदनी और खर्च दर्ज करें, स्टॉक पर नज़र रखें और मुनाफ़ा देखें, अकाउंटिंग का ज्ञान ज़रूरी नहीं।</string>
+    <string name="sec_acc_f1t" formatted="false">आमदनी और खर्च</string>
+    <string name="sec_acc_f1d" formatted="false">हर लेन-देन कुछ सेकंड में दर्ज करें और हर मुद्रा व अवधि का शुद्ध योग देखें।</string>
+    <string name="sec_acc_f2t" formatted="false">स्टॉक और बारकोड</string>
+    <string name="sec_acc_f2d" formatted="false">हर उत्पाद की मात्रा पर नज़र रखें, बारकोड से खोजें और देखें कि कौन-से खत्म हो रहे हैं।</string>
+    <string name="sec_acc_f3t" formatted="false">बिल स्कैन करना</string>
+    <string name="sec_acc_f3d" formatted="false">बिल की फ़ोटो लें, AI रकम और सप्लायर पढ़ता है, और आप जाँचकर पुष्टि करते हैं।</string>
+    <string name="sec_acc_f4t" formatted="false">रिपोर्ट और एक्सपोर्ट</string>
+    <string name="sec_acc_f4d" formatted="false">अपनी सारी प्रविष्टियाँ CSV फ़ाइल में डाउनलोड करें या अपने अकाउंटेंट के लिए तैयार रिपोर्ट प्रिंट करें।</string>
+    <string name="sec_acc_s1" formatted="false">प्लान चुनें या ट्रायल शुरू करें</string>
+    <string name="sec_acc_s2" formatted="false">अपने उत्पाद और प्रविष्टियाँ जोड़ें</string>
+    <string name="sec_acc_s3" formatted="false">मुनाफ़े पर नज़र रखें और रिपोर्ट एक्सपोर्ट करें</string>
+    <string name="sec_resp_kicker" formatted="false">ऑटो-रिप्लाई</string>
+    <string name="sec_resp_title" formatted="false">सोते समय भी अपने ग्राहकों को जवाब दें</string>
+    <string name="sec_resp_sub" formatted="false">अपना Telegram बॉट जोड़ें और ऑटो-रिप्लाई आपकी दुकान के संदेशों का जवाब देगा। Facebook और Instagram जल्द आ रहे हैं।</string>
+    <string name="sec_resp_f1t" formatted="false">संदेश और टिप्पणियाँ</string>
+    <string name="sec_resp_f1d" formatted="false">आज यह Telegram संदेशों का जवाब देता है। Messenger और Instagram जल्द आ रहे हैं।</string>
+    <string name="sec_resp_f2t" formatted="false">आपके शब्दों में नियम</string>
+    <string name="sec_resp_f2d" formatted="false">कीवर्ड और तैयार जवाब (कीमत, पता, खुलने का समय) तय करें और वे तुरंत भेजे जाएँगे।</string>
+    <string name="sec_resp_f3t" formatted="false">आर्टिफ़िशियल इंटेलिजेंस</string>
+    <string name="sec_resp_f3d" formatted="false">जब कोई नियम फ़िट न हो, तो यह सिर्फ़ आपकी दी हुई जानकारी से सही जवाब लिखता है।</string>
+    <string name="sec_resp_f4t" formatted="false">इनबॉक्स</string>
+    <string name="sec_resp_f4d" formatted="false">हर बातचीत देखें, जब चाहें खुद जवाब दें, और साप्ताहिक सारांश पर नज़र रखें।</string>
+    <string name="sec_resp_s1" formatted="false">अपने चैनल जोड़ें</string>
+    <string name="sec_resp_s2" formatted="false">अपने नियम लिखें या AI चालू करें</string>
+    <string name="sec_resp_s3" formatted="false">इसे चलने दें और इनबॉक्स देखते रहें</string>
+    <string name="tab_hr" formatted="false">HR</string>
+    <string name="profile_my_cart" formatted="false">मेरा कार्ट</string>
+    <string name="sec_hr_open" formatted="false">HR खोलें</string>
+    <string name="sec_hr_kicker" formatted="false">मानव संसाधन (HR)</string>
+    <string name="sec_hr_title" formatted="false">अपने कर्मचारियों को एक ही जगह से संभालें</string>
+    <string name="sec_hr_sub" formatted="false">आपकी कंपनी के कर्मचारियों की हाज़िरी, छुट्टी, वेतन और अग्रिम, आसानी से और तैयार रिपोर्टों के साथ।</string>
+    <string name="sec_hr_f1t" formatted="false">हाज़िरी</string>
+    <string name="sec_hr_f1d" formatted="false">कर्मचारी आने-जाने का समय दर्ज करते हैं, और आप काम के घंटे देखते और रिकॉर्ड सुधारते हैं।</string>
+    <string name="sec_hr_f2t" formatted="false">छुट्टी</string>
+    <string name="sec_hr_f2d" formatted="false">कर्मचारी छुट्टी माँगता है, अनुरोध उसके मैनेजर और फिर HR के पास जाता है, और बाकी छुट्टियाँ अपने-आप गिनी जाती हैं।</string>
+    <string name="sec_hr_f3t" formatted="false">वेतन</string>
+    <string name="sec_hr_f3d" formatted="false">हर महीने की तैयार वेतन पर्चियाँ, गैरहाज़िरी और अग्रिम की किस्तें अपने-आप कटती हैं।</string>
+    <string name="sec_hr_f4t" formatted="false">वेतन अग्रिम</string>
+    <string name="sec_hr_f4d" formatted="false">अग्रिम माँगें, मंज़ूर करें और वेतन में किस्तों में बाँटें, बिना कागज़ और हाथ के हिसाब के।</string>
+    <string name="sec_hr_s1" formatted="false">अपनी कंपनी रजिस्टर करें</string>
+    <string name="sec_hr_s2" formatted="false">अपने विभाग और कर्मचारी जोड़ें</string>
+    <string name="sec_hr_s3" formatted="false">वेतन चलाएँ और रिपोर्ट देखें</string>
+    <string name="prof_sec_buy" formatted="false">मेरी खरीदारी</string>
+    <string name="prof_sec_buy_sub" formatted="false">कार्ट, ऑर्डर और पसंदीदा</string>
+    <string name="prof_sec_wallet" formatted="false">मेरा वॉलेट</string>
+    <string name="prof_sec_wallet_sub" formatted="false">बैलेंस और आपको भुगतान कैसे मिलता है</string>
+    <string name="prof_sec_business" formatted="false">मेरा कारोबार</string>
+    <string name="prof_sec_business_sub" formatted="false">स्टोर, नक्शे पर लिस्टिंग और विज्ञापन</string>
+    <string name="prof_sec_marketing" formatted="false">मार्केटिंग</string>
+    <string name="prof_sec_marketing_sub" formatted="false">रेफ़रल पर कमीशन कमाएँ</string>
+    <string name="prof_sec_services" formatted="false">मेरी सेवाएँ</string>
+    <string name="prof_sec_services_sub" formatted="false">अपॉइंटमेंट और ट्रेनिंग</string>
+    <string name="prof_sec_privacy" formatted="false">लोकेशन</string>
+    <string name="prof_sec_privacy_sub" formatted="false">मेरी लोकेशन और नक्शे पर मेरी जगह साझा करें</string>
+    <string name="prof_sec_admin" formatted="false">प्रशासन</string>
+    <string name="prof_sec_admin_sub" formatted="false">विज्ञापन और अनुरोध जाँचें</string>
+    <string name="prof_sec_account" formatted="false">मेरा खाता और सुरक्षा</string>
+    <string name="prof_sec_account_sub" formatted="false">मेरा डेटा, सूचनाएँ, लॉग आउट</string>
+    <string name="store_visit_shop" formatted="false">दुकान पर जाएँ</string>
+    <string name="site_tab_home" formatted="false">होम</string>
+    <string name="site_why" formatted="false">इसे क्यों इस्तेमाल करें</string>
+    <string name="site_faq" formatted="false">आम सवाल</string>
+    <string name="site_stepsTitle" formatted="false">यह कैसे काम करता है</string>
+    <string name="site_featuresTitle" formatted="false">सब कुछ एक ही जगह</string>
+    <string name="site_detailsTitle" formatted="false">विस्तार से</string>
+    <string name="site_accounting_d1_t" formatted="false">आमदनी और खर्च</string>
+    <string name="site_accounting_d1_b1" formatted="false">हर प्रविष्टि उसके प्रकार (आमदनी या खर्च), श्रेणी, विवरण और रकम के साथ दर्ज करें।</string>
+    <string name="site_accounting_d1_b2" formatted="false">सारांश हर मुद्रा और किसी भी अवधि की आमदनी, खर्च और शुद्ध योग निकालता है।</string>
+    <string name="site_accounting_d1_b3" formatted="false">गलत दर्ज हुई किसी भी प्रविष्टि को बदलें या हटाएँ।</string>
+    <string name="site_accounting_d2_t" formatted="false">स्टॉक और बारकोड</string>
+    <string name="site_accounting_d2_b1" formatted="false">उत्पाद को नाम, बिक्री कीमत, लागत और मौजूदा मात्रा के साथ जोड़ें।</string>
+    <string name="site_accounting_d2_b2" formatted="false">फ़ोन के कैमरे से बारकोड खोजें (अगर आपका डिवाइस समर्थन करे) या टाइप करें।</string>
+    <string name="site_accounting_d2_b3" formatted="false">हर बिक्री मात्रा घटाती है और आमदनी व बेचे गए सामान की लागत अपने-आप दर्ज करती है।</string>
+    <string name="site_accounting_d3_t" formatted="false">बिल स्कैन करना</string>
+    <string name="site_accounting_d3_b1" formatted="false">खरीद के बिल की साफ़ फ़ोटो लें।</string>
+    <string name="site_accounting_d3_b2" formatted="false">ऐप रकम, सप्लायर और विवरण पढ़ता है, और आप सेव करने से पहले जाँचते और सुधारते हैं।</string>
+    <string name="site_accounting_d3_b3" formatted="false">आपकी पुष्टि के बिना कुछ सेव नहीं होता। फ़ोटो की रोज़ाना सीमा है, और आप बिल हमेशा हाथ से भी लिख सकते हैं।</string>
+    <string name="site_accounting_d4_t" formatted="false">रिपोर्ट और स्टोर से जुड़ाव</string>
+    <string name="site_accounting_d4_b1" formatted="false">अपनी सारी प्रविष्टियाँ कभी भी CSV फ़ाइल में डाउनलोड करें।</string>
+    <string name="site_accounting_d4_b2" formatted="false">सारांश रिपोर्ट प्रिंट करें और अपने अकाउंटेंट को तैयार आँकड़े दें।</string>
+    <string name="site_accounting_d4_b3" formatted="false">अगर Dalilacom पर आपका स्टोर है, तो डिलीवर हुए ऑर्डर अपने-आप दर्ज होते हैं: आमदनी, लागत और डिलीवरी शुल्क।</string>
+    <string name="site_responder_d1_t" formatted="false">संदेश</string>
+    <string name="site_responder_d1_b1" formatted="false">अपने Telegram बॉट का टोकन चिपकाएँ, और वह अपने-आप जुड़ जाएगा।</string>
+    <string name="site_responder_d1_b2" formatted="false">यह लिखित संदेशों का जवाब देता है। फ़ोटो या आवाज़ वाले संदेशों का जवाब नहीं देता।</string>
+    <string name="site_responder_d1_b3" formatted="false">आप सेटिंग में एक बटन से पूरा ऑटो-रिप्लाई बंद कर सकते हैं।</string>
+    <string name="site_responder_d2_t" formatted="false">नियम</string>
+    <string name="site_responder_d2_b1" formatted="false">कीवर्ड लिखें, और जब किसी संदेश में उनमें से कोई हो, तो आपका चुना जवाब भेजा जाता है।</string>
+    <string name="site_responder_d2_b2" formatted="false">जवाब में ग्राहक का नाम डाल सकते हैं, वह अपने आप भर जाता है।</string>
+    <string name="site_responder_d2_b3" formatted="false">जो संदेश किसी नियम से मेल न खाए, उसे वैकल्पिक जवाब मिलता है: तय पाठ, AI, या कोई जवाब नहीं।</string>
+    <string name="site_responder_d3_t" formatted="false">आर्टिफ़िशियल इंटेलिजेंस</string>
+    <string name="site_responder_d3_b1" formatted="false">यह आपके कारोबार के विवरण और सेटिंग में तय लहजे के अनुसार जवाब लिखता है।</string>
+    <string name="site_responder_d3_b2" formatted="false">इसे निर्देश है कि कीमत, उपलब्धता या नीतियाँ अपनी ओर से न गढ़े। पक्का न हो तो कहता है कि टीम आगे संपर्क करेगी।</string>
+    <string name="site_responder_d3_b3" formatted="false">AI उन प्लान का हिस्सा है जिनमें यह शामिल है, और इसके जवाबों का कोटा होता है। कोटा खत्म होने पर नियम और तय जवाब चलते रहते हैं।</string>
+    <string name="site_responder_d4_t" formatted="false">इनबॉक्स</string>
+    <string name="site_responder_d4_b1" formatted="false">हर संदेश और उसका जवाब इनबॉक्स में स्थिति के साथ सेव होता है: जवाब दिया, आपका इंतज़ार, विफल या छोड़ा गया।</string>
+    <string name="site_responder_d4_b2" formatted="false">जब कोई संदेश शिकायत जैसा लगे, तो ग्राहक को तुरंत माफ़ीनामा और आपको सूचना मिलती है।</string>
+    <string name="site_responder_d4_b3" formatted="false">जो संदेश आपका इंतज़ार कर रहा हो या जिसका भेजना विफल हुआ हो, उसका आप खुद जवाब दे सकते हैं।</string>
+    <string name="site_ctaTitle" formatted="false">शुरू करने के लिए तैयार?</string>
+    <string name="site_ctaSub" formatted="false">कुछ आसान कदम और आप पहले ही दिन से फ़र्क देखेंगे।</string>
+    <string name="site_open_responder" formatted="false">ऑटो-रिप्लाई खोलें</string>
+    <string name="site_open_accounting" formatted="false">अकाउंटिंग डैशबोर्ड खोलें</string>
+    <string name="site_open_hr" formatted="false">HR सिस्टम खोलें</string>
+    <string name="site_login" formatted="false">शुरू करने के लिए साइन इन करें</string>
+    <string name="site_register" formatted="false">खाता बनाएँ</string>
+    <string name="site_plans" formatted="false">प्लान देखें</string>
+    <string name="site_learn" formatted="false">और जानें</string>
+    <string name="site_planNeeded" formatted="false">अकाउंटिंग के लिए चालू प्लान या ट्रायल अवधि ज़रूरी है।</string>
+    <string name="site_responder_tab_overview" formatted="false">स्थिति</string>
+    <string name="site_responder_tab_channels" formatted="false">चैनल</string>
+    <string name="site_responder_tab_rules" formatted="false">नियम</string>
+    <string name="site_responder_tab_inbox" formatted="false">इनबॉक्स</string>
+    <string name="site_accounting_tab_summary" formatted="false">सारांश</string>
+    <string name="site_accounting_tab_entry" formatted="false">प्रविष्टि जोड़ें</string>
+    <string name="site_accounting_tab_invoices" formatted="false">बिल</string>
+    <string name="site_accounting_tab_stock" formatted="false">स्टॉक</string>
+    <string name="site_art_chat1" formatted="false">यह उत्पाद कितने का है?</string>
+    <string name="site_art_chat2" formatted="false">यह $25 का है और डिलीवरी मुफ़्त है</string>
+    <string name="site_art_chat3" formatted="false">आप कहाँ हैं?</string>
+    <string name="site_art_chat4" formatted="false">दमिश्क में, 9 से 9 बजे तक खुला ✅</string>
+    <string name="site_art_kw1" formatted="false">कीमतें</string>
+    <string name="site_art_kw2" formatted="false">घंटे</string>
+    <string name="site_art_kw3" formatted="false">पता</string>
+    <string name="site_art_income" formatted="false">आमदनी</string>
+    <string name="site_art_expense" formatted="false">खर्च</string>
+    <string name="site_art_net" formatted="false">शुद्ध मुनाफ़ा</string>
+    <string name="site_art_invoice" formatted="false">खरीद का बिल</string>
+    <string name="site_art_total" formatted="false">कुल</string>
+    <string name="site_art_low" formatted="false">खत्म हो रहा है</string>
+    <string name="site_art_item1" formatted="false">सूती कमीज़</string>
+    <string name="site_art_item2" formatted="false">स्पोर्ट्स जूते</string>
+    <string name="site_art_item3" formatted="false">चमड़े का बैग</string>
+    <string name="site_art_payslip" formatted="false">वेतन पर्ची</string>
+    <string name="site_art_netpay" formatted="false">शुद्ध वेतन</string>
+    <string name="site_art_leave" formatted="false">छुट्टी</string>
+    <string name="site_art_present" formatted="false">उपस्थित</string>
+    <string name="site_responder_slide1_t" formatted="false">हर संदेश का तुरंत जवाब</string>
+    <string name="site_responder_slide1_d" formatted="false">ग्राहक रात 3 बजे पूछे? ऑटो-रिप्लाई कुछ सेकंड में, आपके अंदाज़ में जवाब देता है।</string>
+    <string name="site_responder_slide2_t" formatted="false">अभी Telegram, और जल्द आ रहे हैं</string>
+    <string name="site_responder_slide2_d" formatted="false">अपना Telegram बॉट एक बार जोड़ें, और हर संदेश एक ही जगह आएगा। Facebook और Instagram जल्द आ रहे हैं।</string>
+    <string name="site_responder_slide3_t" formatted="false">आपकी दुकान को जानने वाला AI</string>
+    <string name="site_responder_slide3_d" formatted="false">यह सिर्फ़ आपकी लिखी बातों से जवाब देता है: कीमत, समय और पता, कभी कुछ गढ़ता नहीं।</string>
+    <string name="site_responder_st1_n" formatted="false">24/7</string>
+    <string name="site_responder_st1_l" formatted="false">हमेशा चालू</string>
+    <string name="site_responder_st2_n" formatted="false">सेकंड</string>
+    <string name="site_responder_st2_l" formatted="false">ग्राहक को जवाब देने का समय</string>
+    <string name="site_responder_st3_n" formatted="false">100%</string>
+    <string name="site_responder_st3_l" formatted="false">आपकी अपनी जानकारी से</string>
+    <string name="site_responder_s1_d" formatted="false">“जोड़ें” दबाएँ और अपना पेज चुनें: कोई कोड नहीं, कोई झंझट नहीं।</string>
+    <string name="site_responder_s2_d" formatted="false">कीवर्ड और तैयार जवाब लिखें, या बाकी के लिए AI चालू करें।</string>
+    <string name="site_responder_s3_d" formatted="false">हर बातचीत इनबॉक्स में है और आप जब चाहें खुद जवाब दे सकते हैं।</string>
+    <string name="site_responder_faq1_q" formatted="false">यह किन चैनलों पर काम करता है?</string>
+    <string name="site_responder_faq1_a" formatted="false">आज Telegram। Facebook Messenger और Instagram जल्द आ रहे हैं।</string>
+    <string name="site_responder_faq2_q" formatted="false">क्या यह जवाब गढ़ता है?</string>
+    <string name="site_responder_faq2_a" formatted="false">नहीं। यह सिर्फ़ आपकी दी हुई जानकारी से जवाब देता है, और न पता हो तो बातचीत आपको सौंप देता है।</string>
+    <string name="site_responder_faq3_q" formatted="false">क्या मैं बातचीत में दखल दे सकता हूँ?</string>
+    <string name="site_responder_faq3_a" formatted="false">बिल्कुल। इनबॉक्स से आप सब देखते हैं और कभी भी खुद जवाब दे सकते हैं।</string>
+    <string name="site_responder_faq4_q" formatted="false">इसकी कीमत क्या है?</string>
+    <string name="site_responder_faq4_a" formatted="false">हर आकार के कारोबार के लिए प्लान हैं, ट्रायल अवधि के साथ। आप उन्हें इस हिस्से के अंदर देख सकते हैं।</string>
+    <string name="site_accounting_slide1_t" formatted="false">आपका हिसाब एक नज़र में</string>
+    <string name="site_accounting_slide1_d" formatted="false">हर मुद्रा की आमदनी, खर्च और शुद्ध मुनाफ़ा, बिना स्प्रेडशीट के।</string>
+    <string name="site_accounting_slide2_t" formatted="false">बिल की फ़ोटो लें और काम हो गया</string>
+    <string name="site_accounting_slide2_d" formatted="false">AI रकम और सप्लायर पढ़ता है, और आप एक टैप में जाँचकर पुष्टि करते हैं।</string>
+    <string name="site_accounting_slide3_t" formatted="false">आपका स्टॉक काबू में</string>
+    <string name="site_accounting_slide3_d" formatted="false">मात्रा पर नज़र रखें, बारकोड से खोजें और खत्म हो रहे उत्पाद पहचानें।</string>
+    <string name="site_accounting_st1_n" formatted="false"></string>
+    <string name="site_accounting_st1_l" formatted="false">आपका शुद्ध मुनाफ़ा, लाइव</string>
+    <string name="site_accounting_st2_n" formatted="false"></string>
+    <string name="site_accounting_st2_l" formatted="false">फ़ोटो से बिल</string>
+    <string name="site_accounting_st3_n" formatted="false"></string>
+    <string name="site_accounting_st3_l" formatted="false">बारकोड से स्टॉक</string>
+    <string name="site_accounting_s1_d" formatted="false">ट्रायल या प्लान से शुरू करें और अकाउंटिंग डैशबोर्ड खुल जाएगा।</string>
+    <string name="site_accounting_s2_d" formatted="false">अपनी प्रविष्टियाँ दर्ज करें और उत्पाद जोड़ें, या बिलों की फ़ोटो लें।</string>
+    <string name="site_accounting_s3_d" formatted="false">शुद्ध योग देखें, और रिपोर्ट CSV में डाउनलोड करें या प्रिंट करें।</string>
+    <string name="site_accounting_faq1_q" formatted="false">क्या मुझे अकाउंटिंग आनी चाहिए?</string>
+    <string name="site_accounting_faq1_a" formatted="false">नहीं। आमदनी और खर्च दर्ज करें, बाकी का हिसाब अपने-आप हो जाता है।</string>
+    <string name="site_accounting_faq2_q" formatted="false">क्या यह मेरे स्टोर से जुड़ा है?</string>
+    <string name="site_accounting_faq2_a" formatted="false">हाँ। डिलीवर हुए ऑर्डर अपने-आप दर्ज होते हैं: आमदनी, लागत और डिलीवरी शुल्क।</string>
+    <string name="site_accounting_faq3_q" formatted="false">क्या मैं अपना डेटा एक्सपोर्ट कर सकता हूँ?</string>
+    <string name="site_accounting_faq3_a" formatted="false">आप अपनी सारी प्रविष्टियाँ कभी भी CSV फ़ाइल में डाउनलोड कर सकते हैं।</string>
+    <string name="site_accounting_faq4_q" formatted="false">क्या सदस्यता ज़रूरी है?</string>
+    <string name="site_accounting_faq4_a" formatted="false">अकाउंटिंग के लिए चालू प्लान या ट्रायल ज़रूरी है, और बटन से प्लान दिखते हैं।</string>
+    <string name="site_hr_slide1_t" formatted="false">आपके कर्मचारी एक ही जगह</string>
+    <string name="site_hr_slide1_d" formatted="false">प्रोफ़ाइल, विभाग और अनुमतियाँ, हर कंपनी का डेटा अलग और सुरक्षित।</string>
+    <string name="site_hr_slide2_t" formatted="false">एक क्लिक में वेतन</string>
+    <string name="site_hr_slide2_d" formatted="false">हर महीने की वेतन पर्चियाँ, गैरहाज़िरी और अग्रिम की किस्तें अपने-आप कटती हैं।</string>
+    <string name="site_hr_slide3_t" formatted="false">बिना कागज़ के छुट्टी और अग्रिम</string>
+    <string name="site_hr_slide3_d" formatted="false">क्रम में अनुरोध और मंज़ूरी (पहले मैनेजर, फिर HR), बाकी बैलेंस अपने-आप गिना जाता है।</string>
+    <string name="site_hr_st1_n" formatted="false"></string>
+    <string name="site_hr_st1_l" formatted="false">कर्मचारी अपने फ़ोन से हाज़िरी लगाते हैं</string>
+    <string name="site_hr_st2_n" formatted="false"></string>
+    <string name="site_hr_st2_l" formatted="false">हर महीने वेतन का हिसाब अपने-आप होता है</string>
+    <string name="site_hr_st3_n" formatted="false"></string>
+    <string name="site_hr_st3_l" formatted="false">हर कंपनी का डेटा अलग और सुरक्षित रहता है</string>
+    <string name="site_hr_s1_d" formatted="false">अपनी कंपनी रजिस्टर करें और उसकी मुद्रा चुनें।</string>
+    <string name="site_hr_s2_d" formatted="false">अपने विभाग और कर्मचारी जोड़ें और उनकी अनुमतियाँ तय करें।</string>
+    <string name="site_hr_s3_d" formatted="false">वेतन चलाएँ और रिपोर्ट व डैशबोर्ड देखें।</string>
+    <string name="site_hr_faq1_q" formatted="false">क्या किसी और वेबसाइट या ऐप की ज़रूरत है?</string>
+    <string name="site_hr_faq1_a" formatted="false">नहीं। HR DALILACOM के अंदर ही है: आप इसे यहीं से खोलते हैं, कोई दूसरी वेबसाइट या दोबारा साइन इन नहीं।</string>
+    <string name="site_hr_faq2_q" formatted="false">क्या मेरा डेटा सुरक्षित है?</string>
+    <string name="site_hr_faq2_a" formatted="false">हर कंपनी का डेटा दूसरों से पूरी तरह अलग है, और अनुमतियाँ भूमिका के हिसाब से तय होती हैं।</string>
+    <string name="site_hr_faq3_q" formatted="false">कौन क्या कर सकता है?</string>
+    <string name="site_hr_faq3_a" formatted="false">भूमिकाएँ हैं: कंपनी एडमिन, HR, विभाग मैनेजर और कर्मचारी, हर एक की अपनी अनुमतियाँ।</string>
+    <string name="site_hr_faq4_q" formatted="false">इसकी कीमत क्या है?</string>
+    <string name="site_hr_faq4_a" formatted="false">प्लान और ट्रायल अवधि हैं, जिन्हें आप सिस्टम के अंदर देख सकते हैं।</string>
+
+    <!-- Human resources inside DALILACOM -->
+    <string name="site_hr_tab_people">कर्मचारी</string>
+    <string name="site_hr_tab_leave">छुट्टी</string>
+    <string name="site_hr_tab_payroll">वेतन</string>
+    <string name="site_hr_tab_job">मेरी नौकरी</string>
+    <string name="hr_getPlan">HR प्लान लें</string>
+    <string name="hr_error">कुछ गड़बड़ हो गई, फिर कोशिश करें</string>
+    <string name="hr_company_create">अपनी कंपनी शुरू करें</string>
+    <string name="hr_company_createHint">अपनी कंपनी का नाम एक बार रखें, फिर कर्मचारी जोड़ें।</string>
+    <string name="hr_company_name">कंपनी का नाम</string>
+    <string name="hr_company_createBtn">कंपनी बनाएँ</string>
+    <string name="hr_company_done">कंपनी बन गई</string>
+    <string name="hr_people_count">कर्मचारी: %1$s</string>
+    <string name="hr_people_empty">अभी कोई कर्मचारी नहीं। नीचे पहला जोड़ें।</string>
+    <string name="hr_people_add">नया कर्मचारी</string>
+    <string name="hr_people_addBtn">कर्मचारी जोड़ें</string>
+    <string name="hr_people_added">कर्मचारी जुड़ गया</string>
+    <string name="hr_f_first">पहला नाम</string>
+    <string name="hr_f_last">उपनाम</string>
+    <string name="hr_f_email">ईमेल (निमंत्रण के लिए)</string>
+    <string name="hr_f_position">पद</string>
+    <string name="hr_f_hire">भर्ती की तारीख़</string>
+    <string name="hr_f_salary">मूल वेतन (%1$s)</string>
+    <string name="hr_role_HR">HR</string>
+    <string name="hr_role_MANAGER">मैनेजर</string>
+    <string name="hr_role_EMPLOYEE">कर्मचारी</string>
+    <string name="hr_role_OWNER">मालिक</string>
+    <string name="hr_status_ACTIVE">सक्रिय</string>
+    <string name="hr_status_ON_LEAVE">छुट्टी पर</string>
+    <string name="hr_status_TERMINATED">कंपनी छोड़ दी</string>
+    <string name="hr_linked">खाते से जुड़ा</string>
+    <string name="hr_invite">उनके खाते में निमंत्रण भेजें</string>
+    <string name="hr_invite_emailed">निमंत्रण ईमेल कर दिया गया।</string>
+    <string name="hr_invite_code">यह कोड कॉपी करके कर्मचारी को भेजें। यह एक ही बार दिखता है:</string>
+    <string name="hr_leave_pending">आपके इंतज़ार में छुट्टी के अनुरोध</string>
+    <string name="hr_leave_none">छुट्टी का कोई अनुरोध नहीं</string>
+    <string name="hr_leave_types">छुट्टी के प्रकार</string>
+    <string name="hr_leave_noTypes">अभी छुट्टी का कोई प्रकार नहीं। एक जोड़ें ताकि कर्मचारी छुट्टी माँग सकें।</string>
+    <string name="hr_leave_days">%1$s दिन</string>
+    <string name="hr_leave_typeName">प्रकार का नाम</string>
+    <string name="hr_leave_typeDays">बाकी दिन</string>
+    <string name="hr_leave_addType">प्रकार जोड़ें</string>
+    <string name="hr_leave_typeAdded">छुट्टी का प्रकार जुड़ गया</string>
+    <string name="hr_approve">मंज़ूर करें</string>
+    <string name="hr_reject">नामंज़ूर करें</string>
+    <string name="hr_decided">फ़ैसला सेव हो गया</string>
+    <string name="hr_pay_runs">वेतन चक्र</string>
+    <string name="hr_pay_note">जब आप वेतन की गणना करते हैं, DALILACOM अपने-आप आपकी अकाउंटिंग में «देय वेतन» खर्च दर्ज करता है। भुगतान हुआ दर्ज करने पर वह «वेतन» खर्च बन जाता है।</string>
+    <string name="hr_pay_none">अभी कोई वेतन चक्र नहीं</string>
+    <string name="hr_pay_from">से</string>
+    <string name="hr_pay_to">तक</string>
+    <string name="hr_pay_create">नया चक्र</string>
+    <string name="hr_pay_created">चक्र बन गया</string>
+    <string name="hr_pay_process">वेतन की गणना करें</string>
+    <string name="hr_pay_processed">वेतन की गणना हो गई</string>
+    <string name="hr_pay_markPaid">भुगतान हुआ दर्ज करें</string>
+    <string name="hr_pay_paidDone">भुगतान दर्ज हुआ और अकाउंटिंग में खर्च जुड़ गया</string>
+    <string name="hr_pay_revert">भुगतान वापस लें</string>
+    <string name="hr_pay_revertAsk">इससे भुगतान वापस हो जाएगा और अकाउंटिंग का वेतन खर्च फिर «देय वेतन» बन जाएगा। पक्का?</string>
+    <string name="hr_pay_reverted">भुगतान वापस हो गया</string>
+    <string name="hr_run_DRAFT">ड्राफ़्ट</string>
+    <string name="hr_run_PROCESSED">गणना हो चुकी</string>
+    <string name="hr_run_PAID">चुकाया गया</string>
+    <string name="hr_adv_pending">आपके इंतज़ार में अग्रिम</string>
+    <string name="hr_adv_installments">%1$s किस्तें</string>
+    <string name="hr_job_invites">आपके लिए निमंत्रण</string>
+    <string name="hr_job_accept">स्वीकार करें</string>
+    <string name="hr_job_accepted">आपका खाता कंपनी से जुड़ गया</string>
+    <string name="hr_job_haveCode">निमंत्रण कोड है?</string>
+    <string name="hr_job_in">आपने %1$s पर आमद दर्ज की</string>
+    <string name="hr_job_inBtn">आगमन दर्ज करें</string>
+    <string name="hr_job_inDone">आगमन दर्ज हुआ</string>
+    <string name="hr_job_out">प्रस्थान दर्ज करें</string>
+    <string name="hr_job_outDone">प्रस्थान दर्ज हुआ</string>
+    <string name="hr_job_leave">छुट्टी</string>
+    <string name="hr_job_noBalances">अभी छुट्टी का कोई बैलेंस नहीं</string>
+    <string name="hr_job_leaveType">छुट्टी का प्रकार</string>
+    <string name="hr_job_request">अनुरोध भेजें</string>
+    <string name="hr_job_requested">छुट्टी का अनुरोध भेजा गया</string>
+    <string name="hr_job_slips">वेतन पर्चियाँ</string>
+    <string name="hr_job_noSlips">अभी कोई वेतन पर्ची नहीं</string>
+    <string name="hr_retry">फिर कोशिश करें</string>
+    <string name="hr_ok">ठीक है</string>
+    <string name="hr_cancel">रद्द करें</string>
+    <string name="hr_plan_required">HR अनुभाग के लिए चालू प्लान या मुफ़्त ट्रायल चाहिए।</string>
+    <string name="hr_pay_paidNoExpense">भुगतान दर्ज हुआ। वेतन का कुल शून्य होने से अकाउंटिंग में कोई खर्च नहीं जोड़ा गया।</string>
+    <string name="hr_pay_attNote">जिन दिनों हाज़िरी दर्ज नहीं, वे वेतन से कटते हैं। अगर कंपनी में कोई हाज़िरी दर्ज न करे, तो पूरा वेतन मिलता है।</string>
+    <string name="hr_pay_paidNoAccounting">भुगतान दर्ज हुआ। खर्च रखा गया है और अकाउंटिंग की सदस्यता लेते ही वहाँ दिखेगा।</string>
+    <string name="hr_pay_gross">सकल वेतन</string>
+    <string name="hr_pay_deductions">कटौतियाँ</string>
+    <string name="hr_pay_net">कर्मचारियों को शुद्ध</string>
+    <string name="hr_pay_cost">इस चक्र की लागत</string>
+    <string name="hr_pay_paidTotal">चुकाए गए चक्रों की कुल लागत: %1$s</string>
+    <string name="accounting_payrollShare">जिसमें वेतन: %1$s</string>
+    <string name="site_offerTitle">कभी न खत्म होने वाला मुफ़्त प्लान</string>
+    <string name="site_offerSub">बिना भुगतान या कार्ड के शुरू करें, और ज़रूरत पड़ने पर पेड प्लान लें।</string>
+    <string name="hr_notLinked">खाते से नहीं जुड़ा</string>
+    <string name="hr_details">विवरण</string>
+    <string name="hr_leave_waitHr">HR का इंतज़ार</string>
+    <string name="hr_leave_waitManager">मैनेजर का इंतज़ार</string>
+    <string name="hr_pay_paidTotalLabel">चुकाए गए चक्रों की कुल लागत</string>
+    <string name="accounting_payrollLabel">वेतन</string>
+    <string name="accounting_payrollDueLabel">देय वेतन</string>
+    <string name="unified_title">अकाउंटिंग और HR सारांश</string>
+    <string name="unified_note">इस महीने के अंतिम आँकड़े</string>
+    <string name="unified_employees">कर्मचारी</string>
+    <string name="unified_salariesPaid">चुकाया गया वेतन</string>
+    <string name="unified_salariesDue">देय वेतन, अभी नहीं चुकाया</string>
+    <string name="unified_net">वेतन के बाद अंतिम शुद्ध</string>
+    <string name="accounting_incomeLabel">आमदनी</string>
+    <string name="accounting_expensesLabel">खर्च</string>
+    <string name="accounting_netLabel">शुद्ध</string>
+    <string name="hr_dept_title">विभाग</string>
+    <string name="hr_dept_empty">अभी कोई विभाग नहीं। पहला विभाग जोड़ें।</string>
+    <string name="hr_dept_name">विभाग का नाम</string>
+    <string name="hr_dept_add">विभाग जोड़ें</string>
+    <string name="hr_dept_added">विभाग जुड़ गया</string>
+    <string name="hr_dept_renamed">नाम सेव हो गया</string>
+    <string name="hr_dept_deleted">विभाग हट गया</string>
+    <string name="hr_dept_confirmDelete">यह विभाग हटाएँ?</string>
+    <string name="hr_dept_rename">नाम बदलें</string>
+    <string name="hr_dept_count">कर्मचारी: %1$s</string>
+    <string name="hr_f_dept">विभाग</string>
+    <string name="hr_dept_none">कोई विभाग नहीं</string>
+    <string name="hr_sal_open">वेतन संरचना</string>
+    <string name="hr_sal_title">वेतन संरचना</string>
+    <string name="hr_sal_base">मूल वेतन (%1$s)</string>
+    <string name="hr_sal_saveBase">मूल वेतन सेव करें</string>
+    <string name="hr_sal_saved">वेतन सेव हो गया</string>
+    <string name="hr_sal_items">वेतन के मद</string>
+    <string name="hr_sal_empty">इस कर्मचारी के वेतन में कोई मद नहीं है।</string>
+    <string name="hr_sal_earning">वेतन में जोड़</string>
+    <string name="hr_sal_deduction">वेतन से कटौती</string>
+    <string name="hr_sal_fixed">तय रकम</string>
+    <string name="hr_sal_percent">मूल वेतन का प्रतिशत</string>
+    <string name="hr_sal_comp">मद</string>
+    <string name="hr_sal_amount">रकम या प्रतिशत</string>
+    <string name="hr_sal_addItem">कर्मचारी में मद जोड़ें</string>
+    <string name="hr_sal_itemAdded">मद जुड़ गया</string>
+    <string name="hr_sal_newComp">नया मद</string>
+    <string name="hr_sal_compName">मद का नाम</string>
+    <string name="hr_sal_createComp">मद बनाएँ</string>
+    <string name="hr_sal_compCreated">मद बन गया</string>
+    <string name="hr_sal_remove">निकालें</string>
+    <string name="hr_sal_removed">मद निकाल दिया गया</string>
+    <string name="hr_sal_close">बंद करें</string>
+    <string name="hr_sal_pickComp">कोई मद चुनें</string>
+    <string name="accounting_pay">भुगतान का तरीका</string>
+    <string name="accounting_pay_CASH">नकद</string>
+    <string name="accounting_pay_BANK">बैंक</string>
+    <string name="accounting_pay_WALLET">वॉलेट</string>
+    <string name="accounting_sell_pay">भुगतान कैसे हुआ?</string>
+    <string name="accounting_cash_title">दिन की नकद पेटी</string>
+    <string name="accounting_cash_help">गल्ले में सिर्फ़ नकद प्रविष्टियाँ गिनी जाती हैं। बैंक और वॉलेट की प्रविष्टियाँ नीचे अलग दिखती हैं।</string>
+    <string name="accounting_cash_opening">शुरुआती रकम</string>
+    <string name="accounting_cash_in">मिली नकदी</string>
+    <string name="accounting_cash_out">दी गई नकदी</string>
+    <string name="accounting_cash_expected">गल्ले में होनी चाहिए</string>
+    <string name="accounting_cash_withdist">वितरकों के पास (अभी गल्ले में नहीं)</string>
+    <string name="accounting_cash_handedtoday">आज उनसे मिली</string>
+    <string name="accounting_cash_counted">असल में गिनी गई रकम</string>
+    <string name="accounting_cash_close">दिन बंद करें</string>
+    <string name="accounting_cash_closed">यह दिन बंद है</string>
+    <string name="accounting_cash_reopen">दिन फिर खोलें</string>
+    <string name="accounting_cash_diff">अंतर</string>
+    <string name="accounting_cash_diff_ok">गल्ला मेल खाता है</string>
+    <string name="accounting_cash_set_opening">शुरुआती रकम बदलें</string>
+    <string name="accounting_cash_opening_prev">पिछले दिन के समापन से</string>
+    <string name="accounting_cash_other">बैंक और वॉलेट (गल्ले में नहीं)</string>
+    <string name="accounting_cash_unspecified">बिना भुगतान तरीके वाली प्रविष्टियाँ (पुरानी या अपने-आप), गल्ले में नहीं गिनी गईं</string>
+    <string name="accounting_sale_title">नया बिक्री बिल</string>
+    <string name="accounting_sale_pick">उत्पाद चुनें</string>
+    <string name="accounting_sale_qty">मात्रा</string>
+    <string name="accounting_sale_add">बिल में जोड़ें</string>
+    <string name="accounting_sale_empty">बिल में अभी कोई आइटम नहीं।</string>
+    <string name="accounting_sale_subtotal">उप-योग</string>
+    <string name="accounting_sale_discount">छूट</string>
+    <string name="accounting_sale_discount_amount">रकम के रूप में</string>
+    <string name="accounting_sale_discount_percent">प्रतिशत के रूप में %</string>
+    <string name="accounting_sale_customer">ग्राहक का नाम (वैकल्पिक)</string>
+    <string name="accounting_sale_total">छूट के बाद कुल</string>
+    <string name="accounting_sale_save">बिल सेव करें</string>
+    <string name="accounting_sale_saved">बिल नंबर %1$d सेव हो गया</string>
+    <string name="accounting_sale_share">बिल शेयर करें</string>
+    <string name="accounting_sale_recent">हाल के बिल</string>
+    <string name="accounting_sale_number">बिक्री बिल नंबर %1$d</string>
+    <string name="accounting_sale_remove">निकालें</string>
+    <string name="accounting_sale_close">हो गया</string>
+    <string name="accounting_sale_stock">स्टॉक में</string>
+    <string name="accounting_sale_item">मद</string>
+    <string name="accounting_low_title">स्टॉक चेतावनियाँ</string>
+    <string name="accounting_low_none">कुछ भी खत्म नहीं हो रहा। सब ठीक है।</string>
+    <string name="accounting_low_out">प्रस्थान</string>
+    <string name="accounting_low_low">खत्म हो रहा है</string>
+    <string name="accounting_low_left">स्टॉक में: %1$d</string>
+    <string name="accounting_low_min">चेतावनी स्तर</string>
+    <string name="accounting_low_min_prompt">मात्रा इतनी रह जाने पर चेताएँ (0 = कोई चेतावनी नहीं)</string>
+    <string name="accounting_moves">आवाजाही</string>
+    <string name="accounting_moves_none">इस उत्पाद की अभी कोई आवाजाही नहीं।</string>
+    <string name="accounting_move_STOCK_IN">आगमन</string>
+    <string name="accounting_move_STOCK_OUT">प्रस्थान</string>
+    <string name="accounting_move_ADJUSTMENT">गिनती से तय</string>
+    <string name="accounting_count_start">भौतिक गिनती</string>
+    <string name="accounting_count_help">हर उत्पाद की शेल्फ़ पर गिनी मात्रा लिखें। हर अंतर आवाजाही में रखा जाता है।</string>
+    <string name="accounting_count_apply">गिनती लागू करें</string>
+    <string name="accounting_count_cancel">गिनती रद्द करें</string>
+    <string name="accounting_count_book">बही में</string>
+    <string name="accounting_count_counted">गिना गया</string>
+    <string name="accounting_count_done">गिनती पूरी: %1$d उत्पाद बदले</string>
+    <string name="accounting_count_same">कोई अंतर नहीं, बही मेल खाती है</string>
+    <string name="accounting_rep_title">मुनाफ़ा रिपोर्ट</string>
+    <string name="accounting_rep_today">आज</string>
+    <string name="accounting_rep_week">7 दिन</string>
+    <string name="accounting_rep_month">इस महीने</string>
+    <string name="accounting_rep_last30">30 दिन</string>
+    <string name="accounting_rep_sales">बिक्री</string>
+    <string name="accounting_rep_cogs">सामान की लागत</string>
+    <string name="accounting_rep_gross">सकल मुनाफ़ा</string>
+    <string name="accounting_rep_series">हर अवधि का शुद्ध</string>
+    <string name="accounting_rep_by_product">उत्पाद के अनुसार मुनाफ़ा</string>
+    <string name="accounting_rep_qty">मात्रा</string>
+    <string name="accounting_rep_profit">मुनाफ़ा</string>
+    <string name="accounting_rep_empty">इस अवधि में कोई प्रविष्टि नहीं।</string>
+    <string name="accounting_party_title">ग्राहक और सप्लायर</string>
+    <string name="accounting_party_customers">ग्राहक</string>
+    <string name="accounting_party_suppliers">सप्लायर</string>
+    <string name="accounting_party_receivable">ग्राहकों पर हमारा बकाया</string>
+    <string name="accounting_party_payable">सप्लायरों का हम पर बकाया</string>
+    <string name="accounting_party_name">नाम</string>
+    <string name="accounting_party_add">जोड़ें</string>
+    <string name="accounting_party_empty">अभी कुछ दर्ज नहीं।</string>
+    <string name="accounting_party_balance">बकाया</string>
+    <string name="accounting_party_settled">चुकता</string>
+    <string name="accounting_party_statement">खाता विवरण</string>
+    <string name="accounting_party_pay">भुगतान दर्ज करें</string>
+    <string name="accounting_party_charge">कर्ज़ या पुराना बकाया</string>
+    <string name="accounting_party_amount">रकम</string>
+    <string name="accounting_party_book">हिसाब में प्रविष्टि के रूप में दर्ज करें</string>
+    <string name="accounting_party_payment_row">भुगतान</string>
+    <string name="accounting_party_charge_row">कर्ज़</string>
+    <string name="accounting_party_after">इसके बाद बकाया</string>
+    <string name="accounting_party_close">बंद करें</string>
+    <string name="accounting_sale_party">ग्राहक (उधार बिक्री के लिए)</string>
+    <string name="accounting_sale_no_party">कोई दर्ज ग्राहक नहीं</string>
+    <string name="accounting_sale_paid_now">अभी चुकाई रकम (खाली = पूरी)</string>
+    <string name="accounting_buy_title">नया खरीद बिल</string>
+    <string name="accounting_buy_help">सामान स्टॉक में आता है और उत्पाद की लागत भारित औसत से अपडेट होती है। चुकाया पैसा नकद पेटी से निकलता है और खर्च में नहीं गिना जाता।</string>
+    <string name="accounting_buy_cost">एक इकाई की लागत</string>
+    <string name="accounting_buy_supplier">सप्लायर (उधार खरीद के लिए)</string>
+    <string name="accounting_buy_no_supplier">कोई दर्ज सप्लायर नहीं</string>
+    <string name="accounting_buy_paid_now">अभी चुकाई रकम (खाली = पूरी)</string>
+    <string name="accounting_buy_total">बिल का कुल</string>
+    <string name="accounting_buy_save">खरीद बिल सेव करें</string>
+    <string name="accounting_buy_saved">खरीद बिल नंबर %1$d सेव हो गया</string>
+    <string name="accounting_buy_recent">हाल के खरीद बिल</string>
+    <string name="accounting_buy_empty">बिल में अभी कोई आइटम नहीं।</string>
+    <string name="accounting_ret_btn">वापसी</string>
+    <string name="accounting_ret_title">वापसी दर्ज करें</string>
+    <string name="accounting_ret_max">%1$d तक</string>
+    <string name="accounting_ret_method">पैसा कैसे लौटाया जाएगा?</string>
+    <string name="accounting_ret_save">वापसी दर्ज करें</string>
+    <string name="accounting_ret_done">वापसी दर्ज हो गई</string>
+    <string name="accounting_ret_none">कम से कम एक पंक्ति में मात्रा लिखें</string>
+    <string name="accounting_ret_all">सब कुछ पहले ही लौटाया जा चुका है</string>
+    <string name="accounting_rec_title">नियमित खर्च और आमदनी</string>
+    <string name="accounting_rec_help">किराया, बिजली, सदस्यताएँ: ये अपने दिन पर खुद दर्ज होती हैं। आप इन्हें रोक सकते हैं या रकम बदल सकते हैं।</string>
+    <string name="accounting_rec_empty">अभी कोई नियमित प्रविष्टि नहीं।</string>
+    <string name="accounting_rec_next">अगली</string>
+    <string name="accounting_rec_paused">रुकी हुई</string>
+    <string name="accounting_rec_WEEKLY">हर हफ़्ते</string>
+    <string name="accounting_rec_MONTHLY">हर महीने</string>
+    <string name="accounting_rec_YEARLY">हर साल</string>
+    <string name="accounting_rec_add">नियमित प्रविष्टि जोड़ें</string>
+    <string name="accounting_rec_pause">रोकें</string>
+    <string name="accounting_rec_resume">फिर चलाएँ</string>
+    <string name="accounting_rec_delete">हटाएँ</string>
+    <string name="accounting_rec_amount">रकम बदलें</string>
+    <string name="accounting_rec_start">शुरू तारीख़ (YYYY-MM-DD)</string>
+    <string name="accounting_rec_backfill">शुरू की तारीख़ से छूटी हुई प्रविष्टियाँ भी दर्ज करें</string>
+    <string name="accounting_tax_title">कर (प्रायोगिक)</string>
+    <string name="accounting_tax_warn">यह प्रायोगिक सुविधा है: आँकड़े आपकी अपनी निगरानी के लिए हैं। किसी कर रिटर्न में भरोसा करने से पहले अपने अकाउंटेंट से जाँच करवाएँ।</string>
+    <string name="accounting_tax_incl">कीमत में कर शामिल है</string>
+    <string name="accounting_tax_excl">कर कीमत के ऊपर जोड़ा जाता है</string>
+    <string name="accounting_tax_default">डिफ़ॉल्ट दर</string>
+    <string name="accounting_tax_none">कोई कर नहीं</string>
+    <string name="accounting_tax_rates">कर की दरें</string>
+    <string name="accounting_tax_rate_name">दर का नाम</string>
+    <string name="accounting_tax_rate_pct">दर %</string>
+    <string name="accounting_tax_add_rate">दर जोड़ें</string>
+    <string name="accounting_tax_off">बंद करें</string>
+    <string name="accounting_tax_on">चालू करें</string>
+    <string name="accounting_tax_no_rates">कोई कर दर नहीं। दरों के बिना बिल पर कर नहीं लगता।</string>
+    <string name="accounting_tax_output">वसूला गया बिक्री कर</string>
+    <string name="accounting_tax_input">चुकाया गया खरीद कर</string>
+    <string name="accounting_tax_payable">कर विभाग को देय</string>
+    <string name="accounting_tax_claim">वापस क्लेम किया जा सकता है</string>
+    <string name="accounting_tax_product">कर</string>
+    <string name="accounting_tax_in_invoice">इसमें कर</string>
+    <string name="accounting_tax_on_top">जोड़ा गया कर</string>
+    <string name="accounting_tax_report">इस महीने की कर रिपोर्ट</string>
+    <string name="accounting_stm_title">वित्तीय विवरण (प्रायोगिक)</string>
+    <string name="accounting_stm_warn">यह प्रायोगिक सुविधा है: आपकी दर्ज प्रविष्टियों से बने सरल विवरण, कोई प्रमाणित बैलेंस शीट नहीं। रिटर्न, कर्ज़ या किसी आधिकारिक रिपोर्ट में भरोसा करने से पहले अपने अकाउंटेंट से जाँच करवाएँ।</string>
+    <string name="accounting_stm_income">इस महीने का आय विवरण</string>
+    <string name="accounting_stm_position">सरल वित्तीय स्थिति (आज तक)</string>
+    <string name="accounting_stm_sales">बिक्री</string>
+    <string name="accounting_stm_returns">घटाएँ: वापसी</string>
+    <string name="accounting_stm_revenue">कुल आय</string>
+    <string name="accounting_stm_cogs">घटाएँ: बेचे गए सामान की लागत</string>
+    <string name="accounting_stm_gross">सकल मुनाफ़ा</string>
+    <string name="accounting_stm_opex">कुल खर्च</string>
+    <string name="accounting_stm_net">शुद्ध मुनाफ़ा</string>
+    <string name="accounting_stm_cash">नकद, बैंक और वॉलेट</string>
+    <string name="accounting_stm_receivables">ग्राहकों पर बकाया</string>
+    <string name="accounting_stm_inventory">लागत पर स्टॉक</string>
+    <string name="accounting_stm_total_assets">कुल संपत्ति</string>
+    <string name="accounting_stm_payables">सप्लायरों को देना है</string>
+    <string name="accounting_stm_tax_payable">वसूला और देय कर</string>
+    <string name="accounting_stm_total_liabilities">कुल देनदारी</string>
+    <string name="accounting_stm_equity">मालिक की पूँजी</string>
+    <string name="accounting_stm_balancing">पूँजी, निकासी और पहला स्टॉक (अंतर)</string>
+    <string name="barcode_scan_camera">कैमरे से बारकोड स्कैन करें</string>
+    <string name="barcode_reader_field">या बारकोड रीडर इस्तेमाल करें, या नंबर लिखें</string>
+    <string name="barcode_camera_hint">उत्पाद एक-एक करके कैमरे के सामने से गुज़ारें। उसी उत्पाद का दूसरा नग हो तो थोड़ी देर हटाएँ, फिर दिखाएँ।</string>
+    <string name="barcode_camera_denied">बारकोड स्कैन करने के लिए ऐप को कैमरा इस्तेमाल करने दें।</string>
+    <string name="barcode_done">हो गया</string>
+    <string name="barcode_added">जुड़ा: %1$s — मात्रा: %2$d</string>
+    <string name="barcode_unknown">इस बारकोड का कोई उत्पाद नहीं</string>
+    <string name="barcode_cannot_sell">बेच नहीं सकते, स्टॉक काफ़ी नहीं या बिक्री कीमत नहीं: %1$s</string>
+    <string name="barcode_new_product">नया उत्पाद। इसका नंबर उत्पाद जोड़ें अनुभाग में इंतज़ार कर रहा है।</string>
+    <string name="barcode_store_product">यह स्टोर उत्पाद है और खरीद बिल में नहीं जा सकता: %1$s</string>
+    <string name="barcode_need_cost">एक इकाई की लागत लिखें, फिर जोड़ें दबाएँ: %1$s</string>
+    <string name="barcode_exists">यह बारकोड पहले से इसका है: %1$s</string>
+    <string name="barcode_counted">%1$s — गिना: %2$d</string>
+    <string name="barcode_chosen">%1$s — चुनी मात्रा: %2$d</string>
+    <string name="barcode_edit_hint">कोड स्कैन करें या लिखें। हटाने के लिए खाली छोड़ें।</string>
+    <string name="site_offerDays">लॉन्च ऑफ़र: %1$s</string>
+    <string name="site_tab_prices">कीमतें</string>
+    <string name="prices_title">अपने लिए सही प्लान चुनें</string>
+    <string name="prices_sub">अमेरिकी डॉलर में साफ़ कीमतें, कोई छिपा शुल्क नहीं।</string>
+    <string name="prices_sub_trial">%1$d दिन के मुफ़्त ट्रायल से शुरू करें, फिर अपने लायक प्लान चुनें।</string>
+    <string name="prices_monthly">मासिक</string>
+    <string name="prices_yearly">वार्षिक</string>
+    <string name="prices_save">%1$d%% बचाएँ</string>
+    <string name="prices_year_saves">सालाना प्लान से आप %1$d%% बचाते हैं</string>
+    <string name="prices_popular">सबसे लोकप्रिय</string>
+    <string name="prices_best_value">सबसे किफ़ायती</string>
+    <string name="prices_per_month">यानी %1$s महीना</string>
+    <string name="prices_choose">यह प्लान चुनें</string>
+    <string name="prices_start_trial">मुफ़्त ट्रायल शुरू करें</string>
+    <string name="prices_start_now">अपना खाता बनाएँ</string>
+    <string name="prices_foot">कीमतें अमेरिकी डॉलर में हैं। वॉलेट या कार्ड से चुकाई गई सदस्यता का अपने-आप नवीनीकरण होता है, और आप इसे कभी भी रोक सकते हैं।</string>
+    <string name="prices_free_acc_desc">बिना भुगतान के अकाउंटिंग इस्तेमाल करें। यह बिना किसी अंतिम तारीख़ के आपके पास रहती है।</string>
+    <string name="prices_free_ops">हर महीने %1$d काम</string>
+    <string name="prices_free_ops_any">असीमित लेन-देन</string>
+    <string name="prices_free_acc_basics">आमदनी, खर्च, स्टॉक और रिपोर्ट</string>
+    <string name="prices_free_no_scan">फ़ोटो से बिल पढ़ना</string>
+    <string name="prices_free_no_export">एक्सपोर्ट</string>
+    <string name="prices_free_no_staff">कारोबार के कर्मचारी</string>
+    <string name="prices_free_hr_desc">बिना भुगतान के अपने कर्मचारियों को व्यवस्थित करें। यह बिना किसी अंतिम तारीख़ के आपके पास रहता है।</string>
+    <string name="prices_free_employees">%1$d कर्मचारी तक</string>
+    <string name="prices_free_employees_any">असीमित कर्मचारी</string>
+    <string name="prices_free_hr_basics">हाज़िरी, छुट्टी और वेतन पर्चियाँ</string>
+    <string name="prices_free_name">मुफ़्त</string>
+    <string name="prices_free_desc">बिना भुगतान के ऑटो-रिप्लाई आज़माएँ। यह बिना किसी अंतिम तारीख़ के आपके पास रहता है।</string>
+    <string name="prices_free_forever">हमेशा</string>
+    <string name="prices_free_start">मुफ़्त में शुरू करें</string>
+    <string name="prices_free_one_connection">एक पेज या खाता</string>
+    <string name="prices_free_connections">%1$d पेज या खाते</string>
+    <string name="prices_free_any_connections">असीमित पेज और खाते</string>
+    <string name="prices_free_replies">हर महीने %1$d अपने आप जवाब</string>
+    <string name="prices_free_replies_any">असीमित अपने-आप जवाब</string>
+    <string name="prices_free_rules">%1$d तय-जवाब नियम</string>
+    <string name="prices_free_rules_any">असीमित जवाब के नियम</string>
+    <string name="prices_free_no_end">यह कभी खत्म नहीं होता और कार्ड ज़रूरी नहीं</string>
+    <string name="prices_free_no_ai">AI के समझदार जवाब</string>
+    <string name="prices_free_no_broadcasts">सबको एक साथ संदेश</string>
+    <string name="prices_free_no_flows">कई चरणों वाली बातचीत</string>
+    <string name="prices_see">कीमतें</string>
+    <string name="site_hr_tab">प्रबंधन</string>
+    <string name="hr_kpi_people">कर्मचारी</string>
+    <string name="hr_kpi_present">आज उपस्थित</string>
+    <string name="hr_kpi_leave">छुट्टी पर</string>
+    <string name="hr_kpi_payroll">मासिक वेतन</string>
+    <string name="hr_today_title">आज</string>
+    <string name="hr_today_in">%1$s से अंदर</string>
+    <string name="hr_today_out">%1$s पर गए</string>
+    <string name="hr_today_absent">अभी नहीं आए</string>
+    <string name="hr_att_colName">कर्मचारी</string>
+    <string name="hr_att_colIn">आगमन</string>
+    <string name="hr_att_colOut">प्रस्थान</string>
+    <string name="hr_att_colHours">घंटे</string>
+    <string name="hr_att_settings">हाज़िरी और डिवाइस की सेटिंग</string>
+    <string name="hr_people_search">नाम, पद या विभाग से खोजें</string>
+    <string name="hr_dept_all">सभी</string>
+    <string name="hr_f_account">खाता</string>
+    <string name="pay_wallet">अपने वॉलेट से</string>
+    <string name="pay_wallet_hint">कीमत %1$s, आपका बैलेंस %2$s। प्लान तुरंत शुरू होता है।</string>
+    <string name="pay_wallet_short">कीमत %1$s, आपका बैलेंस %2$s। वॉलेट टॉप-अप करें, फिर उससे भुगतान करें।</string>
+    <string name="pay_wallet_confirm">“%2$s” के लिए आपके वॉलेट से %1$s लिए जाएँगे, और आपके रोकने तक नवीनीकरण होता रहेगा। जारी रखें?</string>
+    <string name="pay_wallet_yes">भुगतान करें</string>
+    <string name="pay_wallet_done">भुगतान हो गया, आपका प्लान शुरू हो गया।</string>
+    <string name="pay_renew_note">वॉलेट या कार्ड से भुगतान अपने आप नवीनीकृत होता है। आप “मेरी सदस्यताएँ” से कभी भी नवीनीकरण रोक सकते हैं।</string>
+    <string name="wallet_amount_usd">अमेरिकी डॉलर में रकम</string>
+    <string name="wallet_by_card">कार्ड से भुगतान करें</string>
+    <string name="wallet_by_paypal">PayPal से भुगतान करें</string>
+    <string name="wallet_online_hint">भुगतान की पुष्टि होते ही बैलेंस जुड़ जाता है।</string>
+    <string name="wallet_amount_range">%1$d और %2$d अमेरिकी डॉलर के बीच रकम लिखें</string>
+    <string name="wallet_transfer_title">या पैसे ट्रांसफ़र करें, फिर लेन-देन नंबर भेजें</string>
+    <string name="paym_iban">बैंक ट्रांसफ़र</string>
+    <string name="paym_paypal">PayPal</string>
+    <string name="paym_card_link">बैंक कार्ड</string>
+    <string name="paym_account_iban">आपका IBAN</string>
+    <string name="paym_account_paypal">PayPal ईमेल या paypal.me लिंक</string>
+    <string name="paym_account_card_link">आपका Stripe भुगतान लिंक</string>
+    <string name="paym_pay_now">भुगतान पेज खोलें</string>
+    <string name="paym_direct">भुगतान सीधे दुकान के खाते में जाता है। Dalilacom पैसा अपने पास नहीं रखता।</string>
+</resources>

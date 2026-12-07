@@ -1721,10 +1721,10 @@ html[dir="rtl"] .store-slide.has-img::before { background: linear-gradient(270de
 @media (max-width: 899px) { .sheet-head { touch-action: none; } .sheet-collapse { display: none; } }
 
 /* the English logo is wide: give it width, not height, where the Arabic one is tall */
-html[lang="en"] .auth-logo { width: 240px !important; max-width: 82% !important; height: auto !important; }
-html[lang="en"] .brand-slide .bs-logo img { height: auto; width: min(300px, 70vw); }
-html[lang="en"] .invite-slide .bs-logo img { height: auto; width: min(260px, 64vw); }
-html[lang="en"] .ph-logo { height: auto; width: auto; max-height: 44px; max-width: 60%; }
+html:not([lang="ar"]) .auth-logo { width: 240px !important; max-width: 82% !important; height: auto !important; }
+html:not([lang="ar"]) .brand-slide .bs-logo img { height: auto; width: min(300px, 70vw); }
+html:not([lang="ar"]) .invite-slide .bs-logo img { height: auto; width: min(260px, 64vw); }
+html:not([lang="ar"]) .ph-logo { height: auto; width: auto; max-height: 44px; max-width: 60%; }
 
 /* the Google Play icon: its own four colours on white, so people recognise the store */
 .follow-icon.is-play, .dock-icon.is-play { background: #fff; box-shadow: inset 0 0 0 2px #f48050; }
@@ -2206,7 +2206,7 @@ input::placeholder, textarea::placeholder { color: #b3a8a5; opacity: 1; }
   .store-slide.brand-slide, .store-slide.invite-slide { flex-direction: column; justify-content: center; text-align: center; gap: 10px; padding: 14px 18px; }
   .brand-slide .bs-text, .invite-slide .bs-text { align-items: center; }
   .brand-slide .bs-logo img, .invite-slide .bs-logo img { height: 56px; }
-  html[lang="en"] .brand-slide .bs-logo img, html[lang="en"] .invite-slide .bs-logo img { height: auto; width: min(190px, 52vw); }
+  html:not([lang="ar"]) .brand-slide .bs-logo img, html:not([lang="ar"]) .invite-slide .bs-logo img { height: auto; width: min(190px, 52vw); }
   .brand-slide h1, .invite-slide h1 { font-size: 20px; line-height: 1.3; }
   .brand-slide .btn-pill, .invite-slide .btn-pill { margin-top: 4px; }
 }

@@ -866,7 +866,7 @@
       <p class="subtitle">كل نص ترجمه الذكاء الاصطناعي بينحفظ هون مرة وحدة. إذا لقيت ترجمة غلط، عدّلها واضغط «حفظ»: بتثبت ولا بتنبدّل. وإذا حذفتها بترجع بتنترجم من جديد لما حدا يحتاجها. التعديل بيوصل للزوار خلال يوم.</p>
       <div class="card">
         <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
-          <div><label>اللغة</label><select id="tr-lang"><option value="">كل اللغات</option><option value="en">English</option><option value="de">Deutsch</option><option value="ru">Русский</option><option value="uk">Українська</option><option value="tr">Türkçe</option><option value="ar">العربية</option></select></div>
+          <div><label>اللغة</label><select id="tr-lang"><option value="">كل اللغات</option><option value="en">English</option><option value="de">Deutsch</option><option value="ru">Русский</option><option value="uk">Українська</option><option value="tr">Türkçe</option><option value="hi">हिन्दी</option><option value="ur">اردو</option><option value="ar">العربية</option></select></div>
           <div style="flex:1;min-width:180px"><label>بحث</label><input id="tr-q" placeholder="كلمة من النص الأصلي أو من الترجمة" onkeydown="if(event.key==='Enter')loadTranslations(1)"></div>
           <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="tr-edited" onchange="loadTranslations(1)"> المعدّلة بالإيد بس</label>
           <button onclick="loadTranslations(1)">بحث</button>
@@ -877,7 +877,7 @@
         <p class="muted">لنص بدك تثبّت ترجمتو قبل ما الذكاء الاصطناعي يترجمو.</p>
         <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
           <div style="flex:1;min-width:180px"><label>النص الأصلي</label><input id="tr-new-source"></div>
-          <div><label>اللغة</label><select id="tr-new-lang"><option value="en">English</option><option value="de">Deutsch</option><option value="ru">Русский</option><option value="uk">Українська</option><option value="tr">Türkçe</option><option value="ar">العربية</option></select></div>
+          <div><label>اللغة</label><select id="tr-new-lang"><option value="en">English</option><option value="de">Deutsch</option><option value="ru">Русский</option><option value="uk">Українська</option><option value="tr">Türkçe</option><option value="hi">हिन्दी</option><option value="ur">اردو</option><option value="ar">العربية</option></select></div>
           <div style="flex:1;min-width:180px"><label>الترجمة</label><input id="tr-new-text"></div>
           <button onclick="addTranslation()">إضافة</button>
         </div>

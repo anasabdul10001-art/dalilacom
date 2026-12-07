@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auc_filter">नीलामी</string>
+    <string name="auc_sort_ending">जल्द खत्म</string>
+    <string name="auc_badge">नीलामी</string>
+    <string name="auc_bids">%1$d बोलियाँ</string>
+    <string name="auc_ends_in">खत्म होने में</string>
+    <string name="auc_your_bid">आपकी बोली</string>
+    <string name="auc_min">न्यूनतम %1$s</string>
+    <string name="auc_bid_btn">बोली लगाएँ</string>
+    <string name="auc_placed">आपकी बोली लग गई</string>
+    <string name="auc_failed">बोली नहीं लग सकी</string>
+    <string name="auc_you_lead">अभी आपकी बोली सबसे ऊँची है</string>
+    <string name="auc_rule">हर बोली सबसे ऊँची बोली से कम से कम 5 प्रतिशत ज़्यादा होनी चाहिए। आख़िरी दो मिनट में बोली लगे तो नीलामी दो मिनट बढ़ जाती है।</string>
+    <string name="auc_history">ताज़ा बोलियाँ</string>
+    <string name="auc_you">आप</string>
+    <string name="auc_won">आपने यह नीलामी जीत ली</string>
+    <string name="auc_won_sub">%1$s से पहले खरीद पूरी करें, नहीं तो मौका चला जाएगा।</string>
+    <string name="auc_won_list">आपने नीलामी जीती: खरीद पूरी करें।</string>
+    <string name="auc_shipping">शिपिंग का तरीका</string>
+    <string name="auc_payment">भुगतान का तरीका</string>
+    <string name="auc_buy">%1$s में खरीदें</string>
+    <string name="auc_need_address">डिलीवरी का पता और अपना फ़ोन नंबर लिखें।</string>
+    <string name="auc_paid">आपने खरीद पूरी की। ऑर्डर “मेरे ऑर्डर” में है।</string>
+    <string name="auc_ended_sold">यह नीलामी खत्म हो गई।</string>
+    <string name="auc_ended_no_bids">यह नीलामी बिना बोली के खत्म हुई।</string>
+    <string name="auc_sell">बेचने का तरीका</string>
+    <string name="auc_fixed">तय कीमत</string>
+    <string name="auc_auction">नीलामी</string>
+    <string name="auc_sell_help">खरीदार उत्पाद पर बोली लगाते हैं और समय पूरा होने पर सबसे ऊँची बोली वाला जीतता है। यह एक ही चीज़ होती है और शुरू होने के बाद कीमत नहीं बदलती।</string>
+    <string name="auc_duration">नीलामी की अवधि</string>
+    <string name="auc_d24">1 दिन</string>
+    <string name="auc_d72">3 दिन</string>
+    <string name="auc_d168">7 दिन</string>
+    <string name="auc_start_price">शुरुआती कीमत</string>
+    <string name="auc_sell_cta">अपनी कोई भी चीज़ नीलामी से बेचें</string>
+    <string name="auc_sell_cta_sub">स्टोर या कारोबार की ज़रूरत नहीं। फ़ोटो और शुरुआती कीमत डालें और खरीदारों को मुकाबला करने दें।</string>
+    <string name="auc_sell_cta_btn">नीलामी शुरू करें</string>
+</resources>

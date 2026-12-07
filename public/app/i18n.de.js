@@ -2819,6 +2819,8 @@ PHRASES.de = {
   "إلى هذا العنوان، ثم الصق الـ txid — نتحقق من الشبكة تلقائيًا ويُضاف الرصيد فورًا:": "an diese Adresse, fügen Sie dann die txid ein – wir prüfen sie automatisch im Netzwerk, und Ihr Guthaben wird sofort gutgeschrieben:",
   "مؤكد": "Bestätigt",
   "لم تحفظ أي مكان بعد — اضغط ♡ على أي محل": "Sie haben noch keinen Ort gespeichert – tippen Sie bei einem Shop auf ♡",
+  "ليس لديك حساب؟": "Noch kein Konto?",
+  "سجّل حسابًا جديدًا": "Konto erstellen",
   "ليس لديك حساب؟ سجّل حسابًا جديدًا": "Noch kein Konto? Erstellen Sie eines",
   "لا توجد لديك طلبات بعد": "Sie haben noch keine Bestellungen",
   "ليس لديك عضوية بعد — اشترك في خطة لتفعّل بطاقتك الرقمية": "Sie haben noch keine Mitgliedschaft – abonnieren Sie einen Tarif, um Ihre digitale Karte zu aktivieren",

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="staff_title">کاروبار کا عملہ</string>
+    <string name="staff_my_work_title">میرا کام</string>
+    <string name="staff_help">اپنے عملے کو مقررہ کردار کے ساتھ اپنی اکاؤنٹنگ پر کام کی دعوت دیں۔ ہر اندراج کرنے والے کے نام سے درج ہوتا ہے، اور ان کی رسائی اور کمیشن آپ طے کرتے ہیں۔</string>
+    <string name="staff_add">عملے کا رکن شامل کریں</string>
+    <string name="staff_name">عملے کے رکن کا نام</string>
+    <string name="staff_role_cashier">کیشیئر</string>
+    <string name="staff_role_stock">اسٹاک کیپر</string>
+    <string name="staff_role_assistant">معاون اکاؤنٹنٹ</string>
+    <string name="staff_role_manager">مینیجر</string>
+    <string name="staff_help_cashier">فروخت درج کرتا ہے اور صرف اپنی انوائسز دیکھتا ہے، منافع یا رقم کے ریکارڈ نہیں۔</string>
+    <string name="staff_help_stock">پروڈکٹس دیکھتا ہے اور مقدار اور اسٹاک گنتی میں ترمیم کرتا ہے، فروخت یا رقم نہیں۔</string>
+    <string name="staff_help_assistant">فروخت، آمدنی، اخراجات، ادائیگیاں اور خریداریاں درج کرتا ہے، حذف، ایکسپورٹ یا رپورٹس کے بغیر۔</string>
+    <string name="staff_help_manager">پلانز اور سبسکرپشنز کے سوا اکاؤنٹنگ میں سب کچھ۔</string>
+    <string name="staff_rate">فروخت پر کمیشن کی شرح</string>
+    <string name="staff_rate_help">اس شخص کی درج ہر فروخت کی خالص رقم (بغیر ٹیکس) کا حصہ۔ کمیشن نہ ہو تو صفر رہنے دیں۔</string>
+    <string name="staff_fixed">مقررہ ماہانہ تنخواہ (آپ کے لیے نوٹ)</string>
+    <string name="staff_saved">محفوظ ہو گیا</string>
+    <string name="staff_none">آپ نے ابھی کوئی عملہ شامل نہیں کیا</string>
+    <string name="staff_invite">دعوتی کوڈ</string>
+    <string name="staff_invite_show">یہ کوڈ عملے کے رکن کو دیں۔ وہ اپنے اکاؤنٹ سے اکاؤنٹنگ صفحے پر درج کرتا ہے۔ یہ 7 دن تک کام کرتا ہے۔</string>
+    <string name="staff_copy">کوڈ کاپی کریں</string>
+    <string name="staff_copied">کوڈ کاپی ہو گیا</string>
+    <string name="staff_state_pending">قبولیت کا انتظار</string>
+    <string name="staff_state_linked">اکاؤنٹ سے منسلک</string>
+    <string name="staff_state_none">دعوت نہیں دی گئی</string>
+    <string name="staff_edit_rate">کمیشن میں ترمیم</string>
+    <string name="staff_remove">ہٹائیں</string>
+    <string name="staff_save">محفوظ کریں</string>
+    <string name="staff_cancel">منسوخ کریں</string>
+    <string name="staff_remove_confirm" formatted="true">%1$s کو ہٹائیں؟ ان کی رسائی فوراً بند ہو جائے گی، اور ان کا ریکارڈ اور کمائے ہوئے کمیشن برقرار رہیں گے۔</string>
+    <string name="staff_unpaid">غیر ادا شدہ کمیشن</string>
+    <string name="staff_pay">کمیشن ادا کریں</string>
+    <string name="staff_pay_confirm" formatted="true">%2$s کو %1$s کمیشن ادا کریں؟ اکاؤنٹنگ میں خرچ درج ہوگا۔</string>
+    <string name="staff_paid">کمیشن کی ادائیگی درج ہو گئی</string>
+    <string name="staff_join_title">کیا کسی کاروبار کے مالک نے آپ کو دعوتی کوڈ دیا؟</string>
+    <string name="staff_join_help">دعوتی کوڈ درج کریں اور آپ کی کام کی جگہ اکاؤنٹنگ میں ظاہر ہو جائے گی۔</string>
+    <string name="staff_join_btn">شامل ہوں</string>
+    <string name="staff_joined">آپ ٹیم میں شامل ہو گئے</string>
+    <string name="staff_switch_mine">میری اکاؤنٹنگ</string>
+    <string name="staff_working_at" formatted="true">%1$s میں ملازمت</string>
+    <string name="staff_my_rate" formatted="true">آپ کا کمیشن فروخت کا %1$.1f%% ہے</string>
+    <string name="staff_commissions">آپ کے کمیشن</string>
+    <string name="staff_no_commissions">ابھی کوئی کمیشن نہیں</string>
+    <string name="staff_status_accrued">غیر ادا شدہ</string>
+    <string name="staff_status_paid">ادا شدہ</string>
+    <string name="staff_status_void">منسوخ</string>
+    <string name="staff_role_driver">ڈیلیوری رائڈر</string>
+    <string name="staff_help_driver">دکان کے تیار آرڈرز لیتا، پہنچاتا اور ڈیلیوری درج کرتا ہے، اکاؤنٹنگ تک رسائی کے بغیر۔</string>
+    <string name="staff_pay_salary">مقررہ تنخواہ ادا کریں</string>
+    <string name="staff_pay_salary_confirm" formatted="true">%2$s کو مقررہ تنخواہ (%1$s) ادا کریں؟ اکاؤنٹنگ میں خرچ درج ہوگا۔</string>
+    <string name="staff_deliveries_title">ڈیلیوریاں</string>
+    <string name="staff_refresh">تازہ کریں</string>
+    <string name="staff_no_deliveries">اس وقت ڈیلیوری کے لیے کوئی آرڈر تیار نہیں</string>
+    <string name="staff_order_shipped">راستے میں</string>
+    <string name="staff_order_preparing">لینے کے لیے تیار</string>
+    <string name="staff_pickup">میں نے آرڈر لے لیا</string>
+    <string name="staff_deliver">پہنچا دیا گیا</string>
+    <string name="staff_picked_up">آرڈر اب آپ کا ہے اور راستے میں ہے</string>
+    <string name="staff_delivered">ڈیلیوری درج ہو گئی</string>
+    <string name="staff_role_marketer">کاروبار کا مارکیٹر</string>
+    <string name="staff_help_marketer">دکان کی آفرز تیار کرتا ہے اور اس کے فالوورز کو اعلانات بھیجتا ہے، اکاؤنٹنگ یا ادا شدہ اشتہارات تک رسائی کے بغیر۔</string>
+    <string name="staff_marketing_title">مارکیٹنگ</string>
+    <string name="staff_offer_new">نئی آفر</string>
+    <string name="staff_offer_title">عنوان</string>
+    <string name="staff_offer_percent">رعایت کی شرح (فیصد)</string>
+    <string name="staff_offer_note">گاہکوں کو دکھائی دینے سے پہلے انتظامیہ آفر کا جائزہ لیتی ہے۔</string>
+    <string name="staff_offer_add">آفر شامل کریں</string>
+    <string name="staff_offer_none">ابھی کوئی آفر نہیں</string>
+    <string name="staff_offer_stop">روکیں</string>
+    <string name="staff_offer_start">شروع کریں</string>
+    <string name="staff_announce_title">فالوورز کے لیے اعلان</string>
+    <string name="staff_announce_help">انتظامیہ کے جائزے کے بعد یہ کاروبار کے فالوورز تک پہنچتا ہے۔ لوگ اپنی اطلاعات کی ترتیبات میں تشہیری پیغامات بند کر سکتے ہیں۔</string>
+    <string name="staff_announce_body">اعلان کا متن</string>
+    <string name="staff_announce_send">جائزے کے لیے بھیجیں</string>
+    <string name="staff_announce_sent">جائزے کے لیے بھیج دیا گیا</string>
+    <string name="staff_hr_link">پے رول سے جوڑیں</string>
+    <string name="staff_hr_linked" formatted="true">تنخواہ فہرست سے منسلک: %1$s</string>
+    <string name="staff_hr_pick">پے رول کا وہ ملازم منتخب کریں جس کی تنخواہ سلپ میں یہ کمیشن شامل ہوں گے</string>
+    <string name="staff_hr_none">کوئی ربط نہیں</string>
+    <string name="rcpt_title">آرڈر کی وصولی</string>
+    <string name="rcpt_pending">آپ کا آرڈر پہنچا دیا گیا۔ وصولی کی تصدیق کریں یا مسترد کریں۔ %1$s سے پہلے جواب نہ دیا تو قبول شمار ہوگا۔</string>
+    <string name="rcpt_accept">مجھے آرڈر مل گیا</string>
+    <string name="rcpt_reject">مجھے نہیں ملا، یا کوئی مسئلہ ہے</string>
+    <string name="rcpt_reason_prompt">رد کرنے کی وجہ لکھیں</string>
+    <string name="rcpt_accepted">آپ نے آرڈر کی وصولی کی تصدیق کی</string>
+    <string name="rcpt_accepted_auto">10 دن بعد خود بخود قبول</string>
+    <string name="rcpt_rejected">آپ نے آرڈر رد کر دیا</string>
+    <string name="rcpt_reason">وجہ: %1$s</string>
+    <string name="rcpt_shop_pending">گاہک کی وصولی کی تصدیق کا انتظار</string>
+    <string name="rcpt_shop_accepted">گاہک نے وصولی کی تصدیق کی</string>
+    <string name="rcpt_shop_accepted_auto">10 دن بعد خود بخود قبول</string>
+    <string name="rcpt_shop_rejected">گاہک نے آرڈر رد کر دیا</string>
+    <string name="staff_role_support" formatted="false">جواب دینے والا عملہ</string>
+    <string name="staff_help_support" formatted="false">اپنے اکاؤنٹ سے آٹو رپلائی کی گفتگو میں آپ کے گاہکوں کو جواب دیتا ہے، اکاؤنٹنگ، رقم یا ترتیبات تک رسائی کے بغیر۔</string>
+    <string name="staff_replies_title" formatted="false">گاہکوں کے جوابات</string>
+</resources>

@@ -26,13 +26,16 @@ export async function seedCategories(prisma: PrismaClient): Promise<number> {
         update: { name: node.en, synonyms: words(node.synEn) },
         create: { categoryId: category.id, lang: "en", name: node.en, synonyms: words(node.synEn) },
       });
-      for (const [lang, entry] of Object.entries({ ...(node.tr ?? {}), ...(CATEGORY_TR[node.slug] ?? {}) })) {
-        await prisma.categoryTranslation.upsert({
-          where: { categoryId_lang: { categoryId: category.id, lang } },
-          update: { name: entry.name, synonyms: words(entry.syn) },
-          create: { categoryId: category.id, lang, name: entry.name, synonyms: words(entry.syn) },
-        });
-      }
+      // together, not one by one: every added language is another row per node, and this runs on every deploy
+      await Promise.all(
+        Object.entries({ ...(node.tr ?? {}), ...(CATEGORY_TR[node.slug] ?? {}) }).map(([lang, entry]) =>
+          prisma.categoryTranslation.upsert({
+            where: { categoryId_lang: { categoryId: category.id, lang } },
+            update: { name: entry.name, synonyms: words(entry.syn) },
+            create: { categoryId: category.id, lang, name: entry.name, synonyms: words(entry.syn) },
+          }),
+        ),
+      );
       count++;
       if (node.children) await walk(node.children, category.id);
     }

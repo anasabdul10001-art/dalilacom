@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ship_kind_delivery">دکان کی طرف سے ڈیلیوری</string>
+    <string name="ship_kind_pickup">دکان سے وصولی</string>
+    <string name="ship_kind_courier">بیرونی کورئیر کمپنی</string>
+    <string name="ship_courier">کورئیر کمپنی کے ذریعے ترسیل</string>
+    <string name="addr_title">ڈیلیوری کا پتا</string>
+    <string name="addr_ph">شہر، علاقہ، گلی، عمارت نمبر</string>
+    <string name="addr_phone">رابطے کے لیے فون نمبر</string>
+    <string name="addr_need_order">ڈیلیوری کا پتا اور اپنا فون نمبر لکھیں</string>
+    <string name="ord_addr">پتا</string>
+    <string name="ord_phone">فون</string>
+    <string name="ord_courier">کورئیر کمپنی</string>
+    <string name="ord_tracking">ٹریکنگ نمبر</string>
+    <string name="ord_ask_courier">کوریئر کمپنی کا نام کیا ہے؟</string>
+    <string name="ord_ask_tracking">ٹریکنگ نمبر کیا ہے؟</string>
+</resources>

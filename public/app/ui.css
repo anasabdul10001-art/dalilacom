@@ -128,7 +128,7 @@ html[dir="rtl"] .store-slide.photo-slide::before { background: linear-gradient(2
 .store-slide.photo-slide .ps-badge { background: #fff; color: #c4552b; }
 @media (max-width: 899px) { .store-slide.brand-slide.photo-slide, .store-slide.invite-slide.photo-slide { justify-content: center; } .store-slide.photo-slide::before { background: rgba(20, 10, 6, .6); } }
 .store-slide.brand-slide.photo-slide, .store-slide.invite-slide.photo-slide { gap: clamp(12px, 2vw, 32px); justify-content: flex-start; }
-.store-slide.brand-slide.photo-slide .bs-logo img, .store-slide.invite-slide.photo-slide .bs-logo img, html[lang="en"] .brand-slide.photo-slide .bs-logo img, html[lang="en"] .invite-slide.photo-slide .bs-logo img { height: auto; width: clamp(96px, 14vw, 210px); }
+.store-slide.brand-slide.photo-slide .bs-logo img, .store-slide.invite-slide.photo-slide .bs-logo img, html:not([lang="ar"]) .brand-slide.photo-slide .bs-logo img, html:not([lang="ar"]) .invite-slide.photo-slide .bs-logo img { height: auto; width: clamp(96px, 14vw, 210px); }
 .store-slide.brand-slide.photo-slide .bs-text, .store-slide.invite-slide.photo-slide .bs-text { flex: 1; min-width: 0; }
 .store-slide.brand-slide.photo-slide h1, .store-slide.invite-slide.photo-slide h1 { font-size: clamp(16px, 2.1vw, 34px); line-height: 1.2; }
 .store-slide.invite-slide.photo-slide h1 em, .store-slide.brand-slide.photo-slide h1 em { font-size: .72em; }

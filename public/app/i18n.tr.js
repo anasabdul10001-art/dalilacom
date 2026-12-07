@@ -2889,6 +2889,8 @@ PHRASES.tr = {
   "إلى هذا العنوان، ثم الصق الـ txid — نتحقق من الشبكة تلقائيًا ويُضاف الرصيد فورًا:": "bu adrese gönderin, ardından txid'yi yapıştırın — ağ üzerinde otomatik doğrularız ve bakiyeniz hemen yüklenir:",
   "مؤكد": "Onaylandı",
   "لم تحفظ أي مكان بعد — اضغط ♡ على أي محل": "Henüz hiçbir yer kaydetmediniz — herhangi bir işletmede ♡ simgesine dokunun",
+  "ليس لديك حساب؟": "Hesabınız yok mu?",
+  "سجّل حسابًا جديدًا": "Yeni hesap oluşturun",
   "ليس لديك حساب؟ سجّل حسابًا جديدًا": "Hesabınız yok mu? Oluşturun",
   "لا توجد لديك طلبات بعد": "Henüz siparişiniz yok",
   "ليس لديك عضوية بعد — اشترك في خطة لتفعّل بطاقتك الرقمية": "Henüz üyeliğiniz yok — dijital kartınızı etkinleştirmek için bir pakete abone olun",

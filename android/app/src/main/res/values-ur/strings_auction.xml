@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auc_filter">نیلامیاں</string>
+    <string name="auc_sort_ending">جلد ختم</string>
+    <string name="auc_badge">نیلامی</string>
+    <string name="auc_bids">%1$d بولیاں</string>
+    <string name="auc_ends_in">ختم ہونے میں</string>
+    <string name="auc_your_bid">آپ کی بولی</string>
+    <string name="auc_min">کم از کم %1$s</string>
+    <string name="auc_bid_btn">بولی لگائیں</string>
+    <string name="auc_placed">آپ کی بولی لگ گئی</string>
+    <string name="auc_failed">بولی نہیں لگ سکی</string>
+    <string name="auc_you_lead">اس وقت آپ کی بولی سب سے اونچی ہے</string>
+    <string name="auc_rule">ہر بولی سب سے اونچی بولی سے کم از کم 5 فیصد زیادہ ہونی چاہیے۔ آخری دو منٹ میں لگی بولی نیلامی کو دو منٹ بڑھا دیتی ہے۔</string>
+    <string name="auc_history">تازہ بولیاں</string>
+    <string name="auc_you">آپ</string>
+    <string name="auc_won">آپ نے یہ نیلامی جیت لی</string>
+    <string name="auc_won_sub">%1$s سے پہلے خریداری مکمل کریں، ورنہ آپ کا موقع ختم ہو جائے گا۔</string>
+    <string name="auc_won_list">آپ نے یہ نیلامی جیت لی: خریداری مکمل کریں۔</string>
+    <string name="auc_shipping">ترسیل کا طریقہ</string>
+    <string name="auc_payment">ادائیگی کا طریقہ</string>
+    <string name="auc_buy">%1$s میں خریدیں</string>
+    <string name="auc_need_address">ڈیلیوری کا پتا اور اپنا فون نمبر درج کریں۔</string>
+    <string name="auc_paid">آپ نے یہ خریداری مکمل کر لی۔ آپ کا آرڈر “میرے آرڈرز” میں ہے۔</string>
+    <string name="auc_ended_sold">یہ نیلامی ختم ہو چکی ہے۔</string>
+    <string name="auc_ended_no_bids">یہ نیلامی بغیر کسی بولی کے ختم ہوئی۔</string>
+    <string name="auc_sell">بیچنے کا طریقہ</string>
+    <string name="auc_fixed">مقررہ قیمت</string>
+    <string name="auc_auction">نیلامی</string>
+    <string name="auc_sell_help">خریدار پروڈکٹ پر بولی لگاتے ہیں اور وقت ختم ہونے پر سب سے اونچی بولی والا جیتتا ہے۔ یہ ایک ہی عدد ہوتا ہے اور شروع ہونے کے بعد قیمت نہیں بدلی جا سکتی۔</string>
+    <string name="auc_duration">نیلامی کی مدت</string>
+    <string name="auc_d24">1 دن</string>
+    <string name="auc_d72">3 دن</string>
+    <string name="auc_d168">7 دن</string>
+    <string name="auc_start_price">ابتدائی قیمت</string>
+    <string name="auc_sell_cta">اپنی کوئی بھی چیز نیلامی سے بیچیں</string>
+    <string name="auc_sell_cta_sub">آپ کو اسٹور یا کاروبار کی ضرورت نہیں۔ تصویر اور ابتدائی قیمت ڈالیں اور خریداروں کو مقابلہ کرنے دیں۔</string>
+    <string name="auc_sell_cta_btn">نیلامی شروع کریں</string>
+</resources>

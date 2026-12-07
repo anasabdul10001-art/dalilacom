@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="responder_templates_title">تیار شدہ اصول</string>
+    <string name="responder_templates_help">اپنے کاروبار کی قسم چنیں، پھر قاعدہ پڑھیں اور محفوظ کرنے سے پہلے ترمیم کریں۔</string>
+    <string name="responder_template_use">استعمال کریں</string>
+    <string name="responder_applies_title">اصول لاگو ہوتا ہے</string>
+    <string name="responder_applies_all">تبصرے اور پیغامات</string>
+    <string name="responder_applies_comments">صرف تبصرے</string>
+    <string name="responder_applies_messages">صرف پیغامات</string>
+    <string name="responder_private_reply">تبصرہ کرنے والے کو نجی پیغام (Facebook اور Instagram، اختیاری)</string>
+    <string name="responder_buttons">پیغام کے نیچے فوری جواب کے بٹن (اختیاری، کاما سے الگ)</string>
+    <string name="responder_buttons_help">زیادہ سے زیادہ تین بٹن، ہر ایک 20 حروف تک۔</string>
+    <string name="responder_buttons_invalid">تین تک بٹن استعمال کریں، ہر ایک 20 حروف تک</string>
+    <string name="responder_private_value">نجی پیغام: %1$s</string>
+    <string name="responder_buttons_value">بٹن: %1$s</string>
+    <string name="responder_hide_words">تبصرہ چھپانے والے الفاظ (کاما سے الگ)</string>
+    <string name="responder_hide_words_hint">مثلاً: گالی، اشتہاری لنک</string>
+    <string name="responder_hide_words_help">Facebook اور Instagram تبصروں پر کام کرتا ہے۔ چھپے تبصرے کا جواب نہیں دیا جاتا۔</string>
+    <string name="responder_reason_complaint">شکایت</string>
+    <string name="responder_reason_ai_unavailable">AI دستیاب نہیں</string>
+    <string name="responder_reason_ai_plan">AI والا پلان درکار ہے</string>
+    <string name="responder_reason_ai_quota">AI کوٹہ ختم ہو گیا</string>
+    <string name="responder_reason_no_rule">کوئی مماثل اصول نہیں</string>
+    <string name="responder_reason_no_plan">کوئی فعال پلان نہیں</string>
+    <string name="responder_reason_disabled">جواب دہندہ ترتیبات میں بند ہے</string>
+    <string name="responder_reason_hidden">تبصرہ چھپا دیا گیا</string>
+    <string name="responder_reason_hide_failed">تبصرہ نہیں چھپایا جا سکا</string>
+    <string name="responder_reason_attachment">تصویر، وائس نوٹ یا منسلکہ</string>
+    <string name="responder_reason_limit">اکاؤنٹ پلان کی حد سے باہر</string>
+    <string name="responder_reason_private_failed">نجی پیغام نہیں بھیجا جا سکا</string>
+    <string name="responder_chat_tab" formatted="false">چیٹس</string>
+    <string name="responder_chat_intro" formatted="false">آپ کو براہِ راست پیغام بھیجنے والا ہر شخص یہاں دکھائی دیتا ہے۔ پوری گفتگو پڑھنے، خود جواب دینے یا اس میں آٹو رپلائی روکنے کے لیے کھولیں۔</string>
+    <string name="responder_chat_search" formatted="false">نام، نمبر یا ای میل سے تلاش کریں</string>
+    <string name="responder_chat_refresh" formatted="false">تلاش اور تازہ کریں</string>
+    <string name="responder_chat_export" formatted="false">گاہکوں کی فہرست ڈاؤن لوڈ کریں</string>
+    <string name="responder_chat_exported" formatted="false">فائل محفوظ ہو گئی</string>
+    <string name="responder_chat_export_failed" formatted="false">فائل ڈاؤن لوڈ نہیں ہو سکی</string>
+    <string name="responder_chat_load_failed" formatted="false">گفتگوئیں لوڈ نہیں ہو سکیں</string>
+    <string name="responder_chat_none" formatted="false">ابھی کوئی گفتگو نہیں</string>
+    <string name="responder_chat_waiting" formatted="false">آپ کے جواب کا انتظار</string>
+    <string name="responder_chat_paused_here" formatted="false">یہاں آٹو رپلائی رکا ہوا ہے</string>
+    <string name="responder_chat_active_here" formatted="false">یہاں آٹو رپلائی فعال ہے</string>
+    <string name="responder_chat_back" formatted="false">گفتگوؤں پر واپس</string>
+    <string name="responder_chat_resumes">آٹو رپلائی %1$s کو دوبارہ شروع ہوگا</string>
+    <string name="responder_chat_pause" formatted="false">اس گاہک کے لیے آٹو رپلائی روکیں</string>
+    <string name="responder_chat_resume" formatted="false">اس گاہک کے لیے آٹو رپلائی دوبارہ شروع کریں</string>
+    <string name="responder_chat_refresh_one" formatted="false">گفتگو تازہ کریں</string>
+    <string name="responder_chat_automatic" formatted="false">خودکار پیغام</string>
+    <string name="responder_chat_not_sent" formatted="false">نہیں بھیجا گیا</string>
+    <string name="responder_chat_you" formatted="false">آپ</string>
+    <string name="responder_chat_bot" formatted="false">آٹو رپلائی</string>
+    <string name="responder_chat_reply" formatted="false">اپنا جواب لکھیں</string>
+    <string name="responder_chat_send" formatted="false">بھیجیں</string>
+    <string name="responder_chat_window_closed" formatted="false">اس گاہک کے آخری پیغام کو 24 گھنٹے سے زیادہ ہو چکے، اور جب تک وہ دوبارہ نہ لکھے پلیٹ فارم بھیجنے کی اجازت نہیں دیتا</string>
+    <string name="responder_chat_customer" formatted="false">گاہک کی تفصیلات</string>
+    <string name="responder_chat_name" formatted="false">نام</string>
+    <string name="responder_chat_phone" formatted="false">فون نمبر</string>
+    <string name="responder_chat_email" formatted="false">ای میل</string>
+    <string name="responder_chat_tags" formatted="false">ٹیگز (کوما سے الگ کریں)</string>
+    <string name="responder_chat_note" formatted="false">نوٹ</string>
+    <string name="responder_chat_save" formatted="false">محفوظ کریں</string>
+    <string name="responder_chat_delete" formatted="false">گاہک حذف کریں</string>
+    <string name="responder_chat_delete_confirm" formatted="false">یہ گاہک اور گفتگو کے تمام پیغامات دلیلکم سے حذف ہو جائیں گے۔ اسے واپس نہیں لیا جا سکتا۔ جاری رکھیں؟</string>
+    <string name="responder_chat_cancel" formatted="false">منسوخ کریں</string>
+    <string name="responder_reason_paused" formatted="false">اس گفتگو میں آٹو رپلائی رکا ہوا ہے</string>
+    <string name="responder_reason_handled" formatted="false">آپ نے خود جواب دیا</string>
+    <string name="responder_auto_title" formatted="false">خودکار پیغامات اور آپ کے حوالے کرنا</string>
+    <string name="responder_auto_pause" formatted="false">جب آپ خود گاہک کو جواب دیں تو اس گفتگو میں آٹو رپلائی اتنی دیر رکے</string>
+    <string name="responder_auto_pause_never" formatted="false">کبھی نہیں</string>
+    <string name="responder_auto_pause_1" formatted="false">1 گھنٹہ</string>
+    <string name="responder_auto_pause_6" formatted="false">6 گھنٹے</string>
+    <string name="responder_auto_pause_12" formatted="false">12 گھنٹے</string>
+    <string name="responder_auto_pause_24" formatted="false">پورا دن</string>
+    <string name="responder_auto_pause_72" formatted="false">3 دن</string>
+    <string name="responder_auto_welcome" formatted="false">خوش آمدید پیغام ({name} = گاہک کا نام)</string>
+    <string name="responder_auto_welcome_help" formatted="false">پہلی بار لکھنے والے کو، یا آخری پیغام کے ایک مہینے بعد بھیجا جاتا ہے۔ بند کرنے کے لیے خالی چھوڑیں۔</string>
+    <string name="responder_auto_away" formatted="false">غیر حاضری پیغام</string>
+    <string name="responder_auto_away_help" formatted="false">اوقاتِ کار کے باہر لکھنے والے گاہک کو ہر 12 گھنٹے میں ایک بار بھیجا جاتا ہے۔ آپ کے اصول کام کرتے رہتے ہیں۔</string>
+    <string name="responder_auto_days" formatted="false">کام کے دن</string>
+    <string name="responder_auto_from" formatted="false">سے</string>
+    <string name="responder_auto_to" formatted="false">تک</string>
+    <string name="responder_auto_zone" formatted="false">اوقاتِ کار کا ٹائم زون</string>
+    <string name="responder_auto_ask" formatted="false">گاہک کا نمبر لینے کا سوال</string>
+    <string name="responder_auto_ask_help" formatted="false">گاہک کا نمبر معلوم نہ ہو تو پہلے جواب کے بعد ایک بار بھیجا جاتا ہے۔ نمبر گاہکوں کی فہرست میں محفوظ ہوتا ہے۔</string>
+    <string name="responder_store_title" formatted="false">دلیلکم پر آپ کی دکان</string>
+    <string name="responder_store_allow" formatted="false">AI کو میری دکان سے جواب دینے دیں</string>
+    <string name="responder_store_help" formatted="false">یہ وہی پڑھتا ہے جو گاہک آپ کی دکان کے صفحے پر دیکھتا ہے: پروڈکٹس اور قیمتیں، پتا، فون اور اوقاتِ کار، اور جاری رعایتیں۔ لاگت یا اسٹاک کی تعداد نہیں پڑھتا۔ AI والے پلانز میں کام کرتا ہے۔</string>
+    <string name="responder_links_title" formatted="false">گفتگو سے آرڈر اور بکنگ</string>
+    <string name="responder_links_orders" formatted="false">جو خریدنا چاہے اسے آرڈر لنک بھیجیں</string>
+    <string name="responder_links_booking" formatted="false">جو اپائنٹمنٹ چاہے اسے بکنگ لنک بھیجیں</string>
+    <string name="responder_links_help" formatted="false">جب گاہک براہِ راست پیغام میں لکھے کہ وہ آرڈر یا بکنگ کرنا چاہتا ہے تو آٹو رپلائی دلیلکم پر آپ کے صفحے کا لنک بھیجتا ہے، اور گاہک وہاں اپنے اکاؤنٹ سے مکمل کرتا ہے۔ گفتگو کے اندر نہ آرڈر لیا جاتا ہے نہ ادائیگی۔ اگر پیغام آپ کے کسی قاعدے سے ملتا ہو تو پہلے قاعدے کا جواب پہنچتا ہے، پھر لنک۔</string>
+    <string name="responder_reason_order_link" formatted="false">آرڈر لنک بھیجا گیا</string>
+    <string name="responder_reason_booking_link" formatted="false">بکنگ لنک بھیجا گیا</string>
+    <string name="responder_bc_title">کئی گاہکوں کو پیغام</string>
+    <string name="responder_bc_help">پیغام ان سب کو جاتا ہے جنہوں نے آپ کو لکھا اور روکنے کو نہیں کہا۔ Facebook اور Instagram پر صرف ان تک پہنچتا ہے جنہوں نے پچھلے 24 گھنٹوں میں لکھا، اور WhatsApp شامل نہیں۔ اسے بند کرنے کا طریقہ آخر میں شامل کیا جاتا ہے۔</string>
+    <string name="responder_bc_tag">اس ٹیگ والے گاہکوں کو بھیجا گیا: %1$s</string>
+    <string name="responder_bc_hint">پیغام لکھیں...</string>
+    <string name="responder_bc_reaches">پیغام جتنے لوگوں تک پہنچے گا: %1$d</string>
+    <string name="responder_bc_send">سب کو بھیجیں</string>
+    <string name="responder_bc_result">بھیجے گئے %1$d · نہ بھیجے جا سکے %2$d · نہ پہنچے %3$d</string>
+    <string name="responder_bc_confirm">یہ پیغام ابھی تمام منتخب گاہکوں کو بھیجیں؟ اسے واپس نہیں لیا جا سکتا۔</string>
+    <string name="responder_bc_cancel">منسوخ کریں</string>
+    <string name="responder_bc_done">بھیجا گیا</string>
+    <string name="responder_bc_failed">بھیجا نہیں جا سکا</string>
+    <string name="responder_reason_broadcast">براڈکاسٹ</string>
+    <string name="responder_reason_opted_out">براڈکاسٹ روکنے کا کہا</string>
+    <string name="responder_report_title">تفصیلی رپورٹ</string>
+    <string name="responder_report_messages">موصول پیغامات: %1$d</string>
+    <string name="responder_report_customers">فہرست میں گاہک: %1$d</string>
+    <string name="responder_report_new">نئے گاہک: %1$d</string>
+    <string name="responder_report_optout">براڈکاسٹ روکنے کو کہا: %1$d</string>
+    <string name="responder_report_owner">آپ کے خود لکھے جوابات: %1$d</string>
+    <string name="responder_report_orders">بھیجے گئے آرڈر لنکس: %1$d</string>
+    <string name="responder_report_booking">بھیجے گئے بکنگ لنکس: %1$d</string>
+    <string name="responder_report_broadcasts">بھیجے گئے براڈکاسٹ: %1$d</string>
+    <string name="responder_report_ai">AI جوابات: %1$d</string>
+    <string name="responder_report_by_account">ہر اکاؤنٹ کے پیغامات</string>
+    <string name="responder_variants">جواب کے متبادل الفاظ (اختیاری: ہر سطر میں ایک، 5 تک)۔ آٹو رپلائی ہر بار ایک چنتا ہے تاکہ تبصرے پر ایک ہی متن نہ دہرایا جائے</string>
+    <string name="responder_variants_value">متبادل الفاظ: %1$s</string>
+    <string name="responder_auto_follow_on" formatted="false">جو جواب نہ دے اسے فالو اپ بھیجیں</string>
+    <string name="responder_auto_follow_hours" formatted="false">فالو اپ سے پہلے انتظار کے گھنٹے (1 سے 23)</string>
+    <string name="responder_auto_follow_text" formatted="false">فالو اپ متن ({name} = گاہک کا نام)</string>
+    <string name="responder_auto_follow_help" formatted="false">یہ صرف ایک بار بھیجا جاتا ہے، اسے جس نے آپ کے جواب کے بعد کچھ نہیں لکھا، کام کے اوقات میں، اور Facebook اور Instagram پر اس کے آخری پیغام کے 24 گھنٹے کے اندر۔ گاہک کی زبان میں تیار سوال کے لیے خالی چھوڑ دیں۔</string>
+    <string name="responder_reason_follow_up" formatted="false">فالو اپ</string>
+    <string name="responder_flow_title" formatted="false">کئی مراحل والی گفتگو</string>
+    <string name="responder_flow_help" formatted="false">وہ سوالات جو آٹو رپلائی گاہک سے ایک کے بعد ایک پوچھتا ہے؛ جوابات اکٹھے رکھے جاتے ہیں اور مکمل ہونے پر آپ تک پہنچتے ہیں۔ مثلاً: پروڈکٹ آرڈر کرنا یا بکنگ۔ چھوڑنے کے لیے گاہک \"cancel\" لکھتا ہے۔</string>
+    <string name="responder_flow_kind_text" formatted="false">آزاد متن</string>
+    <string name="responder_flow_kind_name" formatted="false">نام</string>
+    <string name="responder_flow_kind_phone" formatted="false">فون نمبر</string>
+    <string name="responder_flow_kind_email" formatted="false">ای میل</string>
+    <string name="responder_flow_kind_choice" formatted="false">فہرست سے انتخاب</string>
+    <string name="responder_flow_new" formatted="false">نئی گفتگو</string>
+    <string name="responder_flow_stopped" formatted="false">رکا ہوا</string>
+    <string name="responder_flow_turn_on" formatted="false">آن کریں</string>
+    <string name="responder_flow_turn_off" formatted="false">روکیں</string>
+    <string name="responder_flow_name" formatted="false">گفتگو کا نام</string>
+    <string name="responder_flow_keys" formatted="false">اسے شروع کرنے والے الفاظ (کوما سے الگ کریں)</string>
+    <string name="responder_flow_steps" formatted="false">مراحل</string>
+    <string name="responder_flow_question" formatted="false">سوال</string>
+    <string name="responder_flow_kind" formatted="false">جواب کی قسم</string>
+    <string name="responder_flow_options" formatted="false">اختیارات (کوما سے الگ کریں)</string>
+    <string name="responder_flow_add_step" formatted="false">مرحلہ شامل کریں</string>
+    <string name="responder_flow_remove_step" formatted="false">مرحلہ حذف کریں</string>
+    <string name="responder_flow_done" formatted="false">آخر کا پیغام (اختیاری)</string>
+    <string name="responder_flow_save" formatted="false">گفتگو محفوظ کریں</string>
+    <string name="responder_flow_requests" formatted="false">مکمل درخواستیں</string>
+    <string name="responder_flow_invalid" formatted="false">گفتگو کا نام، اسے شروع کرنے والا لفظ اور ہر مرحلے کا سوال لکھیں (اور انتخاب کے لیے کم از کم دو آپشن)</string>
+    <string name="responder_reason_flow" formatted="false">کئی مراحل والی گفتگو</string>
+    <string name="responder_reason_flow_done" formatted="false">کئی مراحل والی گفتگو مکمل</string>
+    <string name="responder_know_title" formatted="false">آپ AI کو کیا سکھاتے ہیں</string>
+    <string name="responder_know_help" formatted="false">AI یہ معلومات صرف جواب لکھتے وقت استعمال کرتا ہے، اور گاہک کے سوال کے مطابق بات چنتا ہے۔ نوٹس (واپسی پالیسی، ڈیلیوری، عام سوالات) یا اپنی ویب سائٹ کے کسی صفحے کا لنک شامل کریں۔ مقررہ جواب اس میں سے کچھ نہیں پڑھتا۔</string>
+    <string name="responder_know_refresh" formatted="false">تازہ کریں</string>
+    <string name="responder_know_note_title" formatted="false">نوٹ کا عنوان</string>
+    <string name="responder_know_text" formatted="false">متن (20000 حروف تک)</string>
+    <string name="responder_know_file_help" formatted="false">صرف سادہ متن فائلیں قبول ہیں۔ کسی اور فائل کا متن کاپی کر کے یہاں پیسٹ کریں۔</string>
+    <string name="responder_know_pick" formatted="false">ٹیکسٹ فائل سے لوڈ کریں</string>
+    <string name="responder_know_save" formatted="false">نوٹ محفوظ کریں</string>
+    <string name="responder_know_url" formatted="false">آپ کی ویب سائٹ کے صفحے کا لنک</string>
+    <string name="responder_know_read_button" formatted="false">صفحہ پڑھیں</string>
+    <string name="responder_know_read" formatted="false">صفحہ پڑھ لیا گیا</string>
+    <string name="responder_know_failed" formatted="false">یہ لنک نہیں کھل سکا</string>
+    <string name="responder_team_unassigned" formatted="false">غیر تفویض شدہ</string>
+    <string name="responder_team_mine" formatted="false">میری گفتگوئیں</string>
+    <string name="responder_team_assigned_to">%1$s کو سونپا گیا</string>
+    <string name="responder_team_who" formatted="false">اس گفتگو کا جواب کون دیتا ہے</string>
+    <string name="responder_team_nobody" formatted="false">کوئی نہیں</string>
+    <string name="responder_team_release" formatted="false">یہ گفتگو چھوڑ دیں</string>
+    <string name="responder_team_take" formatted="false">یہ گفتگو لیں</string>
+    <string name="responder_team_title" formatted="false">جواب دینے والی ٹیم</string>
+    <string name="responder_team_help" formatted="false">آپ کا عملہ اپنے اکاؤنٹس سے گاہکوں کو جواب دیتا ہے اور صرف گفتگوئیں دیکھتا ہے: اصول، ترتیبات، پلانز یا گاہکوں کی فہرست ڈاؤن لوڈ نہیں۔ عملے کا رکن دعوتی کوڈ اکاؤنٹنگ کے ہوم صفحے پر درج کرتا ہے، اور کام کی جگہ ظاہر ہو جاتی ہے۔</string>
+    <string name="responder_team_code_help" formatted="false">دعوتی کوڈ (ایک بار، 7 دن کے لیے)</string>
+    <string name="responder_team_linked" formatted="false">منسلک</string>
+    <string name="responder_team_pending" formatted="false">دعوت قبول ہونے کا انتظار</string>
+    <string name="responder_team_new_code" formatted="false">نیا دعوتی کوڈ</string>
+    <string name="responder_team_remove" formatted="false">ہٹائیں</string>
+    <string name="responder_team_name" formatted="false">عملے کے رکن کا نام</string>
+    <string name="responder_team_add" formatted="false">جواب دینے والا رکن شامل کریں</string>
+    <string name="responder_team_auto" formatted="false">جواب طلب گفتگو خود بخود سب سے کم مصروف رکن کو دیں</string>
+    <string name="responder_embed_help" formatted="false">یہ سطر اپنی ویب سائٹ کے صفحات میں پیسٹ کریں تاکہ آنے والوں کو چیٹ ونڈو دکھائی دے</string>
+    <string name="responder_embed_note" formatted="false">یہ ونڈو صرف آپ کی ویب سائٹ پر کام کرتی ہے۔ اس کے پیغامات 30 دن رکھے جاتے ہیں، اور گفتگو آپ کی فہرست میں رہتی ہے۔ اپنی ویب سائٹ کی رازداری پالیسی میں لکھیں کہ آپ ونڈو کی گفتگو محفوظ رکھتے ہیں۔</string>
+    <string name="responder_integ_title" formatted="false">اپنے پروگرام جوڑیں</string>
+    <string name="responder_integ_help" formatted="false">آٹو رپلائی آپ کے چنے ہوئے ہر ایونٹ پر آپ کے چنے ہوئے لنک (Google Sheet، درمیانی پروگرام، یا آپ کا سرور) کو پیغام بھیجتا ہے، جس پر اس کنکشن کی خفیہ کلید سے دستخط ہوتا ہے۔ پیغام میں صرف وہی ہوتا ہے جو آپ اپنی گفتگو میں دیکھتے ہیں۔ آپ کے پروگرام تک پہنچنے کے بعد گاہکوں کے ڈیٹا کی حفاظت آپ کی ذمہ داری ہے۔</string>
+    <string name="responder_integ_secret" formatted="false">دستخط کا خفیہ کوڈ (صرف ابھی دکھایا جا رہا ہے، محفوظ رکھیں)</string>
+    <string name="responder_integ_last">آخری بار بھیجا: %1$s</string>
+    <string name="responder_integ_test" formatted="false">ٹیسٹ بھیجیں</string>
+    <string name="responder_integ_name" formatted="false">کنکشن کا نام</string>
+    <string name="responder_integ_url" formatted="false">وصول کرنے والا لنک (https سے شروع)</string>
+    <string name="responder_integ_events" formatted="false">بھیجے جانے والے واقعات</string>
+    <string name="responder_integ_add" formatted="false">کنکشن شامل کریں</string>
+    <string name="responder_integ_sheets" formatted="false">Google Sheet کیسے جوڑوں؟</string>
+    <string name="responder_integ_step1" formatted="false">1. Google Sheet میں Extensions مینو کھولیں، پھر اسکرپٹس۔</string>
+    <string name="responder_integ_step2" formatted="false">2. اس میں جو ہے حذف کریں اور نیچے والا متن پیسٹ کریں۔</string>
+    <string name="responder_integ_step3" formatted="false">3. Deploy منتخب کریں، پھر web app کے طور پر deploy کریں، اور ہر کسی کو رسائی دیں۔</string>
+    <string name="responder_integ_step4" formatted="false">4. ایپ کا لنک کاپی کریں اور یہاں وصولی لنک کے خانے میں پیسٹ کریں۔ ہر ایونٹ شیٹ میں نئی قطار شامل کرتا ہے۔</string>
+    <string name="responder_integ_ev_contact" formatted="false">نیا گاہک</string>
+    <string name="responder_integ_ev_flow" formatted="false">کئی مراحل والی گفتگو میں درخواست مکمل</string>
+    <string name="responder_integ_ev_person" formatted="false">ایسا پیغام جسے کسی شخص کی ضرورت ہے</string>
+    <string name="responder_integ_test_ok" formatted="false">آزمائشی پیغام پہنچ گیا</string>
+    <string name="responder_integ_test_fail" formatted="false">ٹیسٹ پیغام نہیں پہنچا</string>
+    <string name="responder_integ_failed" formatted="false">پیغام نہیں بھیجا جا سکا۔ لنک چیک کریں۔</string>
+    <string name="responder_media_title" formatted="false">تصاویر اور وائس نوٹس</string>
+    <string name="responder_media_switch" formatted="false">AI کو تصاویر دیکھنے اور وائس نوٹس سننے دیں</string>
+    <string name="responder_media_help" formatted="false">جب گاہک براہِ راست پیغام میں تصویر یا وائس نوٹ بھیجے تو AI تصویر بیان کرتا یا آواز کو تحریر میں لکھتا ہے، پھر جواب دیتا ہے۔ فائل صرف پڑھنے کے وقت AI فراہم کنندہ کو بھیجی جاتی ہے اور رکھی نہیں جاتی؛ ہم صرف حاصل شدہ متن رکھتے ہیں جو آپ گفتگو میں دیکھتے ہیں۔ آپ کے کوٹے سے ایک AI جواب شمار ہوتا ہے۔ نہ پڑھا جا سکے تو پیغام آپ کا منتظر رہتا ہے۔</string>
+    <string name="responder_auto_story" formatted="false">Instagram اسٹوری میں آپ کا ذکر کرنے والے کو جواب ({name} = گاہک کا نام)</string>
+    <string name="responder_auto_story_help" formatted="false">ہر ذکر پر ایک بار بھیجا جاتا ہے اور آپ کے جواب کی ضرورت نہیں۔ بند کرنے کے لیے خالی چھوڑ دیں۔ آپ کی اسٹوری کے جواب میں لوگ جو لکھیں وہ گفتگو میں ↩ کے نشان کے ساتھ دکھتا ہے۔</string>
+    <string name="responder_reason_story" formatted="false">اسٹوری میں آپ کا ذکر کیا</string>
+    <string name="responder_free_title" formatted="false">آپ محدود مفت پلان پر ہیں</string>
+    <string name="responder_free_replies">ہر ماہ خودکار جوابات: %1$d</string>
+    <string name="responder_free_rules">قواعد کی تعداد: %1$d</string>
+    <string name="responder_free_ai" formatted="false">مصنوعی ذہانت</string>
+    <string name="responder_free_broadcasts" formatted="false">براڈکاسٹ پیغامات</string>
+    <string name="responder_free_widget" formatted="false">ویب سائٹ کے لیے چیٹ ونڈو</string>
+    <string name="responder_free_team" formatted="false">جواب دینے والی ٹیم</string>
+    <string name="responder_free_flows" formatted="false">کئی مراحل والی گفتگو</string>
+    <string name="responder_free_integrations" formatted="false">بیرونی پروگرام جوڑنا</string>
+    <string name="responder_free_followups" formatted="false">گاہک فالو اپ</string>
+    <string name="responder_free_help" formatted="false">جوابات کے نیچے DALILACOM کی سطر دکھائی دیتی ہے۔ AI اور دیگر خصوصیات کھولنے کے لیے ادا شدہ پلان منتخب کریں۔</string>
+    <string name="promo_free_1m" formatted="false">1 مہینہ مفت</string>
+    <string name="promo_free_2m" formatted="false">2 مہینے مفت</string>
+    <string name="promo_free_months">%1$d ماہ مفت</string>
+    <string name="promo_free_days">%1$d دن مفت</string>
+</resources>

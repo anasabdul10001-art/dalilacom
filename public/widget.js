@@ -17,10 +17,12 @@
     ru: { title: "Напишите нам", placeholder: "Введите сообщение...", send: "Отправить", open: "Открыть чат", close: "Закрыть", wait: "Ваше сообщение получено. Мы скоро ответим.", fail: "Нет соединения. Попробуйте ещё раз.", note: "Эта переписка хранится у владельца сайта." },
     uk: { title: "Напишіть нам", placeholder: "Введіть повідомлення...", send: "Надіслати", open: "Відкрити чат", close: "Закрити", wait: "Ваше повідомлення отримано. Ми скоро відповімо.", fail: "Немає з'єднання. Спробуйте ще раз.", note: "Це листування зберігається у власника сайту." },
     tr: { title: "Bize yazın", placeholder: "Mesajınızı yazın...", send: "Gönder", open: "Sohbeti aç", close: "Kapat", wait: "Mesajınız ulaştı. Yakında yanıt vereceğiz.", fail: "Bağlantı kurulamadı. Lütfen tekrar deneyin.", note: "Bu sohbet, bu web sitesinin sahibi tarafından saklanır." },
+    hi: { title: "हमसे बात करें", placeholder: "अपना संदेश लिखें...", send: "भेजें", open: "चैट खोलें", close: "बंद करें", wait: "आपका संदेश मिल गया। हम जल्द जवाब देंगे।", fail: "कनेक्ट नहीं हो सका। कृपया फिर कोशिश करें।", note: "यह बातचीत इस वेबसाइट के मालिक के पास सेव रहती है।" },
+    ur: { title: "ہم سے بات کریں", placeholder: "اپنا پیغام لکھیں...", send: "بھیجیں", open: "چیٹ کھولیں", close: "بند کریں", wait: "آپ کا پیغام مل گیا۔ ہم جلد جواب دیں گے۔", fail: "رابطہ نہیں ہو سکا۔ دوبارہ کوشش کریں۔", note: "یہ گفتگو اس ویب سائٹ کے مالک کے پاس محفوظ رہتی ہے۔" },
   };
   var lang = String(document.documentElement.lang || navigator.language || "en").slice(0, 2).toLowerCase();
   var T = TEXT[lang] || TEXT.en;
-  var rtl = lang === "ar";
+  var rtl = lang === "ar" || lang === "ur";
 
   var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage may be blocked */ } } };
   var visitor = store.get("dlk_wc_v_" + key);

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="offline_saved">فون میں محفوظ ہو گیا۔ رابطہ بحال ہوتے ہی خود بخود بھیج دیا جائے گا۔</string>
+    <string name="offline_pending">بھیجنے کے لیے رابطے کی منتظر تبدیلیاں: %d</string>
+    <string name="hr_job_inPending">آمد فون میں محفوظ ہے اور بھیجے جانے کی منتظر ہے۔</string>
+    <string name="offline_refused">رابطہ بحال ہونے پر بھیجی گئی %d تبدیلیاں سرور نے مسترد کر دیں اور محفوظ نہیں ہوئیں:</string>
+    <string name="offline_dismiss">بند کریں</string>
+    <string name="hr_invite_copy">کوڈ کاپی کریں</string>
+    <string name="hr_invite_copied">کوڈ کاپی ہو گیا۔</string>
+</resources>

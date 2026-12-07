@@ -1724,6 +1724,8 @@ PHRASES.en = {
   "إلى هذا العنوان، ثم الصق الـ txid — نتحقق من الشبكة تلقائيًا ويُضاف الرصيد فورًا:": "to this address, then paste the txid — we verify it on the network automatically and your balance is credited immediately:",
   "مؤكد": "Confirmed",
   "لم تحفظ أي مكان بعد — اضغط ♡ على أي محل": "You haven't saved any place yet — tap ♡ on any shop",
+  "ليس لديك حساب؟": "Don't have an account?",
+  "سجّل حسابًا جديدًا": "Create one",
   "ليس لديك حساب؟ سجّل حسابًا جديدًا": "Don't have an account? Create one",
   "لا توجد لديك طلبات بعد": "You have no orders yet",
   "ليس لديك عضوية بعد — اشترك في خطة لتفعّل بطاقتك الرقمية": "You don't have a membership yet — subscribe to a plan to activate your digital card",
