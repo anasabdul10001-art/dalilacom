@@ -15,7 +15,8 @@
     en: { title: "Chat with us", placeholder: "Write your message...", send: "Send", open: "Open the chat", close: "Close", wait: "Your message arrived. We will answer soon.", fail: "Could not connect. Please try again.", note: "This conversation is kept by the owner of this website." },
     de: { title: "Schreiben Sie uns", placeholder: "Ihre Nachricht...", send: "Senden", open: "Chat öffnen", close: "Schließen", wait: "Ihre Nachricht ist angekommen. Wir antworten bald.", fail: "Keine Verbindung. Bitte versuchen Sie es erneut.", note: "Dieses Gespräch wird vom Betreiber dieser Website gespeichert." },
     ru: { title: "Напишите нам", placeholder: "Введите сообщение...", send: "Отправить", open: "Открыть чат", close: "Закрыть", wait: "Ваше сообщение получено. Мы скоро ответим.", fail: "Нет соединения. Попробуйте ещё раз.", note: "Эта переписка хранится у владельца сайта." },
-    uk: { title: "Напишіть нам", placeholder: "Введіть повідомлення...", send: "Надіслати", open: "Відкрити чат", close: "Закрити", wait: "Ваше повідомлення отримано. Ми скоро відповімо.", fail: "Немає з'єднання. Спробуйте ще раз.", note: "Це листування зберігається у власника сайту." }
+    uk: { title: "Напишіть нам", placeholder: "Введіть повідомлення...", send: "Надіслати", open: "Відкрити чат", close: "Закрити", wait: "Ваше повідомлення отримано. Ми скоро відповімо.", fail: "Немає з'єднання. Спробуйте ще раз.", note: "Це листування зберігається у власника сайту." },
+    tr: { title: "Bize yazın", placeholder: "Mesajınızı yazın...", send: "Gönder", open: "Sohbeti aç", close: "Kapat", wait: "Mesajınız ulaştı. Yakında yanıt vereceğiz.", fail: "Bağlantı kurulamadı. Lütfen tekrar deneyin.", note: "Bu sohbet, bu web sitesinin sahibi tarafından saklanır." },
   };
   var lang = String(document.documentElement.lang || navigator.language || "en").slice(0, 2).toLowerCase();
   var T = TEXT[lang] || TEXT.en;

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Türkçe: scaffolded by npm run i18n:add. The values are still ENGLISH placeholders — translate them (keep the keys and %1$s / %1$d markers). -->
+<resources>
+    <string name="offline_saved">Telefona kaydedildi. Bağlantı geri geldiğinde otomatik olarak gönderilecek.</string>
+    <string name="offline_pending">Gönderilmek için bağlantı bekleyen değişiklikler: %d</string>
+    <string name="hr_job_inPending">Giriş telefona kaydedildi ve gönderilmeyi bekliyor.</string>
+    <string name="offline_refused">Bağlantı geri geldikten sonra gönderilen %d değişiklik sunucu tarafından reddedildi ve kaydedilmedi:</string>
+    <string name="offline_dismiss">Kapat</string>
+    <string name="hr_invite_copy">Kodu kopyala</string>
+    <string name="hr_invite_copied">Kod kopyalandı.</string>
+</resources>

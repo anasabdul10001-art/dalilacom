@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Türkçe: scaffolded by npm run i18n:add. The values are still ENGLISH placeholders — translate them (keep the keys and %1$s / %1$d markers). -->
+<resources>
+    <string name="staff_title">İşletme çalışanları</string>
+    <string name="staff_my_work_title">Çalışmam</string>
+    <string name="staff_help">Çalışanlarınızı, her biri belirli bir rolle muhasebenizde çalışmaya davet edin. Her kayıt, onu yapan kişinin adıyla saklanır; erişimlerine ve komisyonlarına siz karar verirsiniz.</string>
+    <string name="staff_add">Çalışan ekle</string>
+    <string name="staff_name">Çalışanın adı</string>
+    <string name="staff_role_cashier">Kasiyer</string>
+    <string name="staff_role_stock">Stok sorumlusu</string>
+    <string name="staff_role_assistant">Muhasebeci yardımcısı</string>
+    <string name="staff_role_manager">Yönetici</string>
+    <string name="staff_help_cashier">Satışları kaydeder ve yalnızca kendi faturalarını görür; kârı ve para kayıtlarını göremez.</string>
+    <string name="staff_help_stock">Ürünleri görür, miktarları ve stok sayımlarını düzenler; satışlara ve paraya erişemez.</string>
+    <string name="staff_help_assistant">Satışları, gelirleri, giderleri, ödemeleri ve alışları kaydeder; silme, dışa aktarma ve raporlara erişemez.</string>
+    <string name="staff_help_manager">Paketler ve abonelikler dışında muhasebedeki her şey.</string>
+    <string name="staff_rate">Satış komisyonu oranı</string>
+    <string name="staff_rate_help">Bu kişinin kaydettiği her satışın net tutarından (vergisiz) bir pay. Komisyon olmaması için sıfır bırakın.</string>
+    <string name="staff_fixed">Sabit aylık ücret (sizin için bir not)</string>
+    <string name="staff_saved">Kaydedildi</string>
+    <string name="staff_none">Henüz çalışan eklemediniz</string>
+    <string name="staff_invite">Davet kodu</string>
+    <string name="staff_invite_show">Bu kodu çalışana verin. Kendi hesabıyla muhasebe sayfasında girer. 7 gün geçerlidir.</string>
+    <string name="staff_copy">Kodu kopyala</string>
+    <string name="staff_copied">Kod kopyalandı</string>
+    <string name="staff_state_pending">Kabul bekleniyor</string>
+    <string name="staff_state_linked">Bir hesaba bağlı</string>
+    <string name="staff_state_none">Davet edilmedi</string>
+    <string name="staff_edit_rate">Komisyonu düzenle</string>
+    <string name="staff_remove">Kaldır</string>
+    <string name="staff_save">Kaydet</string>
+    <string name="staff_cancel">İptal</string>
+    <string name="staff_remove_confirm" formatted="true">%1$s kaldırılsın mı? Erişimi hemen sona erer; kayıtları ve kazandığı komisyonlar kalır.</string>
+    <string name="staff_unpaid">Ödenmemiş komisyonlar</string>
+    <string name="staff_pay">Komisyonları öde</string>
+    <string name="staff_pay_confirm" formatted="true">%2$s için %1$s komisyon ödensin mi? Muhasebeye bir gider kaydedilir.</string>
+    <string name="staff_paid">Komisyon ödemesi kaydedildi</string>
+    <string name="staff_join_title">Bir işletme sahibi size davet kodu mu verdi?</string>
+    <string name="staff_join_help">Davet kodunu girin; iş yeriniz muhasebede görünür.</string>
+    <string name="staff_join_btn">Katıl</string>
+    <string name="staff_joined">Ekibe katıldınız</string>
+    <string name="staff_switch_mine">Muhasebem</string>
+    <string name="staff_working_at" formatted="true">%1$s işletmesinde çalışıyorsunuz</string>
+    <string name="staff_my_rate" formatted="true">Komisyonunuz satışların %%%1$.1f kadarıdır</string>
+    <string name="staff_commissions">Komisyonlarınız</string>
+    <string name="staff_no_commissions">Henüz komisyon yok</string>
+    <string name="staff_status_accrued">Ödenmedi</string>
+    <string name="staff_status_paid">Ödendi</string>
+    <string name="staff_status_void">İptal edildi</string>
+    <string name="staff_role_driver">Kurye</string>
+    <string name="staff_help_driver">İşletmenin hazır siparişlerini alır, teslim eder ve teslimatı kaydeder; muhasebeye erişemez.</string>
+    <string name="staff_pay_salary">Sabit maaşı öde</string>
+    <string name="staff_pay_salary_confirm" formatted="true">%2$s için sabit maaş (%1$s) ödensin mi? Muhasebeye bir gider kaydedilir.</string>
+    <string name="staff_deliveries_title">Teslimatlar</string>
+    <string name="staff_refresh">Yenile</string>
+    <string name="staff_no_deliveries">Şu anda teslimata hazır sipariş yok</string>
+    <string name="staff_order_shipped">Yolda</string>
+    <string name="staff_order_preparing">Alınmaya hazır</string>
+    <string name="staff_pickup">Siparişi aldım</string>
+    <string name="staff_deliver">Teslim edildi</string>
+    <string name="staff_picked_up">Sipariş sizde ve yolda</string>
+    <string name="staff_delivered">Teslimat kaydedildi</string>
+    <string name="staff_role_marketer">İşletme pazarlamacısı</string>
+    <string name="staff_help_marketer">İşletmenin kampanyalarını hazırlar ve takipçilerine duyuru gönderir; muhasebeye ve ücretli reklamlara erişemez.</string>
+    <string name="staff_marketing_title">Pazarlama</string>
+    <string name="staff_offer_new">Yeni kampanya</string>
+    <string name="staff_offer_title">Başlık</string>
+    <string name="staff_offer_percent">İndirim oranı (yüzde)</string>
+    <string name="staff_offer_note">Kampanya, müşteriler görmeden önce yönetim tarafından incelenir.</string>
+    <string name="staff_offer_add">Kampanyayı ekle</string>
+    <string name="staff_offer_none">Henüz kampanya yok</string>
+    <string name="staff_offer_stop">Durdur</string>
+    <string name="staff_offer_start">Başlat</string>
+    <string name="staff_announce_title">Takipçilere duyuru</string>
+    <string name="staff_announce_help">Yönetim inceledikten sonra işletmenin takipçilerine ulaşır. Kullanıcılar tanıtım mesajlarını bildirim ayarlarından kapatabilir.</string>
+    <string name="staff_announce_body">Duyuru metni</string>
+    <string name="staff_announce_send">İncelemeye gönder</string>
+    <string name="staff_announce_sent">İncelemeye gönderildi</string>
+    <string name="staff_hr_link">Bordroya bağla</string>
+    <string name="staff_hr_linked" formatted="true">Bordroya bağlı: %1$s</string>
+    <string name="staff_hr_pick">Bu komisyonların bordrosuna ekleneceği çalışanı seçin</string>
+    <string name="staff_hr_none">Bağlantı yok</string>
+    <string name="rcpt_title">Siparişin teslim alınması</string>
+    <string name="rcpt_pending">Siparişiniz teslim edildi. Teslim aldığınızı onaylayın veya reddedin. %1$s tarihine kadar yanıt vermezseniz kabul edilmiş sayılır.</string>
+    <string name="rcpt_accept">Siparişi teslim aldım</string>
+    <string name="rcpt_reject">Teslim almadım veya bir sorun var</string>
+    <string name="rcpt_reason_prompt">Ret nedenini yazın</string>
+    <string name="rcpt_accepted">Siparişi teslim aldığınızı onayladınız</string>
+    <string name="rcpt_accepted_auto">10 gün sonra otomatik olarak kabul edildi</string>
+    <string name="rcpt_rejected">Siparişi reddettiniz</string>
+    <string name="rcpt_reason">Neden: %1$s</string>
+    <string name="rcpt_shop_pending">Müşterinin teslim aldığını onaylaması bekleniyor</string>
+    <string name="rcpt_shop_accepted">Müşteri teslim aldığını onayladı</string>
+    <string name="rcpt_shop_accepted_auto">10 gün sonra otomatik olarak kabul edildi</string>
+    <string name="rcpt_shop_rejected">Müşteri siparişi reddetti</string>
+    <string name="staff_role_support" formatted="false">Yanıt görevlisi</string>
+    <string name="staff_help_support" formatted="false">Otomatik yanıtlayıcı sohbetlerinde müşterilerinize kendi hesabından yanıt verir; muhasebeye, paraya ve ayarlara erişemez.</string>
+    <string name="staff_replies_title" formatted="false">Müşteri yanıtları</string>
+</resources>

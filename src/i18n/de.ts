@@ -3,6 +3,8 @@ import type { LanguagePack } from "./index";
 /** Deutsch — translation pack of the server texts. Keys are the Arabic source texts. */
 export const pack: LanguagePack = {
   phrases: {
+    "الترجمة غير موجودة": "Übersetzung nicht gefunden",
+    "اللغة غير مدعومة": "Sprache wird nicht unterstützt",
     "المحاسبة تحتاج إلى باقة فعّالة. افتح صفحة الأسعار.": "Die Buchhaltung braucht einen aktiven Tarif. Öffne die Preisseite.",
     "وصلت إلى حد الباقة المجانية. اختر باقة مدفوعة من صفحة الأسعار لتتابع.": "Du hast die Grenze des kostenlosen Tarifs erreicht. Wähle auf der Preisseite einen bezahlten Tarif, um fortzufahren.",
     "قسم الموارد البشرية يحتاج إلى باقة فعّالة. افتح صفحة الأسعار.": "Der Personalbereich braucht einen aktiven Tarif. Öffne die Preisseite.",

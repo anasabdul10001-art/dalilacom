@@ -1,7 +1,7 @@
 import { normalizeText } from "../services/category.service";
 
 /**
- * Does a customer's message ask to order something or to book an appointment? Word lists only, in the five languages of
+ * Does a customer's message ask to order something or to book an appointment? Word lists only, in the languages of
  * the platform. A message about cancelling, or about an order or appointment they already have, asks for neither.
  * The Arabic words here are what customers type (dialects included), not texts anyone is shown.
  */
@@ -12,7 +12,8 @@ const BOOK_WORDS = list(
   "appointment appointments book booking reserve reservation " +
   "termin termine terminbuchung buchen " +
   "записаться запись записи прием приём забронировать бронь " +
-  "записатися запис прийом забронювати",
+  "записатися запис прийом забронювати " +
+  "randevu randevular rezervasyon rezerve ayırtmak ayırt",
 );
 
 const ORDER_WORDS = list(
@@ -20,16 +21,17 @@ const ORDER_WORDS = list(
   "order ordering buy buying purchase " +
   "bestellen bestelle bestellung kaufen kaufe " +
   "заказать заказ закажу заказываю купить куплю " +
-  "замовити замовлення замовлю замовляю купити",
+  "замовити замовлення замовлю замовляю купити " +
+  "sipariş siparişi satın almak alacağım",
 );
 
 const NEITHER = [
   // cancelling
   "الغاء", "الغي", "الغيت", "الغيه", "cancel", "cancelled", "canceled", "stornieren", "storniert", "absagen",
-  "отменить", "отмена", "отменяю", "скасувати", "скасування", "скасовую",
+  "отменить", "отмена", "отменяю", "скасувати", "скасування", "скасовую", "iptal", "iptal et", "iptal etmek", "vazgeçtim",
   // one they already have
   "طلبي", "طلبيتي", "حجزي", "موعدي", "my order", "my booking", "my appointment", "meine bestellung", "meiner bestellung", "mein termin", "meinen termin",
-  "мой заказ", "моего заказа", "моя запись", "моє замовлення", "мого замовлення", "мій запис",
+  "мой заказ", "моего заказа", "моя запись", "моє замовлення", "мого замовлення", "мій запис", "siparişim", "siparişimi", "randevum", "randevumu", "rezervasyonum",
 ].map(normalizeText);
 
 export interface Intent {

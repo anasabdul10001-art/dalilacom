@@ -25,12 +25,12 @@ describe("Names in the languages beyond Arabic and English", () => {
 
   it("names every store section and product category in German, Russian and Ukrainian", () => {
     for (const section of STORE_SECTIONS) {
-      for (const lang of ["de", "ru", "uk"]) expect(STORE_SECTION_TR[section.id]?.[lang], `${section.id} ${lang}`).toBeTruthy();
+      for (const lang of ["de", "ru", "uk", "tr"]) expect(STORE_SECTION_TR[section.id]?.[lang], `${section.id} ${lang}`).toBeTruthy();
     }
     expect(localizeSection(STORE_SECTIONS[0], "ru").nameEn).toMatch(CYRILLIC);
     expect(localizeSection(STORE_SECTIONS[0], "en").nameEn).toBe(STORE_SECTIONS[0].nameEn);
     for (const [slug, names] of Object.entries(PRODUCT_CATEGORY_TR)) {
-      for (const lang of ["de", "ru", "uk"]) expect(names[lang]?.trim(), `${slug} ${lang}`).toBeTruthy();
+      for (const lang of ["de", "ru", "uk", "tr"]) expect(names[lang]?.trim(), `${slug} ${lang}`).toBeTruthy();
     }
     expect(Object.values(PRODUCT_CATEGORY_TR).every((n) => CYRILLIC.test(n.ru) && CYRILLIC.test(n.uk))).toBe(true);
   });

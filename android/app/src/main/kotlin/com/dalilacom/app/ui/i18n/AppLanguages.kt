@@ -24,6 +24,7 @@ object AppLanguages {
         AppLanguage("de", "Deutsch", rtl = false),
         AppLanguage("ru", "Русский", rtl = false),
         AppLanguage("uk", "Українська", rtl = false),
+        AppLanguage("tr", "Türkçe", rtl = false),
         // </languages>
     )
 

@@ -9,6 +9,8 @@ import type { LanguagePack } from "./index";
  */
 export const en: LanguagePack = {
   phrases: {
+    "الترجمة غير موجودة": "Translation not found",
+    "اللغة غير مدعومة": "Language not supported",
     "المحاسبة تحتاج إلى باقة فعّالة. افتح صفحة الأسعار.": "Accounting needs an active plan. Open the prices page.",
     "وصلت إلى حد الباقة المجانية. اختر باقة مدفوعة من صفحة الأسعار لتتابع.": "You reached the free plan's limit. Choose a paid plan from the prices page to continue.",
     "قسم الموارد البشرية يحتاج إلى باقة فعّالة. افتح صفحة الأسعار.": "The human resources section needs an active plan. Open the prices page.",

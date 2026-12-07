@@ -238,6 +238,7 @@ const COMPLAINT_WORDS = [
   "beschwerde", "schlecht", "kaputt", "rückerstattung", "betrug", "nicht angekommen",
   "жалоба", "ужасно", "мошенник", "обман", "верните деньги", "возврат денег", "не работает", "сломан", "не пришел", "не пришёл", "не получил", "плохой сервис",
   "скарга", "жахливо", "шахрай", "поверніть гроші", "не працює", "зламаний", "не прийшл", "не прийшов", "не отримав", "поганий сервіс",
+  "şikayet", "şikâyet", "berbat", "rezalet", "dolandırıcı", "para iadesi", "paramı geri", "çalışmıyor", "bozuk", "gelmedi", "ulaşmadı", "kötü hizmet",
 ];
 
 function looksLikeComplaint(text: string) {

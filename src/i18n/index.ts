@@ -4,6 +4,7 @@ import { en } from "./en";
 import { pack as de } from "./de";
 import { pack as ru } from "./ru";
 import { pack as uk } from "./uk";
+import { pack as tr } from "./tr";
 // </i18n-imports>
 
 /**
@@ -26,6 +27,7 @@ const PACKS: Record<string, LanguagePack> = {
   de,
   ru,
   uk,
+  tr,
   // </i18n-packs>
 };
 

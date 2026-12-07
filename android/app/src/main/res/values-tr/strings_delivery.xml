@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Türkçe: scaffolded by npm run i18n:add. The values are still ENGLISH placeholders — translate them (keep the keys and %1$s / %1$d markers). -->
+<resources>
+    <string name="ship_kind_delivery">İşletmenin kendi teslimatı</string>
+    <string name="ship_kind_pickup">İşletmeden teslim al</string>
+    <string name="ship_kind_courier">Harici kargo şirketi</string>
+    <string name="ship_courier">Kargo şirketiyle gönderim</string>
+    <string name="addr_title">Teslimat adresi</string>
+    <string name="addr_ph">Şehir, bölge, sokak, bina numarası</string>
+    <string name="addr_phone">Size ulaşabileceğimiz bir telefon numarası</string>
+    <string name="addr_need_order">Teslimat adresini ve telefon numaranızı yazın</string>
+    <string name="ord_addr">Adres</string>
+    <string name="ord_phone">Telefon</string>
+    <string name="ord_courier">Kargo şirketi</string>
+    <string name="ord_tracking">Takip numarası</string>
+    <string name="ord_ask_courier">Kargo şirketinin adı nedir?</string>
+    <string name="ord_ask_tracking">Takip numarası nedir?</string>
+</resources>

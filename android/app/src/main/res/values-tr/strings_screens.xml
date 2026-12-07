@@ -1,0 +1,1081 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Türkçe: scaffolded by npm run i18n:add. The values are still ENGLISH placeholders — translate them (keep the keys and %1$s / %1$d markers). -->
+<!-- Texts of the screens, keyed by a hash of the Arabic source. Same keys in every language; rename a key when you next touch its screen. (English) -->
+<resources>
+    <string name="s_00246e91" formatted="false">Siparişlerim</string>
+    <string name="s_004f489c" formatted="false">Çalışma saatlerinizi belirleyin</string>
+    <string name="s_01f05ae9" formatted="false">Henüz siparişiniz yok</string>
+    <string name="s_0224de46" formatted="false">Kanal bağlandı</string>
+    <string name="s_02cdc94a" formatted="false">Instagram\'ı bağla</string>
+    <string name="s_04230bfd" formatted="false">İşletme açıklaması</string>
+    <string name="s_04c5e56f" formatted="false">İşletmenizin haritadaki konumunu belirleyin</string>
+    <string name="s_064be38d" formatted="false">Makbuzu dışa aktar (PDF)</string>
+    <string name="s_06a4e0cc" formatted="false">Cüzdan yüklenemedi</string>
+    <string name="s_073f5f4b" formatted="false">Telefon (isteğe bağlı)</string>
+    <string name="s_0a2bc37f" formatted="false">Para yükleme talebi alındı — yönetimin onayı bekleniyor</string>
+    <string name="s_0a92494e" formatted="false">Ad</string>
+    <string name="s_0b149b76" formatted="false">İndirimi onayla</string>
+    <string name="s_0b9aea6f" formatted="false">Miktar değiştirilemedi</string>
+    <string name="s_0be90459" formatted="false">Çalışma saatleri</string>
+    <string name="s_0c05c599" formatted="false">Yanıt gönderilemedi</string>
+    <string name="s_0c6c1d53" formatted="false">İşletmenizi müşterilere görünmeye hazırlayın</string>
+    <string name="s_0ccab856" formatted="false">Konum izni verilmedi — işletmenin konumunu belirlemek için haritaya dokunun</string>
+    <string name="s_0e1bedb9" formatted="false">Kayıtlı yerlerim</string>
+    <string name="s_10ceb09f" formatted="false">Kayıt türü:</string>
+    <string name="s_14293463" formatted="false">Şu anda mevcut değil</string>
+    <string name="s_14737605" formatted="false">Kural eklendi</string>
+    <string name="s_153612e1" formatted="false">İndirim makbuzu</string>
+    <string name="s_1699cdea" formatted="false">İndirim ekle</string>
+    <string name="s_18d994f4" formatted="false">Yeni ürün</string>
+    <string name="s_1aa879ba" formatted="false">Üye fiyatı</string>
+    <string name="s_1b98cbb3" formatted="false">Henüz indirim yok</string>
+    <string name="s_1be55892" formatted="false">Bağlı kanallarım</string>
+    <string name="s_1bef7f7d" formatted="false">WhatsApp (ülke koduyla, örn. 9639xxxxxxxx)</string>
+    <string name="s_1dbf1d4a" formatted="false">E-postanızı ve şifrenizi girin</string>
+    <string name="s_1e3477e2" formatted="false">Hesabı oluşturduktan sonra işletmenizin bilgilerini isteyeceğiz</string>
+    <string name="s_21019a65" formatted="false">Sayfayı bağla</string>
+    <string name="s_2136e58d" formatted="false">Otomatik yanıtlayıcı</string>
+    <string name="s_21a1bc3f" formatted="false">Açıklama (isteğe bağlı)</string>
+    <string name="s_221bae78" formatted="false">Durum yüklenemedi</string>
+    <string name="s_222d012d" formatted="false">Çalışma saatlerini kaydet</string>
+    <string name="s_23e47d75" formatted="false">İşletmenizin haritadaki yeri</string>
+    <string name="s_249b177e" formatted="false">Şehrinizin eksiksiz rehberi</string>
+    <string name="s_261429f0" formatted="false">+ Yeni ürün</string>
+    <string name="s_2a837234" formatted="false">Kanalı bağla</string>
+    <string name="s_2d2bbdc2" formatted="false">Sil</string>
+    <string name="s_2e1a34c3" formatted="false">,</string>
+    <string name="s_2e3f9ed4" formatted="false">USDT\'yi (TRC20 ağı) bu adrese gönderin, ardından işlem kimliğini (txid) yapıştırın — sunucu otomatik olarak doğrular:</string>
+    <string name="s_2f1a3ab7" formatted="false">Çalışma günlerinizi ve saatlerinizi belirleyin — müşteriler \"Şimdi açık\" veya \"Kapalı\" yazısını görür. Gece yarısından sonra kapatıyorsanız açılış saatinden daha erken bir kapanış saati seçin (örneğin 18:00 – 02:00).</string>
+    <string name="s_305fe0fc" formatted="false">Dijital kartınızı etkinleştirmek için bir pakete abone olun</string>
+    <string name="s_328ddce5" formatted="false">Geri</string>
+    <string name="s_33093b21" formatted="false">Geçerli bir hesap tutarı girin</string>
+    <string name="s_341d926d" formatted="false">Ürün kaydedilemedi</string>
+    <string name="s_347c4ba8" formatted="false">Fotoğraf kaldırılamadı</string>
+    <string name="s_38ceca24" formatted="false">Sabit yanıt</string>
+    <string name="s_3bb9ad91" formatted="false">Devam etmek için önce giriş yapın</string>
+    <string name="s_3ea19382" formatted="false">Giriş bilgileri hatalı</string>
+    <string name="s_3f8e51fe" formatted="false">Kartım</string>
+    <string name="s_3fc7c056" formatted="false">Sepetim</string>
+    <string name="s_41066d88" formatted="false">Kaydol</string>
+    <string name="s_413c51af" formatted="false">Toplam</string>
+    <string name="s_41b05461" formatted="false">Etkin</string>
+    <string name="s_42186a14" formatted="false">Fotoğrafı kaldır</string>
+    <string name="s_424fa77c" formatted="false">Ürün silinemedi</string>
+    <string name="s_43010e9c" formatted="false">İşletme bilgileri kaydedilemedi</string>
+    <string name="s_432dc00c" formatted="false">Ürün yüklenemedi</string>
+    <string name="s_439b0d4e" formatted="false">Etkinleştirilmedi</string>
+    <string name="s_44048fac" formatted="false">Onaylandı</string>
+    <string name="s_46242623" formatted="false">Adınızı girin</string>
+    <string name="s_471a369e" formatted="false">Kural eklenemedi</string>
+    <string name="s_47228890" formatted="false">Silinemedi</string>
+    <string name="s_47352f90" formatted="false">İlk ürününüzü ekleyin</string>
+    <string name="s_47428e01" formatted="false">Yanıtınızı yazın</string>
+    <string name="s_48e7fe4b" formatted="false">Üyelik numarasını ve 6 haneli kodu girin</string>
+    <string name="s_4a3ccec5" formatted="false">Çalışma saatleri</string>
+    <string name="s_4b028e52" formatted="false">Yanıtınız bekleniyor</string>
+    <string name="s_4b860f78" formatted="false">Şifre (en az 8 karakter)</string>
+    <string name="s_4d977cf7" formatted="false">İşlem kimliği (txid)</string>
+    <string name="s_4e387930" formatted="false">Ücretsiz deneme</string>
+    <string name="s_5059c36f" formatted="false">WhatsApp (isteğe bağlı, ülke koduyla)</string>
+    <string name="s_51963665" formatted="false">Geçerli kod</string>
+    <string name="s_51ed1058" formatted="false">Ödeme yöntemini seçin ve işlem numarasını girin</string>
+    <string name="s_53655660" formatted="false">Kanallar</string>
+    <string name="s_53bd39b7" formatted="false">Kullanılabilir kanallar</string>
+    <string name="s_54b49c02" formatted="false">Yapay zekâ için talimatlar</string>
+    <string name="s_55cf1553" formatted="false">Facebook\'a bağlanma başlatılamadı</string>
+    <string name="s_56be3fdb" formatted="false">Bir kural adı ve en az bir anahtar kelime girin</string>
+    <string name="s_56ee6e0d" formatted="false">Kaydet</string>
+    <string name="s_571d102a" formatted="false">Konumu henüz belirlemediniz</string>
+    <string name="s_57833160" formatted="false">Henüz bağlı kanal yok</string>
+    <string name="s_58c8a282" formatted="false">Ziyaretçi</string>
+    <string name="s_59539fc9" formatted="false">İşletme adı</string>
+    <string name="s_5bf826c5" formatted="false">Kapat</string>
+    <string name="s_5f05466a" formatted="false">İptal edildi</string>
+    <string name="s_5f10f855" formatted="false">Ödeme yöntemleri yüklenemedi</string>
+    <string name="s_5ffc2bb8" formatted="false">Kural adı</string>
+    <string name="s_60e251d0" formatted="false">Hesabınız yok mu? Oluşturun</string>
+    <string name="s_615e65ba" formatted="false">Stok kodu (isteğe bağlı)</string>
+    <string name="s_621e568d" formatted="false">Para yükle</string>
+    <string name="s_625e3fc7" formatted="false">İşletme</string>
+    <string name="s_6310b20d" formatted="false">Sayfayı seçin</string>
+    <string name="s_64cf6641" formatted="false">Profilim</string>
+    <string name="s_6617ed19" formatted="false">Konumunuzu alamadık — elle belirlemek için haritaya dokunun</string>
+    <string name="s_66414100" formatted="false">Para yüklendi ve bakiye eklendi</string>
+    <string name="s_67636cc3" formatted="false">Para yükleme talebi gönder</string>
+    <string name="s_676f8348" formatted="false">İşletme hesabı kaydedilemedi</string>
+    <string name="s_6793a69f" formatted="false">Ürünler</string>
+    <string name="s_69bbe90d" formatted="false">Henüz ürün yok</string>
+    <string name="s_69c86923" formatted="false">‹ Geri</string>
+    <string name="s_6c21e27c" formatted="false">Bir sorun oluştu</string>
+    <string name="s_6d05e053" formatted="false">Yanıt üslubu (örneğin: samimi ve kısa)</string>
+    <string name="s_6e274458" formatted="false">Sayfa bağlanamadı</string>
+    <string name="s_6e3a209c" formatted="false">Sipariş bulunamadı</string>
+    <string name="s_7009c3b0" formatted="false">%1$.5f, %2$.5f</string>
+    <string name="s_70a771db" formatted="false">İndirim onaylanamadı</string>
+    <string name="s_7121fbcc" formatted="false">Facebook bağlandı ✅</string>
+    <string name="s_746ec1bd" formatted="false">Üye fiyatı normal fiyattan düşük olmalıdır</string>
+    <string name="s_749f9cfe" formatted="false">İşletmenizi haritaya ekleyin</string>
+    <string name="s_760c65a1" formatted="false">Telefon</string>
+    <string name="s_77eb6cfd" formatted="false">Siz veya işletmeniz hakkında (müşterilere ve faturalarda gösterilir)</string>
+    <string name="s_79e32d1f" formatted="false">⏳ Talebiniz yönetimin onayını bekliyor — işletmeniz bundan önce haritada görünmez.</string>
+    <string name="s_79e3c383" formatted="false">Çalışma saatleri kaydedilemedi</string>
+    <string name="s_7b3296cc" formatted="false">Henüz mesaj yok</string>
+    <string name="s_7c75fec5" formatted="false">Kategori</string>
+    <string name="s_7d943798" formatted="false">Henüz sipariş yok</string>
+    <string name="s_7ef9f7a4" formatted="false">Sepete eklendi ✓</string>
+    <string name="s_7f9255f4" formatted="false">Kural ekle</string>
+    <string name="s_7feb59f4" formatted="false">Dalilacom</string>
+    <string name="s_8008e7e0" formatted="false">İşletme bilgileri ve konumu</string>
+    <string name="s_8522fb76" formatted="false">Üyelik numarası</string>
+    <string name="s_8562adb5" formatted="false">Giriş yapılamadı</string>
+    <string name="s_860f094a" formatted="false">Sipariş verilemedi</string>
+    <string name="s_864c0780" formatted="false">Ürün adı</string>
+    <string name="s_8970aed0" formatted="false">Okutulan kod geçerli değil</string>
+    <string name="s_89a4c18a" formatted="false">Etkin</string>
+    <string name="s_8a3cd750" formatted="false">Hazırlamaya başla</string>
+    <string name="s_8a942763" formatted="false">Fotoğraf ekle</string>
+    <string name="s_8aed060f" formatted="false">Bekliyor</string>
+    <string name="s_8bf6ddd2" formatted="false">Abone ol</string>
+    <string name="s_8c6117b6" formatted="false">Giriş yap</string>
+    <string name="s_8c7eace2" formatted="false">Facebook ile giriş yapın ve otomatik yanıtlayıcının çalışacağı sayfayı seçin — anahtar kopyalamaya gerek yok.</string>
+    <string name="s_8c7ec7a1" formatted="false">Şu anki konumumu kullan</string>
+    <string name="s_8c818f60" formatted="false">Durum yüklenemedi — geri dönüp tekrar deneyin</string>
+    <string name="s_8d0496d3" formatted="false">Ürün adını, fiyatını ve stokunu kontrol edin</string>
+    <string name="s_8f2679b1" formatted="false">Para yükleme yöntemleri şu anda etkin değil — yönetimle iletişime geçin</string>
+    <string name="s_90a91c96" formatted="false">Genel bakış</string>
+    <string name="s_90cf87a4" formatted="false">Gönder</string>
+    <string name="s_911aafd4" formatted="false">Onayla</string>
+    <string name="s_92dc656f" formatted="false">Belge hazırlanamadı</string>
+    <string name="s_935d8234" formatted="false">İptal nedeni</string>
+    <string name="s_937c3091" formatted="false">Abonelik yenilendi</string>
+    <string name="s_93a7f5f0" formatted="false">Sepete git</string>
+    <string name="s_96a2838a" formatted="false">Bir indirim başlığı ve 1 ile 100 arasında bir yüzde girin</string>
+    <string name="s_97b1b92d" formatted="false">Müşteriler sizi böyle bulur — iğneyi işletmenizin bulunduğu yere bırakmak için haritaya dokunun.</string>
+    <string name="s_9855a904" formatted="false">Üye indirimi ekleyin</string>
+    <string name="s_98bd1e1e" formatted="false">Kaydedilemedi</string>
+    <string name="s_98df46fb" formatted="false">Geri al</string>
+    <string name="s_997f9752" formatted="false">✅ İşletme bilgileri kaydedildi</string>
+    <string name="s_99ca558f" formatted="false">Üyeliğe abone olunamadı</string>
+    <string name="s_9a2547dd" formatted="false">Veya üyelik bilgilerini elle girin</string>
+    <string name="s_9a40a38b" formatted="false">Sipariş ver</string>
+    <string name="s_9aa19dc9" formatted="false">Facebook\'u bağla</string>
+    <string name="s_9b30f06e" formatted="false">Yüzde %</string>
+    <string name="s_9b5be5df" formatted="false">Ürün eklenemedi</string>
+    <string name="s_9cb17c57" formatted="false">Henüz işlem yok</string>
+    <string name="s_a0b697cb" formatted="false">Ürünü düzenle</string>
+    <string name="s_a1ec84ae" formatted="false">İşletme bilgileri kaydedildi</string>
+    <string name="s_a24110f8" formatted="false">‹ Müşteri hesabına dön</string>
+    <string name="s_a26cb7f2" formatted="false">En iyisi yukarıdaki \"Facebook\'u bağla\" düğmesiyle bağlanmaktır — anahtar yapıştırmaya gerek yok. Aşağıdaki alanlar, gerekirse elle bağlantı içindir.</string>
+    <string name="s_a2750cc7" formatted="false">Bakiyeniz</string>
+    <string name="s_a2daab91" formatted="false">Ürün etkin</string>
+    <string name="s_a2e93da9" formatted="false">Neden</string>
+    <string name="s_a3836012" formatted="false">Etkinleştiğinde bu düğme Facebook sayfasını doğrudan açar.</string>
+    <string name="s_a3ac8fb2" formatted="false">Fotoğraf okunamadı — başka birini deneyin</string>
+    <string name="s_a3e249b8" formatted="false">Kurallar yüklenemedi</string>
+    <string name="s_a3e7dfc4" formatted="false">Gelen kutusu</string>
+    <string name="s_a40a6e99" formatted="false">Hesap oluştur</string>
+    <string name="s_a4409754" formatted="false">Facebook bağlantı durumu yüklenemedi</string>
+    <string name="s_a549b16b" formatted="false">Yanıtlandı</string>
+    <string name="s_a5e584ae" formatted="false">Yanıt metni (müşterinin adı için {name} kullanın)</string>
+    <string name="s_a5f6da27" formatted="false">Gönderiler alınamadı</string>
+    <string name="s_a652e16c" formatted="false">Bu ürün mevcut değil</string>
+    <string name="s_a6a44b5b" formatted="false">Hazırlanıyor</string>
+    <string name="s_a6ed2a71" formatted="false">Süresi doldu</string>
+    <string name="s_a6f73674" formatted="false">Gelen mesajlar</string>
+    <string name="s_a860cf2b" formatted="false">Konumum</string>
+    <string name="s_ab03953f" formatted="false">Yönetim onayı</string>
+    <string name="s_ac634572" formatted="false">✅ Profiliniz kaydedildi</string>
+    <string name="s_ada6e57a" formatted="false">Profiliniz yüklenemedi</string>
+    <string name="s_af7715dd" formatted="false">İndirim onaylandı ✓</string>
+    <string name="s_afabc0f2" formatted="false">Para yükleme talebi gönderilemedi</string>
+    <string name="s_b045d443" formatted="false">Kurallarım</string>
+    <string name="s_b257b4e1" formatted="false">Kaldır</string>
+    <string name="s_b4bbf18b" formatted="false">Siparişi iptal et</string>
+    <string name="s_b4f76c3a" formatted="false">Düzenle</string>
+    <string name="s_b6066a1e" formatted="false">Havale işlem numarası</string>
+    <string name="s_b642dd5a" formatted="false">Kurallar</string>
+    <string name="s_b6aa0c7d" formatted="false">Fiyat</string>
+    <string name="s_b89a6549" formatted="false">Facebook bağlantısı sunucuda henüz etkin değil (bir Meta uygulaması ve izin onayı gerekir).</string>
+    <string name="s_baffa49c" formatted="false">Adres</string>
+    <string name="s_bb31982c" formatted="false">İlk açık günü tüm günlere kopyala</string>
+    <string name="s_bb6cc0f4" formatted="false">Yeni hesap oluştur</string>
+    <string name="s_bb8520e6" formatted="false">İndirimler</string>
+    <string name="s_bc12337c" formatted="false">Bağlantılar yüklenemedi</string>
+    <string name="s_bdb567d9" formatted="false">Sipariş iptal edilemedi</string>
+    <string name="s_beb6f577" formatted="false">Kod geçersiz veya süresi dolmuş</string>
+    <string name="s_c03965c6" formatted="false">Bunu bir dükkân, klinik, ofis veya insanların haritada bulması gereken herhangi bir yer için kullanın. Türünü seçin ve adresini ekleyin. Çevrimiçi mağaza açmak ayrı bir seçenektir.</string>
+    <string name="s_c2cbfa91" formatted="false">Faturayı dışa aktar (PDF)</string>
+    <string name="s_c31663d5" formatted="false">Cüzdanım</string>
+    <string name="s_c33c7465" formatted="false">Henüz kuralınız yok</string>
+    <string name="s_c4973dca" formatted="false">İndirim eklenemedi</string>
+    <string name="s_c5324447" formatted="false">Önce tüm alanları doldurun</string>
+    <string name="s_c5822564" formatted="false">Abonelik</string>
+    <string name="s_c5ffc332" formatted="false">Gelen siparişler</string>
+    <string name="s_c758841f" formatted="false">Sayfa bağlanmadı — tekrar deneyin</string>
+    <string name="s_c7a401f5" formatted="false">Kod alınamadı</string>
+    <string name="s_c89ae688" formatted="false">Hesap tutarı</string>
+    <string name="s_c91b0e1d" formatted="false">Bağla</string>
+    <string name="s_c9cbc8b2" formatted="false">Giriş yap</string>
+    <string name="s_c9fbbd3c" formatted="false">Yeni yanıt kuralı</string>
+    <string name="s_ca575cfb" formatted="false">Profil kaydedilemedi</string>
+    <string name="s_ca70f840" formatted="false">Belirli gönderiler (Facebook / Instagram)</string>
+    <string name="s_cbc18737" formatted="false">Etkin değil</string>
+    <string name="s_cc6b3855" formatted="false">E-posta</string>
+    <string name="s_cd1c71a4" formatted="false">Önce otomatik yanıtlayıcıyı etkinleştirin (deneme veya abonelik); ardından bağlanabilir.</string>
+    <string name="s_cdffc53b" formatted="false">Sipariş durumu güncellenemedi</string>
+    <string name="s_d036d6bd" formatted="false">Bağlantı durumu yüklenemedi — yenilemeyi deneyin.</string>
+    <string name="s_d12fa511" formatted="false">Sepete ekle</string>
+    <string name="s_d14862b0" formatted="false">\?</string>
+    <string name="s_d1feb875" formatted="false">Siparişi onayla</string>
+    <string name="s_d2cbe1d2" formatted="false">Hesap olmadan haritaya dön</string>
+    <string name="s_d3f3e653" formatted="false">Kural silindi</string>
+    <string name="s_d556272b" formatted="false">Sunucuya ulaşılamadı — internet bağlantınızı kontrol edin</string>
+    <string name="s_d59687ba" formatted="false">Kapalı</string>
+    <string name="s_d5a3c41f" formatted="false">İşletme adını girin ve bir kategori seçin</string>
+    <string name="s_d685576e" formatted="false">Sayfalarınız yüklenemedi</string>
+    <string name="s_d697a2b1" formatted="false">Stok</string>
+    <string name="s_d7359b3c" formatted="false">Yok sayıldı</string>
+    <string name="s_d766cb06" formatted="false">Katalog</string>
+    <string name="s_d82b4deb" formatted="false">Anahtar kelimeler (virgülle ayırın)</string>
+    <string name="s_d9724d06" formatted="false">İndirimi onayla</string>
+    <string name="s_d97a32ee" formatted="false">Zaten hesabınız var mı? Giriş yapın</string>
+    <string name="s_da0717d9" formatted="false">Etkinleştirilemedi</string>
+    <string name="s_da1e9875" formatted="false">Bakiye yükle</string>
+    <string name="s_daaa4ebe" formatted="false">Yenilenemedi</string>
+    <string name="s_db4175ae" formatted="false">Şifre</string>
+    <string name="s_dc09c826" formatted="false">İşletmeniz hakkında (yapay zekâ yanıt verirken kullanır)</string>
+    <string name="s_dc26b57d" formatted="false">Sepetiniz boş</string>
+    <string name="s_ddb9dbdc" formatted="false">Adres</string>
+    <string name="s_de747706" formatted="false">İndirim başlığı</string>
+    <string name="s_e0501ddf" formatted="false">Kuralı her şeye uygulamak için boş bırakın veya yalnızca belirli gönderilerdeki yorumlara yanıt vermesi için gönderileri seçin.</string>
+    <string name="s_e172f208" formatted="false">✅ Çalışma saatleri kaydedildi</string>
+    <string name="s_e19b16bd" formatted="false">Ad soyad</string>
+    <string name="s_e2e9f99a" formatted="false">İşletme bilgileri ve konumu</string>
+    <string name="s_e470027c" formatted="false">Yanıt gönderildi</string>
+    <string name="s_e50b0785" formatted="false">Gönderdiğiniz tutar</string>
+    <string name="s_e51fe37e" formatted="false">Kanallar yüklenemedi</string>
+    <string name="s_e644dc4b" formatted="false">Yeni işlem</string>
+    <string name="s_e776b020" formatted="false">İptal</string>
+    <string name="s_e78265a1" formatted="false">Fotoğraf yüklenemedi</string>
+    <string name="s_e7e5f1a0" formatted="false">Henüz üyeliğiniz yok</string>
+    <string name="s_e947849f" formatted="false">Rota hesaplanamadı</string>
+    <string name="s_ea16c0e6" formatted="false">Teslim edildi</string>
+    <string name="s_eb92a991" formatted="false">Ürün sepete eklenemedi</string>
+    <string name="s_ec6d9289" formatted="false">Yapay zekâ</string>
+    <string name="s_ed8f478b" formatted="false">Kod (6 hane)</string>
+    <string name="s_ee5aea07" formatted="false">Gönderim başarısız oldu</string>
+    <string name="s_eecf189f" formatted="false">Önce giriş yapın</string>
+    <string name="s_ef73b75f" formatted="false">Sayfa bağlandı ✅</string>
+    <string name="s_ef8d4234" formatted="false">✅ Fotoğraf kaydedildi</string>
+    <string name="s_f008af11" formatted="false">Yakında</string>
+    <string name="s_f1b27ce2" formatted="false">Önce en az bir günü açın</string>
+    <string name="s_f353c2e2" formatted="false">Kodu okut</string>
+    <string name="s_f542f592" formatted="false">Şikâyetler asla otomatik yanıtlanmaz — yanıtlamanız için burada görünür.</string>
+    <string name="s_f5f6d8c4" formatted="false">Kanal bağlanamadı</string>
+    <string name="s_f6b288e4" formatted="false">Dalilacom üye indirimi</string>
+    <string name="s_f79140d3" formatted="false">Kargoya verildi</string>
+    <string name="s_f835f24d" formatted="false">İşletme adını girin</string>
+    <string name="s_f85fd2a4" formatted="false">Cüzdana para yükle</string>
+    <string name="s_f90416a9" formatted="false">Fotoğrafı değiştir</string>
+    <string name="s_f90ad780" formatted="false">Henüz hiçbir yer kaydetmediniz — haritada herhangi bir işletmeye dokunun.</string>
+    <string name="s_f96a754e" formatted="false">Bakiye</string>
+    <string name="s_faa866bc" formatted="false">Yapay zekâ kullanılamazsa yedek yanıt (isteğe bağlı)</string>
+    <string name="s_fd85c447" formatted="false">Etkinleştirildi</string>
+    <string name="s_fd98f999" formatted="false">Düzenlenemedi</string>
+    <string name="s_fdc54283" formatted="false">Gelen kutusu yüklenemedi</string>
+    <string name="s_fe29f439" formatted="false">Son işlemler</string>
+    <string name="s_fe79250b" formatted="false">Doğrula</string>
+    <string name="fit_auto_fd107e2a" formatted="false">Sertifika veya başarı fotoğrafı</string>
+    <string name="fit_auto_31d9b741" formatted="false">Syriatel Cash</string>
+    <string name="fit_auto_d79941c7" formatted="false">MTN Cash</string>
+    <string name="fit_auto_098683e9" formatted="false">Sham Cash</string>
+    <string name="fit_auto_13595e7a" formatted="false">Kullanılabilir ödeme yöntemleri</string>
+    <string name="fit_auto_5b0421bf" formatted="false">Ödeme, uygulama dışında doğrudan antrenöre yapılır.</string>
+    <string name="fit_auto_7a73da43" formatted="false">Hesap sahibi: %1$s</string>
+    <string name="fit_auto_27503bf2" formatted="false">Aylık antrenman paketleri</string>
+    <string name="fit_auto_4a0b14c3" formatted="false"> ay · </string>
+    <string name="fit_auto_8e0d8542" formatted="false">Katılma talebiniz antrenöre gönderildi</string>
+    <string name="fit_auto_aa2fb742" formatted="false">Talep gönderilemedi</string>
+    <string name="fit_auto_0c38fd67" formatted="false">Antrenörün yanıtı bekleniyor</string>
+    <string name="fit_auto_19837e3e" formatted="false">Kabul edildi</string>
+    <string name="fit_auto_58d8f68d" formatted="false">Katılma talebi gönder</string>
+    <string name="fit_auto_1eaa192f" formatted="false">Katılma talebi göndermek için giriş yapın</string>
+    <string name="fit_auto_514b56ff" formatted="false">Ödeme uygulamada alınmaz; ayarlamak için antrenörle iletişime geçin.</string>
+    <string name="fit_auto_11e83767" formatted="false">Geri</string>
+    <string name="fit_auto_f7175997" formatted="false">Öğrenciler ve planları</string>
+    <string name="fit_auto_cd78b295" formatted="false">Spor ve beslenme planlarım</string>
+    <string name="fit_auto_ec4ef902" formatted="false">Planlar, antrenör ile öğrenci arasında özeldir.</string>
+    <string name="fit_auto_0d1a0f67" formatted="false">Planı düzenle · %1$s</string>
+    <string name="fit_auto_7ce78f07" formatted="false">Öğrencinin kayıtlı e-postası</string>
+    <string name="fit_auto_5e657e68" formatted="false">Antrenman</string>
+    <string name="fit_auto_2a48b04e" formatted="false">Beslenme</string>
+    <string name="fit_auto_384df087" formatted="false">Plan adı</string>
+    <string name="fit_auto_6a2e4995" formatted="false">Ayrıntılar, her satıra bir egzersiz veya öğün</string>
+    <string name="fit_auto_3c4208fe" formatted="false">Notlar</string>
+    <string name="fit_auto_7625f9c4" formatted="false">Plan başlangıç tarihi (YYYY-AA-GG, isteğe bağlı)</string>
+    <string name="fit_auto_44a5a9a7" formatted="false">Plan bitiş tarihi (YYYY-AA-GG, isteğe bağlı)</string>
+    <string name="fit_auto_61ec5484" formatted="false">Haftalık program (isteğe bağlı)</string>
+    <string name="fit_auto_70cbbabf" formatted="false">Pazartesi</string>
+    <string name="fit_auto_b38d7fc2" formatted="false">Salı</string>
+    <string name="fit_auto_2e5bdec0" formatted="false">Çarşamba</string>
+    <string name="fit_auto_a6828d5b" formatted="false">Perşembe</string>
+    <string name="fit_auto_66e535ba" formatted="false">Cuma</string>
+    <string name="fit_auto_3cf0f7a6" formatted="false">Cumartesi</string>
+    <string name="fit_auto_86aad79c" formatted="false">Pazar</string>
+    <string name="fit_auto_715af372" formatted="false"> · egzersizler veya öğünler, her satıra bir madde</string>
+    <string name="fit_auto_0da9f8a8" formatted="false">Kaydediliyor…</string>
+    <string name="fit_auto_ea76b8bc" formatted="false">Değişiklikleri kaydet</string>
+    <string name="fit_auto_e1b96d0a" formatted="false">Planı gönder</string>
+    <string name="fit_auto_c5f60175" formatted="false">Düzenlemeyi iptal et</string>
+    <string name="fit_auto_c66cd2de" formatted="false">Öğrenciler (%1$d)</string>
+    <string name="fit_auto_6d08f196" formatted="false">Tümü</string>
+    <string name="fit_auto_eec3db7f" formatted="false">Antrenman planı</string>
+    <string name="fit_auto_ed87a68b" formatted="false">Beslenme planı</string>
+    <string name="fit_auto_49215294" formatted="false">Başlangıç: %1$s</string>
+    <string name="fit_auto_bf43e2f7" formatted="false">Bitiş: %1$s</string>
+    <string name="fit_auto_6b100af3" formatted="false">Planı PDF olarak kaydet</string>
+    <string name="fit_auto_4eb10593" formatted="false">Planı düzenle</string>
+    <string name="fit_auto_df38da5b" formatted="false"> kg · </string>
+    <string name="fit_auto_943bdb85" formatted="false">Kilogram cinsinden ağırlık</string>
+    <string name="fit_auto_1d47217e" formatted="false">İlerleme notu</string>
+    <string name="fit_auto_6a2fcb7c" formatted="false">İlerlemeyi kaydet</string>
+    <string name="fit_auto_35db8764" formatted="false">Öğrencinin ilerlemesi</string>
+    <string name="fit_auto_d7644cdb" formatted="false">Şu anda gösterilecek plan yok.</string>
+    <string name="fit_auto_80861134" formatted="false">Pakete katılma talepleri</string>
+    <string name="fit_auto_458c9253" formatted="false">Antrenman paketlerim</string>
+    <string name="fit_auto_dff8acbb" formatted="false">Henüz talep veya antrenman paketi yok.</string>
+    <string name="fit_auto_4f4865b2" formatted="false">Durum: </string>
+    <string name="fit_auto_ab579793" formatted="false">Reddedildi</string>
+    <string name="fit_auto_f5eb0776" formatted="false">İptal edildi</string>
+    <string name="fit_auto_28cbdf83" formatted="false">Sona erdi</string>
+    <string name="fit_auto_c5a1a374" formatted="false">Dönem: %1$s – %2$s</string>
+    <string name="fit_auto_d7e02c92" formatted="false">Kabul et</string>
+    <string name="fit_auto_b7dee974" formatted="false">Reddet</string>
+    <string name="fit_auto_dfdf1a42" formatted="false">Aboneliği sonlandır</string>
+    <string name="fit_auto_e06a23ff" formatted="false">Talebi iptal et</string>
+    <string name="fit_auto_817bd7c2" formatted="false">En fazla 12 fotoğraf</string>
+    <string name="fit_auto_77aa4468" formatted="false">Sertifikalar ve başarılar</string>
+    <string name="fit_auto_712ba737" formatted="false">Ziyaretçiler bu fotoğrafları görebilir. Dalilacom sertifikaları doğrulamamıştır.</string>
+    <string name="fit_auto_1b963ebd" formatted="false">Sertifika veya başarı fotoğrafı ekle</string>
+    <string name="fit_auto_4b431162" formatted="false">Fotoğraf numarası</string>
+    <string name="fit_auto_3b9854e1" formatted="false">Sil</string>
+    <string name="fit_auto_1a8b3258" formatted="false">Ödeme yöntemleri ve ücret alma</string>
+    <string name="fit_auto_6cbcb21f" formatted="false">Öğrencilerin size ödeme yapabilmesi için ödeme bilgilerinizi ekleyin. Ziyaretçiler bunları antrenör sayfanızda görür; ödeme uygulama dışında yapılır.</string>
+    <string name="fit_auto_909db8ed" formatted="false">Hesap sahibinin adı</string>
+    <string name="fit_auto_6ff1570f" formatted="false">Syriatel Cash numarası</string>
+    <string name="fit_auto_9bb5492f" formatted="false">MTN Cash numarası</string>
+    <string name="fit_auto_04e0bcce" formatted="false">Sham Cash hesabı</string>
+    <string name="fit_auto_043d5776" formatted="false">Aylık antrenman paketleri</string>
+    <string name="fit_auto_b2007fb0" formatted="false">Ziyaretçilerin paketlerinizi görebilmesi için net bir fiyat ve süre ekleyin.</string>
+    <string name="fit_auto_9e1fb97e" formatted="false">Paketi sil</string>
+    <string name="fit_auto_650b87df" formatted="false">Neler dahil?</string>
+    <string name="fit_auto_ae92351c" formatted="false">Ay olarak süre</string>
+    <string name="fit_auto_fa59c355" formatted="false">Fiyat</string>
+    <string name="fit_auto_72908aa4" formatted="false">Paket ekle</string>
+    <string name="fit_auto_c2ed8d0d" formatted="false">Öğrenci planları</string>
+    <string name="fit_auto_d141a0e3" formatted="false">Spor ve beslenme planlarım</string>
+    <string name="fit_auto_b6b55b3a" formatted="false">Paket adı</string>
+    <string name="s_89f995b3" formatted="false">Hizmete ulaşılamadı</string>
+    <string name="s_f03c2218" formatted="false">Çevrimiçi ödeme başlatılamadı</string>
+    <string name="s_f1f017e4" formatted="false">Fatura okunamadı</string>
+    <string name="s_0a2edd30" formatted="false">Kayıt kaydedilemedi</string>
+    <string name="s_364be4bc" formatted="false">İlan yayınlanamadı</string>
+    <string name="s_37f81884" formatted="false">Paket satın alınamadı</string>
+    <string name="s_cf802fc0" formatted="false">Havale numarası kaydedilemedi</string>
+    <string name="s_9338c391" formatted="false">Havale onaylanamadı</string>
+    <string name="s_9179029e" formatted="false">Ödeme yöntemleri kaydedilemedi</string>
+    <string name="s_7b9c60b6" formatted="false">Kaydedildi</string>
+    <string name="s_11bc7d18">Ödeme yöntemi · %1$s</string>
+    <string name="s_20f44d7f" formatted="false">Bank Al Sham</string>
+    <string name="s_66c40d1d" formatted="false">Havaleden sonra işlem numarasını sipariş sayfasından gönderin. Mağaza sahibi hesabını kontrol ettikten sonra parayı aldığını onaylar.</string>
+    <string name="s_cc3ae185">Her ay %1$s ürün · %2$s</string>
+    <string name="s_6152db49" formatted="false">ikinci el ve yeni</string>
+    <string name="s_7d192e2b" formatted="false">yalnızca ikinci el ürünler</string>
+    <string name="s_55270d0e" formatted="false">Ücretsiz mağaza paketiniz</string>
+    <string name="s_4a6a560a">Alıcı: %1$s</string>
+    <string name="s_2c0bca89">Havale numarası: %1$s</string>
+    <string name="s_16765e8a">Gönderilen işlem numarası: %1$s</string>
+    <string name="s_d701f388" formatted="false">Ödeme yöntemi: </string>
+    <string name="s_6a069c95" formatted="false">Havaleden sonraki işlem numarası</string>
+    <string name="s_9c976ca3" formatted="false">Havaleyi gönderdim</string>
+    <string name="s_f5c962b6" formatted="false">Mağaza sahibinin havalenin ulaştığını onaylaması bekleniyor.</string>
+    <string name="s_6b666b63" formatted="false">Havalenin ulaştığını onayla</string>
+    <string name="s_e4b4c234" formatted="false">Topluluk pazarı</string>
+    <string name="s_b179bf25" formatted="false">Satışlarınızın parasını nasıl alıyorsunuz?</string>
+    <string name="s_2ace6138" formatted="false">Sahip olduğunuz yöntemleri seçin. Müşteri bunları ancak sizden ürün sipariş ettikten sonra görür.</string>
+    <string name="s_01a85ddc" formatted="false">Hesaptaki ad</string>
+    <string name="s_54744a3d" formatted="false">Hesap veya cüzdan numarası</string>
+    <string name="s_4816f255" formatted="false">Ödeme yöntemleri kaydedildi</string>
+    <string name="s_40c2c372" formatted="false">Ödeme yöntemlerini kaydet</string>
+    <string name="s_29c83806" formatted="false">Fotoğraf eklendi</string>
+    <string name="s_4810cb93" formatted="false">Fotoğraf yüklenemedi</string>
+    <string name="s_fa9309cd" formatted="false">← Geri</string>
+    <string name="s_ac6aac42" formatted="false">Kendi mağazanızı açın</string>
+    <string name="s_d4d43912" formatted="false">Bir ad seçin, ardından ürünlerinizi ekleyin ve mağaza sayfanızı paylaşın.</string>
+    <string name="s_e72dca5d" formatted="false">Mağaza adı</string>
+    <string name="s_886333f5" formatted="false">Mağaza hakkında (isteğe bağlı)</string>
+    <string name="s_2203e3d9" formatted="false">Mağazanız açık</string>
+    <string name="s_01b266ff" formatted="false">Mağaza oluşturulamadı</string>
+    <string name="s_13adebab" formatted="false">Mağaza aç</string>
+    <string name="s_d7e8f7da" formatted="false">Mağazamı görüntüle</string>
+    <string name="s_0ee0b71f" formatted="false">İlan ver</string>
+    <string name="s_23a79f17">Bu ay kalan ücretsiz ilan: %1$s / %2$s</string>
+    <string name="s_df644ae1" formatted="false">Ürün adı</string>
+    <string name="s_b5a7adde" formatted="false">Açıklama</string>
+    <string name="s_3601146c" formatted="false">Fiyat</string>
+    <string name="s_5e7ac625" formatted="false">İletişim telefonu (isteğe bağlı)</string>
+    <string name="s_fe3ac683" formatted="false">Fotoğraf eklendi ✓</string>
+    <string name="s_c5cd4e00" formatted="false">Ürün fotoğrafı ekle</string>
+    <string name="s_019d1ca7" formatted="false">İkinci el</string>
+    <string name="s_03c2e7e4" formatted="false">Yeni</string>
+    <string name="s_9cd5d5cd" formatted="false">Devam etmek için mevcut mağaza paketlerinden birini seçin.</string>
+    <string name="s_a1272e5c" formatted="false">Paket etkinleştirildi</string>
+    <string name="s_928735d6" formatted="false">bakiye</string>
+    <string name="s_43b0c75a" formatted="false">İncelemeye gönderildi</string>
+    <string name="s_0b9aa735" formatted="false">İncelemeye gönder</string>
+    <string name="s_985b09fd" formatted="false">Reklamlarım</string>
+    <string name="s_92e97e03" formatted="false">İnceleme bekleniyor</string>
+    <string name="s_bae1ccce" formatted="false">Yapay zekâ tarafından reddedildi</string>
+    <string name="s_9b9d8a97" formatted="false">Yayınlandı</string>
+    <string name="s_d85a8a38" formatted="false">Satıldı</string>
+    <string name="s_94f37dcd" formatted="false">Neden:\u0020</string>
+    <string name="s_9a7d8a0f" formatted="false">İlan vermek için giriş yapın</string>
+    <string name="s_b6d4223e" formatted="false">Giriş yap</string>
+    <string name="s_318421e6" formatted="false">En yeni ilanlar</string>
+    <string name="s_72608e10" formatted="false">Mağaza:\u0020</string>
+    <string name="s_698d3436" formatted="false">İletişim:\u0020</string>
+    <string name="s_1bf1c6ab" formatted="false">Henüz ilan yok</string>
+    <string name="s_e767f75b" formatted="false">Mağaza yükleniyor…</string>
+    <string name="s_9aba83cd" formatted="false">Bu mağazanın henüz yayınlanmış ilanı yok</string>
+    <string name="sec_why" formatted="false">Neler sunuyor</string>
+    <string name="sec_how" formatted="false">Nasıl çalışır</string>
+    <string name="sec_about" formatted="false">ⓘ Bu bölüm hakkında</string>
+    <string name="sec_back" formatted="false">Geri</string>
+    <string name="sec_start" formatted="false">Başlayın</string>
+    <string name="sec_login" formatted="false">Başlamak için giriş yapın</string>
+    <string name="sec_register" formatted="false">Hesap oluştur</string>
+    <string name="sec_acc_kicker" formatted="false">Muhasebe</string>
+    <string name="sec_acc_title" formatted="false">İşletmenizin hesapları tek yerde</string>
+    <string name="sec_acc_sub" formatted="false">Gelir ve giderlerinizi kaydedin, stokunuzu takip edin ve kârınızı görün; muhasebe bilgisi gerekmez.</string>
+    <string name="sec_acc_f1t" formatted="false">Gelir ve giderler</string>
+    <string name="sec_acc_f1d" formatted="false">Her işlemi saniyeler içinde kaydedin; para birimine ve döneme göre net tutarı görün.</string>
+    <string name="sec_acc_f2t" formatted="false">Stok ve barkodlar</string>
+    <string name="sec_acc_f2d" formatted="false">Her ürünün miktarını takip edin, barkodla arayın ve hangilerinin azaldığını görün.</string>
+    <string name="sec_acc_f3t" formatted="false">Fatura tarama</string>
+    <string name="sec_acc_f3d" formatted="false">Faturanın fotoğrafını çekin; yapay zekâ tutarı ve tedarikçiyi okur, siz de inceleyip onaylarsınız.</string>
+    <string name="sec_acc_f4t" formatted="false">Raporlar ve dışa aktarma</string>
+    <string name="sec_acc_f4d" formatted="false">Tüm kayıtlarınızı CSV dosyası olarak indirin veya muhasebeciniz için hazır bir rapor yazdırın.</string>
+    <string name="sec_acc_s1" formatted="false">Bir paket seçin veya denemeyi başlatın</string>
+    <string name="sec_acc_s2" formatted="false">Ürünlerinizi ve kayıtlarınızı ekleyin</string>
+    <string name="sec_acc_s3" formatted="false">Kârınızı takip edin ve rapor alın</string>
+    <string name="sec_resp_kicker" formatted="false">Otomatik yanıtlayıcı</string>
+    <string name="sec_resp_title" formatted="false">Siz uyurken bile müşterilerinize yanıt verin</string>
+    <string name="sec_resp_sub" formatted="false">Telegram botunuzu bağlayın; otomatik yanıtlayıcı işletmeniz adına mesajları yanıtlasın. Facebook ve Instagram yakında.</string>
+    <string name="sec_resp_f1t" formatted="false">Mesajlar ve yorumlar</string>
+    <string name="sec_resp_f1d" formatted="false">Bugün Telegram mesajlarını yanıtlıyor. Messenger ve Instagram yakında.</string>
+    <string name="sec_resp_f2t" formatted="false">Kendi sözlerinizle kurallar</string>
+    <string name="sec_resp_f2d" formatted="false">Anahtar kelimeleri ve hazır yanıtları (fiyatlar, adres, çalışma saatleri) belirleyin; anında gönderilsin.</string>
+    <string name="sec_resp_f3t" formatted="false">Yapay zekâ</string>
+    <string name="sec_resp_f3d" formatted="false">Hiçbir kural uymadığında, yalnızca sizin girdiğiniz bilgilere dayanarak uygun bir yanıt yazar.</string>
+    <string name="sec_resp_f4t" formatted="false">Gelen kutusu</string>
+    <string name="sec_resp_f4d" formatted="false">Tüm sohbetleri görün, istediğiniz zaman kendiniz devreye girin ve haftalık özetleri takip edin.</string>
+    <string name="sec_resp_s1" formatted="false">Kanallarınızı bağlayın</string>
+    <string name="sec_resp_s2" formatted="false">Kurallarınızı yazın veya yapay zekâyı açın</string>
+    <string name="sec_resp_s3" formatted="false">Çalışmaya bırakın ve gelen kutusunu takip edin</string>
+    <string name="tab_hr" formatted="false">İK</string>
+    <string name="profile_my_cart" formatted="false">Sepetim</string>
+    <string name="sec_hr_open" formatted="false">İK\'yı aç</string>
+    <string name="sec_hr_kicker" formatted="false">İnsan kaynakları (İK)</string>
+    <string name="sec_hr_title" formatted="false">Çalışanlarınızı tek yerden yönetin</string>
+    <string name="sec_hr_sub" formatted="false">Şirketinizin çalışanları için devam takibi, izin, bordro ve maaş avansı; sade ve hazır raporlarla.</string>
+    <string name="sec_hr_f1t" formatted="false">Devam takibi</string>
+    <string name="sec_hr_f1d" formatted="false">Çalışanlar giriş ve çıkış yapar; siz de çalışma süresini takip eder, kayıtları düzeltirsiniz.</string>
+    <string name="sec_hr_f2t" formatted="false">İzin</string>
+    <string name="sec_hr_f2d" formatted="false">Çalışan izin ister; talep önce yöneticisine, sonra İK\'ya gider ve bakiye sizin için hesaplanır.</string>
+    <string name="sec_hr_f3t" formatted="false">Bordro</string>
+    <string name="sec_hr_f3d" formatted="false">Aylık bordrolar hazır; devamsızlıklar ve avans taksitleri otomatik düşülür.</string>
+    <string name="sec_hr_f4t" formatted="false">Maaş avansları</string>
+    <string name="sec_hr_f4d" formatted="false">Avans isteyin, onaylayın ve maaşlara bölün; kâğıt ve elle hesap yok.</string>
+    <string name="sec_hr_s1" formatted="false">Şirketinizi kaydedin</string>
+    <string name="sec_hr_s2" formatted="false">Departmanlarınızı ve çalışanlarınızı ekleyin</string>
+    <string name="sec_hr_s3" formatted="false">Bordroyu çalıştırın ve raporları takip edin</string>
+    <string name="prof_sec_buy" formatted="false">Satın aldıklarım</string>
+    <string name="prof_sec_buy_sub" formatted="false">Sepet, siparişler ve favoriler</string>
+    <string name="prof_sec_wallet" formatted="false">Cüzdanım</string>
+    <string name="prof_sec_wallet_sub" formatted="false">Bakiye ve ödeme alma yönteminiz</string>
+    <string name="prof_sec_business" formatted="false">İşletmem</string>
+    <string name="prof_sec_business_sub" formatted="false">Mağaza, harita kaydı ve reklamlar</string>
+    <string name="prof_sec_marketing" formatted="false">Pazarlama</string>
+    <string name="prof_sec_marketing_sub" formatted="false">Yönlendirmelerden komisyon kazanın</string>
+    <string name="prof_sec_services" formatted="false">Hizmetlerim</string>
+    <string name="prof_sec_services_sub" formatted="false">Randevular ve antrenman</string>
+    <string name="prof_sec_privacy" formatted="false">Konum</string>
+    <string name="prof_sec_privacy_sub" formatted="false">Konumumu ve haritadaki yerimi paylaş</string>
+    <string name="prof_sec_admin" formatted="false">Yönetim</string>
+    <string name="prof_sec_admin_sub" formatted="false">Reklamları ve talepleri incele</string>
+    <string name="prof_sec_account" formatted="false">Hesabım ve güvenlik</string>
+    <string name="prof_sec_account_sub" formatted="false">Verilerim, bildirimler, çıkış</string>
+    <string name="store_visit_shop" formatted="false">İşletmeyi ziyaret et</string>
+    <string name="site_tab_home" formatted="false">Ana sayfa</string>
+    <string name="site_why" formatted="false">Neden kullanmalısınız</string>
+    <string name="site_faq" formatted="false">Sık sorulan sorular</string>
+    <string name="site_stepsTitle" formatted="false">Nasıl çalışır</string>
+    <string name="site_featuresTitle" formatted="false">Her şey tek yerde</string>
+    <string name="site_detailsTitle" formatted="false">Ayrıntılı olarak</string>
+    <string name="site_accounting_d1_t" formatted="false">Gelir ve giderler</string>
+    <string name="site_accounting_d1_b1" formatted="false">Her kaydı türüyle (gelir veya gider), kategorisiyle, ayrıntılarıyla ve tutarıyla girin.</string>
+    <string name="site_accounting_d1_b2" formatted="false">Özet; her para birimi ve her dönem için geliri, gideri ve net tutarı hesaplar.</string>
+    <string name="site_accounting_d1_b3" formatted="false">Hatalı girdiğiniz her kaydı düzenleyin veya silin.</string>
+    <string name="site_accounting_d2_t" formatted="false">Stok ve barkodlar</string>
+    <string name="site_accounting_d2_b1" formatted="false">Ürünü adı, satış fiyatı, maliyeti ve elinizdeki miktarıyla ekleyin.</string>
+    <string name="site_accounting_d2_b2" formatted="false">Barkodu telefonun kamerasıyla okutun (cihazınız destekliyorsa) veya elle yazın.</string>
+    <string name="site_accounting_d2_b3" formatted="false">Her satış miktarı düşürür; geliri ve satılan malın maliyetini kendiliğinden kaydeder.</string>
+    <string name="site_accounting_d3_t" formatted="false">Fatura tarama</string>
+    <string name="site_accounting_d3_b1" formatted="false">Alış faturasının net bir fotoğrafını çekin.</string>
+    <string name="site_accounting_d3_b2" formatted="false">Uygulama tutarı, tedarikçiyi ve açıklamayı okur; siz de kaydetmeden önce inceleyip düzenlersiniz.</string>
+    <string name="site_accounting_d3_b3" formatted="false">Siz onaylamadan hiçbir şey kaydedilmez. Fotoğraflar için günlük bir sınır vardır; faturayı her zaman elle de girebilirsiniz.</string>
+    <string name="site_accounting_d4_t" formatted="false">Raporlar ve mağaza bağlantısı</string>
+    <string name="site_accounting_d4_b1" formatted="false">Tüm kayıtlarınızı istediğiniz zaman CSV dosyası olarak indirin.</string>
+    <string name="site_accounting_d4_b2" formatted="false">Özet raporu yazdırın ve rakamları muhasebecinize hazır olarak verin.</string>
+    <string name="site_accounting_d4_b3" formatted="false">Dalilacom\'da mağazanız varsa teslim edilen siparişleriniz kendiliğinden kaydedilir: gelir, maliyet ve teslimat ücretleri.</string>
+    <string name="site_responder_d1_t" formatted="false">Mesajlar</string>
+    <string name="site_responder_d1_b1" formatted="false">Kendi Telegram botunuzun anahtarını yapıştırın; kendiliğinden bağlanır.</string>
+    <string name="site_responder_d1_b2" formatted="false">Metin mesajlarını yanıtlar. Fotoğrafları ve sesli mesajları yanıtlamaz.</string>
+    <string name="site_responder_d1_b3" formatted="false">Otomatik yanıtlayıcının tamamını ayarlarınızdaki tek bir düğmeyle kapatabilirsiniz.</string>
+    <string name="site_responder_d2_t" formatted="false">Kurallar</string>
+    <string name="site_responder_d2_b1" formatted="false">Anahtar kelimeler yazın; bir mesaj bunlardan birini içerdiğinde seçtiğiniz yanıt gönderilir.</string>
+    <string name="site_responder_d2_b2" formatted="false">Yanıta müşterinin adını ekleyebilirsiniz; kendiliğinden doldurulur.</string>
+    <string name="site_responder_d2_b3" formatted="false">Hiçbir kurala uymayan mesaja yedek yanıt verilir: sabit bir metin, yapay zekâ veya hiç yanıt yok.</string>
+    <string name="site_responder_d3_t" formatted="false">Yapay zekâ</string>
+    <string name="site_responder_d3_b1" formatted="false">Yanıtı, işletme açıklamanıza ve ayarlarda belirlediğiniz üsluba göre yazar.</string>
+    <string name="site_responder_d3_b2" formatted="false">Fiyat, stok durumu veya kural uydurmaması söylenmiştir. Emin olmadığında ekibin konuyla ilgileneceğini belirtir.</string>
+    <string name="site_responder_d3_b3" formatted="false">Yapay zekâ, onu içeren paketlerin parçasıdır ve bir yanıt kotası vardır. Kota dolduğunda kurallar ve sabit yanıtlar çalışmaya devam eder.</string>
+    <string name="site_responder_d4_t" formatted="false">Gelen kutusu</string>
+    <string name="site_responder_d4_b1" formatted="false">Her mesaj ve yanıtı, durumuyla birlikte gelen kutusuna kaydedilir: yanıtlandı, sizi bekliyor, başarısız oldu veya atlandı.</string>
+    <string name="site_responder_d4_b2" formatted="false">Bir mesaj şikâyete benziyorsa müşteriye hemen bir özür iletilir, size de bildirim gelir.</string>
+    <string name="site_responder_d4_b3" formatted="false">Sizi bekleyen veya gönderimi başarısız olan her mesaja elle yanıt verebilirsiniz.</string>
+    <string name="site_ctaTitle" formatted="false">Başlamaya hazır mısınız?</string>
+    <string name="site_ctaSub" formatted="false">Birkaç basit adım; farkı ilk günden göreceksiniz.</string>
+    <string name="site_open_responder" formatted="false">Otomatik yanıtlayıcıyı aç</string>
+    <string name="site_open_accounting" formatted="false">Muhasebe panelini aç</string>
+    <string name="site_open_hr" formatted="false">İK sistemini aç</string>
+    <string name="site_login" formatted="false">Başlamak için giriş yapın</string>
+    <string name="site_register" formatted="false">Hesap oluştur</string>
+    <string name="site_plans" formatted="false">Paketleri görün</string>
+    <string name="site_learn" formatted="false">Daha fazla bilgi</string>
+    <string name="site_planNeeded" formatted="false">Muhasebe için etkin bir paket veya deneme süresi gerekir.</string>
+    <string name="site_responder_tab_overview" formatted="false">Durum</string>
+    <string name="site_responder_tab_channels" formatted="false">Kanallar</string>
+    <string name="site_responder_tab_rules" formatted="false">Kurallar</string>
+    <string name="site_responder_tab_inbox" formatted="false">Gelen kutusu</string>
+    <string name="site_accounting_tab_summary" formatted="false">Özet</string>
+    <string name="site_accounting_tab_entry" formatted="false">Kayıt ekle</string>
+    <string name="site_accounting_tab_invoices" formatted="false">Faturalar</string>
+    <string name="site_accounting_tab_stock" formatted="false">Stok</string>
+    <string name="site_art_chat1" formatted="false">Bu ürün ne kadar?</string>
+    <string name="site_art_chat2" formatted="false">25 dolar, teslimat da ücretsiz</string>
+    <string name="site_art_chat3" formatted="false">Neredesiniz?</string>
+    <string name="site_art_chat4" formatted="false">Şam\'dayız, 9\'dan 9\'a kadar açığız ✅</string>
+    <string name="site_art_kw1" formatted="false">Fiyatlar</string>
+    <string name="site_art_kw2" formatted="false">Saat</string>
+    <string name="site_art_kw3" formatted="false">Adres</string>
+    <string name="site_art_income" formatted="false">Gelir</string>
+    <string name="site_art_expense" formatted="false">Giderler</string>
+    <string name="site_art_net" formatted="false">Net kâr</string>
+    <string name="site_art_invoice" formatted="false">Alış faturası</string>
+    <string name="site_art_total" formatted="false">Toplam</string>
+    <string name="site_art_low" formatted="false">Azalıyor</string>
+    <string name="site_art_item1" formatted="false">Pamuklu gömlek</string>
+    <string name="site_art_item2" formatted="false">Spor ayakkabı</string>
+    <string name="site_art_item3" formatted="false">Deri çanta</string>
+    <string name="site_art_payslip" formatted="false">Bordro</string>
+    <string name="site_art_netpay" formatted="false">Net ödeme</string>
+    <string name="site_art_leave" formatted="false">İzin</string>
+    <string name="site_art_present" formatted="false">Geldi</string>
+    <string name="site_responder_slide1_t" formatted="false">Her mesaja anında yanıt</string>
+    <string name="site_responder_slide1_d" formatted="false">Müşteri gece 3\'te mi sordu? Otomatik yanıtlayıcı saniyeler içinde, sizin üslubunuzla yanıt verir.</string>
+    <string name="site_responder_slide2_t" formatted="false">Şimdi Telegram, yakında daha fazlası</string>
+    <string name="site_responder_slide2_d" formatted="false">Telegram botunuzu bir kez bağlayın; tüm mesajlar tek yerde toplansın. Facebook ve Instagram yakında.</string>
+    <string name="site_responder_slide3_t" formatted="false">İşletmenizi tanıyan yapay zekâ</string>
+    <string name="site_responder_slide3_d" formatted="false">Yalnızca sizin yazdıklarınızdan yanıt verir: fiyatlar, saatler ve adres; asla uydurmaz.</string>
+    <string name="site_responder_st1_n" formatted="false">7/24</string>
+    <string name="site_responder_st1_l" formatted="false">Her zaman açık</string>
+    <string name="site_responder_st2_n" formatted="false">Saniyeler</string>
+    <string name="site_responder_st2_l" formatted="false">Müşteriye yanıt süresi</string>
+    <string name="site_responder_st3_n" formatted="false">%100</string>
+    <string name="site_responder_st3_l" formatted="false">Kendi bilgilerinizden</string>
+    <string name="site_responder_s1_d" formatted="false">“Bağla”ya basın ve sayfanızı seçin: kod yok, uğraş yok.</string>
+    <string name="site_responder_s2_d" formatted="false">Anahtar kelimeleri ve hazır yanıtları yazın veya geri kalanı için yapay zekâyı açın.</string>
+    <string name="site_responder_s3_d" formatted="false">Tüm sohbetler gelen kutusundadır ve istediğiniz zaman devreye girebilirsiniz.</string>
+    <string name="site_responder_faq1_q" formatted="false">Hangi kanalları destekliyor?</string>
+    <string name="site_responder_faq1_a" formatted="false">Bugün Telegram. Facebook Messenger ve Instagram yakında.</string>
+    <string name="site_responder_faq2_q" formatted="false">Yanıt uyduruyor mu?</string>
+    <string name="site_responder_faq2_a" formatted="false">Hayır. Yalnızca girdiğiniz bilgilerden yanıt verir; bilmediğinde sohbeti size devreder.</string>
+    <string name="site_responder_faq3_q" formatted="false">Sohbete kendim girebilir miyim?</string>
+    <string name="site_responder_faq3_a" formatted="false">Elbette. Gelen kutusundan her şeyi görür ve istediğiniz zaman kendiniz yanıtlayabilirsiniz.</string>
+    <string name="site_responder_faq4_q" formatted="false">Ücreti ne kadar?</string>
+    <string name="site_responder_faq4_a" formatted="false">Her büyüklükte işletme için paketler ve bir deneme süresi vardır. Bunları bölümün içinde görebilirsiniz.</string>
+    <string name="site_accounting_slide1_t" formatted="false">Hesaplarınız bir bakışta</string>
+    <string name="site_accounting_slide1_d" formatted="false">Para birimine göre gelir, gider ve net kâr; tablolarla uğraşmadan.</string>
+    <string name="site_accounting_slide2_t" formatted="false">Faturanın fotoğrafını çekin, bitti</string>
+    <string name="site_accounting_slide2_d" formatted="false">Yapay zekâ tutarı ve tedarikçiyi okur; siz de tek dokunuşla inceleyip onaylarsınız.</string>
+    <string name="site_accounting_slide3_t" formatted="false">Stokunuz kontrol altında</string>
+    <string name="site_accounting_slide3_d" formatted="false">Miktarları takip edin, barkodla arayın ve azalan her ürünü fark edin.</string>
+    <string name="site_accounting_st1_n" formatted="false"></string>
+    <string name="site_accounting_st1_l" formatted="false">Net kârınız, anlık</string>
+    <string name="site_accounting_st2_n" formatted="false"></string>
+    <string name="site_accounting_st2_l" formatted="false">Fotoğraftan faturalar</string>
+    <string name="site_accounting_st3_n" formatted="false"></string>
+    <string name="site_accounting_st3_l" formatted="false">Barkodla stok</string>
+    <string name="site_accounting_s1_d" formatted="false">Deneme veya paketle başlayın; muhasebe paneli açılır.</string>
+    <string name="site_accounting_s2_d" formatted="false">Kayıtlarınızı girin ve ürünlerinizi ekleyin veya faturaların fotoğrafını çekin.</string>
+    <string name="site_accounting_s3_d" formatted="false">Net tutarı görün; raporlarınızı CSV olarak indirin veya yazdırın.</string>
+    <string name="site_accounting_faq1_q" formatted="false">Muhasebe bilmem gerekiyor mu?</string>
+    <string name="site_accounting_faq1_a" formatted="false">Hayır. Gelir ve giderlerinizi kaydedin, gerisi sizin için hesaplanır.</string>
+    <string name="site_accounting_faq2_q" formatted="false">Mağazama bağlı mı?</string>
+    <string name="site_accounting_faq2_a" formatted="false">Evet. Teslim edilen siparişler sizin için kaydedilir: gelir, maliyet ve teslimat ücretleri.</string>
+    <string name="site_accounting_faq3_q" formatted="false">Verilerimi dışa aktarabilir miyim?</string>
+    <string name="site_accounting_faq3_a" formatted="false">Tüm kayıtlarınızı istediğiniz zaman CSV dosyası olarak indirebilirsiniz.</string>
+    <string name="site_accounting_faq4_q" formatted="false">Abonelik gerekiyor mu?</string>
+    <string name="site_accounting_faq4_a" formatted="false">Muhasebe için etkin bir paket veya deneme gerekir; düğme paketleri gösterir.</string>
+    <string name="site_hr_slide1_t" formatted="false">Çalışanlarınız tek yerde</string>
+    <string name="site_hr_slide1_d" formatted="false">Profiller, departmanlar ve yetkiler; her şirketin verileri ayrı ve güvende tutulur.</string>
+    <string name="site_hr_slide2_t" formatted="false">Tek tıkla bordro</string>
+    <string name="site_hr_slide2_d" formatted="false">Aylık bordrolar; devamsızlıklar ve avans taksitleri otomatik düşülür.</string>
+    <string name="site_hr_slide3_t" formatted="false">Kâğıtsız izin ve avans</string>
+    <string name="site_hr_slide3_d" formatted="false">Zincirleme talep ve onaylar (önce yönetici, sonra İK); bakiye sizin için hesaplanır.</string>
+    <string name="site_hr_st1_n" formatted="false"></string>
+    <string name="site_hr_st1_l" formatted="false">Çalışanlar telefonlarından giriş yapar</string>
+    <string name="site_hr_st2_n" formatted="false"></string>
+    <string name="site_hr_st2_l" formatted="false">Maaş her ay sizin için hesaplanır</string>
+    <string name="site_hr_st3_n" formatted="false"></string>
+    <string name="site_hr_st3_l" formatted="false">Her şirketin verileri ayrı tutulur ve korunur</string>
+    <string name="site_hr_s1_d" formatted="false">Şirketinizi kaydedin ve para birimini seçin.</string>
+    <string name="site_hr_s2_d" formatted="false">Departmanlarınızı ve çalışanlarınızı ekleyin, yetkilerini belirleyin.</string>
+    <string name="site_hr_s3_d" formatted="false">Bordroyu çalıştırın; raporları ve panelleri takip edin.</string>
+    <string name="site_hr_faq1_q" formatted="false">Başka bir site veya uygulama gerekiyor mu?</string>
+    <string name="site_hr_faq1_a" formatted="false">Hayır. İK, DALILACOM\'un içindedir: buradan açarsınız; başka site ve ikinci bir giriş yoktur.</string>
+    <string name="site_hr_faq2_q" formatted="false">Verilerim güvende mi?</string>
+    <string name="site_hr_faq2_a" formatted="false">Her şirketin verileri diğerlerinden tamamen ayrıdır ve yetkiler role göre belirlenir.</string>
+    <string name="site_hr_faq3_q" formatted="false">Kim ne yapabilir?</string>
+    <string name="site_hr_faq3_a" formatted="false">Roller vardır: şirket yöneticisi, İK, departman yöneticisi ve çalışan; her birinin kendi yetkileri bulunur.</string>
+    <string name="site_hr_faq4_q" formatted="false">Ücreti ne kadar?</string>
+    <string name="site_hr_faq4_a" formatted="false">Paketler ve bir deneme süresi vardır; bunları sistemin içinde görebilirsiniz.</string>
+
+    <!-- Human resources inside DALILACOM -->
+    <string name="site_hr_tab_people">Çalışanlar</string>
+    <string name="site_hr_tab_leave">İzin</string>
+    <string name="site_hr_tab_payroll">Bordro</string>
+    <string name="site_hr_tab_job">İşim</string>
+    <string name="hr_getPlan">İK paketini alın</string>
+    <string name="hr_error">Bir sorun oluştu, tekrar deneyin</string>
+    <string name="hr_company_create">Şirketinizi başlatın</string>
+    <string name="hr_company_createHint">Şirketinize bir kez ad verin, ardından çalışanlarınızı ekleyin.</string>
+    <string name="hr_company_name">Şirket adı</string>
+    <string name="hr_company_createBtn">Şirketi oluştur</string>
+    <string name="hr_company_done">Şirket oluşturuldu</string>
+    <string name="hr_people_count">Çalışanlar: %1$s</string>
+    <string name="hr_people_empty">Henüz çalışan yok. İlkini aşağıdan ekleyin.</string>
+    <string name="hr_people_add">Yeni çalışan</string>
+    <string name="hr_people_addBtn">Çalışanı ekle</string>
+    <string name="hr_people_added">Çalışan eklendi</string>
+    <string name="hr_f_first">Ad</string>
+    <string name="hr_f_last">Soyad</string>
+    <string name="hr_f_email">E-posta (davet için)</string>
+    <string name="hr_f_position">Görev unvanı</string>
+    <string name="hr_f_hire">İşe giriş tarihi</string>
+    <string name="hr_f_salary">Temel maaş (%1$s)</string>
+    <string name="hr_role_HR">İK</string>
+    <string name="hr_role_MANAGER">Yönetici</string>
+    <string name="hr_role_EMPLOYEE">Çalışan</string>
+    <string name="hr_role_OWNER">Sahip</string>
+    <string name="hr_status_ACTIVE">Etkin</string>
+    <string name="hr_status_ON_LEAVE">İzinde</string>
+    <string name="hr_status_TERMINATED">Şirketten ayrıldı</string>
+    <string name="hr_linked">bir hesaba bağlı</string>
+    <string name="hr_invite">Hesabına davet et</string>
+    <string name="hr_invite_emailed">Davet e-postayla gönderildi.</string>
+    <string name="hr_invite_code">Bu kodu kopyalayıp çalışana gönderin. Yalnızca bir kez gösterilir:</string>
+    <string name="hr_leave_pending">Sizi bekleyen izin talepleri</string>
+    <string name="hr_leave_none">İzin talebi yok</string>
+    <string name="hr_leave_types">İzin türleri</string>
+    <string name="hr_leave_noTypes">Henüz izin türü yok. Çalışanların izin isteyebilmesi için bir tane ekleyin.</string>
+    <string name="hr_leave_days">%1$s gün</string>
+    <string name="hr_leave_typeName">Tür adı</string>
+    <string name="hr_leave_typeDays">Gün olarak bakiye</string>
+    <string name="hr_leave_addType">Türü ekle</string>
+    <string name="hr_leave_typeAdded">İzin türü eklendi</string>
+    <string name="hr_approve">Onayla</string>
+    <string name="hr_reject">Reddet</string>
+    <string name="hr_decided">Karar kaydedildi</string>
+    <string name="hr_pay_runs">Bordro dönemleri</string>
+    <string name="hr_pay_note">Bir dönemi hesapladığınızda DALILACOM muhasebenize kendiliğinden «Ödenecek maaşlar» gideri kaydeder. Ödendi olarak işaretlediğinizde «Maaşlar» giderine dönüşür.</string>
+    <string name="hr_pay_none">Henüz bordro dönemi yok</string>
+    <string name="hr_pay_from">Başlangıç</string>
+    <string name="hr_pay_to">Bitiş</string>
+    <string name="hr_pay_create">Yeni dönem</string>
+    <string name="hr_pay_created">Dönem oluşturuldu</string>
+    <string name="hr_pay_process">Bordroyu hesapla</string>
+    <string name="hr_pay_processed">Bordro hesaplandı</string>
+    <string name="hr_pay_markPaid">Ödendi olarak işaretle</string>
+    <string name="hr_pay_paidDone">Ödeme kaydedildi ve gider muhasebeye eklendi</string>
+    <string name="hr_pay_revert">Ödemeyi geri al</string>
+    <string name="hr_pay_revertAsk">Bu işlem ödemeyi geri alır ve muhasebedeki maaş gideri yeniden «Ödenecek maaşlar» olur. Emin misiniz?</string>
+    <string name="hr_pay_reverted">Ödeme geri alındı</string>
+    <string name="hr_run_DRAFT">Taslak</string>
+    <string name="hr_run_PROCESSED">Hesaplandı</string>
+    <string name="hr_run_PAID">Ödendi</string>
+    <string name="hr_adv_pending">Sizi bekleyen avanslar</string>
+    <string name="hr_adv_installments">%1$s taksit</string>
+    <string name="hr_job_invites">Size gelen davetler</string>
+    <string name="hr_job_accept">Kabul et</string>
+    <string name="hr_job_accepted">Hesabınız şirkete bağlandı</string>
+    <string name="hr_job_haveCode">Davet kodunuz var mı?</string>
+    <string name="hr_job_in">%1$s saatinde giriş yaptınız</string>
+    <string name="hr_job_inBtn">Giriş yap</string>
+    <string name="hr_job_inDone">Giriş yapıldı</string>
+    <string name="hr_job_out">Çıkış yap</string>
+    <string name="hr_job_outDone">Çıkış yapıldı</string>
+    <string name="hr_job_leave">İzin</string>
+    <string name="hr_job_noBalances">Henüz izin bakiyesi yok</string>
+    <string name="hr_job_leaveType">İzin türü</string>
+    <string name="hr_job_request">Talebi gönder</string>
+    <string name="hr_job_requested">İzin talebi gönderildi</string>
+    <string name="hr_job_slips">Bordrolar</string>
+    <string name="hr_job_noSlips">Henüz bordro yok</string>
+    <string name="hr_retry">Tekrar dene</string>
+    <string name="hr_ok">Tamam</string>
+    <string name="hr_cancel">İptal</string>
+    <string name="hr_plan_required">İK bölümü için etkin bir paket veya ücretsiz deneme gerekir.</string>
+    <string name="hr_pay_paidNoExpense">Ödeme kaydedildi. Bordro toplamı sıfır olduğu için muhasebeye gider eklenmedi.</string>
+    <string name="hr_pay_attNote">Giriş yapılmayan günler maaştan düşülür. Şirkette kimse devam kaydı tutmuyorsa maaşlar tam ödenir.</string>
+    <string name="hr_pay_paidNoAccounting">Ödeme kaydedildi. Gider saklanır ve muhasebeye abone olduğunuzda orada görünür.</string>
+    <string name="hr_pay_gross">Brüt maaş</string>
+    <string name="hr_pay_deductions">Kesintiler</string>
+    <string name="hr_pay_net">Çalışanlara net</string>
+    <string name="hr_pay_cost">Dönem maliyeti</string>
+    <string name="hr_pay_paidTotal">Ödenen dönemlerin toplam maliyeti: %1$s</string>
+    <string name="accounting_payrollShare">bunun maaş kısmı: %1$s</string>
+    <string name="site_offerTitle">Hiç bitmeyen ücretsiz paket</string>
+    <string name="site_offerSub">Ödeme yapmadan ve kartsız başlayın; daha fazlasına ihtiyaç duyduğunuzda ücretli pakete geçin.</string>
+    <string name="hr_notLinked">bir hesaba bağlı değil</string>
+    <string name="hr_details">Ayrıntılar</string>
+    <string name="hr_leave_waitHr">İK bekleniyor</string>
+    <string name="hr_leave_waitManager">Yönetici bekleniyor</string>
+    <string name="hr_pay_paidTotalLabel">Ödenen dönemlerin toplam maliyeti</string>
+    <string name="accounting_payrollLabel">Bordro</string>
+    <string name="accounting_payrollDueLabel">Ödenecek maaşlar</string>
+    <string name="unified_title">Muhasebe ve İK özeti</string>
+    <string name="unified_note">Bu ay, kesin rakamlar</string>
+    <string name="unified_employees">Çalışanlar</string>
+    <string name="unified_salariesPaid">Ödenen maaşlar</string>
+    <string name="unified_salariesDue">Ödenecek, henüz ödenmemiş maaşlar</string>
+    <string name="unified_net">Maaşlardan sonraki kesin net</string>
+    <string name="accounting_incomeLabel">Gelir</string>
+    <string name="accounting_expensesLabel">Giderler</string>
+    <string name="accounting_netLabel">Net</string>
+    <string name="hr_dept_title">Departmanlar</string>
+    <string name="hr_dept_empty">Henüz departman yok. İlkini ekleyin.</string>
+    <string name="hr_dept_name">Departman adı</string>
+    <string name="hr_dept_add">Departman ekle</string>
+    <string name="hr_dept_added">Departman eklendi</string>
+    <string name="hr_dept_renamed">Ad kaydedildi</string>
+    <string name="hr_dept_deleted">Departman silindi</string>
+    <string name="hr_dept_confirmDelete">Bu departman silinsin mi?</string>
+    <string name="hr_dept_rename">Yeniden adlandır</string>
+    <string name="hr_dept_count">Çalışanlar: %1$s</string>
+    <string name="hr_f_dept">Departman</string>
+    <string name="hr_dept_none">Departman yok</string>
+    <string name="hr_sal_open">Maaş yapısı</string>
+    <string name="hr_sal_title">Maaş yapısı</string>
+    <string name="hr_sal_base">Temel maaş (%1$s)</string>
+    <string name="hr_sal_saveBase">Temel maaşı kaydet</string>
+    <string name="hr_sal_saved">Maaş kaydedildi</string>
+    <string name="hr_sal_items">Maaş kalemleri</string>
+    <string name="hr_sal_empty">Bu çalışanın maaş kalemi yok.</string>
+    <string name="hr_sal_earning">Maaşa ek</string>
+    <string name="hr_sal_deduction">Maaştan kesinti</string>
+    <string name="hr_sal_fixed">Sabit tutar</string>
+    <string name="hr_sal_percent">Temel maaşın yüzdesi</string>
+    <string name="hr_sal_comp">Kalem</string>
+    <string name="hr_sal_amount">Tutar veya yüzde</string>
+    <string name="hr_sal_addItem">Kalemi çalışana ekle</string>
+    <string name="hr_sal_itemAdded">Kalem eklendi</string>
+    <string name="hr_sal_newComp">Yeni kalem</string>
+    <string name="hr_sal_compName">Kalem adı</string>
+    <string name="hr_sal_createComp">Kalemi oluştur</string>
+    <string name="hr_sal_compCreated">Kalem oluşturuldu</string>
+    <string name="hr_sal_remove">Kaldır</string>
+    <string name="hr_sal_removed">Kalem kaldırıldı</string>
+    <string name="hr_sal_close">Kapat</string>
+    <string name="hr_sal_pickComp">Bir kalem seçin</string>
+    <string name="accounting_pay">Ödeme yöntemi</string>
+    <string name="accounting_pay_CASH">Nakit</string>
+    <string name="accounting_pay_BANK">Banka</string>
+    <string name="accounting_pay_WALLET">Cüzdan</string>
+    <string name="accounting_sell_pay">Nasıl ödendi?</string>
+    <string name="accounting_cash_title">Günün kasası</string>
+    <string name="accounting_cash_help">Kasa yalnızca nakit kayıtları sayar. Banka ve cüzdan kayıtları aşağıda ayrıca gösterilir.</string>
+    <string name="accounting_cash_opening">Açılış tutarı</string>
+    <string name="accounting_cash_in">Alınan nakit</string>
+    <string name="accounting_cash_out">Ödenen nakit</string>
+    <string name="accounting_cash_expected">Kasada olması beklenen</string>
+    <string name="accounting_cash_withdist">Dağıtıcılarda (henüz kasada değil)</string>
+    <string name="accounting_cash_handedtoday">Bugün onlardan alınan</string>
+    <string name="accounting_cash_counted">Gerçekte sayılan tutar</string>
+    <string name="accounting_cash_close">Günü kapat</string>
+    <string name="accounting_cash_closed">Bu gün kapatıldı</string>
+    <string name="accounting_cash_reopen">Günü yeniden aç</string>
+    <string name="accounting_cash_diff">Fark</string>
+    <string name="accounting_cash_diff_ok">Kasa tutuyor</string>
+    <string name="accounting_cash_set_opening">Açılış tutarını değiştir</string>
+    <string name="accounting_cash_opening_prev">Önceki günün kapanışından</string>
+    <string name="accounting_cash_other">Banka ve cüzdan (kasada değil)</string>
+    <string name="accounting_cash_unspecified">Ödeme yöntemi olmayan kayıtlar (eski veya otomatik), kasaya dahil edilmez</string>
+    <string name="accounting_sale_title">Yeni satış faturası</string>
+    <string name="accounting_sale_pick">Bir ürün seçin</string>
+    <string name="accounting_sale_qty">Miktar</string>
+    <string name="accounting_sale_add">Faturaya ekle</string>
+    <string name="accounting_sale_empty">Faturada henüz kalem yok.</string>
+    <string name="accounting_sale_subtotal">Ara toplam</string>
+    <string name="accounting_sale_discount">İndirim</string>
+    <string name="accounting_sale_discount_amount">Tutar olarak</string>
+    <string name="accounting_sale_discount_percent">Yüzde olarak %</string>
+    <string name="accounting_sale_customer">Müşteri adı (isteğe bağlı)</string>
+    <string name="accounting_sale_total">İndirimden sonraki toplam</string>
+    <string name="accounting_sale_save">Faturayı kaydet</string>
+    <string name="accounting_sale_saved">%1$d numaralı fatura kaydedildi</string>
+    <string name="accounting_sale_share">Faturayı paylaş</string>
+    <string name="accounting_sale_recent">Son faturalar</string>
+    <string name="accounting_sale_number">%1$d numaralı satış faturası</string>
+    <string name="accounting_sale_remove">Kaldır</string>
+    <string name="accounting_sale_close">Tamam</string>
+    <string name="accounting_sale_stock">Stokta</string>
+    <string name="accounting_sale_item">Kalem</string>
+    <string name="accounting_low_title">Stok uyarıları</string>
+    <string name="accounting_low_none">Azalan ürün yok. Her şey yolunda.</string>
+    <string name="accounting_low_out">Çıkış</string>
+    <string name="accounting_low_low">Azalıyor</string>
+    <string name="accounting_low_left">Stokta: %1$d</string>
+    <string name="accounting_low_min">Uyarı seviyesi</string>
+    <string name="accounting_low_min_prompt">Miktar şu seviyeye düştüğünde beni uyar (0 = uyarı yok)</string>
+    <string name="accounting_moves">Hareketler</string>
+    <string name="accounting_moves_none">Bu ürün için henüz hareket yok.</string>
+    <string name="accounting_move_STOCK_IN">Giriş</string>
+    <string name="accounting_move_STOCK_OUT">Çıkış</string>
+    <string name="accounting_move_ADJUSTMENT">Sayımla belirlendi</string>
+    <string name="accounting_count_start">Fiziksel sayım</string>
+    <string name="accounting_count_help">Her ürün için rafta saydığınız miktarı yazın. Her fark hareketlerde saklanır.</string>
+    <string name="accounting_count_apply">Sayımı uygula</string>
+    <string name="accounting_count_cancel">Sayımı iptal et</string>
+    <string name="accounting_count_book">Kayıtlarda</string>
+    <string name="accounting_count_counted">Sayılan</string>
+    <string name="accounting_count_done">Sayım tamamlandı: %1$d ürün değişti</string>
+    <string name="accounting_count_same">Fark yok, kayıtlar tutuyor</string>
+    <string name="accounting_rep_title">Kâr raporu</string>
+    <string name="accounting_rep_today">Bugün</string>
+    <string name="accounting_rep_week">7 gün</string>
+    <string name="accounting_rep_month">Bu ay</string>
+    <string name="accounting_rep_last30">30 gün</string>
+    <string name="accounting_rep_sales">Satışlar</string>
+    <string name="accounting_rep_cogs">Malın maliyeti</string>
+    <string name="accounting_rep_gross">Brüt kâr</string>
+    <string name="accounting_rep_series">Döneme göre net</string>
+    <string name="accounting_rep_by_product">Ürüne göre kâr</string>
+    <string name="accounting_rep_qty">Miktar</string>
+    <string name="accounting_rep_profit">Kâr</string>
+    <string name="accounting_rep_empty">Bu dönemde kayıt yok.</string>
+    <string name="accounting_party_title">Müşteriler ve tedarikçiler</string>
+    <string name="accounting_party_customers">Müşteriler</string>
+    <string name="accounting_party_suppliers">Tedarikçiler</string>
+    <string name="accounting_party_receivable">Müşterilerin bize borcu</string>
+    <string name="accounting_party_payable">Tedarikçilere borcumuz</string>
+    <string name="accounting_party_name">Ad</string>
+    <string name="accounting_party_add">Ekle</string>
+    <string name="accounting_party_empty">Henüz kayıt yok.</string>
+    <string name="accounting_party_balance">Bakiye</string>
+    <string name="accounting_party_settled">Kapandı</string>
+    <string name="accounting_party_statement">Ekstre</string>
+    <string name="accounting_party_pay">Ödeme kaydet</string>
+    <string name="accounting_party_charge">Borç veya eski bakiye</string>
+    <string name="accounting_party_amount">Tutar</string>
+    <string name="accounting_party_book">Hesaplara kayıt olarak işle</string>
+    <string name="accounting_party_payment_row">Ödeme</string>
+    <string name="accounting_party_charge_row">Borç</string>
+    <string name="accounting_party_after">Sonraki bakiye</string>
+    <string name="accounting_party_close">Kapat</string>
+    <string name="accounting_sale_party">Müşteri (veresiye satış için)</string>
+    <string name="accounting_sale_no_party">Kayıtlı müşteri yok</string>
+    <string name="accounting_sale_paid_now">Şimdi ödenen tutar (boş = tamamı)</string>
+    <string name="accounting_buy_title">Yeni alış faturası</string>
+    <string name="accounting_buy_help">Mallar stoka girer ve ürünün maliyeti ağırlıklı ortalamayla güncellenir. Ödenen para kasadan çıkar ve gider olarak işlenmez.</string>
+    <string name="accounting_buy_cost">Birim maliyeti</string>
+    <string name="accounting_buy_supplier">Tedarikçi (veresiye alış için)</string>
+    <string name="accounting_buy_no_supplier">Kayıtlı tedarikçi yok</string>
+    <string name="accounting_buy_paid_now">Şimdi ödenen tutar (boş = tamamı)</string>
+    <string name="accounting_buy_total">Fatura toplamı</string>
+    <string name="accounting_buy_save">Alış faturasını kaydet</string>
+    <string name="accounting_buy_saved">%1$d numaralı alış faturası kaydedildi</string>
+    <string name="accounting_buy_recent">Son alış faturaları</string>
+    <string name="accounting_buy_empty">Faturada henüz kalem yok.</string>
+    <string name="accounting_ret_btn">İade</string>
+    <string name="accounting_ret_title">İade kaydet</string>
+    <string name="accounting_ret_max">En fazla %1$d</string>
+    <string name="accounting_ret_method">Para nasıl geri ödeniyor?</string>
+    <string name="accounting_ret_save">İadeyi kaydet</string>
+    <string name="accounting_ret_done">İade kaydedildi</string>
+    <string name="accounting_ret_none">En az bir satır için miktar yazın</string>
+    <string name="accounting_ret_all">Hepsi daha önce iade edildi</string>
+    <string name="accounting_rec_title">Yinelenen giderler ve gelirler</string>
+    <string name="accounting_rec_help">Kira, elektrik, abonelikler: gününde kendiliğinden kaydedilir. Duraklatabilir veya tutarı değiştirebilirsiniz.</string>
+    <string name="accounting_rec_empty">Henüz yinelenen kayıt yok.</string>
+    <string name="accounting_rec_next">Sonraki</string>
+    <string name="accounting_rec_paused">Duraklatıldı</string>
+    <string name="accounting_rec_WEEKLY">Her hafta</string>
+    <string name="accounting_rec_MONTHLY">Her ay</string>
+    <string name="accounting_rec_YEARLY">Her yıl</string>
+    <string name="accounting_rec_add">Yinelenen kayıt ekle</string>
+    <string name="accounting_rec_pause">Duraklat</string>
+    <string name="accounting_rec_resume">Sürdür</string>
+    <string name="accounting_rec_delete">Sil</string>
+    <string name="accounting_rec_amount">Tutarı değiştir</string>
+    <string name="accounting_rec_start">Başlangıç tarihi (YYYY-AA-GG)</string>
+    <string name="accounting_rec_backfill">Başlangıç tarihinden beri kaçırılanları da kaydet</string>
+    <string name="accounting_tax_title">Vergi (deneysel)</string>
+    <string name="accounting_tax_warn">Deneysel bir özellik: rakamlar kendi takibiniz içindir. Herhangi bir vergi beyannamesinde bunlara dayanmadan önce muhasebecinizle kontrol edin.</string>
+    <string name="accounting_tax_incl">Fiyata vergi dahil</string>
+    <string name="accounting_tax_excl">Vergi fiyatın üzerine eklenir</string>
+    <string name="accounting_tax_default">Varsayılan oran</string>
+    <string name="accounting_tax_none">Vergi yok</string>
+    <string name="accounting_tax_rates">Vergi oranları</string>
+    <string name="accounting_tax_rate_name">Oran adı</string>
+    <string name="accounting_tax_rate_pct">Oran %</string>
+    <string name="accounting_tax_add_rate">Oran ekle</string>
+    <string name="accounting_tax_off">Kapat</string>
+    <string name="accounting_tax_on">Aç</string>
+    <string name="accounting_tax_no_rates">Vergi oranı yok. Oran olmadan faturalarda vergi yer almaz.</string>
+    <string name="accounting_tax_output">Tahsil edilen satış vergisi</string>
+    <string name="accounting_tax_input">Ödenen alış vergisi</string>
+    <string name="accounting_tax_payable">Vergi dairesine borç</string>
+    <string name="accounting_tax_claim">Geri talep edilebilir</string>
+    <string name="accounting_tax_product">Vergi</string>
+    <string name="accounting_tax_in_invoice">bunun vergi kısmı</string>
+    <string name="accounting_tax_on_top">Eklenen vergi</string>
+    <string name="accounting_tax_report">Bu ayın vergi raporu</string>
+    <string name="accounting_stm_title">Mali tablolar (deneysel)</string>
+    <string name="accounting_stm_warn">Deneysel bir özellik: kaydettiğiniz kayıtlardan çıkarılan basitleştirilmiş tablolardır, onaylı bir bilanço değildir. Bir beyannamede, kredide veya resmî bir raporda bunlara dayanmadan önce muhasebecinizle kontrol edin.</string>
+    <string name="accounting_stm_income">Bu ayın gelir tablosu</string>
+    <string name="accounting_stm_position">Basitleştirilmiş mali durum (bugün itibarıyla)</string>
+    <string name="accounting_stm_sales">Satışlar</string>
+    <string name="accounting_stm_returns">Eksi: iadeler</string>
+    <string name="accounting_stm_revenue">Toplam gelir</string>
+    <string name="accounting_stm_cogs">Eksi: satılan malın maliyeti</string>
+    <string name="accounting_stm_gross">Brüt kâr</string>
+    <string name="accounting_stm_opex">Toplam gider</string>
+    <string name="accounting_stm_net">Net kâr</string>
+    <string name="accounting_stm_cash">Nakit, banka ve cüzdanlar</string>
+    <string name="accounting_stm_receivables">Müşterilerin bize borcu</string>
+    <string name="accounting_stm_inventory">Maliyet bedeliyle stok</string>
+    <string name="accounting_stm_total_assets">Toplam varlıklar</string>
+    <string name="accounting_stm_payables">Tedarikçilere borcumuz</string>
+    <string name="accounting_stm_tax_payable">Tahsil edilen ve ödenecek vergi</string>
+    <string name="accounting_stm_total_liabilities">Toplam yükümlülükler</string>
+    <string name="accounting_stm_equity">Sahibin öz sermayesi</string>
+    <string name="accounting_stm_balancing">Sermaye, çekilen tutarlar ve ilk stok (fark)</string>
+    <string name="barcode_scan_camera">Barkodları kamerayla tara</string>
+    <string name="barcode_reader_field">Veya barkod okuyucu kullanın ya da numarayı yazın</string>
+    <string name="barcode_camera_hint">Ürünleri kameranın önünden art arda geçirin. Aynı üründen ikinci bir parça için ürünü bir an uzaklaştırıp yeniden gösterin.</string>
+    <string name="barcode_camera_denied">Barkod taramak için uygulamanın kamerayı kullanmasına izin verin.</string>
+    <string name="barcode_done">Tamam</string>
+    <string name="barcode_added">Eklendi: %1$s — miktar: %2$d</string>
+    <string name="barcode_unknown">Bu barkoda sahip ürün yok</string>
+    <string name="barcode_cannot_sell">Satılamıyor; stok yetersiz veya satış fiyatı yok: %1$s</string>
+    <string name="barcode_new_product">Yeni ürün. Numarası ürün ekleme bölümünde bekliyor.</string>
+    <string name="barcode_store_product">Bu bir mağaza ürünüdür ve alış faturasına eklenemez: %1$s</string>
+    <string name="barcode_need_cost">Birim maliyetini yazın, ardından Ekle\'ye basın: %1$s</string>
+    <string name="barcode_exists">Bu barkod zaten şu ürüne ait: %1$s</string>
+    <string name="barcode_counted">%1$s — sayılan: %2$d</string>
+    <string name="barcode_chosen">%1$s — seçilen miktar: %2$d</string>
+    <string name="barcode_edit_hint">Kodu okutun veya yazın. Kaldırmak için boş bırakın.</string>
+    <string name="site_offerDays">Açılış kampanyası: %1$s</string>
+    <string name="site_tab_prices">Fiyatlar</string>
+    <string name="prices_title">Size uygun paketi seçin</string>
+    <string name="prices_sub">ABD doları cinsinden net fiyatlar, gizli ücret yok.</string>
+    <string name="prices_sub_trial">%1$d günlük ücretsiz denemeyle başlayın, ardından size uygun paketi seçin.</string>
+    <string name="prices_monthly">Aylık</string>
+    <string name="prices_yearly">Yıllık</string>
+    <string name="prices_save">%%%1$d tasarruf</string>
+    <string name="prices_year_saves">Yıllık paketle %%%1$d tasarruf edersiniz</string>
+    <string name="prices_popular">En popüler</string>
+    <string name="prices_best_value">En avantajlı</string>
+    <string name="prices_per_month">Bu, ayda %1$s eder</string>
+    <string name="prices_choose">Bu paketi seç</string>
+    <string name="prices_start_trial">Ücretsiz denemeyi başlatın</string>
+    <string name="prices_start_now">Hesabınızı oluşturun</string>
+    <string name="prices_foot">Fiyatlar ABD doları cinsindendir. Cüzdanınızdan veya kartla ödenen abonelik otomatik yenilenir; yenilemeyi istediğiniz zaman durdurabilirsiniz.</string>
+    <string name="prices_free_acc_desc">Muhasebeyi ödeme yapmadan kullanın. Bitiş tarihi olmadan sizinle kalır.</string>
+    <string name="prices_free_ops">Ayda %1$d işlem</string>
+    <string name="prices_free_ops_any">Sınırsız işlem</string>
+    <string name="prices_free_acc_basics">Gelir, gider, stok ve raporlar</string>
+    <string name="prices_free_no_scan">Fotoğraftan fatura okuma</string>
+    <string name="prices_free_no_export">Dışa aktar</string>
+    <string name="prices_free_no_staff">İşletme çalışanları</string>
+    <string name="prices_free_hr_desc">Çalışanlarınızı ödeme yapmadan düzenleyin. Bitiş tarihi olmadan sizinle kalır.</string>
+    <string name="prices_free_employees">En fazla %1$d çalışan</string>
+    <string name="prices_free_employees_any">Sınırsız çalışan</string>
+    <string name="prices_free_hr_basics">Devam takibi, izin ve bordrolar</string>
+    <string name="prices_free_name">Ücretsiz</string>
+    <string name="prices_free_desc">Otomatik yanıtlayıcıyı ödeme yapmadan deneyin. Bitiş tarihi olmadan sizinle kalır.</string>
+    <string name="prices_free_forever">her zaman</string>
+    <string name="prices_free_start">Ücretsiz başlayın</string>
+    <string name="prices_free_one_connection">Tek sayfa veya hesap</string>
+    <string name="prices_free_connections">%1$d sayfa veya hesap</string>
+    <string name="prices_free_any_connections">Sınırsız sayfa ve hesap</string>
+    <string name="prices_free_replies">Ayda %1$d otomatik yanıt</string>
+    <string name="prices_free_replies_any">Sınırsız otomatik yanıt</string>
+    <string name="prices_free_rules">%1$d sabit yanıt kuralı</string>
+    <string name="prices_free_rules_any">Sınırsız yanıt kuralı</string>
+    <string name="prices_free_no_end">Hiç bitmez ve kart gerektirmez</string>
+    <string name="prices_free_no_ai">Akıllı yapay zekâ yanıtları</string>
+    <string name="prices_free_no_broadcasts">Toplu mesajlar</string>
+    <string name="prices_free_no_flows">Çok adımlı sohbetler</string>
+    <string name="prices_see">Fiyatlar</string>
+    <string name="site_hr_tab">Yönet</string>
+    <string name="hr_kpi_people">Çalışanlar</string>
+    <string name="hr_kpi_present">Bugün gelenler</string>
+    <string name="hr_kpi_leave">İzinde</string>
+    <string name="hr_kpi_payroll">Aylık maaşlar</string>
+    <string name="hr_today_title">Bugün</string>
+    <string name="hr_today_in">%1$s itibarıyla içeride</string>
+    <string name="hr_today_out">%1$s saatinde çıktı</string>
+    <string name="hr_today_absent">Henüz giriş yapmadı</string>
+    <string name="hr_att_colName">Çalışan</string>
+    <string name="hr_att_colIn">Giriş</string>
+    <string name="hr_att_colOut">Çıkış</string>
+    <string name="hr_att_colHours">Saat</string>
+    <string name="hr_att_settings">Devam takibi ve cihaz ayarları</string>
+    <string name="hr_people_search">Ada, göreve veya departmana göre ara</string>
+    <string name="hr_dept_all">Tümü</string>
+    <string name="hr_f_account">Hesap</string>
+    <string name="pay_wallet">Cüzdanınızdan</string>
+    <string name="pay_wallet_hint">Fiyat %1$s, bakiyeniz %2$s. Paket hemen başlar.</string>
+    <string name="pay_wallet_short">Fiyat %1$s, bakiyeniz %2$s. Cüzdanınıza para yükleyin, ardından oradan ödeyin.</string>
+    <string name="pay_wallet_confirm">“%2$s” için cüzdanınızdan %1$s alınacak ve siz durdurana kadar yenilenecek. Devam edilsin mi?</string>
+    <string name="pay_wallet_yes">Öde</string>
+    <string name="pay_wallet_done">Ödendi, paketiniz başladı.</string>
+    <string name="pay_renew_note">Cüzdandan veya kartla yapılan ödeme otomatik yenilenir. Yenilemeyi istediğiniz zaman “Aboneliklerim” bölümünden durdurabilirsiniz.</string>
+    <string name="wallet_amount_usd">ABD doları cinsinden tutar</string>
+    <string name="wallet_by_card">Kartla öde</string>
+    <string name="wallet_by_paypal">PayPal ile öde</string>
+    <string name="wallet_online_hint">Ödeme onaylanır onaylanmaz bakiye eklenir.</string>
+    <string name="wallet_amount_range">%1$d ile %2$d ABD doları arasında bir tutar girin</string>
+    <string name="wallet_transfer_title">Veya parayı gönderin, ardından işlem numarasını iletin</string>
+    <string name="paym_iban">Banka havalesi</string>
+    <string name="paym_paypal">PayPal</string>
+    <string name="paym_card_link">Banka kartı</string>
+    <string name="paym_account_iban">IBAN\'ınız</string>
+    <string name="paym_account_paypal">PayPal e-postası veya paypal.me bağlantısı</string>
+    <string name="paym_account_card_link">Stripe ödeme bağlantınız</string>
+    <string name="paym_pay_now">Ödeme sayfasını aç</string>
+    <string name="paym_direct">Ödeme doğrudan işletmenin hesabına gider. Dalilacom parayı tutmaz.</string>
+</resources>

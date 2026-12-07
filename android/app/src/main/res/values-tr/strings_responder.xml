@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Türkçe: scaffolded by npm run i18n:add. The values are still ENGLISH placeholders — translate them (keep the keys and %1$s / %1$d markers). -->
+<resources>
+    <string name="responder_templates_title">Hazır kurallar</string>
+    <string name="responder_templates_help">İşletme türünüzü seçin, ardından kuralı okuyup kaydetmeden önce düzenleyin.</string>
+    <string name="responder_template_use">Kullan</string>
+    <string name="responder_applies_title">Kuralın uygulanacağı yer</string>
+    <string name="responder_applies_all">Yorumlar ve mesajlar</string>
+    <string name="responder_applies_comments">Yalnızca yorumlar</string>
+    <string name="responder_applies_messages">Yalnızca mesajlar</string>
+    <string name="responder_private_reply">Yorum sahibine özel mesaj (Facebook ve Instagram, isteğe bağlı)</string>
+    <string name="responder_buttons">Mesajın altında hızlı yanıt düğmeleri (isteğe bağlı, virgülle ayırın)</string>
+    <string name="responder_buttons_help">Her biri en fazla 20 karakter olan en fazla üç düğme.</string>
+    <string name="responder_buttons_invalid">Her biri en fazla 20 karakter olan en fazla üç düğme kullanın</string>
+    <string name="responder_private_value">Özel mesaj: %1$s</string>
+    <string name="responder_buttons_value">Düğmeler: %1$s</string>
+    <string name="responder_hide_words">Yorumu gizleyen kelimeler (virgülle ayırın)</string>
+    <string name="responder_hide_words_hint">Örnek: hakaret, reklam bağlantısı</string>
+    <string name="responder_hide_words_help">Facebook ve Instagram yorumlarında çalışır. Gizlenen yoruma yanıt verilmez.</string>
+    <string name="responder_reason_complaint">Şikâyet</string>
+    <string name="responder_reason_ai_unavailable">Yapay zekâ kullanılamıyor</string>
+    <string name="responder_reason_ai_plan">Yapay zekâ içeren bir paket gerekir</string>
+    <string name="responder_reason_ai_quota">Yapay zekâ kotası doldu</string>
+    <string name="responder_reason_no_rule">Eşleşen kural yok</string>
+    <string name="responder_reason_no_plan">Etkin paket yok</string>
+    <string name="responder_reason_disabled">Yanıtlayıcı ayarlardan kapatılmış</string>
+    <string name="responder_reason_hidden">Yorum gizlendi</string>
+    <string name="responder_reason_hide_failed">Yorum gizlenemedi</string>
+    <string name="responder_reason_attachment">Görsel, sesli mesaj veya ek</string>
+    <string name="responder_reason_limit">Paket sınırını aşan hesap</string>
+    <string name="responder_reason_private_failed">Özel mesaj gönderilemedi</string>
+    <string name="responder_chat_tab" formatted="false">Sohbetler</string>
+    <string name="responder_chat_intro" formatted="false">Size doğrudan mesaj atan herkes burada görünür. Tamamını okumak, kendiniz yanıtlamak veya o sohbette otomatik yanıtlayıcıyı duraklatmak için bir sohbeti açın.</string>
+    <string name="responder_chat_search" formatted="false">Ada, numaraya veya e-postaya göre ara</string>
+    <string name="responder_chat_refresh" formatted="false">Ara ve yenile</string>
+    <string name="responder_chat_export" formatted="false">Müşteri listesini indir</string>
+    <string name="responder_chat_exported" formatted="false">Dosya kaydedildi</string>
+    <string name="responder_chat_export_failed" formatted="false">Dosya indirilemedi</string>
+    <string name="responder_chat_load_failed" formatted="false">Sohbetler yüklenemedi</string>
+    <string name="responder_chat_none" formatted="false">Henüz sohbet yok</string>
+    <string name="responder_chat_waiting" formatted="false">Yanıtınız bekleniyor</string>
+    <string name="responder_chat_paused_here" formatted="false">Otomatik yanıt burada duraklatıldı</string>
+    <string name="responder_chat_active_here" formatted="false">Otomatik yanıt burada etkin</string>
+    <string name="responder_chat_back" formatted="false">Sohbetlere dön</string>
+    <string name="responder_chat_resumes">Otomatik yanıt %1$s tarihinde yeniden başlar</string>
+    <string name="responder_chat_pause" formatted="false">Bu müşteri için otomatik yanıtı duraklat</string>
+    <string name="responder_chat_resume" formatted="false">Bu müşteri için otomatik yanıtı sürdür</string>
+    <string name="responder_chat_refresh_one" formatted="false">Sohbeti yenile</string>
+    <string name="responder_chat_automatic" formatted="false">Otomatik mesaj</string>
+    <string name="responder_chat_not_sent" formatted="false">Gönderilmedi</string>
+    <string name="responder_chat_you" formatted="false">Siz</string>
+    <string name="responder_chat_bot" formatted="false">Otomatik yanıt</string>
+    <string name="responder_chat_reply" formatted="false">Yanıtınızı yazın</string>
+    <string name="responder_chat_send" formatted="false">Gönder</string>
+    <string name="responder_chat_window_closed" formatted="false">Bu müşterinin son mesajının üzerinden 24 saatten fazla geçti ve platform, müşteri yeniden yazana kadar gönderime izin vermiyor</string>
+    <string name="responder_chat_customer" formatted="false">Müşteri bilgileri</string>
+    <string name="responder_chat_name" formatted="false">Ad</string>
+    <string name="responder_chat_phone" formatted="false">Telefon numarası</string>
+    <string name="responder_chat_email" formatted="false">E-posta</string>
+    <string name="responder_chat_tags" formatted="false">Etiketler (virgülle ayırın)</string>
+    <string name="responder_chat_note" formatted="false">Not</string>
+    <string name="responder_chat_save" formatted="false">Kaydet</string>
+    <string name="responder_chat_delete" formatted="false">Müşteriyi sil</string>
+    <string name="responder_chat_delete_confirm" formatted="false">Bu müşteri ve sohbetin tüm mesajları Dalilacom\'dan silinecek. Bu işlem geri alınamaz. Devam edilsin mi?</string>
+    <string name="responder_chat_cancel" formatted="false">İptal</string>
+    <string name="responder_reason_paused" formatted="false">Bu sohbette otomatik yanıt duraklatıldı</string>
+    <string name="responder_reason_handled" formatted="false">Kendiniz yanıtladınız</string>
+    <string name="responder_auto_title" formatted="false">Otomatik mesajlar ve sohbetin size devri</string>
+    <string name="responder_auto_pause" formatted="false">Bir müşteriye kendiniz yanıt verdiğinizde otomatik yanıt o sohbette şu süre boyunca duraklar:</string>
+    <string name="responder_auto_pause_never" formatted="false">Hiçbir zaman</string>
+    <string name="responder_auto_pause_1" formatted="false">1 saat</string>
+    <string name="responder_auto_pause_6" formatted="false">6 saat</string>
+    <string name="responder_auto_pause_12" formatted="false">12 saat</string>
+    <string name="responder_auto_pause_24" formatted="false">Tam bir gün</string>
+    <string name="responder_auto_pause_72" formatted="false">3 gün</string>
+    <string name="responder_auto_welcome" formatted="false">Karşılama mesajı ({name} = müşterinin adı)</string>
+    <string name="responder_auto_welcome_help" formatted="false">İlk kez yazan veya son mesajının üzerinden bir ay geçmiş kişiye gönderilir. Kapatmak için boş bırakın.</string>
+    <string name="responder_auto_away" formatted="false">Dışarıda mesajı</string>
+    <string name="responder_auto_away_help" formatted="false">Çalışma saatleri dışında yazan müşteriye 12 saatte bir kez gönderilir. Kurallarınız çalışmaya devam eder.</string>
+    <string name="responder_auto_days" formatted="false">Çalışma günleri</string>
+    <string name="responder_auto_from" formatted="false">Başlangıç</string>
+    <string name="responder_auto_to" formatted="false">Bitiş</string>
+    <string name="responder_auto_zone" formatted="false">Çalışma saatlerinin saat dilimi</string>
+    <string name="responder_auto_ask" formatted="false">Müşterinin numarasını almak için soru</string>
+    <string name="responder_auto_ask_help" formatted="false">Müşterinin numarası bilinmiyorsa ilk yanıttan sonra bir kez gönderilir. Numara müşteri listesine kaydedilir.</string>
+    <string name="responder_store_title" formatted="false">Dalilacom\'daki işletmeniz</string>
+    <string name="responder_store_allow" formatted="false">Yapay zekâ işletmemden yanıt versin</string>
+    <string name="responder_store_help" formatted="false">Müşterinin işletme sayfanızda gördüklerini okur: ürünler ve fiyatlar, adres, telefon, çalışma saatleri ve süren indirimler. Maliyetleri ve stok sayılarını okumaz. Yapay zekâ içeren paketlerle çalışır.</string>
+    <string name="responder_links_title" formatted="false">Sohbetten sipariş ve randevu</string>
+    <string name="responder_links_orders" formatted="false">Satın almak isteyene sipariş bağlantısını gönder</string>
+    <string name="responder_links_booking" formatted="false">Randevu isteyene randevu bağlantısını gönder</string>
+    <string name="responder_links_help" formatted="false">Müşteri özel mesajda sipariş vermek veya randevu almak istediğini yazdığında otomatik yanıtlayıcı Dalilacom\'daki sayfanızın bağlantısını gönderir; müşteri işlemi orada kendi hesabıyla tamamlar. Sohbetin içinde sipariş veya ödeme alınmaz. Mesaj kurallarınızdan birine uyuyorsa önce kuralın yanıtı, ardından bağlantı gelir.</string>
+    <string name="responder_reason_order_link" formatted="false">Sipariş bağlantısı gönderildi</string>
+    <string name="responder_reason_booking_link" formatted="false">Randevu bağlantısı gönderildi</string>
+    <string name="responder_bc_title">Birden fazla müşteriye mesaj</string>
+    <string name="responder_bc_help">Mesaj, size yazmış ve durdurulmasını istememiş herkese gider. Facebook ve Instagram\'da yalnızca son 24 saat içinde yazanlara ulaşır; WhatsApp dahil değildir. Sonuna, mesajların nasıl durdurulacağı eklenir.</string>
+    <string name="responder_bc_tag">Şu etikete sahip müşterilere gönderilir: %1$s</string>
+    <string name="responder_bc_hint">Mesajı yazın...</string>
+    <string name="responder_bc_reaches">Mesajın ulaşacağı kişi sayısı: %1$d</string>
+    <string name="responder_bc_send">Herkese gönder</string>
+    <string name="responder_bc_result">Gönderilen %1$d · Gönderilemeyen %2$d · Ulaşmayan %3$d</string>
+    <string name="responder_bc_confirm">Bu mesaj seçili tüm müşterilere şimdi gönderilsin mi? Bu işlem geri alınamaz.</string>
+    <string name="responder_bc_cancel">İptal</string>
+    <string name="responder_bc_done">Gönderildi</string>
+    <string name="responder_bc_failed">Gönderilemedi</string>
+    <string name="responder_reason_broadcast">Toplu mesaj</string>
+    <string name="responder_reason_opted_out">Toplu mesajların durdurulmasını isteyenler</string>
+    <string name="responder_report_title">Genişletilmiş rapor</string>
+    <string name="responder_report_messages">Alınan mesajlar: %1$d</string>
+    <string name="responder_report_customers">Listedeki müşteriler: %1$d</string>
+    <string name="responder_report_new">Yeni müşteriler: %1$d</string>
+    <string name="responder_report_optout">Toplu mesajların durdurulmasını isteyenler: %1$d</string>
+    <string name="responder_report_owner">Kendi yazdığınız yanıtlar: %1$d</string>
+    <string name="responder_report_orders">Gönderilen sipariş bağlantıları: %1$d</string>
+    <string name="responder_report_booking">Gönderilen randevu bağlantıları: %1$d</string>
+    <string name="responder_report_broadcasts">Gönderilen toplu mesajlar: %1$d</string>
+    <string name="responder_report_ai">Yapay zekâ yanıtları: %1$d</string>
+    <string name="responder_report_by_account">Hesap başına mesajlar</string>
+    <string name="responder_variants">Yanıtın alternatif ifadeleri (isteğe bağlı: her satıra bir tane, en fazla 5). Otomatik yanıtlayıcı her seferinde birini seçer; böylece yorum aynı metinle tekrarlanmaz</string>
+    <string name="responder_variants_value">Alternatif ifadeler: %1$s</string>
+    <string name="responder_auto_follow_on" formatted="false">Yanıta karşılık vermeyen kişiye takip mesajı gönder</string>
+    <string name="responder_auto_follow_hours" formatted="false">Takip mesajından önce beklenecek saat (1 ile 23 arası)</string>
+    <string name="responder_auto_follow_text" formatted="false">Takip metni ({name} = müşterinin adı)</string>
+    <string name="responder_auto_follow_help" formatted="false">Yalnızca bir kez, yanıtınızdan beri yazmamış kişiye, çalışma saatlerinde ve Facebook ile Instagram\'da son mesajından sonraki 24 saat içinde gönderilir. Müşterinin dilinde hazır bir soru için boş bırakın.</string>
+    <string name="responder_reason_follow_up" formatted="false">Takip</string>
+    <string name="responder_flow_title" formatted="false">Çok adımlı sohbetler</string>
+    <string name="responder_flow_help" formatted="false">Otomatik yanıtlayıcının müşteriye art arda sorduğu sorular; yanıtlar bir arada tutulur ve tamamlandığında size ulaşır. Örnek: ürün siparişi veya rezervasyon. Müşteri çıkmak için \"iptal\" yazar.</string>
+    <string name="responder_flow_kind_text" formatted="false">Serbest metin</string>
+    <string name="responder_flow_kind_name" formatted="false">Ad</string>
+    <string name="responder_flow_kind_phone" formatted="false">Telefon numarası</string>
+    <string name="responder_flow_kind_email" formatted="false">E-posta</string>
+    <string name="responder_flow_kind_choice" formatted="false">Listeden seçim</string>
+    <string name="responder_flow_new" formatted="false">Yeni sohbet</string>
+    <string name="responder_flow_stopped" formatted="false">Durduruldu</string>
+    <string name="responder_flow_turn_on" formatted="false">Aç</string>
+    <string name="responder_flow_turn_off" formatted="false">Durdur</string>
+    <string name="responder_flow_name" formatted="false">Sohbet adı</string>
+    <string name="responder_flow_keys" formatted="false">Başlatan kelimeler (virgülle ayırın)</string>
+    <string name="responder_flow_steps" formatted="false">Adımlar</string>
+    <string name="responder_flow_question" formatted="false">Soru</string>
+    <string name="responder_flow_kind" formatted="false">Yanıt türü</string>
+    <string name="responder_flow_options" formatted="false">Seçenekler (virgülle ayırın)</string>
+    <string name="responder_flow_add_step" formatted="false">Adım ekle</string>
+    <string name="responder_flow_remove_step" formatted="false">Adımı sil</string>
+    <string name="responder_flow_done" formatted="false">Sondaki mesaj (isteğe bağlı)</string>
+    <string name="responder_flow_save" formatted="false">Sohbeti kaydet</string>
+    <string name="responder_flow_requests" formatted="false">Tamamlanan talepler</string>
+    <string name="responder_flow_invalid" formatted="false">Sohbetin adını, onu başlatan bir kelimeyi ve her adım için bir soru yazın (seçimli adım için en az iki seçenek)</string>
+    <string name="responder_reason_flow" formatted="false">Çok adımlı sohbet</string>
+    <string name="responder_reason_flow_done" formatted="false">Çok adımlı sohbet tamamlandı</string>
+    <string name="responder_know_title" formatted="false">Yapay zekâya öğrettikleriniz</string>
+    <string name="responder_know_help" formatted="false">Yapay zekâ bu bilgileri yalnızca yanıt yazarken kullanır ve müşterinin sorusuna uyanı seçer. Notlar (iade politikası, teslimat, sık sorulan sorular) veya web sitenizdeki bir sayfanın bağlantısını ekleyin. Sabit yanıt bunlardan hiçbir şey okumaz.</string>
+    <string name="responder_know_refresh" formatted="false">Yenile</string>
+    <string name="responder_know_note_title" formatted="false">Notun başlığı</string>
+    <string name="responder_know_text" formatted="false">Metin (en fazla 20000 karakter)</string>
+    <string name="responder_know_file_help" formatted="false">Yalnızca düz metin dosyaları kabul edilir. Başka bir dosyanın metnini kopyalayıp buraya yapıştırın.</string>
+    <string name="responder_know_pick" formatted="false">Metin dosyasından yükle</string>
+    <string name="responder_know_save" formatted="false">Notu kaydet</string>
+    <string name="responder_know_url" formatted="false">Web sitenizdeki bir sayfanın bağlantısı</string>
+    <string name="responder_know_read_button" formatted="false">Sayfayı oku</string>
+    <string name="responder_know_read" formatted="false">Sayfa okundu</string>
+    <string name="responder_know_failed" formatted="false">Bu bağlantı açılamadı</string>
+    <string name="responder_team_unassigned" formatted="false">Atanmamış</string>
+    <string name="responder_team_mine" formatted="false">Sohbetlerim</string>
+    <string name="responder_team_assigned_to">Atanan kişi: %1$s</string>
+    <string name="responder_team_who" formatted="false">Bu sohbeti kim yanıtlıyor</string>
+    <string name="responder_team_nobody" formatted="false">Hiç kimse</string>
+    <string name="responder_team_release" formatted="false">Bu sohbeti bırak</string>
+    <string name="responder_team_take" formatted="false">Bu sohbeti al</string>
+    <string name="responder_team_title" formatted="false">Yanıt ekibi</string>
+    <string name="responder_team_help" formatted="false">Çalışanlarınız müşterilerinizi kendi hesaplarından yanıtlar ve yalnızca sohbetleri görür: kuralları, ayarları, paketleri veya müşteri listesi indirmeyi göremezler. Çalışan, davet kodunu muhasebenin ana sayfasında girer ve iş yeri onda görünür.</string>
+    <string name="responder_team_code_help" formatted="false">Davet kodu (bir kez, 7 gün geçerli)</string>
+    <string name="responder_team_linked" formatted="false">Bağlandı</string>
+    <string name="responder_team_pending" formatted="false">Davetin kabul edilmesi bekleniyor</string>
+    <string name="responder_team_new_code" formatted="false">Yeni davet kodu</string>
+    <string name="responder_team_remove" formatted="false">Kaldır</string>
+    <string name="responder_team_name" formatted="false">Çalışanın adı</string>
+    <string name="responder_team_add" formatted="false">Yanıt görevlisi ekle</string>
+    <string name="responder_team_auto" formatted="false">Yanıt bekleyen sohbeti otomatik olarak en az meşgul çalışana ver</string>
+    <string name="responder_embed_help" formatted="false">Sohbet penceresinin ziyaretçilere görünmesi için bu satırı web sitenizin sayfalarına yapıştırın</string>
+    <string name="responder_embed_note" formatted="false">Pencere yalnızca sizin web sitenizde çalışır. Mesajları 30 gün saklanır ve sohbet, sohbet listenizde kalır. Web sitenizin gizlilik politikasında pencere sohbetlerini sakladığınızı belirtin.</string>
+    <string name="responder_integ_title" formatted="false">Programlarınızı bağlayın</string>
+    <string name="responder_integ_help" formatted="false">Otomatik yanıtlayıcı, seçtiğiniz her olayda belirlediğiniz bağlantıya (bir Google E-Tablosu, aracı bir program veya sunucunuz) bu bağlantıya özel bir sırla imzalanmış mesaj gönderir. Mesaj yalnızca sohbetlerinizde gördüklerinizi içerir. Müşteri verileri programınıza ulaştıktan sonra korunmasından siz sorumlusunuz.</string>
+    <string name="responder_integ_secret" formatted="false">İmza sırrı (yalnızca şimdi gösterilir, saklayın)</string>
+    <string name="responder_integ_last">Son gönderim: %1$s</string>
+    <string name="responder_integ_test" formatted="false">Deneme gönder</string>
+    <string name="responder_integ_name" formatted="false">Bağlantının adı</string>
+    <string name="responder_integ_url" formatted="false">Alıcı bağlantı (https ile başlar)</string>
+    <string name="responder_integ_events" formatted="false">Gönderilen olaylar</string>
+    <string name="responder_integ_add" formatted="false">Bağlantı ekle</string>
+    <string name="responder_integ_sheets" formatted="false">Google E-Tablosunu nasıl bağlarım?</string>
+    <string name="responder_integ_step1" formatted="false">1. Google E-Tablosunda Uzantılar menüsünü, ardından komut dosyalarını açın.</string>
+    <string name="responder_integ_step2" formatted="false">2. İçindekileri silin ve aşağıdaki metni yapıştırın.</string>
+    <string name="responder_integ_step3" formatted="false">3. Dağıt\'ı, ardından web uygulaması olarak dağıtmayı seçin ve herkesin erişmesine izin verin.</string>
+    <string name="responder_integ_step4" formatted="false">4. Uygulamanın bağlantısını kopyalayıp buradaki alıcı bağlantı kutusuna yapıştırın. Her olay tabloya yeni bir satır ekler.</string>
+    <string name="responder_integ_ev_contact" formatted="false">Yeni müşteri</string>
+    <string name="responder_integ_ev_flow" formatted="false">Çok adımlı sohbette tamamlanan talep</string>
+    <string name="responder_integ_ev_person" formatted="false">Bir kişinin ilgilenmesi gereken mesaj</string>
+    <string name="responder_integ_test_ok" formatted="false">Deneme mesajı ulaştı</string>
+    <string name="responder_integ_test_fail" formatted="false">Deneme mesajı ulaşmadı</string>
+    <string name="responder_integ_failed" formatted="false">Mesaj gönderilemedi. Bağlantıyı kontrol edin.</string>
+    <string name="responder_media_title" formatted="false">Görseller ve sesli mesajlar</string>
+    <string name="responder_media_switch" formatted="false">Yapay zekânın görsellere bakmasına ve sesli mesajları dinlemesine izin ver</string>
+    <string name="responder_media_help" formatted="false">Müşteri özel mesajla bir görsel veya sesli mesaj gönderdiğinde yapay zekâ görseli tanımlar ya da sesli mesajı metne döker, ardından yanıtlar. Dosya yalnızca okunma anı için yapay zekâ sağlayıcısına gönderilir ve saklanmaz; biz yalnızca ortaya çıkan metni saklarız ve bunu sohbette görürsünüz. Kotanızdan bir yapay zekâ yanıtı düşülür. Okunamazsa mesaj sizi beklemeye devam eder.</string>
+    <string name="responder_auto_story" formatted="false">Instagram hikâyesinde sizden bahseden kişiye yanıt verin ({name} = müşterinin adı)</string>
+    <string name="responder_auto_story_help" formatted="false">Her bahsetme için bir kez gönderilir ve sizden yanıt gerektirmez. Kapatmak için boş bırakın. Hikâyenize yanıt olarak yazılanlar sohbette ↩ işaretiyle görünür.</string>
+    <string name="responder_reason_story" formatted="false">Hikâyesinde sizden bahsetti</string>
+    <string name="responder_free_title" formatted="false">Sınırlı ücretsiz pakettesiniz</string>
+    <string name="responder_free_replies">Aylık otomatik yanıt: %1$d</string>
+    <string name="responder_free_rules">Kural sayısı: %1$d</string>
+    <string name="responder_free_ai" formatted="false">Yapay zekâ</string>
+    <string name="responder_free_broadcasts" formatted="false">Toplu mesajlar</string>
+    <string name="responder_free_widget" formatted="false">Web sitesi için sohbet penceresi</string>
+    <string name="responder_free_team" formatted="false">Yanıt ekibi</string>
+    <string name="responder_free_flows" formatted="false">Çok adımlı sohbetler</string>
+    <string name="responder_free_integrations" formatted="false">Harici programları bağlama</string>
+    <string name="responder_free_followups" formatted="false">Müşteri takibi</string>
+    <string name="responder_free_help" formatted="false">Yanıtların altında bir DALILACOM satırı görünür. Yapay zekâyı ve diğer özellikleri açmak için ücretli bir paket seçin.</string>
+    <string name="promo_free_1m" formatted="false">1 ay ücretsiz</string>
+    <string name="promo_free_2m" formatted="false">2 ay ücretsiz</string>
+    <string name="promo_free_months">%1$d ay ücretsiz</string>
+    <string name="promo_free_days">%1$d gün ücretsiz</string>
+</resources>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Türkçe: scaffolded by npm run i18n:add. The values are still ENGLISH placeholders — translate them (keep the keys and %1$s / %1$d markers). -->
+<resources>
+    <string name="auc_filter">Açık artırmalar</string>
+    <string name="auc_sort_ending">Yakında bitiyor</string>
+    <string name="auc_badge">Açık artırma</string>
+    <string name="auc_bids">%1$d teklif</string>
+    <string name="auc_ends_in">Kalan süre</string>
+    <string name="auc_your_bid">Teklifiniz</string>
+    <string name="auc_min">en az %1$s</string>
+    <string name="auc_bid_btn">Teklif ver</string>
+    <string name="auc_placed">Teklifiniz verildi</string>
+    <string name="auc_failed">Teklif verilemedi</string>
+    <string name="auc_you_lead">Şu anda en yüksek teklif sizin</string>
+    <string name="auc_rule">Her teklif, en yüksek teklifi en az yüzde 5 geçmelidir. Son iki dakikada verilen teklif açık artırmayı iki dakika uzatır.</string>
+    <string name="auc_history">Son teklifler</string>
+    <string name="auc_you">siz</string>
+    <string name="auc_won">Bu açık artırmayı kazandınız</string>
+    <string name="auc_won_sub">Satın almayı %1$s tarihinden önce tamamlayın, yoksa hakkınızı kaybedersiniz.</string>
+    <string name="auc_won_list">Bu açık artırmayı kazandınız: satın almayı tamamlayın.</string>
+    <string name="auc_shipping">Gönderim yöntemi</string>
+    <string name="auc_payment">Ödeme yöntemi</string>
+    <string name="auc_buy">%1$s karşılığında satın al</string>
+    <string name="auc_need_address">Teslimat adresini ve telefon numaranızı girin.</string>
+    <string name="auc_paid">Bu satın almayı tamamladınız. Siparişiniz Siparişlerim bölümünde.</string>
+    <string name="auc_ended_sold">Bu açık artırma sona erdi.</string>
+    <string name="auc_ended_no_bids">Bu açık artırma teklif gelmeden sona erdi.</string>
+    <string name="auc_sell">Satış şekli</string>
+    <string name="auc_fixed">Sabit fiyat</string>
+    <string name="auc_auction">Açık artırma</string>
+    <string name="auc_sell_help">Alıcılar ürüne teklif verir ve süre dolduğunda en yüksek teklifi veren kazanır. Ürün tek parçadır ve başladıktan sonra fiyatı değiştirilemez.</string>
+    <string name="auc_duration">Açık artırma süresi</string>
+    <string name="auc_d24">1 gün</string>
+    <string name="auc_d72">3 gün</string>
+    <string name="auc_d168">7 gün</string>
+    <string name="auc_start_price">Başlangıç fiyatı</string>
+    <string name="auc_sell_cta">Sahip olduğunuz her şeyi açık artırmayla satın</string>
+    <string name="auc_sell_cta_sub">Mağazaya veya işletmeye gerek yok. Bir fotoğraf ve başlangıç fiyatı ekleyin; alıcılar yarışsın.</string>
+    <string name="auc_sell_cta_btn">Açık artırma başlat</string>
+</resources>

@@ -12,6 +12,7 @@ export const SUPPORTED_LANGUAGES = [
   { code: "de", name: "Deutsch", dir: "ltr" },
   { code: "ru", name: "Русский", dir: "ltr" },
   { code: "uk", name: "Українська", dir: "ltr" },
+  { code: "tr", name: "Türkçe", dir: "ltr" },
   // </languages>
 ] as const;
 
