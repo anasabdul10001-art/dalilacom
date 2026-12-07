@@ -108,6 +108,7 @@ fun StorePlansScreen(container: AppContainer, onBack: () -> Unit, onOpenStore: (
                                 busy = true; error = null
                                 val first = !d.active
                                 scope.launch {
+                                    if (com.dalilacom.app.ui.common.PayPage.openIfPaid(plan.id)) { busy = false; return@launch }
                                     container.merchantRepository.subscribeStorePlan(plan.id)
                                         .onSuccess { data = it; if (first) onOpenStore() }
                                         .onFailure { error = it.message }

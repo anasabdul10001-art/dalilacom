@@ -167,6 +167,9 @@ async function api(method, path, body) {
       S.homeTab = "discover";
       reset("home");
     }
+    if (method === "POST" && !res.ok && data?.error?.code === "INSUFFICIENT_BALANCE" && S.token && !/^\/(billing|membership|responder\/plans|marketplace\/subscribe|merchant\/store-plans)/.test(path)) {
+      setTimeout(() => offerShortfallPay(path, body, data.error.details), 300);
+    }
     return { ok: res.ok, status: res.status, data };
   } catch (e) {
     return { ok: false, status: 0, data: { error: "تعذّر الاتصال بالخادم، تحقق من الإنترنت" } };
@@ -1258,6 +1261,7 @@ async function loadCardIfNeeded() {
 
 async function subscribePlan(planId) {
   if (!S.token) return go("login");
+  if (await isPaidPlan(planId)) return openPlanPay(planId);
   S.busy = true; render();
   const { ok, data } = await api("POST", "/membership/subscribe", { planId });
   S.busy = false;
@@ -6209,6 +6213,7 @@ async function setMarketplaceStatus(id, status) {
 }
 
 async function buyMarketplacePlan(planId) {
+  if (await isPaidPlan(planId)) return openPlanPay(planId);
   const { ok, data } = await api('POST', '/marketplace/subscribe', { planId });
   if (!ok) return toast(errMsg(data, 'تعذّر شراء الباقة'));
   loadMarketplace(S._market?.q || '');
@@ -8249,6 +8254,7 @@ async function startServicePlan(planId, service, source, isFree, trialDays, prov
     toast(t("plans.started")); S._allPlans = null; S._hr = null; loadAllPlans(); return;
   }
   if (service === "MEMBERSHIP" && (isFree || trialDays > 0)) {
+    if (!isFree) return openPlanPay(planId);
     const { ok, data } = await api("POST", "/membership/subscribe", { planId });
     if (ok) { toast(t("plans.started")); S._card = null; S._cardLoaded = null; S._allPlans = null; return render(); }
     S.error = errMsg(data, t("plans.failed")); return render();
@@ -8288,12 +8294,15 @@ function screenPlanPay() {
   const summary = `<section class="card pay-summary"><h2 class="section-title">${esc(planNameInLang(o.plan.name))}</h2><div class="title-line"><span class="muted">${esc(t("pay.amount"))}</span><b dir="ltr">${esc(fmt(o.amountCents, o.currency))}</b></div><div class="muted">${o.plan.durationDays} ${esc(t("pay.days"))}</div></section>`;
   if (st.bank) return head + summary + bankPayHtml(st.bank) + errorBanner();
   const method = (id, title, hint, fn) => `<button class="pay-method" ${S.busy ? "disabled" : ""} onclick="${fn}"><span class="pay-method-text"><b>${esc(title)}</b><span class="muted">${esc(hint)}</span></span><span class="pay-method-go" aria-hidden="true">‹</span></button>`;
+  const w = o.wallet;
+  const enough = !!w && w.balance >= w.price;
   const list = [
+    w ? method("wallet", t("pay.wallet"), t(enough ? "pay.walletHint" : "pay.walletShort", { price: usd(w.price), balance: usd(w.balance) }), enough ? `payPlanWallet()` : `topUpFor(${w.price - w.balance})`) : "",
     o.methods.card ? method("card", t("pay.card"), t("pay.cardHint"), `payPlanOnline('STRIPE')`) : "",
     o.methods.paypal ? method("paypal", t("pay.paypal"), t("pay.paypalHint"), `payPlanOnline('PAYPAL')`) : "",
     o.methods.bank ? method("bank", t("pay.bank"), t("pay.bankHint"), `payPlanBank()`) : "",
   ].join("");
-  return head + summary + (list ? `<section class="pay-choose"><h2 class="pay-choose-t">${esc(t("pay.choose"))}</h2><div class="pay-methods">${list}</div></section>` : `<div class="empty-state">${esc(t("pay.none"))}</div>`) + errorBanner();
+  return head + summary + (list ? `<section class="pay-choose"><h2 class="pay-choose-t">${esc(t("pay.choose"))}</h2><div class="pay-methods">${list}</div><p class="muted">${esc(t("pay.renewNote"))}</p></section>` : `<div class="empty-state">${esc(t("pay.none"))}</div>`) + errorBanner();
 }
 async function payPlanOnline(provider) {
   if (S.busy || !S._pay) return;
@@ -8302,6 +8311,61 @@ async function payPlanOnline(provider) {
   S.busy = false;
   if (!ok) { S.error = errMsg(data, t("plans.paymentSetup")); return render(); }
   location.assign(data.checkoutUrl);
+}
+async function isPaidPlan(planId) {
+  const { ok, data } = await api("GET", "/billing/pay-options?planId=" + encodeURIComponent(planId));
+  return ok && data.amountCents > 0;
+}
+async function payPlanWallet() {
+  if (S.busy || !S._pay?.options?.wallet) return;
+  if (!window.confirm(t("pay.walletConfirm", { price: usd(S._pay.options.wallet.price), plan: planNameInLang(S._pay.options.plan.name) }))) return;
+  S.busy = true; S.error = null; render();
+  const { ok, data } = await api("POST", "/billing/wallet", { planId: S._pay.planId });
+  S.busy = false;
+  if (!ok) { S.error = errMsg(data, t("pay.failed")); return render(); }
+  S._card = null; S._cardLoaded = null; S._allPlans = null; S._pricing = null; S._resp = null; S._sp = null; S._hr = null; S._wallet = null; S._pay = null;
+  toast(t("pay.done"));
+  back();
+}
+/** To the wallet with the missing amount already written. */
+function topUpFor(credits) {
+  S._topupCredits = credits; S._wallet = null; S.error = null;
+  go("wallet");
+}
+/** Something else (an ad, an AI package...) cost more than the balance: pay the difference now and the purchase is finished on return. */
+function offerShortfallPay(path, body, details) {
+  const short = details && details.needed > details.balance ? details.needed - details.balance : 0;
+  if (!window.confirm(t("pay.shortConfirm"))) return;
+  try { localStorage.setItem("dlc_pending_buy", JSON.stringify({ path, body, at: Date.now() })); } catch (e) { /* storage blocked: they buy again after the top-up */ }
+  topUpFor(short);
+}
+async function finishPendingBuy() {
+  let pending = null;
+  try { pending = JSON.parse(localStorage.getItem("dlc_pending_buy") || "null"); localStorage.removeItem("dlc_pending_buy"); } catch (e) { return; }
+  if (!pending || !S.token || Date.now() - pending.at > 30 * 60 * 1000) return;
+  const { ok, data } = await api("POST", pending.path, pending.body);
+  toast(ok ? t("pay.pendingDone") : errMsg(data, t("pay.failed")));
+}
+async function payTopupOnline(provider) {
+  const amount = parseFloat(latinDigits(qs("tp-online-amount").value || ""));
+  const o = S._wallet.methods.online;
+  if (!(amount >= o.minUsd && amount <= o.maxUsd)) { toast(t("wallet.amountRange", { min: o.minUsd, max: o.maxUsd })); return; }
+  const { ok, data } = await api("POST", "/wallet/topups/online", { provider, usd: Math.round(amount * 100) / 100 });
+  if (!ok) { toast(errMsg(data, t("pay.failed"))); return; }
+  location.assign(data.checkoutUrl);
+}
+function onlineTopupHtml(m) {
+  const o = m.online;
+  if (!o || (!o.card && !o.paypal)) return "";
+  const want = S._topupCredits > 0 && m.creditsPerUsd > 0 ? Math.max(o.minUsd, Math.ceil((S._topupCredits / m.creditsPerUsd) * 100) / 100) : "";
+  return `<div class="card">
+    <div class="field"><label for="tp-online-amount">${esc(t("wallet.amountUsd"))}</label><input id="tp-online-amount" type="number" inputmode="decimal" min="${o.minUsd}" max="${o.maxUsd}" value="${want}" /></div>
+    <div class="pay-methods">
+    ${o.card ? `<button class="btn" onclick="payTopupOnline('STRIPE')">${esc(t("wallet.byCard"))}</button>` : ""}
+    ${o.paypal ? `<button class="btn outline" onclick="payTopupOnline('PAYPAL')">${esc(t("wallet.byPaypal"))}</button>` : ""}
+    </div>
+    <p class="muted">${esc(t("wallet.onlineHint"))}</p>
+  </div>`;
 }
 async function payPlanBank() {
   if (S.busy || !S._pay) return;
@@ -8367,6 +8431,7 @@ async function loadPricing() {
 
 async function subscribeFromPricing(planId) {
   if (!S.token) return go("login");
+  if (await isPaidPlan(planId)) return openPlanPay(planId);
   S.busy = true; S.error = null; render();
   const { ok, data } = await api("POST", "/membership/subscribe", { planId });
   S.busy = false;
@@ -8478,6 +8543,7 @@ function screenStorePlans() {
 }
 
 async function chooseStorePlan(planId) {
+  if (await isPaidPlan(planId)) return openPlanPay(planId);
   const sp = S._sp;
   const first = !sp.data.active;
   sp.busy = true; sp.error = null; render();
@@ -9523,7 +9589,9 @@ function screenWallet() {
       <div class="member-number" style="font-size:30px">${esc(usd(w.balance))}</div>
     </div>
     <div class="section-title">شحن الرصيد</div>
-    <div class="card">
+    ${onlineTopupHtml(m)}
+    ${m.usdtTrc20Address || locals.length ? `<div class="section-title">${esc(t("wallet.transferTitle"))}</div>` : ""}
+    <div class="card" ${m.usdtTrc20Address || locals.length ? "" : "hidden"}>
       <div class="field"><label>طريقة الدفع</label>
         <select id="tp-method" onchange="onTopupMethod()">
           ${m.usdtTrc20Address ? `<option value="USDT_TRC20">USDT (شبكة TRC20) — تحقق تلقائي</option>` : ""}
@@ -10026,6 +10094,7 @@ async function respChoosePlan(id, offerId) {
   S.busy = true;
   render();
   const useTrial = plan.trialAvailable && !offerId;
+  if (!useTrial && !offerId && (await isPaidPlan(id))) { S.busy = false; openPlanPay(id); return "pay"; }
   const endpoint = useTrial ? `/responder/plans/${id}/trial` : `/responder/plans/${id}/purchase`;
   const { ok, data } = await api("POST", endpoint, offerId ? { offerId } : {});
   S.busy = false;
@@ -11035,8 +11104,9 @@ function bootBillingNotice() {
   const state = q.get("billing");
   if (!state) return;
   q.delete("billing"); q.delete("token"); q.delete("PayerID");
+  if (state === "topup") setTimeout(finishPendingBuy, 900);
   try { history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "")); } catch (e) {}
-  const key = { success: "pay.done", pending: "pay.pendingReturn", cancel: "pay.cancelled" }[state] || "pay.failedReturn";
+  const key = { topup: "wallet.toppedUp", success: "pay.done", pending: "pay.pendingReturn", cancel: "pay.cancelled" }[state] || "pay.failedReturn";
   setTimeout(() => toast(t(key)), 700);
 }
 // The screens also use functions from the scripts after this one (ui.js...), so nothing starts before they have all loaded.

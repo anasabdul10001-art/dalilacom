@@ -50,6 +50,13 @@ private fun txLabel(type: String) = when (type) {
 fun WalletScreen(factory: ViewModelFactory, onBack: () -> Unit) {
     val viewModel: WalletViewModel = viewModel(factory = factory)
     val state by viewModel.uiState.collectAsState()
+    // back from the payment page in the browser: show the new balance
+    val owner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(owner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event -> if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) viewModel.refresh() }
+        owner.lifecycle.addObserver(observer)
+        onDispose { owner.lifecycle.removeObserver(observer) }
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
@@ -84,6 +91,18 @@ fun WalletScreen(factory: ViewModelFactory, onBack: () -> Unit) {
 
             Spacer(Modifier.height(16.dp))
             Text(AppStrings.get(R.string.s_da1e9875), style = MaterialTheme.typography.titleMedium)
+            val online = methods?.online
+            if (online != null && (online.card || online.paypal)) {
+                var usd by remember { mutableStateOf("") }
+                val context = androidx.compose.ui.platform.LocalContext.current
+                val open = { url: String -> context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))) }
+                OutlinedTextField(usd, { usd = it }, label = { Text(stringResource(R.string.wallet_amount_usd)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                Spacer(Modifier.height(8.dp))
+                if (online.card) AppButton(onClick = { viewModel.payOnline("STRIPE", usd, open) }, enabled = !state.isBusy, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.wallet_by_card)) }
+                if (online.paypal) com.dalilacom.app.ui.common.AppOutlinedButton(onClick = { viewModel.payOnline("PAYPAL", usd, open) }, enabled = !state.isBusy, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text(stringResource(R.string.wallet_by_paypal)) }
+                Text(stringResource(R.string.wallet_online_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(vertical = 6.dp))
+                Text(stringResource(R.string.wallet_transfer_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 10.dp))
+            }
             val options = buildList {
                 if (!methods?.usdtTrc20Address.isNullOrBlank()) add("USDT_TRC20" to "USDT (TRC20)")
                 methods?.localWallets?.forEach { add(it.key to (it.label + if (it.auto) " — " + AppStrings.get(R.string.wallet_auto) else "")) }

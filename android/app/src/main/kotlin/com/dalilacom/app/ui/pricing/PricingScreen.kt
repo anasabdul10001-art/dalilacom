@@ -68,6 +68,7 @@ class PricingViewModel(private val memberships: MembershipRepository) : ViewMode
     fun subscribe(planId: String, successText: String) {
         _uiState.update { it.copy(subscribingPlanId = planId, message = null) }
         viewModelScope.launch {
+            if (com.dalilacom.app.ui.common.PayPage.openIfPaid(planId)) { _uiState.update { it.copy(subscribingPlanId = null) }; return@launch }
             val result = memberships.subscribe(planId)
             _uiState.update {
                 it.copy(subscribingPlanId = null, subscribed = result.isSuccess, message = if (result.isSuccess) successText else result.exceptionOrNull()?.message)

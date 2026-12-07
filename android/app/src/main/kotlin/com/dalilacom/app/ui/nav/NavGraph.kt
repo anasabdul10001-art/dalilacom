@@ -130,6 +130,12 @@ fun DalilacomNavGraph(
         }
     }
     Box(Modifier.weight(1f).fillMaxWidth().then(if (currentRoute != null && listOf("splash", "login", "register", "socialReturn").none { currentRoute.startsWith(it) }) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier)) {
+    // paid plan buttons anywhere in the app ask for the payment page here
+    androidx.compose.runtime.LaunchedEffect(navController) {
+        com.dalilacom.app.ui.common.PayPage.isPaid = { (container.accountingRepository.payOptions(it).getOrNull()?.amountCents ?: 0) > 0 }
+        com.dalilacom.app.ui.common.PayPage.requests.collect { navController.navigate("planPay/$it") }
+    }
+
     NavHost(navController = navController, startDestination = "splash") {
         composable("splash") {
             SplashScreen(
@@ -277,7 +283,7 @@ fun DalilacomNavGraph(
             com.dalilacom.app.ui.accounting.AccountingPlansScreen(container = container, onBack = { navController.popBackStack() }, service = "HR", hint = com.dalilacom.app.R.string.hr_plan_required, onPay = { navController.navigate("planPay/$it") })
         }
         composable("planPay/{planId}") { entry ->
-            com.dalilacom.app.ui.accounting.PlanPayScreen(container = container, planId = entry.arguments?.getString("planId").orEmpty(), onBack = { navController.popBackStack() })
+            com.dalilacom.app.ui.accounting.PlanPayScreen(container = container, planId = entry.arguments?.getString("planId").orEmpty(), onBack = { navController.popBackStack() }, onTopUp = { navController.navigate("wallet") })
         }
         composable("branches") {
             com.dalilacom.app.ui.merchantmode.BranchesScreen(container = container, onBack = { navController.popBackStack() })

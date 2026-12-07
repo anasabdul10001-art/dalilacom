@@ -1056,4 +1056,17 @@
     <string name="hr_people_search">Пошук за ім’ям, посадою чи відділом</string>
     <string name="hr_dept_all">Усі</string>
     <string name="hr_f_account">Акаунт</string>
+    <string name="pay_wallet">З гаманця</string>
+    <string name="pay_wallet_hint">Ціна %1$s, ваш баланс %2$s. Тариф почнеться одразу.</string>
+    <string name="pay_wallet_short">Ціна %1$s, ваш баланс %2$s. Поповніть гаманець і сплатіть з нього.</string>
+    <string name="pay_wallet_confirm">З гаманця спишеться %1$s за «%2$s»; підписка продовжується, доки ви її не вимкнете. Продовжити?</string>
+    <string name="pay_wallet_yes">Сплатити</string>
+    <string name="pay_wallet_done">Сплачено, тариф почав діяти.</string>
+    <string name="pay_renew_note">Оплата з гаманця або карткою продовжується автоматично. Вимкнути можна будь-коли в розділі «Мої підписки».</string>
+    <string name="wallet_amount_usd">Сума в доларах США</string>
+    <string name="wallet_by_card">Сплатити карткою</string>
+    <string name="wallet_by_paypal">Сплатити через PayPal</string>
+    <string name="wallet_online_hint">Баланс поповниться одразу після підтвердження платежу.</string>
+    <string name="wallet_amount_range">Введіть суму від %1$d до %2$d доларів</string>
+    <string name="wallet_transfer_title">Або перекажіть гроші та надішліть номер операції</string>
 </resources>

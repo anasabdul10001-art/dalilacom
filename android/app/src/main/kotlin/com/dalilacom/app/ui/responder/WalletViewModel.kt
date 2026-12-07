@@ -47,6 +47,22 @@ class WalletViewModel(private val repository: ResponderRepository) : ViewModel()
         }
     }
 
+    /** Opens the card or PayPal page; the balance is added by the server once it is paid. */
+    fun payOnline(provider: String, amount: String, open: (String) -> Unit) {
+        val usd = amount.parseDecimal()
+        val limits = _uiState.value.methods?.online ?: return
+        if (usd == null || usd < limits.minUsd || usd > limits.maxUsd) {
+            _uiState.update { it.copy(error = AppStrings.get(R.string.wallet_amount_range, limits.minUsd.toInt(), limits.maxUsd.toInt()), info = null) }
+            return
+        }
+        viewModelScope.launch {
+            _uiState.update { it.copy(isBusy = true, error = null, info = null) }
+            val result = repository.onlineTopUp(provider, usd)
+            _uiState.update { it.copy(isBusy = false, error = result.exceptionOrNull()?.message) }
+            result.getOrNull()?.let { open(it.checkoutUrl) }
+        }
+    }
+
     fun submitTopUp(method: String, reference: String, amount: String) {
         val parsedAmount = amount.parseDecimal()
         if (method.isBlank() || reference.isBlank()) {

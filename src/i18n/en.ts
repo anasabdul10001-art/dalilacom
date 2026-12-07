@@ -232,6 +232,9 @@ export const en: LanguagePack = {
     "الباقة الاحترافية": "Professional package",
     "ليس لديك باقة": "You have no package",
     "توقف التجديد التلقائي": "Automatic renewal stopped",
+    "تحويل بنكي": "Bank transfer",
+    "شُحنت محفظتك": "Your wallet was topped up",
+    "طريقة الدفع هذه غير متاحة حاليًا": "This payment method is not available right now",
     "تجدد اشتراكك": "Your subscription was renewed",
     "لم يتجدد اشتراكك ⚠️": "Your subscription was not renewed ⚠️",
     "لم تتجدد باقة الذكاء الاصطناعي ⚠️": "Your AI package was not renewed ⚠️",
@@ -811,6 +814,7 @@ export const en: LanguagePack = {
     "تعذّر فتح حساب البائع الآن": "Could not open the seller account now",
   },
   patterns: [
+    [/^أُضيف (.+) دولار إلى رصيدك\.$/, "$1 US dollars were added to your balance."],
     [/^باقة «(.+)» لم تعد متاحة للتجديد\. يمكنك اختيار باقة أخرى\.$/, "The «$1» plan is no longer available to renew. You can choose another plan."],
     [/^تجدد اشتراك «(.+)» من محفظتك\. يمكنك إيقاف التجديد في أي وقت من «اشتراكاتي»\.$/, "Your «$1» subscription was renewed from your wallet. You can stop the renewal at any time in “My subscriptions”."],
     [/^رصيدك لا يكفي لتجديد «(.+)»\. اشحن محفظتك وسيتجدد تلقائيًا\.$/, "Your balance is not enough to renew «$1». Top up your wallet and it will renew automatically."],

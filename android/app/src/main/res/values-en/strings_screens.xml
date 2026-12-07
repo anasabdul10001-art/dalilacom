@@ -1056,4 +1056,17 @@
     <string name="hr_people_search">Search by name, job or department</string>
     <string name="hr_dept_all">All</string>
     <string name="hr_f_account">Account</string>
+    <string name="pay_wallet">From your wallet</string>
+    <string name="pay_wallet_hint">Price %1$s, your balance %2$s. The plan starts at once.</string>
+    <string name="pay_wallet_short">Price %1$s, your balance %2$s. Top up your wallet, then pay from it.</string>
+    <string name="pay_wallet_confirm">%1$s will be taken from your wallet for “%2$s”, and it renews until you stop it. Continue?</string>
+    <string name="pay_wallet_yes">Pay</string>
+    <string name="pay_wallet_done">Paid, and your plan has started.</string>
+    <string name="pay_renew_note">Paying from the wallet or by card renews automatically. You can stop the renewal at any time in “My subscriptions”.</string>
+    <string name="wallet_amount_usd">Amount in US dollars</string>
+    <string name="wallet_by_card">Pay by card</string>
+    <string name="wallet_by_paypal">Pay with PayPal</string>
+    <string name="wallet_online_hint">The balance is added as soon as the payment is confirmed.</string>
+    <string name="wallet_amount_range">Enter an amount between %1$d and %2$d US dollars</string>
+    <string name="wallet_transfer_title">Or transfer the money, then send the transaction number</string>
 </resources>

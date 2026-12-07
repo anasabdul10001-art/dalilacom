@@ -332,6 +332,14 @@ class ResponderViewModel(private val repository: ResponderRepository, private va
 
     fun choosePlan(plan: ResponderPlanDto, offerId: String?) {
         if (plan.priceCredits == null || _uiState.value.isBusy) return
+        if (offerId == null && !plan.trialAvailable) {
+            viewModelScope.launch { if (!com.dalilacom.app.ui.common.PayPage.openIfPaid(plan.id)) buyPlan(plan, offerId) }
+            return
+        }
+        buyPlan(plan, offerId)
+    }
+
+    private fun buyPlan(plan: ResponderPlanDto, offerId: String?) {
         pendingPlanId = if (offerId == null && !plan.trialAvailable) plan.id else null
         act(AppStrings.get(if (plan.trialAvailable && offerId == null) R.string.responder_trial_started else R.string.responder_plan_selected)) {
             if (plan.trialAvailable && offerId == null) repository.startPlanTrial(plan.id) else repository.purchasePlan(plan.id, offerId)

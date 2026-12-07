@@ -201,6 +201,9 @@ export const pack: LanguagePack = {
       "الباقة الاحترافية": "Profi-Paket",
       "ليس لديك باقة": "Sie haben kein Paket",
       "توقف التجديد التلقائي": "Automatische Verlängerung beendet",
+      "تحويل بنكي": "Banküberweisung",
+      "شُحنت محفظتك": "Ihr Guthaben wurde aufgeladen",
+      "طريقة الدفع هذه غير متاحة حاليًا": "Diese Zahlungsart ist derzeit nicht verfügbar",
       "تجدد اشتراكك": "Ihr Abonnement wurde verlängert",
       "لم يتجدد اشتراكك ⚠️": "Ihr Abonnement wurde nicht verlängert ⚠️",
       "لم تتجدد باقة الذكاء الاصطناعي ⚠️": "Ihr KI-Paket wurde nicht verlängert ⚠️",
@@ -775,6 +778,7 @@ export const pack: LanguagePack = {
     "تعذّر فتح حساب البائع الآن": "Das Verkäuferkonto konnte jetzt nicht eröffnet werden",
   },
   patterns: [
+    [/^أُضيف (.+) دولار إلى رصيدك\.$/, "$1 US-Dollar wurden Ihrem Guthaben hinzugefügt."],
     [/^باقة «(.+)» لم تعد متاحة للتجديد\. يمكنك اختيار باقة أخرى\.$/, "Der Tarif «$1» kann nicht mehr verlängert werden. Sie können einen anderen Tarif wählen."],
     [/^تجدد اشتراك «(.+)» من محفظتك\. يمكنك إيقاف التجديد في أي وقت من «اشتراكاتي»\.$/, "Ihr Abonnement «$1» wurde aus Ihrem Guthaben verlängert. Sie können die Verlängerung jederzeit unter „Meine Abonnements“ beenden."],
     [/^رصيدك لا يكفي لتجديد «(.+)»\. اشحن محفظتك وسيتجدد تلقائيًا\.$/, "Ihr Guthaben reicht nicht, um «$1» zu verlängern. Laden Sie Ihr Guthaben auf, dann wird automatisch verlängert."],

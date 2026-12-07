@@ -1056,4 +1056,17 @@
     <string name="hr_people_search">Nach Name, Stelle oder Abteilung suchen</string>
     <string name="hr_dept_all">Alle</string>
     <string name="hr_f_account">Konto</string>
+    <string name="pay_wallet">Aus dem Guthaben</string>
+    <string name="pay_wallet_hint">Preis %1$s, dein Guthaben %2$s. Der Tarif startet sofort.</string>
+    <string name="pay_wallet_short">Preis %1$s, dein Guthaben %2$s. Lade dein Guthaben auf und bezahle dann damit.</string>
+    <string name="pay_wallet_confirm">%1$s werden für „%2$s“ von deinem Guthaben abgebucht; es verlängert sich, bis du es beendest. Fortfahren?</string>
+    <string name="pay_wallet_yes">Bezahlen</string>
+    <string name="pay_wallet_done">Bezahlt, dein Tarif läuft.</string>
+    <string name="pay_renew_note">Zahlungen aus dem Guthaben oder per Karte verlängern sich automatisch. Du kannst das jederzeit unter „Meine Abonnements“ beenden.</string>
+    <string name="wallet_amount_usd">Betrag in US-Dollar</string>
+    <string name="wallet_by_card">Mit Karte bezahlen</string>
+    <string name="wallet_by_paypal">Mit PayPal bezahlen</string>
+    <string name="wallet_online_hint">Das Guthaben wird gutgeschrieben, sobald die Zahlung bestätigt ist.</string>
+    <string name="wallet_amount_range">Gib einen Betrag zwischen %1$d und %2$d US-Dollar ein</string>
+    <string name="wallet_transfer_title">Oder überweise das Geld und sende dann die Transaktionsnummer</string>
 </resources>

@@ -57,6 +57,7 @@ class CardViewModel(private val repository: MembershipRepository) : ViewModel() 
 
     fun subscribe(planId: String) {
         viewModelScope.launch {
+            if (com.dalilacom.app.ui.common.PayPage.openIfPaid(planId)) return@launch
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
             repository.subscribe(planId)
                 .onSuccess { refresh() }

@@ -1,3 +1,7 @@
+import { buyPlanFromWallet, walletPriceFor } from "../services/walletPlan.service";
+import { creditStripeSession, settleStripeTopup } from "../services/walletTopup.service";
+import { InsufficientBalanceError } from "../services/wallet.service";
+import { ApiError } from "../lib/apiError";
 import { stopWalletRenewal, walletSubscriptions } from "../services/walletRenewal.service";
 import { createHmac, randomBytes, randomInt, timingSafeEqual } from "crypto";
 import { Prisma, ServiceKind } from "@prisma/client";
@@ -43,6 +47,8 @@ billingRouter.get("/pay-options", requireAuth, route(async (req, res) => {
     plan: { id: priced.plan.id, name: priced.plan.name, service: priced.plan.service, durationDays: priced.plan.durationDays },
     amountCents: priced.amountCents,
     currency: priced.currency,
+    // paying from the balance: null when the plan has no wallet price
+    wallet: await walletPriceFor(priced.plan, req.user!.id),
     methods: { card: stripeReady(), paypal: !!(priced.paypalPlanId ? paypalKeys() : paypalTakes(priced.currency)) && priced.amountCents > 0, bank: !!bank },
   });
 }));
@@ -143,7 +149,28 @@ billingRouter.get("/paypal/return", route(async (req, res) => {
   const orderId = typeof req.query.token === "string" ? req.query.token : "";
   if (req.query.cancel || !/^[A-Z0-9]{5,40}$/i.test(orderId)) return res.redirect(303, `${site}/app/?billing=cancel`);
   const result = await settlePaypalOrder(orderId).catch(() => "failed" as const);
-  res.redirect(303, `${site}/app/?billing=${result === "paid" ? "success" : result === "pending" ? "pending" : "failed"}`);
+  res.redirect(303, `${site}/app/?billing=${result === "paid" ? "success" : result === "topup" ? "topup" : result === "pending" ? "pending" : "failed"}`);
+}));
+
+/** Stripe sends the customer back here after a wallet top-up: the session is read from Stripe itself, then credited once. */
+billingRouter.get("/stripe/return", route(async (req, res) => {
+  const site = (process.env.PUBLIC_APP_URL || "").replace(/\/$/, "");
+  const sessionId = typeof req.query.session_id === "string" ? req.query.session_id : "";
+  const paid = /^cs_[A-Za-z0-9_]{5,200}$/.test(sessionId) && (await settleStripeTopup(sessionId).catch(() => false));
+  res.redirect(303, `${site}/app/?billing=${paid ? "topup" : "pending"}`);
+}));
+
+/** The plan paid from the wallet, whatever its section; it then renews by itself until stopped. */
+billingRouter.post("/wallet", requireAuth, route(async (req, res) => {
+  const parsed = z.object({ planId: z.string().uuid() }).safeParse(req.body);
+  if (!parsed.success) return sendValidationError(res, parsed.error);
+  try {
+    res.status(201).json(await buyPlanFromWallet(req.user!.id, parsed.data.planId));
+  } catch (err) {
+    if (err instanceof ApiError) return sendError(res, err.status, err.code, err.message);
+    if (err instanceof InsufficientBalanceError) return sendError(res, 409, "INSUFFICIENT_BALANCE", "رصيدك لا يكفي — اشحن محفظتك أولًا", { balance: err.balance, needed: err.needed });
+    throw err;
+  }
 }));
 
 billingRouter.post("/trial", requireAuth, route(async (req, res) => {
@@ -184,7 +211,10 @@ function renews(sub: { provider: string; status: string; providerSubscriptionId:
 
 billingRouter.get("/mine", requireAuth, route(async (req, res) => {
   const subscriptions = await prisma.platformSubscription.findMany({ where: { userId: req.user!.id }, include: { plan: { select: { name: true, service: true } } }, orderBy: { createdAt: "desc" }, take: 20 });
-  res.json([...(await walletSubscriptions(req.user!.id)), ...subscriptions.map(sub => ({ ...sub, renews: renews(sub) }))]);
+  const wallet = await walletSubscriptions(req.user!.id);
+  // a plan paid from the wallet is listed once, as its renewing line
+  const listed = subscriptions.filter(sub => !(sub.provider === "WALLET" && wallet.some(w => w.planId === sub.planId)));
+  res.json([...wallet, ...listed.map(sub => ({ ...sub, renews: renews(sub) }))]);
 }));
 
 billingRouter.post("/:id/cancel", requireAuth, route(async (req, res) => {
@@ -242,7 +272,9 @@ billingRouter.post("/webhook/stripe", route(async (req, res) => {
   if (!verifyStripe(rawBody, req.headers["stripe-signature"] as string | undefined, secret)) return sendError(res, 401, "AUTH_INVALID_SIGNATURE", "إشعار الدفع غير موثوق");
   const event = req.body as { type?: string; data?: { object?: Record<string, any> } };
   const object = event.data?.object || {};
-  if (event.type === "checkout.session.completed") {
+  if (event.type === "checkout.session.completed" && object.metadata?.dalilacomTopupId) {
+    await creditStripeSession(object);
+  } else if (event.type === "checkout.session.completed") {
     const id = object.metadata?.dalilacomSubscriptionId || object.client_reference_id;
     // SEPA and other delayed methods can complete checkout before the first payment settles.
     // Do not grant service until Stripe confirms the payment (invoice.paid also handles this).

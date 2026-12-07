@@ -1490,7 +1490,8 @@ data class ShopTransactionsDto(val summary: TxSummaryDto = TxSummaryDto(), val i
 /** A plan's payment page: its price for this person and which ways to pay are switched on. */
 @Serializable data class PayOptionsPlanDto(val id: String = "", val name: String = "", val service: String = "", val durationDays: Int = 0)
 @Serializable data class PayMethodsDto(val card: Boolean = false, val paypal: Boolean = false, val bank: Boolean = false)
-@Serializable data class PayOptionsDto(val plan: PayOptionsPlanDto = PayOptionsPlanDto(), val amountCents: Int = 0, val currency: String = "", val methods: PayMethodsDto = PayMethodsDto())
+@Serializable data class PayOptionsDto(val plan: PayOptionsPlanDto = PayOptionsPlanDto(), val amountCents: Int = 0, val currency: String = "", val methods: PayMethodsDto = PayMethodsDto(), val wallet: PayWalletDto? = null)
+@Serializable data class PayWalletDto(val price: Int = 0, val balance: Int = 0)
 /** The owner's bank account (typed by him in the admin panel) and the customer's transfer with its reference code. */
 @Serializable data class BankAccountDto(val bankName: String = "", val accountName: String = "", val iban: String = "", val swift: String = "", val currency: String = "", val instructions: String = "")
 @Serializable data class BankPaymentDto(val id: String = "", val code: String = "", val amountCents: Int = 0, val currency: String = "", val status: String = "", val transferNumber: String? = null, val payerName: String? = null, val hasReceipt: Boolean = false, val adminNote: String? = null)

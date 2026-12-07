@@ -45,6 +45,7 @@ class AccountingRepository(private val api: ApiService) {
     suspend fun stopRenewal(id: String): Result<Unit> = resultMsg { api.cancelBillingSubscription(id) }
     suspend fun trial(planId: String): Result<Unit> = result { api.beginBillingTrial(BillingRequest(planId)) }
     suspend fun payOptions(planId: String): Result<com.dalilacom.app.data.network.PayOptionsDto> = bodyOf { api.planPayOptions(planId) }
+    suspend fun payFromWallet(planId: String): Result<Unit> = resultMsg { api.payPlanFromWallet(BillingRequest(planId)) }
     suspend fun startBank(planId: String): Result<com.dalilacom.app.data.network.BankStartDto> = bodyOf { api.startBankTransfer(BillingRequest(planId)) }
     suspend fun submitBank(id: String, transferNumber: String, payerName: String?): Result<com.dalilacom.app.data.network.BankPaymentDto> =
         bodyOf { api.submitBankTransfer(id, com.dalilacom.app.data.network.BankSubmitRequest(transferNumber, payerName)) }

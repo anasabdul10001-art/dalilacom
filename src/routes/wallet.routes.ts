@@ -3,7 +3,10 @@ import { Router } from "express";
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../prisma";
-import { sendError, sendValidationError } from "../lib/apiError";
+import { ApiError, sendError, sendValidationError } from "../lib/apiError";
+import { publicBankAccount } from "../services/bankTransfer.service";
+import { paypalTakes } from "../services/paypalOrder.service";
+import { bankAsWallet, BANK, MAX_USD, MIN_USD, startOnlineTopup } from "../services/walletTopup.service";
 import { requireAuth } from "../middleware/auth";
 import { getSettings } from "../services/settings.service";
 import { isSyrianLocalWallet, SYRIA_ONLY_MESSAGE, viewerInSyria } from "../services/syriaOnly.service";
@@ -35,12 +38,18 @@ walletRouter.get("/", requireAuth, route(async (req, res) => {
 walletRouter.get("/methods", requireAuth, route(async (req, res) => {
   const s = await getSettings();
   const inSyria = await viewerInSyria(req, req.user!.id);
+  const bank = await publicBankAccount();
+  const localWallets = s.payment.localWallets.filter((w) => inSyria || !isSyrianLocalWallet(w));
+  // the owner's bank account is one more place to send money to: the team confirms it like the other transfers
+  if (bank && !localWallets.some((w) => w.key === BANK)) localWallets.push(bankAsWallet(bank));
   res.json({
+    // paid online and added to the balance at once
+    online: { card: !!process.env.STRIPE_SECRET_KEY && !!process.env.PUBLIC_APP_URL, paypal: paypalTakes("USD") && !!process.env.PUBLIC_APP_URL, minUsd: MIN_USD, maxUsd: MAX_USD },
     creditName: s.creditName,
     creditsPerUsd: s.creditsPerUsd,
     usdtTrc20Address: s.payment.usdtTrc20Address || null,
     // auto: the transfer is checked and credited at once; currency: what people pay this account in; usdRate: units of it per dollar (0 = the team converts by hand)
-    localWallets: s.payment.localWallets.filter((w) => inSyria || !isSyrianLocalWallet(w)).map((w) => ({ ...w, currency: (w.currency || "USD").toUpperCase(), usdRate: usdRateFor(w.currency, s.payment), auto: w.key === SHAM_CASH && shamCashConfigured() })),
+    localWallets: localWallets.map((w) => ({ ...w, currency: (w.currency || "USD").toUpperCase(), usdRate: usdRateFor(w.currency, s.payment), auto: w.key === SHAM_CASH && shamCashConfigured() })),
     sypPerUsd: inSyria ? s.payment.sypPerUsd : 0,
   });
 }));
@@ -92,6 +101,9 @@ walletRouter.post("/topups", requireAuth, route(async (req, res) => {
       });
       return res.status(201).json(request);
     }
+
+    const bank = method === BANK ? await publicBankAccount() : null;
+    if (bank && !settings.payment.localWallets.some((w) => w.key === BANK)) settings.payment.localWallets = [...settings.payment.localWallets, bankAsWallet(bank)];
 
     if (!settings.payment.localWallets.some((w) => w.key === method)) {
       return sendError(res, 400, "BAD_REQUEST", "طريقة دفع غير معروفة");
@@ -146,7 +158,19 @@ walletRouter.post("/topups", requireAuth, route(async (req, res) => {
   }
 }));
 
+walletRouter.post("/topups/online", requireAuth, route(async (req, res) => {
+  const parsed = z.object({ provider: z.enum(["STRIPE", "PAYPAL"]), usd: z.number().min(MIN_USD).max(MAX_USD) }).safeParse(req.body);
+  if (!parsed.success) return sendValidationError(res, parsed.error);
+  try {
+    res.status(201).json(await startOnlineTopup(req.user!.id, parsed.data.provider, parsed.data.usd));
+  } catch (err) {
+    if (err instanceof ApiError) return sendError(res, err.status, err.code, err.message);
+    throw err;
+  }
+}));
+
 walletRouter.get("/topups", requireAuth, route(async (req, res) => {
-  const list = await prisma.topUpRequest.findMany({ where: { userId: req.user!.id }, orderBy: { createdAt: "desc" }, take: 50 });
+  // an online payment that was opened and left is not a request anyone is waiting on
+  const list = await prisma.topUpRequest.findMany({ where: { userId: req.user!.id, NOT: { method: { in: ["STRIPE", "PAYPAL"] }, status: "PENDING" } }, orderBy: { createdAt: "desc" }, take: 50 });
   res.json(list);
 }));

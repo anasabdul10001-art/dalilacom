@@ -351,6 +351,7 @@ interface ApiService {
     @POST("billing/bank/start") suspend fun startBankTransfer(@Body body: BillingRequest): Response<BankStartDto>
     @POST("billing/bank/{id}/submit") suspend fun submitBankTransfer(@Path("id") id: String, @Body body: BankSubmitRequest): Response<BankPaymentDto>
     @POST("billing/bank/{id}/receipt") suspend fun uploadBankReceipt(@Path("id") id: String, @Body image: RequestBody): Response<Unit>
+    @POST("billing/wallet") suspend fun payPlanFromWallet(@Body body: BillingRequest): Response<kotlinx.serialization.json.JsonElement>
     @POST("billing/trial") suspend fun beginBillingTrial(@Body body: BillingRequest): Response<kotlinx.serialization.json.JsonElement>
     @POST("billing/activate-free") suspend fun activateFreePlan(@Body body: BillingRequest): Response<kotlinx.serialization.json.JsonElement>
 
@@ -935,6 +936,9 @@ interface ApiService {
 
     @GET("wallet/methods")
     suspend fun getWalletMethods(): Response<WalletMethodsDto>
+
+    @POST("wallet/topups/online")
+    suspend fun startOnlineTopUp(@Body body: OnlineTopUpBody): Response<BillingCheckoutDto>
 
     @POST("wallet/topups")
     suspend fun submitTopUp(@Body body: TopUpRequestBody): Response<TopUpDto>

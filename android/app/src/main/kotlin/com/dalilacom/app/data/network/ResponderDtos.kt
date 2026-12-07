@@ -218,7 +218,14 @@ data class WalletMethodsDto(
     val creditsPerUsd: Double = 0.0,
     val usdtTrc20Address: String? = null,
     val localWallets: List<LocalWalletDto> = emptyList(),
+    val online: WalletOnlineDto = WalletOnlineDto(),
 )
+
+@Serializable
+data class WalletOnlineDto(val card: Boolean = false, val paypal: Boolean = false, val minUsd: Double = 1.0, val maxUsd: Double = 500.0)
+
+@Serializable
+data class OnlineTopUpBody(val provider: String, val usd: Double)
 
 @Serializable
 data class TopUpRequestBody(val method: String, val reference: String, val amountClaimed: Double? = null)

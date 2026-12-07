@@ -4,7 +4,7 @@ import { adjustBalance, InsufficientBalanceError } from "./wallet.service";
 import { creditsChargeFor } from "./plan.service";
 import { notify } from "./notification.service";
 
-export type RenewalKind = "MEMBERSHIP" | "STORE" | "MARKETPLACE" | "RESPONDER";
+export type RenewalKind = "MEMBERSHIP" | "STORE" | "MARKETPLACE" | "RESPONDER" | "ACCOUNTING" | "HR";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Renewed this long before the end, so nothing stops while the idle server sleeps between two sweeps. */
@@ -37,6 +37,9 @@ async function stillTheSame(row: WalletRenewal): Promise<boolean> {
   } else if (row.kind === "MARKETPLACE") {
     const sub = await prisma.marketplaceSubscription.findUnique({ where: { userId: row.userId } });
     end = sub?.planId === row.planId ? sub.endsAt : null;
+  } else if (row.kind === "ACCOUNTING" || row.kind === "HR") {
+    const sub = await prisma.platformSubscription.findFirst({ where: { userId: row.userId, planId: row.planId, provider: "WALLET", status: "ACTIVE" }, orderBy: { currentPeriodEnd: "desc" } });
+    end = sub?.currentPeriodEnd;
   } else {
     const e = await prisma.responderEntitlement.findUnique({ where: { userId_planId: { userId: row.userId, planId: row.planId } } });
     end = e && (e.status === "ACTIVE" || e.status === "EXPIRED") ? e.periodEnd : null;
@@ -54,6 +57,8 @@ async function extend(tx: Prisma.TransactionClient, row: WalletRenewal, endsAt: 
     await tx.merchantProfile.update({ where: { userId }, data: { planEndsAt: endsAt } });
   } else if (row.kind === "MARKETPLACE") {
     await tx.marketplaceSubscription.update({ where: { userId }, data: { endsAt } });
+  } else if (row.kind === "ACCOUNTING" || row.kind === "HR") {
+    await tx.platformSubscription.updateMany({ where: { userId, planId, provider: "WALLET", status: "ACTIVE", currentPeriodEnd: row.endsAt }, data: { currentPeriodEnd: endsAt } });
   } else {
     await tx.responderEntitlement.update({ where: { userId_planId: { userId, planId } }, data: { status: "ACTIVE", source: "PAID", periodEnd: endsAt } });
     await tx.responderSubscription.update({ where: { userId }, data: { status: "ACTIVE", periodEnd: endsAt, aiRepliesUsed: 0, aiPeriodStart: new Date(), aiQuotaNotice80At: null, aiQuotaNotice100At: null } });

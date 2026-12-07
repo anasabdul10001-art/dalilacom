@@ -112,6 +112,8 @@ class ResponderRepository(private val api: ApiService) {
 
     suspend fun wallet() = call(AppStrings.get(R.string.s_06a4e0cc)) { api.getWallet() }
     suspend fun walletMethods() = call(AppStrings.get(R.string.s_5f10f855)) { api.getWalletMethods() }
+    suspend fun onlineTopUp(provider: String, usd: Double) =
+        call(AppStrings.get(R.string.s_afabc0f2)) { api.startOnlineTopUp(com.dalilacom.app.data.network.OnlineTopUpBody(provider, usd)) }
     suspend fun topUp(method: String, reference: String, amount: Double?) =
         call(AppStrings.get(R.string.s_afabc0f2)) { api.submitTopUp(TopUpRequestBody(method, reference, amount)) }
 }

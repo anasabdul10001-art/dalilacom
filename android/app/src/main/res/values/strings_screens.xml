@@ -1056,4 +1056,17 @@
     <string name="hr_people_search">ابحث بالاسم أو الوظيفة أو القسم</string>
     <string name="hr_dept_all">الكل</string>
     <string name="hr_f_account">الحساب</string>
+    <string name="pay_wallet">من المحفظة</string>
+    <string name="pay_wallet_hint">السعر %1$s، ورصيدك %2$s. تبدأ الباقة مباشرة.</string>
+    <string name="pay_wallet_short">السعر %1$s، ورصيدك %2$s. اشحن المحفظة ثم ادفع منها.</string>
+    <string name="pay_wallet_confirm">سيُخصم %1$s من محفظتك ثمن «%2$s»، ويتجدد تلقائيًا حتى توقفه. هل تتابع؟</string>
+    <string name="pay_wallet_yes">ادفع</string>
+    <string name="pay_wallet_done">تم الدفع، وبدأت باقتك.</string>
+    <string name="pay_renew_note">الدفع من المحفظة أو بالبطاقة يتجدد تلقائيًا، ويمكنك إيقاف التجديد في أي وقت من «اشتراكاتي».</string>
+    <string name="wallet_amount_usd">المبلغ بالدولار</string>
+    <string name="wallet_by_card">ادفع بالبطاقة</string>
+    <string name="wallet_by_paypal">ادفع بحساب باي بال</string>
+    <string name="wallet_online_hint">يُضاف الرصيد إلى محفظتك فور تأكيد الدفع.</string>
+    <string name="wallet_amount_range">اكتب مبلغًا بين %1$d و%2$d دولار</string>
+    <string name="wallet_transfer_title">أو حوّل المبلغ ثم أرسل رقم العملية</string>
 </resources>

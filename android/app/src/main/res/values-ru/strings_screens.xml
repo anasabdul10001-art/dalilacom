@@ -1056,4 +1056,17 @@
     <string name="hr_people_search">Поиск по имени, должности или отделу</string>
     <string name="hr_dept_all">Все</string>
     <string name="hr_f_account">Аккаунт</string>
+    <string name="pay_wallet">Из кошелька</string>
+    <string name="pay_wallet_hint">Цена %1$s, ваш баланс %2$s. Тариф начнётся сразу.</string>
+    <string name="pay_wallet_short">Цена %1$s, ваш баланс %2$s. Пополните кошелёк и оплатите из него.</string>
+    <string name="pay_wallet_confirm">С кошелька спишется %1$s за «%2$s»; подписка продлевается, пока вы её не отключите. Продолжить?</string>
+    <string name="pay_wallet_yes">Оплатить</string>
+    <string name="pay_wallet_done">Оплачено, тариф начал действовать.</string>
+    <string name="pay_renew_note">Оплата из кошелька или картой продлевается автоматически. Отключить можно в любое время в разделе «Мои подписки».</string>
+    <string name="wallet_amount_usd">Сумма в долларах США</string>
+    <string name="wallet_by_card">Оплатить картой</string>
+    <string name="wallet_by_paypal">Оплатить через PayPal</string>
+    <string name="wallet_online_hint">Баланс пополнится сразу после подтверждения платежа.</string>
+    <string name="wallet_amount_range">Введите сумму от %1$d до %2$d долларов</string>
+    <string name="wallet_transfer_title">Или переведите деньги и отправьте номер операции</string>
 </resources>

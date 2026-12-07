@@ -56,7 +56,7 @@ import kotlinx.coroutines.launch
  * the plan starts when the owner confirms the money arrived.
  */
 @Composable
-fun PlanPayScreen(container: AppContainer, planId: String, onBack: () -> Unit) {
+fun PlanPayScreen(container: AppContainer, planId: String, onBack: () -> Unit, onTopUp: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var options by remember { mutableStateOf<PayOptionsDto?>(null) }
@@ -64,6 +64,7 @@ fun PlanPayScreen(container: AppContainer, planId: String, onBack: () -> Unit) {
     var bank by remember { mutableStateOf<BankStartDto?>(null) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
+    var confirmWallet by remember { mutableStateOf(false) }
     LaunchedEffect(planId) {
         container.accountingRepository.payOptions(planId).fold({ options = it }, { loadError = it.message })
     }
@@ -88,7 +89,8 @@ fun PlanPayScreen(container: AppContainer, planId: String, onBack: () -> Unit) {
                 if (b != null) {
                     BankTransferContent(container, b, busy, onBusy = { busy = it }, onUpdated = { bank = it }, onMessage = { message = it })
                 } else {
-                    val none = !o.methods.card && !o.methods.paypal && !o.methods.bank
+                    val w = o.wallet
+                    val none = !o.methods.card && !o.methods.paypal && !o.methods.bank && w == null
                     if (none) Text(stringResource(R.string.planpay_none), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     else Text(stringResource(R.string.planpay_choose), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 8.dp))
                     fun online(provider: String) {
@@ -101,6 +103,31 @@ fun PlanPayScreen(container: AppContainer, planId: String, onBack: () -> Unit) {
                             busy = false
                         }
                     }
+                    if (w != null) {
+                        val price = com.dalilacom.app.data.network.Usd.text(w.price)
+                        val have = com.dalilacom.app.data.network.Usd.text(w.balance)
+                        val enough = w.balance >= w.price
+                        PayMethodRow(stringResource(R.string.pay_wallet), stringResource(if (enough) R.string.pay_wallet_hint else R.string.pay_wallet_short, price, have), !busy) {
+                            if (enough) confirmWallet = true else onTopUp()
+                        }
+                        if (confirmWallet) androidx.compose.material3.AlertDialog(
+                            onDismissRequest = { confirmWallet = false },
+                            text = { Text(stringResource(R.string.pay_wallet_confirm, price, o.plan.name)) },
+                            confirmButton = {
+                                TextButton(onClick = {
+                                    confirmWallet = false; busy = true; message = ""
+                                    scope.launch {
+                                        container.accountingRepository.payFromWallet(planId).fold(
+                                            { android.widget.Toast.makeText(context, R.string.pay_wallet_done, android.widget.Toast.LENGTH_LONG).show(); onBack() },
+                                            { message = it.message ?: context.getString(R.string.billing_failed) },
+                                        )
+                                        busy = false
+                                    }
+                                }) { Text(stringResource(R.string.pay_wallet_yes)) }
+                            },
+                            dismissButton = { TextButton(onClick = { confirmWallet = false }) { Text(stringResource(R.string.back)) } },
+                        )
+                    }
                     if (o.methods.card) PayMethodRow(stringResource(R.string.planpay_card), stringResource(R.string.planpay_card_hint), !busy) { online("STRIPE") }
                     if (o.methods.paypal) PayMethodRow(stringResource(R.string.planpay_paypal), stringResource(R.string.planpay_paypal_hint), !busy) { online("PAYPAL") }
                     if (o.methods.bank) PayMethodRow(stringResource(R.string.planpay_bank), stringResource(R.string.planpay_bank_hint), !busy) {
@@ -110,6 +137,7 @@ fun PlanPayScreen(container: AppContainer, planId: String, onBack: () -> Unit) {
                             busy = false
                         }
                     }
+                    Text(stringResource(R.string.pay_renew_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }

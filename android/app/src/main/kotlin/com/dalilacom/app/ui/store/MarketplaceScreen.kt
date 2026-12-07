@@ -99,7 +99,7 @@ fun MarketplaceScreen(container: AppContainer, onBack: () -> Unit, onLogin: () -
                         }
                         if (q != null && q.remaining == 0 && !q.paid) {
                             Text(AppStrings.get(R.string.s_9cd5d5cd))
-                            plans.forEach { plan -> AppOutlinedButton(onClick = { busy = true; scope.launch { val r = container.marketplaceRepository.subscribe(plan.id); busy = false; message = r.exceptionOrNull()?.message ?: AppStrings.get(R.string.s_a1272e5c); container.marketplaceRepository.mine()?.let { quota = it.quota; plans = it.plans } } }, modifier = Modifier.fillMaxWidth()) { Text("${plan.name} · ${plan.priceCredits?.let { com.dalilacom.app.data.network.Usd.text(it) } ?: "—"}") } }
+                            plans.forEach { plan -> AppOutlinedButton(onClick = { busy = true; scope.launch { if (com.dalilacom.app.ui.common.PayPage.openIfPaid(plan.id)) { busy = false; return@launch }; val r = container.marketplaceRepository.subscribe(plan.id); busy = false; message = r.exceptionOrNull()?.message ?: AppStrings.get(R.string.s_a1272e5c); container.marketplaceRepository.mine()?.let { quota = it.quota; plans = it.plans } } }, modifier = Modifier.fillMaxWidth()) { Text("${plan.name} · ${plan.priceCredits?.let { com.dalilacom.app.data.network.Usd.text(it) } ?: "—"}") } }
                         }
                         AppButton(enabled = !busy && title.trim().length >= 2 && (price.toDoubleOrNull() ?: 0.0) > 0, onClick = {
                             busy = true; message = ""

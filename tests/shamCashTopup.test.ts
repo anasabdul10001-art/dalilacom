@@ -61,7 +61,7 @@ describe("Sham Cash and the other Syrian accounts exist only for people in Syria
       const abroad = await user("shamabroad", "DE");
       const methods = await request(app).get("/wallet/methods").set(abroad.auth);
       expect(methods.status).toBe(200);
-      expect(methods.body.localWallets.map((w: { key: string }) => w.key)).toEqual(["PAYEER"]);
+      expect(methods.body.localWallets.map((w: { key: string }) => w.key).filter((k: string) => k !== "BANK")).toEqual(["PAYEER"]);
       const refused = await topup(abroad, { reference: ref(), amountClaimed: 5 });
       expect(refused.status).toBe(403);
       expect(refused.body.error.code).toBe("SYRIA_ONLY");
@@ -69,11 +69,11 @@ describe("Sham Cash and the other Syrian accounts exist only for people in Syria
       // a Syrian account connecting from abroad is outside Syria too
       const syrianAbroad = await user("shamsyabroad");
       const viaGermany = await request(app).get("/wallet/methods").set(syrianAbroad.auth).set("x-country-code", "DE");
-      expect(viaGermany.body.localWallets.map((w: { key: string }) => w.key)).toEqual(["PAYEER"]);
+      expect(viaGermany.body.localWallets.map((w: { key: string }) => w.key).filter((k: string) => k !== "BANK")).toEqual(["PAYEER"]);
 
       const home = await user("shamhome");
       const inSyria = await request(app).get("/wallet/methods").set(home.auth).set("x-country-code", "SY");
-      expect(inSyria.body.localWallets.map((w: { key: string }) => w.key)).toEqual(["SHAM_CASH", "PAYEER", "LOCAL_POUNDS"]);
+      expect(inSyria.body.localWallets.map((w: { key: string }) => w.key).filter((k: string) => k !== "BANK")).toEqual(["SHAM_CASH", "PAYEER", "LOCAL_POUNDS"]);
 
       // the payout accounts (all Syrian) follow the same rule: hidden and not savable abroad, and what was saved is kept
       const method = { provider: "SYRIATEL", recipientName: "Seller", accountNumber: "0999123456", isEnabled: true };
