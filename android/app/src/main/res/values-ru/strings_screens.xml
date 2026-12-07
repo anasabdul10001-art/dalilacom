@@ -1011,7 +1011,7 @@
     <string name="prices_choose">Выбрать тариф</string>
     <string name="prices_start_trial">Начать бесплатно</string>
     <string name="prices_start_now">Создать аккаунт</string>
-    <string name="prices_foot">Цены в долларах США, оплата из кошелька DALILACOM.</string>
+    <string name="prices_foot">Цены в долларах США. Подписка, оплаченная из кошелька или картой, продлевается автоматически; продление можно отключить в любое время.</string>
     <string name="prices_free_acc_desc">Пользуйтесь бухгалтерией без оплаты. Она остаётся с вами без срока.</string>
     <string name="prices_free_ops">%1$d операций в месяц</string>
     <string name="prices_free_ops_any">Операции без ограничений</string>

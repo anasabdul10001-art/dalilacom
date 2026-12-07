@@ -1530,7 +1530,7 @@ DICT.de = {
   "prices.choose": "Diesen Tarif wählen",
   "prices.startTrial": "Kostenlos testen",
   "prices.startNow": "Konto erstellen",
-  "prices.foot": "Preise in US-Dollar, bezahlt aus deinem DALILACOM-Guthaben.",
+  "prices.foot": "Preise in US-Dollar. Ein aus dem Guthaben oder per Karte bezahltes Abonnement verlängert sich automatisch; du kannst die Verlängerung jederzeit beenden.",
   "prices.see": "Preise",
   "site.why": "Warum nutzen",
   "site.faq": "Häufige Fragen",

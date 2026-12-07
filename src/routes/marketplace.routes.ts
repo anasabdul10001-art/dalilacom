@@ -1,3 +1,4 @@
+import { rememberWalletRenewal } from "../services/walletRenewal.service";
 import express, { Router } from "express";
 import { MarketplaceListingStatus, Prisma, ProductCondition, ServiceKind, WalletTxType } from "@prisma/client";
 import { z } from "zod";
@@ -148,7 +149,9 @@ marketplaceRouter.post("/subscribe", requireAuth, route(async (req, res) => {
         if (charge > 0) await adjustBalance(tx, req.user!.id, -charge, WalletTxType.SUBSCRIPTION, `marketplace:${plan.name}`);
         const prior = await tx.marketplaceSubscription.findUnique({ where: { userId: req.user!.id } });
         const starts = prior && prior.planId === plan.id && prior.endsAt > new Date() ? prior.endsAt : new Date();
-        await tx.marketplaceSubscription.upsert({ where: { userId: req.user!.id }, create: { userId: req.user!.id, planId: plan.id, endsAt: new Date(starts.getTime() + plan.durationDays * 86400000) }, update: { planId: plan.id, endsAt: new Date(starts.getTime() + plan.durationDays * 86400000) } });
+        const endsAt = new Date(starts.getTime() + plan.durationDays * 86400000);
+        await tx.marketplaceSubscription.upsert({ where: { userId: req.user!.id }, create: { userId: req.user!.id, planId: plan.id, endsAt }, update: { planId: plan.id, endsAt } });
+        await rememberWalletRenewal(tx, req.user!.id, "MARKETPLACE", plan.id, endsAt, charge);
       });
     }
   } catch (err) {

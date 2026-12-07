@@ -1011,7 +1011,7 @@
     <string name="prices_choose">Diesen Tarif wählen</string>
     <string name="prices_start_trial">Kostenlos testen</string>
     <string name="prices_start_now">Konto erstellen</string>
-    <string name="prices_foot">Preise in US-Dollar, bezahlt aus deinem DALILACOM-Guthaben.</string>
+    <string name="prices_foot">Preise in US-Dollar. Ein aus dem Guthaben oder per Karte bezahltes Abonnement verlängert sich automatisch; du kannst die Verlängerung jederzeit beenden.</string>
     <string name="prices_free_acc_desc">Nutze die Buchhaltung ohne zu zahlen. Sie bleibt dir ohne Enddatum.</string>
     <string name="prices_free_ops">%1$d Vorgänge pro Monat</string>
     <string name="prices_free_ops_any">Unbegrenzt Vorgänge</string>

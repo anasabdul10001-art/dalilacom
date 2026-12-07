@@ -1,3 +1,4 @@
+import { stopWalletRenewal, walletSubscriptions } from "../services/walletRenewal.service";
 import { createHmac, randomBytes, randomInt, timingSafeEqual } from "crypto";
 import { Prisma, ServiceKind } from "@prisma/client";
 import express, { Router } from "express";
@@ -183,10 +184,12 @@ function renews(sub: { provider: string; status: string; providerSubscriptionId:
 
 billingRouter.get("/mine", requireAuth, route(async (req, res) => {
   const subscriptions = await prisma.platformSubscription.findMany({ where: { userId: req.user!.id }, include: { plan: { select: { name: true, service: true } } }, orderBy: { createdAt: "desc" }, take: 20 });
-  res.json(subscriptions.map(sub => ({ ...sub, renews: renews(sub) })));
+  res.json([...(await walletSubscriptions(req.user!.id)), ...subscriptions.map(sub => ({ ...sub, renews: renews(sub) }))]);
 }));
 
 billingRouter.post("/:id/cancel", requireAuth, route(async (req, res) => {
+  const wallet = await stopWalletRenewal(req.user!.id, req.params.id);
+  if (wallet) return res.json(wallet);
   const sub = await prisma.platformSubscription.findFirst({ where: { id: req.params.id, userId: req.user!.id, provider: { in: ["STRIPE", "PAYPAL"] }, status: { in: ["ACTIVE", "PAST_DUE"] } } });
   if (!sub?.providerSubscriptionId) return sendError(res, 404, "NOT_FOUND", "الاشتراك النشط غير موجود");
   if (sub.provider === "STRIPE") {

@@ -175,6 +175,7 @@ model User {
   fitnessPlans           FitnessPlan[]             @relation("FitnessTrainee")
   fitnessProgress        FitnessProgress[]         @relation("FitnessProgressAuthor")
   fitnessEnrollments     FitnessEnrollment[]
+  walletRenewals WalletRenewal[]
 }
 
 // Only a SHA-256 hash of the raw token is ever stored — the raw value exists only in the
@@ -384,6 +385,7 @@ model ServicePlan {
   responderEntitlements    ResponderEntitlement[]
 
   @@index([service, isActive])
+  walletRenewals WalletRenewal[]
 }
 
 // One bullet of a plan's specification list, in the order the pricing page shows it, e.g.
@@ -3619,4 +3621,25 @@ model ResponderContact {
   @@unique([connectionId, conversationRef])
   @@index([userId, lastMessageAt])
   @@index([userId, assignedStaffId])
+}
+
+// A section's subscription that was paid from the wallet renews by itself until the person stops it. `endsAt` is the end
+// date that purchase gave: if the real subscription no longer has exactly that date (paid another way, refunded, changed by
+// the admin) the row is dropped and nothing is charged.
+model WalletRenewal {
+  id        String    @id @default(uuid())
+  userId    String
+  kind      String // MEMBERSHIP | STORE | MARKETPLACE | RESPONDER
+  planId    String
+  endsAt    DateTime
+  autoRenew Boolean   @default(true)
+  failedAt  DateTime? // the balance was too low: said once, retried until a week after the end
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  user User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan ServicePlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, kind])
+  @@index([autoRenew, endsAt])
 }

@@ -1,3 +1,4 @@
+import { renewDueWalletSubscriptions } from "./services/walletRenewal.service";
 import { ensureWorldCountries } from "./services/worldGeo.service";
 import { route } from "./lib/asyncRoute";
 import "dotenv/config";
@@ -305,6 +306,8 @@ if (process.env.NODE_ENV !== "test") {
       lastRunAt = Date.now();
       // AI packages that ended are renewed from the shop's wallet (also done at the moment a shop looks, for a service that slept)
       renewAllDueAiPackages().catch(logFail("AI package renewal"));
+      // subscriptions paid from the wallet renew by themselves until the person stops them
+      renewDueWalletSubscriptions().catch(logFail("Wallet renewal"));
       sendDueDoctorAppointmentReminders().catch(logFail("Appointment reminder"));
       // delivered orders nobody answered for 10 days count as accepted
       autoAcceptDueReceipts().catch(logFail("Receipt auto-accept"));

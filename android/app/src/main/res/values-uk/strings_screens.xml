@@ -1011,7 +1011,7 @@
     <string name="prices_choose">Обрати тариф</string>
     <string name="prices_start_trial">Почати безкоштовно</string>
     <string name="prices_start_now">Створити акаунт</string>
-    <string name="prices_foot">Ціни в доларах США, оплата з гаманця DALILACOM.</string>
+    <string name="prices_foot">Ціни в доларах США. Підписка, оплачена з гаманця або карткою, продовжується автоматично; продовження можна вимкнути будь-коли.</string>
     <string name="prices_free_acc_desc">Користуйтеся бухгалтерією без оплати. Вона залишається з вами без терміну.</string>
     <string name="prices_free_ops">%1$d операцій на місяць</string>
     <string name="prices_free_ops_any">Операції без обмежень</string>

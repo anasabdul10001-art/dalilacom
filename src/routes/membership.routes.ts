@@ -1,3 +1,4 @@
+import { rememberWalletRenewal } from "../services/walletRenewal.service";
 import { route } from "../lib/asyncRoute";
 import { Router } from "express";
 import crypto from "crypto";
@@ -153,6 +154,7 @@ membershipRouter.post("/subscribe", requireAuth, route(async (req, res) => {
               isTrial: trial,
             },
           });
+      await rememberWalletRenewal(tx, req.user!.id, "MEMBERSHIP", plan.id, endDate, charge);
       return { created, balance: paid?.balance ?? null };
     });
     membership = result.created;

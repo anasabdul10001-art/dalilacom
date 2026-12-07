@@ -1,3 +1,4 @@
+import { willRenewFromWallet } from "./walletRenewal.service";
 import { NotificationMode, NotificationType, Prisma } from "@prisma/client";
 import { prisma } from "../prisma";
 import { emailService } from "./email.service";
@@ -161,6 +162,7 @@ export async function notifyExpiringMembership(userId: string): Promise<NotifyRe
 
   const daysLeft = Math.ceil((membership.endDate.getTime() - Date.now()) / 86_400_000);
   if (daysLeft > EXPIRY_WARNING_DAYS) return null;
+  if (await willRenewFromWallet(userId, "MEMBERSHIP")) return null;
 
   const since = new Date(Date.now() - EXPIRY_REMINDER_INTERVAL_HOURS * 60 * 60 * 1000);
   const alreadySent = await prisma.notification.findFirst({

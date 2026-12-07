@@ -1,3 +1,4 @@
+import { rememberWalletRenewal, willRenewFromWallet } from "./walletRenewal.service";
 import { ChannelConnection, ResponderStatus, ResponderSubscription, Role, ServiceKind, SocialChannel } from "@prisma/client";
 import { prisma } from "../prisma";
 import { decryptJson } from "./crypto.service";
@@ -115,6 +116,7 @@ export async function purchaseResponderPlan(userId: string, planId: string, coun
         aiQuotaNotice100At: null,
       },
     });
+    await rememberWalletRenewal(tx, userId, "RESPONDER", planId, periodEnd, price);
     return { kind: "PAID" as const, entitlement, charged: price, paidPeriods, bonusDays: offer?.bonusDays ?? 0, previousStatus: current.status };
   });
 }
@@ -159,6 +161,7 @@ export async function maybeNotifyEnding(sub: ResponderSubscription): Promise<voi
   const daysLeft = Math.ceil((end.getTime() - Date.now()) / DAY);
   if (daysLeft > NOTICE_DAYS[sub.status] || daysLeft < 0) return;
   if (sub.expiryNoticeFor && sub.expiryNoticeFor.getTime() === end.getTime()) return;
+  if (sub.status === "ACTIVE" && (await willRenewFromWallet(sub.userId, "RESPONDER"))) return;
   await prisma.responderSubscription.update({ where: { userId: sub.userId }, data: { expiryNoticeFor: end } });
   await tell(
     sub.userId,

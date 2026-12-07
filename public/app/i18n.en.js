@@ -83,7 +83,7 @@ DICT.en = {
   "prices.choose": "Choose this plan",
   "prices.startTrial": "Start the free trial",
   "prices.startNow": "Create your account",
-  "prices.foot": "Prices are in US dollars and paid from your DALILACOM wallet.",
+  "prices.foot": "Prices are in US dollars. A subscription paid from your wallet or by card renews automatically, and you can stop the renewal at any time.",
   "prices.see": "Prices",
   "prices.free.accDesc": "Use accounting without paying. It stays with you with no end date.",
   "prices.free.ops": "{n} operations a month",

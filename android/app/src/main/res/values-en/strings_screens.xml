@@ -1011,7 +1011,7 @@
     <string name="prices_choose">Choose this plan</string>
     <string name="prices_start_trial">Start the free trial</string>
     <string name="prices_start_now">Create your account</string>
-    <string name="prices_foot">Prices are in US dollars and paid from your DALILACOM wallet.</string>
+    <string name="prices_foot">Prices are in US dollars. A subscription paid from your wallet or by card renews automatically, and you can stop the renewal at any time.</string>
     <string name="prices_free_acc_desc">Use accounting without paying. It stays with you with no end date.</string>
     <string name="prices_free_ops">%1$d operations a month</string>
     <string name="prices_free_ops_any">Unlimited operations</string>

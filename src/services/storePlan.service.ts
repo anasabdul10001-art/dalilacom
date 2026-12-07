@@ -1,3 +1,4 @@
+import { rememberWalletRenewal } from "./walletRenewal.service";
 import { prisma } from "../prisma";
 import { ApiError } from "../lib/apiError";
 import { adjustBalance, InsufficientBalanceError } from "./wallet.service";
@@ -69,7 +70,9 @@ export async function subscribeStorePlan(userId: string, shopId: string, planId:
   try {
     await prisma.$transaction(async (tx) => {
       if (charge > 0) await adjustBalance(tx, userId, -charge, "SUBSCRIPTION", `store:${plan.name}`);
-      await tx.merchantProfile.update({ where: { id: shopId }, data: { planId: plan.id, planEndsAt: new Date(from + plan.durationDays * DAY_MS) } });
+      const endsAt = new Date(from + plan.durationDays * DAY_MS);
+      await tx.merchantProfile.update({ where: { id: shopId }, data: { planId: plan.id, planEndsAt: endsAt } });
+      await rememberWalletRenewal(tx, userId, "STORE", plan.id, endsAt, charge);
     });
   } catch (err) {
     if (err instanceof InsufficientBalanceError) throw new ApiError(409, "INSUFFICIENT_BALANCE", `Your balance is ${err.balance} and the plan needs ${err.needed}: top up your wallet first`);

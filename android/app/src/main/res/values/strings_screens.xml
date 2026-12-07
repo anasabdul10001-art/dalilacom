@@ -1011,7 +1011,7 @@
     <string name="prices_choose">اختر هذه الباقة</string>
     <string name="prices_start_trial">ابدأ التجربة المجانية</string>
     <string name="prices_start_now">أنشئ حسابك وابدأ</string>
-    <string name="prices_foot">الأسعار بالدولار الأمريكي، وتُدفع من محفظتك في دليلكم.</string>
+    <string name="prices_foot">الأسعار بالدولار الأمريكي. الاشتراك المدفوع من المحفظة أو بالبطاقة يتجدد تلقائيًا، ويمكنك إيقاف التجديد في أي وقت.</string>
     <string name="prices_free_acc_desc">استخدم المحاسبة بلا دفع، وتبقى معك بلا مدة.</string>
     <string name="prices_free_ops">%1$d عملية في الشهر</string>
     <string name="prices_free_ops_any">عمليات بلا حد</string>
