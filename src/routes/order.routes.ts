@@ -1,3 +1,4 @@
+import { isSellerTransfer } from "../services/sellerPayment.service";
 import { route } from "../lib/asyncRoute";
 import { Router } from "express";
 import { z } from "zod";
@@ -226,7 +227,7 @@ orderRouter.post("/:id/payment/submit-transfer", requireAuth, route(async (req, 
   if (!parsed.success) return sendValidationError(res, parsed.error);
   const order = await prisma.order.findUnique({ where: { id: req.params.id }, include: { payment: true } });
   if (!order || order.userId !== req.user!.id || !order.payment) return sendError(res, 404, "NOT_FOUND", "Order not found");
-  if (!["BANK_ALSHAM", "SYRIATEL", "MTN"].includes(order.payment.method) || order.payment.status !== "PENDING" || order.status === "CANCELLED") {
+  if (!isSellerTransfer(order.payment.method) || order.payment.status !== "PENDING" || order.status === "CANCELLED") {
     return sendError(res, 409, "CONFLICT", "هذا الطلب لا ينتظر تأكيد تحويل");
   }
   const payment = await prisma.payment.update({ where: { id: order.payment.id }, data: { reference: parsed.data.reference } });
@@ -238,7 +239,7 @@ orderRouter.post("/:id/payment/confirm-transfer", requireAuth, route(async (req,
   const merchant = await prisma.merchantProfile.findUnique({ where: { userId: req.user!.id } });
   const order = await prisma.order.findUnique({ where: { id: req.params.id }, include: { payment: true } });
   if (!merchant || !order || order.merchantId !== merchant.id || !order.payment) return sendError(res, 404, "NOT_FOUND", "Order not found");
-  if (!["BANK_ALSHAM", "SYRIATEL", "MTN"].includes(order.payment.method) || order.payment.status !== "PENDING" || !order.payment.reference || order.status === "CANCELLED") {
+  if (!isSellerTransfer(order.payment.method) || order.payment.status !== "PENDING" || !order.payment.reference || order.status === "CANCELLED") {
     return sendError(res, 409, "CONFLICT", "لم يرسل الزبون رقم التحويل بعد أو أن الدفع غير معلّق");
   }
   const payment = await prisma.payment.update({ where: { id: order.payment.id }, data: { status: "PAID_ONLINE", paidAt: new Date(), confirmedById: req.user!.id } });

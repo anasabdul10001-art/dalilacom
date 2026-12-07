@@ -16,6 +16,10 @@ const providers: Record<PaymentMethod, PaymentProvider> = {
   BANK_ALSHAM: { method: "BANK_ALSHAM", available: false },
   SYRIATEL: { method: "SYRIATEL", available: false },
   MTN: { method: "MTN", available: false },
+  // the shop's own accounts: offered per shop in the cart, not platform-wide
+  IBAN: { method: "IBAN", available: false },
+  PAYPAL: { method: "PAYPAL", available: false },
+  CARD_LINK: { method: "CARD_LINK", available: false },
 };
 
 export const availablePaymentMethods = (): PaymentMethod[] => Object.values(providers).filter((p) => p.available).map((p) => p.method);

@@ -1069,4 +1069,12 @@
     <string name="wallet_online_hint">Баланс поповниться одразу після підтвердження платежу.</string>
     <string name="wallet_amount_range">Введіть суму від %1$d до %2$d доларів</string>
     <string name="wallet_transfer_title">Або перекажіть гроші та надішліть номер операції</string>
+    <string name="paym_iban">Банківський переказ</string>
+    <string name="paym_paypal">PayPal</string>
+    <string name="paym_card_link">Банківська картка</string>
+    <string name="paym_account_iban">Ваш IBAN</string>
+    <string name="paym_account_paypal">Email PayPal або посилання paypal.me</string>
+    <string name="paym_account_card_link">Ваше платіжне посилання Stripe</string>
+    <string name="paym_pay_now">Відкрити сторінку оплати</string>
+    <string name="paym_direct">Гроші надходять напряму на рахунок магазину. Dalilacom їх не зберігає.</string>
 </resources>

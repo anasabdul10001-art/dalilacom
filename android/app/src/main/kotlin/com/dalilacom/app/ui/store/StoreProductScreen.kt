@@ -371,7 +371,7 @@ private fun AuctionPanel(ui: StoreProductUi, product: StoreProductDto, vm: Store
                     }
                 }
                 Text(stringResource(R.string.auc_payment), fontWeight = FontWeight.Bold)
-                val labels = mapOf("COD" to AppStrings.get(R.string.pay_cod), "BANK_ALSHAM" to AppStrings.get(R.string.s_20f44d7f), "SYRIATEL" to AppStrings.get(R.string.fit_auto_31d9b741), "MTN" to AppStrings.get(R.string.fit_auto_d79941c7))
+                val labels = mapOf("COD" to AppStrings.get(R.string.pay_cod), "BANK_ALSHAM" to AppStrings.get(R.string.s_20f44d7f), "SYRIATEL" to AppStrings.get(R.string.fit_auto_31d9b741), "MTN" to AppStrings.get(R.string.fit_auto_d79941c7)) + com.dalilacom.app.ui.common.directPaymentLabels()
                 a.paymentMethods.ifEmpty { listOf("COD") }.forEach { m ->
                     Row(Modifier.fillMaxWidth().clickable { vm.pickPay(m) }, verticalAlignment = Alignment.CenterVertically) {
                         androidx.compose.material3.RadioButton(selected = ui.payPick == m, onClick = { vm.pickPay(m) })

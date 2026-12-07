@@ -98,11 +98,16 @@ fun OrderDetailScreen(container: AppContainer, orderId: String, onBack: () -> Un
                 }
                 com.dalilacom.app.ui.common.PaymentLine(order)
                 val payment = order.payment
-                if (payment != null && payment.method in listOf("BANK_ALSHAM", "SYRIATEL", "MTN")) {
+                if (payment != null && payment.method in com.dalilacom.app.ui.common.SELLER_TRANSFERS) {
                     Spacer(Modifier.height(8.dp))
-                    Text(AppStrings.get(R.string.s_d701f388) + when (payment.method) { "BANK_ALSHAM" -> AppStrings.get(R.string.s_20f44d7f); "SYRIATEL" -> AppStrings.get(R.string.fit_auto_31d9b741); else -> AppStrings.get(R.string.fit_auto_d79941c7) }, style = MaterialTheme.typography.titleSmall)
+                    Text(AppStrings.get(R.string.s_d701f388) + when (payment.method) { "BANK_ALSHAM" -> AppStrings.get(R.string.s_20f44d7f); "SYRIATEL" -> AppStrings.get(R.string.fit_auto_31d9b741); "MTN" -> AppStrings.get(R.string.fit_auto_d79941c7); else -> com.dalilacom.app.ui.common.directPaymentLabels()[payment.method].orEmpty() }, style = MaterialTheme.typography.titleSmall)
                     payment.recipientName?.let { Text(AppStrings.get(R.string.s_4a6a560a, it)) }
                     payment.recipientAccount?.let { Text(AppStrings.get(R.string.s_2c0bca89, it), style = MaterialTheme.typography.bodyLarge) }
+                    val link = payment.recipientAccount.orEmpty()
+                    if (payment.status == "PENDING" && order.customer == null && (link.startsWith("https://paypal.me/") || link.startsWith("https://buy.stripe.com/"))) {
+                        val context = androidx.compose.ui.platform.LocalContext.current
+                        com.dalilacom.app.ui.common.AppOutlinedButton(onClick = { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(link))) }, modifier = Modifier.fillMaxWidth()) { Text(androidx.compose.ui.res.stringResource(R.string.paym_pay_now)) }
+                    }
                     payment.reference?.let { Text(AppStrings.get(R.string.s_16765e8a, it)) }
                     if (payment.status == "PENDING" && order.customer == null) {
                         if (payment.reference.isNullOrBlank()) {

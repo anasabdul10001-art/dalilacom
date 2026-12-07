@@ -96,7 +96,7 @@ onOpenDoctorCare: () -> Unit = {},
     val payoutAccounts = remember { androidx.compose.runtime.mutableStateMapOf<String, String>() }
     var payoutSaving by remember { mutableStateOf(false) }
     // the payout services are Syrian: the box shows only when the server says this person is in Syria
-    var payoutAvailable by remember { mutableStateOf(false) }
+    var payoutProviders by remember { mutableStateOf(emptyList<String>()) }
 var fitnessProvider by remember { mutableStateOf(false) }
     var doctorProvider by remember { mutableStateOf(false) }
     var hasDoctorConnection by remember { mutableStateOf(false) }
@@ -116,7 +116,7 @@ var fitnessProvider by remember { mutableStateOf(false) }
             launch { unread = container.notificationRepository.unreadCount() }
             launch {
                 val payouts = container.profileRepository.sellerPaymentMethods()
-                payoutAvailable = payouts?.available == true
+                payoutProviders = payouts?.providers.orEmpty()
                 payouts?.methods.orEmpty().forEach { method ->
                     payoutEnabled[method.provider] = method.isEnabled
                     payoutNames[method.provider] = method.recipientName
@@ -200,26 +200,30 @@ if (role == "CUSTOMER") {
         ProfileSection("👛", stringResource(R.string.prof_sec_wallet), stringResource(R.string.prof_sec_wallet_sub), openSection == "wallet", { toggle("wallet") }) {
             ProfileRow("👛", stringResource(R.string.profile_wallet_balance), onClick = onOpenWallet)
             if (hasSubscriptions) ProfileRow("⭐", stringResource(R.string.subs_title), onClick = onOpenSubscriptions)
-        if (payoutAvailable) Card(modifier = Modifier.fillMaxWidth()) {
+        if (payoutProviders.isNotEmpty()) Card(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
                 Text(AppStrings.get(R.string.s_b179bf25), style = MaterialTheme.typography.titleMedium)
                 Text(AppStrings.get(R.string.s_2ace6138), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                listOf("BANK_ALSHAM" to AppStrings.get(R.string.s_20f44d7f), "SYRIATEL" to AppStrings.get(R.string.fit_auto_31d9b741), "MTN" to AppStrings.get(R.string.fit_auto_d79941c7)).forEach { (provider, label) ->
+                Text(stringResource(R.string.paym_direct), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                (listOf("BANK_ALSHAM" to AppStrings.get(R.string.s_20f44d7f), "SYRIATEL" to AppStrings.get(R.string.fit_auto_31d9b741), "MTN" to AppStrings.get(R.string.fit_auto_d79941c7)) + com.dalilacom.app.ui.common.directPaymentLabels().toList())
+                    .filter { it.first in payoutProviders }.forEach { (provider, label) ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(label, Modifier.weight(1f))
                         Switch(checked = payoutEnabled[provider] ?: false, onCheckedChange = { payoutEnabled[provider] = it })
                     }
-                    OutlinedTextField(value = payoutNames[provider].orEmpty(), onValueChange = { payoutNames[provider] = it }, label = { Text(AppStrings.get(R.string.s_01a85ddc)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                    OutlinedTextField(value = payoutAccounts[provider].orEmpty(), onValueChange = { payoutAccounts[provider] = it }, label = { Text(AppStrings.get(R.string.s_54744a3d)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    if (payoutEnabled[provider] == true) {
+                        OutlinedTextField(value = payoutNames[provider].orEmpty(), onValueChange = { payoutNames[provider] = it }, label = { Text(AppStrings.get(R.string.s_01a85ddc)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                        OutlinedTextField(value = payoutAccounts[provider].orEmpty(), onValueChange = { payoutAccounts[provider] = it }, label = { Text(when (provider) { "IBAN" -> stringResource(R.string.paym_account_iban); "PAYPAL" -> stringResource(R.string.paym_account_paypal); "CARD_LINK" -> stringResource(R.string.paym_account_card_link); else -> AppStrings.get(R.string.s_54744a3d) }) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    }
                 }
                 Spacer(Modifier.height(8.dp))
                 AppButton(enabled = !payoutSaving, onClick = {
                     scope.launch {
                         payoutSaving = true
-                        val methods = listOf("BANK_ALSHAM", "SYRIATEL", "MTN").filter { payoutEnabled[it] == true }.map { provider ->
+                        val methods = payoutProviders.filter { payoutEnabled[it] == true }.map { provider ->
                             com.dalilacom.app.data.network.SellerPaymentMethodDto(provider = provider, recipientName = payoutNames[provider].orEmpty(), accountNumber = payoutAccounts[provider].orEmpty(), isEnabled = true)
                         }
-                        container.profileRepository.saveSellerPaymentMethods(methods)
+                        container.profileRepository.saveSellerPaymentMethods(methods, payoutProviders)
                             .onFailure { Toast.makeText(context, it.message ?: AppStrings.get(R.string.ship_failed), Toast.LENGTH_LONG).show() }
                             .onSuccess { Toast.makeText(context, AppStrings.get(R.string.s_4816f255), Toast.LENGTH_SHORT).show() }
                         payoutSaving = false

@@ -10,6 +10,7 @@ import { getActiveMembership } from "../services/membership.service";
 import { recordAffiliateCommissionIfReferred } from "../services/affiliate.service";
 import { notify } from "../services/notification.service";
 import { createOrderPayment } from "../services/payment.service";
+import { isSellerTransfer } from "../services/sellerPayment.service";
 import { isSyrianPaymentMethod, SYRIA_ONLY_MESSAGE, viewerInSyria } from "../services/syriaOnly.service";
 
 export const cartRouter = Router();
@@ -58,11 +59,11 @@ async function buildCartView(userId: string, inSyria: boolean) {
     methods: methods.filter((m) => m.merchantId === merchantId).map((m) => ({ id: m.id, kind: m.kind, name: m.name, costCents: m.costCents })),
   }));
   const sellers = merchantIds.length ? await prisma.merchantProfile.findMany({ where: { id: { in: merchantIds } }, select: { id: true, userId: true } }) : [];
-  // the shops' Syrian accounts (bank, Syriatel, MTN) are offered only to a buyer in Syria
-  const sellerMethods = sellers.length && inSyria ? await prisma.sellerPaymentMethod.findMany({ where: { userId: { in: sellers.map((seller) => seller.userId) }, isEnabled: true }, select: { userId: true, provider: true } }) : [];
+  // the shops' own accounts; the Syrian ones (bank, Syriatel, MTN) are offered only to a buyer in Syria
+  const sellerMethods = sellers.length ? await prisma.sellerPaymentMethod.findMany({ where: { userId: { in: sellers.map((seller) => seller.userId) }, isEnabled: true }, select: { userId: true, provider: true } }) : [];
   const payments = sellers.map((seller) => ({
     merchantId: seller.id,
-    methods: ["COD", ...sellerMethods.filter((method) => method.userId === seller.userId).map((method) => method.provider)],
+    methods: ["COD", ...sellerMethods.filter((method) => method.userId === seller.userId && (inSyria || !isSyrianPaymentMethod(method.provider))).map((method) => method.provider)],
   }));
   return { items: view, shipping, payments, totalCents: view.reduce((sum, i) => sum + i.lineTotalCents, 0) };
 }
@@ -210,7 +211,7 @@ cartRouter.post("/checkout", requireAuth, route(async (req, res) => {
       for (const [merchantId, merchantItems] of byMerchant) {
         const method = chosenPaymentMethods[merchantId] ?? legacyPaymentMethod;
         const seller = sellers.find((candidate) => candidate.id === merchantId);
-        const provider = method === "BANK_ALSHAM" || method === "SYRIATEL" || method === "MTN" ? method : null;
+        const provider = isSellerTransfer(method) ? method : null;
         const recipient = provider && seller ? sellerPayments.find((candidate) => candidate.userId === seller.userId && candidate.provider === provider) : null;
         if (method === "ONLINE" || (provider && !recipient)) throw new Error(`PAYMENT_METHOD_UNAVAILABLE:${merchantId}`);
         const offered = shopMethods.filter((m) => m.merchantId === merchantId);

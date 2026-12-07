@@ -1069,4 +1069,12 @@
     <string name="wallet_online_hint">The balance is added as soon as the payment is confirmed.</string>
     <string name="wallet_amount_range">Enter an amount between %1$d and %2$d US dollars</string>
     <string name="wallet_transfer_title">Or transfer the money, then send the transaction number</string>
+    <string name="paym_iban">Bank transfer</string>
+    <string name="paym_paypal">PayPal</string>
+    <string name="paym_card_link">Bank card</string>
+    <string name="paym_account_iban">Your IBAN</string>
+    <string name="paym_account_paypal">PayPal email or paypal.me link</string>
+    <string name="paym_account_card_link">Your Stripe payment link</string>
+    <string name="paym_pay_now">Open the payment page</string>
+    <string name="paym_direct">The payment goes straight to the shop\'s account. Dalilacom does not hold the money.</string>
 </resources>

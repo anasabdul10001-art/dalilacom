@@ -1069,4 +1069,12 @@
     <string name="wallet_online_hint">Das Guthaben wird gutgeschrieben, sobald die Zahlung bestätigt ist.</string>
     <string name="wallet_amount_range">Gib einen Betrag zwischen %1$d und %2$d US-Dollar ein</string>
     <string name="wallet_transfer_title">Oder überweise das Geld und sende dann die Transaktionsnummer</string>
+    <string name="paym_iban">Banküberweisung</string>
+    <string name="paym_paypal">PayPal</string>
+    <string name="paym_card_link">Bankkarte</string>
+    <string name="paym_account_iban">Deine IBAN</string>
+    <string name="paym_account_paypal">PayPal-E-Mail oder paypal.me-Link</string>
+    <string name="paym_account_card_link">Dein Stripe-Zahlungslink</string>
+    <string name="paym_pay_now">Zahlungsseite öffnen</string>
+    <string name="paym_direct">Die Zahlung geht direkt auf das Konto des Geschäfts. DALILACOM verwahrt kein Geld.</string>
 </resources>

@@ -685,7 +685,17 @@ function payLineHtml(payment) {
   if (!payment) return "";
   const done = payment.status === "PAID_CASH" || payment.status === "PAID_ONLINE";
   const labels = { COD: "الدفع عند الاستلام", BANK_ALSHAM: "بنك الشام", SYRIATEL: "سيرياتل كاش", MTN: "MTN كاش", ONLINE: "دفع إلكتروني" };
-  return `<p class="muted">💳 ${esc(labels[payment.method] || payment.method)} · <b class="${done ? "ok" : ""}">${esc(t("pay." + payment.status))}</b></p>${payment.recipientAccount ? `<p class="muted">حوّل إلى ${esc(payment.recipientName || "")} · ${esc(payment.recipientAccount)}${payment.reference ? `<br>رقم العملية: ${esc(payment.reference)}` : ""}</p>` : ""}`;
+  return `<p class="muted">💳 ${esc(payLabel(payment.method, labels[payment.method]))} · <b class="${done ? "ok" : ""}">${esc(t("pay." + payment.status))}</b></p>${payment.recipientAccount ? `<p class="muted">حوّل إلى ${esc(payment.recipientName || "")} · <span dir="ltr">${esc(payment.recipientAccount)}</span>${payLinkHtml(payment)}${payment.reference ? `<br>رقم العملية: ${esc(payment.reference)}` : ""}</p>` : ""}`;
+}
+
+/** Ways of paying a shop straight into its own account; Dalilacom never holds the money. */
+const SELLER_TRANSFERS = ["BANK_ALSHAM", "SYRIATEL", "MTN", "IBAN", "PAYPAL", "CARD_LINK"];
+const DIRECT_METHODS = ["IBAN", "PAYPAL", "CARD_LINK"];
+const payLabel = (method, fallback) => (DIRECT_METHODS.includes(method) ? t("paym." + method) : fallback || PAYMENT_LABELS[method] || method);
+function payLinkHtml(payment) {
+  const link = payment.recipientAccount || "";
+  const safe = link.startsWith("https://paypal.me/") || link.startsWith("https://buy.stripe.com/");
+  return safe && payment.status === "PENDING" ? `<br><a class="btn small outline" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(t("paym.payNow"))}</a>` : "";
 }
 
 /** The shop's button once the order is on its way: the cash was handed over. */
@@ -705,7 +715,7 @@ async function confirmCash(id) {
 
 function confirmTransferButton(ord) {
   const p = ord.payment;
-  if (!(ord.customer || ord.user) || !p || !["BANK_ALSHAM", "SYRIATEL", "MTN"].includes(p.method) || p.status !== "PENDING" || !p.reference) return "";
+  if (!(ord.customer || ord.user) || !p || !SELLER_TRANSFERS.includes(p.method) || p.status !== "PENDING" || !p.reference) return "";
   return `<button class="btn outline" style="margin-top:8px" onclick="confirmTransfer('${ord.id}')">تأكيد وصول التحويل</button>`;
 }
 async function confirmTransfer(id) {
@@ -715,7 +725,7 @@ async function confirmTransfer(id) {
 }
 function transferReferenceForm(ord) {
   const p = ord.payment;
-  if (!p || !["BANK_ALSHAM", "SYRIATEL", "MTN"].includes(p.method) || p.status !== "PENDING" || ord.customer) return "";
+  if (!p || !SELLER_TRANSFERS.includes(p.method) || p.status !== "PENDING" || ord.customer) return "";
   if (p.reference) return `<p class="muted">رقم التحويل الذي أرسلته: ${esc(p.reference)}. بانتظار تأكيد صاحب المتجر.</p>`;
   return `<div class="field"><label>رقم العملية بعد التحويل</label><input id="transfer-reference" maxlength="100" placeholder="اكتب رقم العملية الظاهر في تطبيقك" /></div><button class="btn outline" onclick="submitTransfer('${ord.id}')">أرسلت التحويل</button>`;
 }
@@ -2569,7 +2579,7 @@ function pickPayment(merchantId, method) { S._paymentPick = S._paymentPick || {}
 function payChoiceHtml(x, items) {
   const shop = (items.find((i) => i.product.merchant.id === x.merchantId) || { product: { merchant: { businessName: "" } } }).product.merchant.businessName;
   const choices = x.methods || ["COD"], picked = (S._paymentPick || {})[x.merchantId] || "COD";
-  return `<div class="card"><div class="section-title" style="margin-top:0">💳 طريقة الدفع · ${esc(shop)}</div>${choices.map((m) => `<label class="ship-opt ${picked === m ? "on" : ""}"><input type="radio" name="pay-${x.merchantId}" ${picked === m ? "checked" : ""} onchange="pickPayment('${x.merchantId}','${m}')"><span>${esc(PAYMENT_LABELS[m] || m)}</span></label>`).join("")}</div>`;
+  return `<div class="card"><div class="section-title" style="margin-top:0">💳 طريقة الدفع · ${esc(shop)}</div>${choices.map((m) => `<label class="ship-opt ${picked === m ? "on" : ""}"><input type="radio" name="pay-${x.merchantId}" ${picked === m ? "checked" : ""} onchange="pickPayment('${x.merchantId}','${m}')"><span>${esc(payLabel(m))}</span></label>`).join("")}<p class="muted">${esc(t("paym.direct"))}</p></div>`;
 }
 
 function shipChoiceHtml(x, items) {
@@ -3968,7 +3978,7 @@ function tabProfile() {
     profRow("👛", t("profile.walletBalance"), "go('wallet')"),
     profRow("⭐", t("plans.title"), "S._allPlans=null;go('allPlans')"),
     // every payout service here is Syrian: the server says available:false outside Syria, and the box is not shown at all
-    S._sellerPays && S._sellerPays.available === false ? "" : `<div class="acc-sub">${sellerPayoutSettingsHtml()}</div>`,
+    `<div class="acc-sub">${sellerPayoutSettingsHtml()}</div>`,
   ].join("");
 
   const business = S.role === "MERCHANT"
@@ -4043,19 +4053,25 @@ function tabProfile() {
 }
 
 const PAYOUT_OPTIONS = [["BANK_ALSHAM", "بنك الشام"], ["SYRIATEL", "سيرياتل كاش"], ["MTN", "MTN كاش"]];
+/** The ways this person can be paid: the server leaves the Syrian ones out abroad. */
+function payoutOptions() {
+  const providers = S._sellerPays?.providers || [];
+  return [...PAYOUT_OPTIONS, ...DIRECT_METHODS.map((p) => [p, t("paym." + p)])].filter(([p]) => providers.includes(p));
+}
 function sellerPayoutSettingsHtml() {
   const state = S._sellerPays || { loading: true, methods: [] };
   if (state.loading) return `<div class="card" style="width:min(100%,420px)">جارٍ تحميل وسائل استلام الأموال…</div>`;
   const byProvider = Object.fromEntries((state.methods || []).map((method) => [method.provider, method]));
-  return `<div class="card" style="width:min(100%,420px);text-align:right"><div class="section-title" style="margin-top:0">كيف تستلم أموال مبيعاتك؟</div><p class="muted">اختر الوسائل التي لديك. لن تظهر للزبون إلا بعد أن يطلب منك منتجًا.</p>${PAYOUT_OPTIONS.map(([provider, label]) => { const method = byProvider[provider] || {}; return `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="payout-on-${provider}" ${method.isEnabled ? "checked" : ""}><strong>${label}</strong></label><div class="field"><label>الاسم المسجل</label><input id="payout-name-${provider}" value="${esc(method.recipientName || "")}" placeholder="الاسم كما يظهر في الحساب" /></div><div class="field"><label>رقم الحساب أو المحفظة</label><input id="payout-account-${provider}" value="${esc(method.accountNumber || "")}" placeholder="رقم المحفظة أو الحساب" /></div>`; }).join("")}<button class="btn" ${state.saving ? "disabled" : ""} onclick="saveSellerPaymentMethods()">${state.saving ? "جارٍ الحفظ…" : "حفظ وسائل الاستلام"}</button></div>`;
+  return `<div class="card" style="width:min(100%,420px);text-align:right"><div class="section-title" style="margin-top:0">كيف تستلم أموال مبيعاتك؟</div><p class="muted">اختر الوسائل التي لديك. لن تظهر للزبون إلا بعد أن يطلب منك منتجًا.</p><p class="muted">${esc(t("paym.direct"))}</p>${payoutOptions().map(([provider, label]) => { const method = byProvider[provider] || {}; return `<div class="payout-item"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="payout-on-${provider}" ${method.isEnabled ? "checked" : ""}><strong>${esc(label)}</strong></label><div class="field"><label>الاسم المسجل</label><input id="payout-name-${provider}" value="${esc(method.recipientName || "")}" placeholder="الاسم كما يظهر في الحساب" /></div><div class="field"><label>${esc(t("paym.account." + (DIRECT_METHODS.includes(provider) ? provider : "other")))}</label><input id="payout-account-${provider}" value="${esc(method.accountNumber || "")}" dir="ltr" /></div></div>`; }).join("")}<button class="btn" ${state.saving ? "disabled" : ""} onclick="saveSellerPaymentMethods()">${state.saving ? "جارٍ الحفظ…" : "حفظ وسائل الاستلام"}</button></div>`;
 }
 async function loadSellerPaymentMethods() {
   const { ok, data } = await api("GET", "/profile/payment-methods");
-  S._sellerPays = { loading: false, methods: ok ? data.methods : [], available: ok ? data.available !== false : true, error: ok ? "" : errMsg(data, "تعذّر تحميل وسائل الاستلام") };
+  S._sellerPays = { loading: false, providers: ok ? data.providers : [], methods: ok ? data.methods : [], available: ok ? data.available !== false : true, error: ok ? "" : errMsg(data, "تعذّر تحميل وسائل الاستلام") };
   render();
 }
 async function saveSellerPaymentMethods() {
-  const methods = PAYOUT_OPTIONS.flatMap(([provider]) => {
+  const providers = S._sellerPays.providers || [];
+  const methods = payoutOptions().flatMap(([provider]) => {
     const enabled = qs(`payout-on-${provider}`)?.checked;
     const recipientName = qs(`payout-name-${provider}`)?.value.trim() || "";
     const accountNumber = qs(`payout-account-${provider}`)?.value.trim() || "";
@@ -4065,8 +4081,8 @@ async function saveSellerPaymentMethods() {
   });
   if (methods.some((entry) => entry === null)) return render();
   S._sellerPays.saving = true; render();
-  const { ok, data } = await api("PUT", "/profile/payment-methods", { methods });
-  S._sellerPays = { loading: false, methods: ok ? data.methods : S._sellerPays.methods, available: ok ? data.available !== false : S._sellerPays.available, error: ok ? "" : errMsg(data, "تعذّر الحفظ") };
+  const { ok, data } = await api("PUT", "/profile/payment-methods", { methods, managed: providers });
+  S._sellerPays = { loading: false, providers, methods: ok ? data.methods : S._sellerPays.methods, available: ok ? data.available !== false : S._sellerPays.available, error: ok ? "" : errMsg(data, "تعذّر الحفظ") };
   if (!ok) S.error = S._sellerPays.error; else toast("تم حفظ وسائل الاستلام");
   render();
 }
@@ -6416,7 +6432,7 @@ function auctionCheckoutHtml(prod, p, a) {
     <div class="success-banner">🎉 ${esc(t("auc.won"))}</div>
     <p class="muted">${esc(t("auc.wonSub", { date: new Date(a.claimDeadline).toLocaleDateString(LANG, { day: "numeric", month: "long" }) }))}</p>
     ${ship.length ? `<div class="card"><div class="section-title" style="margin-top:0">🚚 ${esc(t("auc.shipping"))}</div>${ship.map((m) => `<label class="ship-opt ${p.ship === m.id ? "on" : ""}"><input type="radio" name="auc-ship" ${p.ship === m.id ? "checked" : ""} onchange="aucPick('ship','${m.id}')"><span>${esc(m.name)}</span><b>${m.costCents ? fmt(m.costCents) : esc(t("ship.free"))}</b></label>`).join("")}</div>` : ""}
-    <div class="card"><div class="section-title" style="margin-top:0">💳 ${esc(t("auc.payment"))}</div>${pay.map((m) => `<label class="ship-opt ${picked === m ? "on" : ""}"><input type="radio" name="auc-pay" ${picked === m ? "checked" : ""} onchange="aucPick('pay','${m}')"><span>${esc(PAYMENT_LABELS[m] || m)}</span></label>`).join("")}</div>
+    <div class="card"><div class="section-title" style="margin-top:0">💳 ${esc(t("auc.payment"))}</div>${pay.map((m) => `<label class="ship-opt ${picked === m ? "on" : ""}"><input type="radio" name="auc-pay" ${picked === m ? "checked" : ""} onchange="aucPick('pay','${m}')"><span>${esc(payLabel(m))}</span></label>`).join("")}</div>
     ${addressFormHtml()}
     <button class="btn" ${p.buying ? "disabled" : ""} onclick="completeAuctionPurchase()">${esc(t("auc.buy", { amount: fmt(a.currentBidCents) }))}</button>
     ${errorBanner()}</div>`;

@@ -105,3 +105,27 @@ describe("paying for an order", () => {
     expect((await prisma.payment.findUniqueOrThrow({ where: { orderId } })).status).toBe("PAID_CASH");
   });
 });
+
+describe("paying a shop into its own account", () => {
+  it("offers it to the buyer, who pays outside and the shop confirms", async () => {
+    const shop = await shopWithProduct();
+    const save = (methods: object[], extra: object = {}) => request(app).put("/profile/payment-methods").set(shop.owner.auth).send({ methods, ...extra });
+    expect((await save([{ provider: "CARD_LINK", recipientName: "Pay Shop", accountNumber: "https://evil.example/pay" }])).status).toBe(400);
+    expect((await save([{ provider: "IBAN", recipientName: "Pay Shop", accountNumber: "DE89 3704 0044 0532 0130 00" }], { managed: ["IBAN", "PAYPAL", "CARD_LINK"] })).status).toBe(200);
+    // an older app saving its own (empty) list leaves the account it does not know about
+    expect((await save([])).body.methods).toHaveLength(1);
+
+    const customer = await account("paydirect");
+    await request(app).post("/cart/items").set(customer.auth).send({ productId: shop.productId, quantity: 1 });
+    const cart = (await request(app).get("/cart").set(customer.auth)).body;
+    expect(cart.payments[0].methods).toEqual(["COD", "IBAN"]);
+    const checkout = await request(app).post("/cart/checkout").set(customer.auth).send({ paymentMethods: { [cart.payments[0].merchantId]: "IBAN" } });
+    expect(checkout.status).toBe(201);
+    const order = (await request(app).get("/orders/mine").set(customer.auth)).body[0];
+    expect(order.payment).toMatchObject({ method: "IBAN", status: "PENDING", recipientAccount: "DE89370400440532013000" });
+
+    expect((await request(app).post(`/orders/${order.id}/payment/submit-transfer`).set(customer.auth).send({ reference: "TX-123" })).status).toBe(200);
+    expect((await request(app).post(`/orders/${order.id}/payment/confirm-transfer`).set(shop.owner.auth).send({})).status).toBe(200);
+    expect((await prisma.payment.findUniqueOrThrow({ where: { orderId: order.id } })).status).toBe("PAID_ONLINE");
+  });
+});

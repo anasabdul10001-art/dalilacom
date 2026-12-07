@@ -1,3 +1,4 @@
+import { isSellerTransfer } from "./sellerPayment.service";
 import crypto from "crypto";
 import { PaymentMethod } from "@prisma/client";
 import { prisma } from "../prisma";
@@ -116,7 +117,7 @@ export async function checkoutAuction(productId: string, userId: string, input: 
     if (methods.length > 0 && !picked) throw new ApiError(400, "BAD_REQUEST", "اختر طريقة الشحن");
     const kind = picked?.kind ?? "DELIVERY";
     if (kind !== "PICKUP" && !input.address) throw new ApiError(400, "BAD_REQUEST", "أدخل عنوان التوصيل");
-    const provider = input.paymentMethod === "BANK_ALSHAM" || input.paymentMethod === "SYRIATEL" || input.paymentMethod === "MTN" ? input.paymentMethod : null;
+    const provider = isSellerTransfer(input.paymentMethod) ? input.paymentMethod : null;
     const recipient = provider ? await tx.sellerPaymentMethod.findFirst({ where: { userId: merchant.userId, provider, isEnabled: true } }) : null;
     if (input.paymentMethod === "ONLINE" || (provider && !recipient)) throw new ApiError(400, "PAYMENT_METHOD_UNAVAILABLE", "وسيلة الدفع المختارة غير مفعّلة عند صاحب المتجر. اختر الدفع عند الاستلام أو وسيلة أخرى.");
     const shippingCents = picked?.costCents ?? 0;

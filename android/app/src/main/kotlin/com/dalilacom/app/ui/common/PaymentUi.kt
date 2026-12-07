@@ -24,6 +24,9 @@ fun PaymentLine(order: OrderDto) {
         "BANK_ALSHAM" -> AppStrings.get(R.string.s_20f44d7f)
         "SYRIATEL" -> AppStrings.get(R.string.fit_auto_31d9b741)
         "MTN" -> AppStrings.get(R.string.fit_auto_d79941c7)
+        "IBAN" -> stringResource(R.string.paym_iban)
+        "PAYPAL" -> stringResource(R.string.paym_paypal)
+        "CARD_LINK" -> stringResource(R.string.paym_card_link)
         else -> stringResource(R.string.pay_cod)
     }
     Text("$method · " + stringResource(status), style = MaterialTheme.typography.bodySmall)
@@ -36,3 +39,12 @@ fun ConfirmCashButton(order: OrderDto, onConfirm: () -> Unit) {
     if (payment.method != "COD" || payment.status != "PENDING" || order.status !in listOf("SHIPPED", "DELIVERED")) return
     AppOutlinedButton(onClick = onConfirm) { Text(stringResource(R.string.pay_confirm_cash)) }
 }
+
+/** Ways of paying a shop straight into its own account; Dalilacom never holds the money. */
+val SELLER_TRANSFERS = listOf("BANK_ALSHAM", "SYRIATEL", "MTN", "IBAN", "PAYPAL", "CARD_LINK")
+
+fun directPaymentLabels(): Map<String, String> = mapOf(
+    "IBAN" to AppStrings.get(R.string.paym_iban),
+    "PAYPAL" to AppStrings.get(R.string.paym_paypal),
+    "CARD_LINK" to AppStrings.get(R.string.paym_card_link),
+)

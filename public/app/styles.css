@@ -2563,3 +2563,7 @@ input[type="file"]::file-selector-button:hover { border-color: var(--primary); }
 /* my subscriptions: one clear block per subscription */
 .title-line.sub-row { padding: 14px 0; gap: 12px; }
 .title-line.sub-row + .title-line.sub-row { border-top: 1px solid rgba(127, 127, 127, .2); }
+
+/* a way of being paid shows its fields only once it is switched on */
+.payout-item { padding: 10px 0; border-bottom: 1px solid var(--border, #e6e6e6); }
+.payout-item:not(:has(input[type=checkbox]:checked)) .field { display: none; }

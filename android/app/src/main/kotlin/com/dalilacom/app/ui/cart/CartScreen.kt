@@ -96,7 +96,7 @@ fun CartScreen(factory: ViewModelFactory, onCheckoutSuccess: () -> Unit, onBrows
                 }
                 state.payments.forEach { group ->
                     val shop = state.items.firstOrNull { it.product.merchant.id == group.merchantId }?.product?.merchant?.businessName.orEmpty()
-                    val labels = mapOf("COD" to AppStrings.get(R.string.pay_cod), "BANK_ALSHAM" to AppStrings.get(R.string.s_20f44d7f), "SYRIATEL" to AppStrings.get(R.string.fit_auto_31d9b741), "MTN" to AppStrings.get(R.string.fit_auto_d79941c7))
+                    val labels = mapOf("COD" to AppStrings.get(R.string.pay_cod), "BANK_ALSHAM" to AppStrings.get(R.string.s_20f44d7f), "SYRIATEL" to AppStrings.get(R.string.fit_auto_31d9b741), "MTN" to AppStrings.get(R.string.fit_auto_d79941c7)) + com.dalilacom.app.ui.common.directPaymentLabels()
                     Card(modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
                         Column(Modifier.padding(12.dp)) {
                             Text(AppStrings.get(R.string.s_11bc7d18, shop), style = MaterialTheme.typography.titleSmall)

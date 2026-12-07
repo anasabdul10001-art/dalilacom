@@ -46,12 +46,18 @@ enum PaymentMethod {
   BANK_ALSHAM
   SYRIATEL
   MTN
+  IBAN // the shop's own bank account
+  PAYPAL // the shop's own PayPal
+  CARD_LINK // the shop's own Stripe payment link
 }
 
 enum SellerPaymentProvider {
   BANK_ALSHAM
   SYRIATEL
   MTN
+  IBAN // the shop's own bank account
+  PAYPAL // the shop's own PayPal
+  CARD_LINK // the shop's own Stripe payment link
 }
 
 enum PaymentStatus {

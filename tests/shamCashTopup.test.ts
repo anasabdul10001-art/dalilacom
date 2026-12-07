@@ -80,8 +80,9 @@ describe("Sham Cash and the other Syrian accounts exist only for people in Syria
       expect((await request(app).put("/profile/payment-methods").set(home.auth).send({ methods: [method] })).status).toBe(200);
       expect((await request(app).get("/profile/payment-methods").set(home.auth)).body).toMatchObject({ available: true, methods: [{ provider: "SYRIATEL" }] });
       await prisma.user.update({ where: { id: home.id }, data: { countryCode: "TR" } });
-      expect((await request(app).get("/profile/payment-methods").set(home.auth)).body).toEqual({ methods: [], available: false });
-      expect((await request(app).put("/profile/payment-methods").set(home.auth).send({ methods: [] })).status).toBe(403);
+      expect((await request(app).get("/profile/payment-methods").set(home.auth)).body).toEqual({ methods: [], available: false, providers: ["IBAN", "PAYPAL", "CARD_LINK"] });
+      expect((await request(app).put("/profile/payment-methods").set(home.auth).send({ methods: [method] })).status).toBe(403);
+      expect((await request(app).put("/profile/payment-methods").set(home.auth).send({ methods: [] })).status).toBe(200); // saving abroad leaves the Syrian ones
       expect(await prisma.sellerPaymentMethod.count({ where: { userId: home.id } })).toBe(1);
     } finally {
       await saveSettings({ payment: { ...before, localWallets: [{ key: "SHAM_CASH", label: "شام كاش", accountNumber: "0999000000" }], sypPerUsd: 10000 } } as never);

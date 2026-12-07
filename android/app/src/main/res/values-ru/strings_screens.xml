@@ -1069,4 +1069,12 @@
     <string name="wallet_online_hint">Баланс пополнится сразу после подтверждения платежа.</string>
     <string name="wallet_amount_range">Введите сумму от %1$d до %2$d долларов</string>
     <string name="wallet_transfer_title">Или переведите деньги и отправьте номер операции</string>
+    <string name="paym_iban">Банковский перевод</string>
+    <string name="paym_paypal">PayPal</string>
+    <string name="paym_card_link">Банковская карта</string>
+    <string name="paym_account_iban">Ваш IBAN</string>
+    <string name="paym_account_paypal">Email PayPal или ссылка paypal.me</string>
+    <string name="paym_account_card_link">Ваша платёжная ссылка Stripe</string>
+    <string name="paym_pay_now">Открыть страницу оплаты</string>
+    <string name="paym_direct">Деньги поступают напрямую на счёт магазина. Dalilacom их не хранит.</string>
 </resources>

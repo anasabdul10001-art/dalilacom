@@ -1069,4 +1069,12 @@
     <string name="wallet_online_hint">يُضاف الرصيد إلى محفظتك فور تأكيد الدفع.</string>
     <string name="wallet_amount_range">اكتب مبلغًا بين %1$d و%2$d دولار</string>
     <string name="wallet_transfer_title">أو حوّل المبلغ ثم أرسل رقم العملية</string>
+    <string name="paym_iban">تحويل بنكي</string>
+    <string name="paym_paypal">باي بال</string>
+    <string name="paym_card_link">بطاقة بنكية</string>
+    <string name="paym_account_iban">رقم الحساب الدولي IBAN</string>
+    <string name="paym_account_paypal">بريد باي بال أو رابط paypal.me</string>
+    <string name="paym_account_card_link">رابط الدفع من Stripe</string>
+    <string name="paym_pay_now">افتح صفحة الدفع</string>
+    <string name="paym_direct">الدفع يذهب إلى حساب التاجر مباشرة، ولا يحتفظ دليلكم بالمال.</string>
 </resources>

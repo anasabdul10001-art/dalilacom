@@ -22,8 +22,8 @@ class ProfileRepository(private val api: ApiService) {
     suspend fun sellerPaymentMethods(): SellerPaymentMethodsResponse? =
         safeApiCall { api.getSellerPaymentMethods() }?.takeIf { it.isSuccessful }?.body()
 
-    suspend fun saveSellerPaymentMethods(methods: List<SellerPaymentMethodDto>): Result<List<SellerPaymentMethodDto>> {
-        val response = safeApiCall { api.saveSellerPaymentMethods(SellerPaymentMethodsRequest(methods)) }
+    suspend fun saveSellerPaymentMethods(methods: List<SellerPaymentMethodDto>, managed: List<String>): Result<List<SellerPaymentMethodDto>> {
+        val response = safeApiCall { api.saveSellerPaymentMethods(SellerPaymentMethodsRequest(methods, managed)) }
             ?: return Result.failure(Exception(AppStrings.get(R.string.s_d556272b)))
         val body = response.body()
         return if (response.isSuccessful && body != null) Result.success(body.methods)

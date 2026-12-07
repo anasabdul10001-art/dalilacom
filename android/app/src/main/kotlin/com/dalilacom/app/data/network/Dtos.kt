@@ -66,9 +66,9 @@ data class UpdateProfileRequest(
 @Serializable
 data class SellerPaymentMethodDto(val id: String = "", val provider: String, val recipientName: String, val accountNumber: String, val isEnabled: Boolean = true)
 @Serializable
-data class SellerPaymentMethodsResponse(val methods: List<SellerPaymentMethodDto> = emptyList(), val available: Boolean = false)
+data class SellerPaymentMethodsResponse(val methods: List<SellerPaymentMethodDto> = emptyList(), val available: Boolean = false, val providers: List<String> = emptyList())
 @Serializable
-data class SellerPaymentMethodsRequest(val methods: List<SellerPaymentMethodDto> = emptyList())
+data class SellerPaymentMethodsRequest(val methods: List<SellerPaymentMethodDto> = emptyList(), val managed: List<String> = emptyList())
 @Serializable
 data class TransferReferenceRequest(val reference: String)
 

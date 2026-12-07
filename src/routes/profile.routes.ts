@@ -13,36 +13,53 @@ import { gdprStrict, TERMS_VERSION } from "../lib/consent";
 
 import { sniffImageMime } from "../lib/image";
 import { SellerPaymentProvider } from "@prisma/client";
-import { SYRIA_ONLY_MESSAGE, viewerInSyria } from "../services/syriaOnly.service";
+import { isSyrianPaymentMethod, SYRIA_ONLY_MESSAGE, viewerInSyria } from "../services/syriaOnly.service";
+import { sellerAccount } from "../services/sellerPayment.service";
 
 export const profileRouter = Router();
 
 const sellerPaymentMethodsSchema = z.object({ methods: z.array(z.object({
   provider: z.nativeEnum(SellerPaymentProvider),
   recipientName: z.string().trim().min(2).max(100),
-  accountNumber: z.string().trim().min(5).max(40),
+  accountNumber: z.string().trim().min(5).max(120),
   isEnabled: z.boolean().default(true),
-})).max(3).refine((methods) => new Set(methods.map((method) => method.provider)).size === methods.length, "لا تكرر وسيلة الدفع") });
+})).max(6).refine((methods) => new Set(methods.map((method) => method.provider)).size === methods.length, "لا تكرر وسيلة الدفع"),
+  // the ways this app version shows: only those are replaced, so an older app keeps what it does not know about
+  managed: z.array(z.nativeEnum(SellerPaymentProvider)).default(["BANK_ALSHAM", "SYRIATEL", "MTN"]),
+});
 
-// Account owner only: payout details are private and never shown on public profiles. Every payout service here is Syrian,
-// so outside Syria the list is empty and available is false (saved ones stay stored, untouched, until the person is in Syria).
+// Account owner only: payout details are private and never shown on public profiles. The Syrian services are listed only
+// in Syria (`available`); saved ones stay stored, untouched, while the person is elsewhere.
+const providersFor = (inSyria: boolean) => Object.values(SellerPaymentProvider).filter((provider) => inSyria || !isSyrianPaymentMethod(provider));
+
+async function payoutView(userId: string, inSyria: boolean) {
+  const providers = providersFor(inSyria);
+  const methods = await prisma.sellerPaymentMethod.findMany({ where: { userId, provider: { in: providers } }, orderBy: { provider: "asc" } });
+  return { methods, available: inSyria, providers };
+}
+
 profileRouter.get("/payment-methods", requireAuth, route(async (req, res) => {
-  if (!(await viewerInSyria(req, req.user!.id))) return res.json({ methods: [], available: false });
-  const methods = await prisma.sellerPaymentMethod.findMany({ where: { userId: req.user!.id }, orderBy: { provider: "asc" } });
-  res.json({ methods, available: true });
+  res.json(await payoutView(req.user!.id, await viewerInSyria(req, req.user!.id)));
 }));
 
 profileRouter.put("/payment-methods", requireAuth, route(async (req, res) => {
   const parsed = sellerPaymentMethodsSchema.safeParse(req.body);
   if (!parsed.success) return sendValidationError(res, parsed.error);
   const userId = req.user!.id;
-  if (!(await viewerInSyria(req, userId))) return sendError(res, 403, "SYRIA_ONLY", SYRIA_ONLY_MESSAGE);
-  const methods = await prisma.$transaction(async (tx) => {
-    await tx.sellerPaymentMethod.deleteMany({ where: { userId } });
-    if (parsed.data.methods.length) await tx.sellerPaymentMethod.createMany({ data: parsed.data.methods.map((method) => ({ ...method, userId })) });
-    return tx.sellerPaymentMethod.findMany({ where: { userId }, orderBy: { provider: "asc" } });
+  const inSyria = await viewerInSyria(req, userId);
+  if (!inSyria && parsed.data.methods.some((method) => isSyrianPaymentMethod(method.provider))) return sendError(res, 403, "SYRIA_ONLY", SYRIA_ONLY_MESSAGE);
+  const rows: Array<z.infer<typeof sellerPaymentMethodsSchema>["methods"][number] & { userId: string }> = [];
+  for (const method of parsed.data.methods) {
+    const account = sellerAccount(method.provider, method.accountNumber);
+    if ("error" in account) return sendError(res, 400, "BAD_REQUEST", account.error);
+    rows.push({ ...method, accountNumber: account.value, userId });
+  }
+  const replaced = providersFor(inSyria).filter((provider) => parsed.data.managed.includes(provider) || rows.some((row) => row.provider === provider));
+  await prisma.$transaction(async (tx) => {
+    await tx.sellerPaymentMethod.deleteMany({ where: { userId, provider: { in: replaced } } });
+    if (rows.length) await tx.sellerPaymentMethod.createMany({ data: rows });
   });
-  res.json({ methods, available: true });
+  res.json(await payoutView(userId, inSyria));
 }));
 
 const MAX_AVATAR_BYTES = 300 * 1024; // the apps downscale to ~512px before upload, so this is generous
