@@ -23,7 +23,7 @@ function fakePaypal(opts: { value?: string; captureStatus?: string } = {}) {
   const state = { status: "CREATED", customId: "", captures: 0, created: 0 };
   const orderBody = () => ({
     id: ID, status: state.status,
-    purchase_units: [{ custom_id: state.customId, payments: state.status === "COMPLETED" ? { captures: [{ id: "CAP1", status: opts.captureStatus ?? "COMPLETED", custom_id: state.customId, amount: { currency_code: "EUR", value: opts.value ?? "15.00" } }] } : undefined }],
+    purchase_units: [{ custom_id: state.customId, payments: state.status === "COMPLETED" ? { captures: [{ id: `CAP-${ID}`, status: opts.captureStatus ?? "COMPLETED", custom_id: state.customId, amount: { currency_code: "EUR", value: opts.value ?? "15.00" } }] } : undefined }],
   });
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
   const mock = vi.fn(async (url: string | URL, init?: RequestInit) => {

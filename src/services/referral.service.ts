@@ -1,9 +1,10 @@
 import crypto from "crypto";
-import { Prisma, WalletTxType } from "@prisma/client";
+import { Prisma, ServiceKind, WalletTxType } from "@prisma/client";
 import { prisma } from "../prisma";
 import { ApiError } from "../lib/apiError";
 import { getSettings } from "./settings.service";
 import { notify } from "./notification.service";
+import { creditsForAmount } from "./wallet.service";
 
 /**
  * Marketing: people (marketers, and marketing managers over them) bring others to Dalilacom through a referral link or code.
@@ -85,6 +86,23 @@ export async function commissionOnSpending(tx: Prisma.TransactionClient, userId:
   const label = `${type.toLowerCase()}${ref ? ":" + ref : ""}`;
   await earn(tx, marketer.id, Math.floor((spent * (marketer.percent ?? settings.marketerPercent)) / 100), "PAYMENT", userId, null, label);
   if (manager) await earn(tx, manager.id, Math.floor((spent * (manager.teamPercent ?? settings.managerPercent)) / 100), "PAYMENT", userId, marketer.id, label);
+}
+
+/**
+ * A plan paid for directly (card, PayPal, bank transfer) never passes through the wallet, so it earns here: the same
+ * shares, on what was really paid, turned into credits. `payment` names the provider's own payment (invoice, capture,
+ * transfer), so the same one never earns twice. A currency with no rate set falls back to the plan's wallet price.
+ */
+export async function commissionOnPayment(
+  tx: Prisma.TransactionClient,
+  paid: { userId: string; plan: { service: ServiceKind; priceCredits: number | null }; amountCents: number; currency: string; payment: string },
+): Promise<void> {
+  if (paid.amountCents <= 0) return;
+  const credits = creditsForAmount(paid.amountCents / 100, paid.currency, await getSettings()) ?? paid.plan.priceCredits ?? 0;
+  const type: WalletTxType = paid.plan.service === "MEMBERSHIP" ? "MEMBERSHIP" : "SUBSCRIPTION";
+  const label = `${type.toLowerCase()}:${paid.payment}`;
+  if (await tx.marketerEarning.findFirst({ where: { fromUserId: paid.userId, ref: label }, select: { id: true } })) return;
+  await commissionOnSpending(tx, paid.userId, credits, type, paid.payment);
 }
 
 /* ---------------- what a marketer sees ---------------- */

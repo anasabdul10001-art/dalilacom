@@ -1,4 +1,5 @@
 import { prisma } from "../prisma";
+import { commissionOnPayment } from "./referral.service";
 import { activatePlan } from "./planActivation.service";
 import { notify } from "./notification.service";
 import { creditTopup } from "./walletTopup.service";
@@ -107,6 +108,7 @@ export async function settlePaypalOrder(orderId: string): Promise<"paid" | "topu
     const end = new Date((running?.currentPeriodEnd ?? new Date()).getTime() + sub.plan.durationDays * DAY);
     await tx.platformSubscription.update({ where: { id: sub.id }, data: { currentPeriodEnd: end } });
     await activatePlan(tx, sub.userId, sub.planId, sub.plan.service, end);
+    await commissionOnPayment(tx, { userId: sub.userId, plan: sub.plan, amountCents: sub.amountCents, currency, payment: `paypal:${sub.id}` });
     return end;
   });
   if (endsAt) await notify({ userId: sub.userId, type: "SYSTEM", title: "تم الدفع عبر PayPal", body: `بدأت باقة ${sub.plan.name} وتنتهي في ${endsAt.toISOString().slice(0, 10)}`, data: { subscriptionId: sub.id } }).catch(() => null);

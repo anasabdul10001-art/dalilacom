@@ -1,5 +1,6 @@
 import { randomInt } from "crypto";
 import { prisma } from "../prisma";
+import { commissionOnPayment } from "./referral.service";
 import { activatePlan } from "./planActivation.service";
 import { notify } from "./notification.service";
 import { bankReady, getSettings, type BankAccount } from "./settings.service";
@@ -134,6 +135,7 @@ export async function approveBankTransfer(id: string, note?: string) {
     const sub = await tx.platformSubscription.create({ data: { userId: payment.userId, planId: payment.planId, provider: "BANK", status: "ACTIVE", amountCents: payment.amountCents, currency: payment.currency, currentPeriodEnd: endsAt } });
     await tx.bankTransferPayment.update({ where: { id }, data: { subscriptionId: sub.id } });
     await activatePlan(tx, payment.userId, payment.planId, payment.plan.service, endsAt);
+    await commissionOnPayment(tx, { userId: payment.userId, plan: payment.plan, amountCents: payment.amountCents, currency: payment.currency, payment: `bank:${payment.id}` });
     return { userId: payment.userId, planName: payment.plan.name, endsAt };
   });
   await notify({ userId: result.userId, type: "SYSTEM", title: "تم تأكيد تحويلك البنكي", body: `بدأت باقة ${result.planName} وتنتهي في ${result.endsAt.toISOString().slice(0, 10)}`, data: { bankTransferId: id } }).catch(() => null);

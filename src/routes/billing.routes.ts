@@ -12,6 +12,7 @@ import { sendError, sendValidationError } from "../lib/apiError";
 import { requireAuth } from "../middleware/auth";
 import { prisma } from "../prisma";
 import { activatePlan } from "../services/planActivation.service";
+import { commissionOnPayment } from "../services/referral.service";
 import { sniffImageMime } from "../lib/image";
 import { createPaypalOrder, paypalAccessToken, paypalBase, paypalKeys, paypalTakes, settlePaypalOrder } from "../services/paypalOrder.service";
 import { attachReceipt, BankTransferError, myBankTransfers, priceFor, publicBankAccount, startBankTransfer, submitBankTransfer } from "../services/bankTransfer.service";
@@ -299,8 +300,11 @@ billingRouter.post("/webhook/stripe", route(async (req, res) => {
       const periodEndUnix = object.lines?.data?.[0]?.period?.end;
       const endsAt = typeof periodEndUnix === "number" ? new Date(periodEndUnix * 1000) : new Date(Date.now() + sub.plan.durationDays * DAY);
       await prisma.$transaction(async tx => {
-        await tx.platformSubscription.update({ where: { id: sub.id }, data: { status: "ACTIVE", providerSubscriptionId: externalId, latestInvoiceId: invoiceId, currentPeriodEnd: endsAt } });
+        // claimed first: when Stripe delivers the same invoice twice at once, only one delivery goes on
+        const claimed = await tx.platformSubscription.updateMany({ where: { id: sub.id, OR: [{ latestInvoiceId: null }, { latestInvoiceId: { not: invoiceId } }] }, data: { status: "ACTIVE", providerSubscriptionId: externalId, latestInvoiceId: invoiceId, currentPeriodEnd: endsAt } });
+        if (claimed.count === 0) return;
         await activatePlan(tx, sub!.userId, sub!.planId, sub!.plan.service, endsAt);
+        await commissionOnPayment(tx, { userId: sub!.userId, plan: sub!.plan, amountCents: Number(object.amount_paid ?? sub!.amountCents), currency: String(object.currency || sub!.currency).toUpperCase(), payment: `stripe:${invoiceId}` });
       });
     }
   } else if (event.type === "invoice.payment_failed") {
@@ -341,7 +345,7 @@ billingRouter.post("/webhook/paypal", route(async (req, res) => {
     if (orderId) await settlePaypalOrder(orderId);
     return res.json({ received: true });
   }
-  const externalId = String(resource.id || resource.billing_agreement_id || resource.billing_subscription_id || "");
+  const externalId = String(resource.billing_agreement_id || resource.billing_subscription_id || resource.id || "");
   const localId = typeof resource.custom_id === "string" ? resource.custom_id : null;
   const sub = localId
     ? await prisma.platformSubscription.findFirst({ where: { id: localId, provider: "PAYPAL" }, include: { plan: true } })
@@ -358,8 +362,11 @@ billingRouter.post("/webhook/paypal", route(async (req, res) => {
     if (invoiceId && invoiceId !== sub.latestInvoiceId) {
       const endsAt = new Date(Date.now() + sub.plan.durationDays * DAY);
       await prisma.$transaction(async tx => {
-        await tx.platformSubscription.update({ where: { id: sub.id }, data: { status: "ACTIVE", latestInvoiceId: invoiceId, currentPeriodEnd: endsAt } });
+        const claimed = await tx.platformSubscription.updateMany({ where: { id: sub.id, OR: [{ latestInvoiceId: null }, { latestInvoiceId: { not: invoiceId } }] }, data: { status: "ACTIVE", latestInvoiceId: invoiceId, currentPeriodEnd: endsAt } });
+        if (claimed.count === 0) return;
         await activatePlan(tx, sub.userId, sub.planId, sub.plan.service, endsAt);
+        const total = Number(resource.amount?.total);
+        await commissionOnPayment(tx, { userId: sub.userId, plan: sub.plan, amountCents: total > 0 ? Math.round(total * 100) : sub.amountCents, currency: String(resource.amount?.currency || sub.currency).toUpperCase(), payment: `paypal-sale:${invoiceId}` });
       });
     }
   } else if (sub && event.event_type === "BILLING.SUBSCRIPTION.PAYMENT.FAILED") {
