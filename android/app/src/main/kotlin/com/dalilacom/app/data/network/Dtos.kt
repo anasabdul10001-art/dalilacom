@@ -101,6 +101,9 @@ data class PickCityRequest(val token: String)
 data class PickedCityDto(val country: GeoUnitDto, val city: GeoUnitDto)
 
 @Serializable
+data class GeoPointDto(val id: String, val latitude: Double? = null, val longitude: Double? = null)
+
+@Serializable
 data class GeoUnitDto(val id: String, val name: String, val nameArabic: String? = null, val nameEnglish: String? = null, val isoCode2: String? = null, val parentId: String? = null)
 
 @Serializable

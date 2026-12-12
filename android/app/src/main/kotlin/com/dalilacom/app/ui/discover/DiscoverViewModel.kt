@@ -66,8 +66,11 @@ data class DiscoverUiState(
     val selectedCategoryId: String? = null,
     val query: String = "",
     val openNow: Boolean = false,
-    val radiusKm: Double? = null,
+    /** The list starts with the places around the person only (owner, 2026-12-12); the distance buttons widen it. */
+    val radiusKm: Double? = DEFAULT_RADIUS_KM,
     val searchCenter: Pair<Double, Double>? = null,
+    /** The middle of the person's chosen city: where "near" is measured from while their own position is not known. */
+    val cityCenter: Pair<Double, Double>? = null,
     val searchCenterLabel: String? = null,
     val discountsOnly: Boolean = false,
     val allMerchants: List<MerchantDto> = emptyList(),
@@ -96,6 +99,11 @@ data class DiscoverUiState(
     val pulseId: String? = null,
     val flyTo: FlyTo? = null,
 )
+
+const val DEFAULT_RADIUS_KM = 10.0
+
+/** Where nearness is measured from: a place the person chose, their own position, else the middle of their city. */
+fun DiscoverUiState.nearCenter(): Pair<Double, Double>? = searchCenter ?: userLocation ?: cityCenter
 
 /** The map goes to a point (or frames several): [tick] makes the same target act again. */
 data class FlyTo(val points: List<Pair<Double, Double>>, val zoom: Double, val tick: Int)
@@ -524,6 +532,11 @@ class DiscoverViewModel(
         val state = _uiState.value
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
+            // without the person's own position the list is limited to their chosen city (it may have been chosen since the last time)
+            if (state.userLocation == null && state.searchCenter == null) {
+                val center = sessionStore.getCityId()?.let { repository.cityCenter(it) }
+                if (center != null) _uiState.update { it.copy(cityCenter = center) }
+            }
             val results = repository.searchMerchants(
                 query = state.query.ifBlank { null },
                 categoryId = state.selectedCategoryId,
@@ -534,7 +547,7 @@ class DiscoverViewModel(
     }
 
     private fun recompute(state: DiscoverUiState): DiscoverUiState {
-        val here = state.searchCenter ?: state.userLocation
+        val here = state.nearCenter()
         val withDistance = state.allMerchants.map { merchant ->
             val lat = merchant.latitude
             val lng = merchant.longitude
@@ -543,7 +556,8 @@ class DiscoverViewModel(
         val filtered = withDistance
             .filter { !state.openNow || it.openStatus?.isOpen == true }
             .filter { !state.discountsOnly || it.discounts.isNotEmpty() }
-            .filter { m -> state.radiusKm == null || here == null || (m.distanceKm != null && m.distanceKm <= state.radiusKm) }
+            // "search this area" shows what is inside the map the person moved to; otherwise only what is within the chosen distance
+            .filter { m -> state.searchBounds != null || state.radiusKm == null || here == null || (m.distanceKm != null && m.distanceKm <= state.radiusKm) }
             .sortedWith(compareBy({ it.distanceKm == null }, { it.distanceKm ?: 0.0 }, { it.businessName }))
         return state.copy(merchants = filtered)
     }

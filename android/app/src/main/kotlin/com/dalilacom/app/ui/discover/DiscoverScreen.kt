@@ -159,6 +159,8 @@ fun DiscoverScreen(
     }
     var recenterTick by remember { mutableIntStateOf(0) }
     var radiusFitTick by remember { mutableIntStateOf(0) }
+    // without the person's own position the map goes to their chosen city, with the circle the list is limited to
+    LaunchedEffect(state.cityCenter) { if (state.cityCenter != null && state.userLocation == null && state.searchCenter == null) radiusFitTick++ }
     var languageMenuOpen by remember { mutableStateOf(false) }
     var locationPickerOpen by remember { mutableStateOf(false) }
     var locationQuery by remember { mutableStateOf("") }
@@ -304,7 +306,7 @@ fun DiscoverScreen(
             MerchantsMap(
                 merchants = state.merchants,
                 userLocation = state.route?.nav?.position ?: state.userLocation,
-                radiusCenter = state.searchCenter ?: state.userLocation,
+                radiusCenter = state.nearCenter(),
                 selectedId = state.selectedMerchantId,
                 onMapTap = { viewModel.selectMerchant(null) }, // a touch on the empty map brings the whole list back
                 onSelect = { id ->
@@ -433,13 +435,14 @@ fun DiscoverScreen(
                     Spacer(Modifier.height(8.dp))
                     Row(Modifier.padding(horizontal = 12.dp)) { MapChip(stringResource(R.string.deals_locate), false) { requestLocation() } }
                 }
-                if (route == null && (state.userLocation != null || state.searchCenter != null)) {
+                if (route == null && state.nearCenter() != null) {
                     Spacer(Modifier.height(8.dp))
                     LazyRow(
                         contentPadding = PaddingValues(horizontal = 12.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        (if (dealsMode) listOf<Double?>(null, 1.0, 3.0, 5.0, 10.0, 25.0) else listOf<Double?>(null, 2.0, 5.0, 10.0, 25.0)).forEach { radius ->
+                        // no "any distance": the list is always the places around the person, as wide as they choose (owner, 2026-12-12)
+                        (if (dealsMode) listOf<Double?>(1.0, 3.0, 5.0, 10.0, 25.0, 50.0) else listOf<Double?>(2.0, 5.0, 10.0, 25.0, 50.0)).forEach { radius ->
                             item {
                                 MapChip(
                                     if (radius == null) stringResource(R.string.radius_any) else stringResource(R.string.radius_km, radius.toInt()),
@@ -762,7 +765,7 @@ private fun DirectorySheet(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                stringResource(if (collapsed) R.string.sheet_directory else if (dealsMode) R.string.deals_sheet_title else if (state.userLocation != null || state.searchCenter != null) R.string.sheet_nearby else R.string.sheet_directory),
+                stringResource(if (collapsed) R.string.sheet_directory else if (dealsMode) R.string.deals_sheet_title else if (state.nearCenter() != null) R.string.sheet_nearby else R.string.sheet_directory),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f),
             )

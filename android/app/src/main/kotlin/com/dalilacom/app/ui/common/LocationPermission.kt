@@ -43,20 +43,23 @@ object LocationAsk {
     var tick by mutableIntStateOf(0)
         private set
 
+    /** True while a question (Android's or ours) is open: other windows such as the city question wait for it, or they would cover it. */
+    var asking by mutableStateOf(false)
+        private set
+
     private const val PREFS = "location_permission"
     private const val KEY_ASKED = "asked"
-    private var busy = false
     private val waiting = mutableListOf<Pair<() -> Unit, () -> Unit>>()
 
     internal fun join(onGranted: () -> Unit, onDenied: () -> Unit): Boolean {
         waiting += onGranted to onDenied
-        if (busy) return false
-        busy = true
+        if (asking) return false
+        asking = true
         return true
     }
 
     internal fun finish(granted: Boolean) {
-        busy = false
+        asking = false
         tick++
         val list = waiting.toList()
         waiting.clear()

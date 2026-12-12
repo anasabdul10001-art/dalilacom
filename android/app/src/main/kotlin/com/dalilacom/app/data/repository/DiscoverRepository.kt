@@ -28,6 +28,11 @@ class DiscoverRepository(private val api: ApiService) {
     suspend fun suggestAddresses(query: String): List<com.dalilacom.app.data.network.AddressSuggestionDto> =
         safeApiCall { api.suggestAddresses(query) }?.takeIf { it.isSuccessful }?.body().orEmpty()
 
+    /** The middle of a city of the platform (the person's chosen city), or null when it has no point or the call failed. */
+    suspend fun cityCenter(cityId: String): Pair<Double, Double>? =
+        safeApiCall { api.geoUnitPoint(cityId) }?.takeIf { it.isSuccessful }?.body()
+            ?.let { p -> if (p.latitude != null && p.longitude != null) p.latitude to p.longitude else null }
+
     suspend fun getCategories(): List<CategoryDto> {
         val response = safeApiCall { api.getCategories() } ?: return emptyList()
         return response.body().orEmpty().takeIf { response.isSuccessful } ?: emptyList()

@@ -131,6 +131,9 @@ interface ApiService {
     @GET("geo/units")
     suspend fun geoUnits(@Query("level") level: String): Response<List<GeoUnitDto>>
 
+    @GET("geo/units/{id}")
+    suspend fun geoUnitPoint(@Path("id") id: String): Response<GeoPointDto>
+
     @GET("geo/units")
     suspend fun geoChildren(@Query("countryId") countryId: String?, @Query("level") level: String?, @Query("parentId") parentId: String?): Response<List<GeoUnitDto>>
 

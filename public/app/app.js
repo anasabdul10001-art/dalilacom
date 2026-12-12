@@ -1358,12 +1358,17 @@ function pushRecent(q) {
   try { localStorage.setItem("dlk_recent", JSON.stringify([q, ...readRecent().filter((x) => x !== q)].slice(0, 6))); } catch (e) {}
 }
 
+/* The list starts with the places around the person only, never the whole world (owner, 2026-12-12): 10 km around their position,
+   or around the middle of their chosen city while the position is not known; the distance buttons widen it. */
+const DISCOVER_RADIUS_KM = 10;
+function discoverCenter(d) { return d.searchCenter || d.userLoc || d.cityCenter || null; }
+
 function discoverState() {
   if (!S._discover) {
     S._discover = {
       loading: true, query: "", categoryId: "", categories: [], merchants: [],
-      openNow: false, discountsOnly: false, radiusKm: null,
-      userLoc: null, searchCenter: null, searchLabel: "", locError: null, locAsked: false,
+      openNow: false, discountsOnly: false, radiusKm: DISCOVER_RADIUS_KM,
+      userLoc: null, searchCenter: null, cityCenter: null, searchLabel: "", locError: null, locAsked: false,
       favIds: [], suggest: null, showSuggest: false, areaDirty: false, bounds: null, browse: null,
     };
     loadCategories().then(() => searchMerchants());
@@ -1496,14 +1501,15 @@ function syncLocationSearchCircle() {
 
 // Filters, distance and ordering are applied client-side so toggling a chip never refetches.
 function visibleMerchants(d) {
-  const center = d.searchCenter || d.userLoc;
+  const center = discoverCenter(d);
   let list = d.merchants.map((m) =>
     center && m.latitude != null && m.longitude != null
       ? { ...m, distanceKm: haversineKm(center.lat, center.lng, m.latitude, m.longitude) }
       : m);
   if (d.openNow) list = list.filter((m) => m.openStatus && m.openStatus.isOpen);
   if (d.discountsOnly) list = list.filter((m) => (m.discounts || []).length > 0);
-  if (d.radiusKm && center) list = list.filter((m) => m.distanceKm != null && m.distanceKm <= d.radiusKm);
+  // "search this area" shows what is inside the map the person moved to; otherwise only what is within the chosen distance
+  if (d.radiusKm && center && !d.bounds) list = list.filter((m) => m.distanceKm != null && m.distanceKm <= d.radiusKm);
   return list.sort((a, b) => (a.distanceKm ?? 1e9) - (b.distanceKm ?? 1e9) || a.businessName.localeCompare(b.businessName));
 }
 
@@ -1683,7 +1689,7 @@ function dealEntryCard(x) {
 }
 function openDealsMap() {
   const d = discoverState();
-  d.discountsOnly = true; d.radiusKm = null; d.bounds = null; d.selectedId = null; d.query = ""; d.categoryId = "";
+  d.discountsOnly = true; d.radiusKm = DISCOVER_RADIUS_KM; d.bounds = null; d.selectedId = null; d.query = ""; d.categoryId = "";
   S._dealsMapMode = true;
   setHomeTab("discover");
   searchMerchants();
@@ -1743,15 +1749,15 @@ function tabDiscover() {
       <div class="sheet ${S._sheet === "min" ? "is-min" : ""}" id="sheet">
         <div class="sheet-handle" onpointerdown="sheetDragStart(event)" onclick="sheetToggle()"><span></span></div>
         <div class="sheet-head" onpointerdown="sheetDragStart(event)" onclick="sheetHeadTap(event)">
-          <strong class="t-full">${esc(deals ? t("deals.sheetTitle") : (d.searchCenter || d.userLoc) ? t("sheet.nearby") : t("sheet.directory"))}</strong>
+          <strong class="t-full">${esc(deals ? t("deals.sheetTitle") : discoverCenter(d) ? t("sheet.nearby") : t("sheet.directory"))}</strong>
           <strong class="t-min">${esc(t("sheet.directory"))}</strong>
           <span class="badge info sheet-count">${esc(t("sheet.count", { n: sheetList.length }))}</span>
           <button class="sheet-collapse" onclick="sheetCollapse(event)" aria-label="${esc(t("sheet.collapse"))}" title="${esc(t("sheet.collapse"))}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
-        ${(d.searchCenter || d.userLoc || d.bounds || deals) ? `<div class="sheet-chips">
+        ${(discoverCenter(d) || d.bounds || deals) ? `<div class="sheet-chips">
           ${d.bounds ? `<button class="chip active" onclick="clearSearchArea()">${esc(t("area.clear"))}</button>` : ""}
           ${deals && !d.userLoc ? `<button class="chip" onclick="requestDiscoverLocation(true)">📍 ${esc(t("deals.locate"))}</button>` : ""}
-          ${(d.searchCenter || d.userLoc) ? (deals ? [null, 1, 3, 5, 10, 25] : [null, 2, 5, 10, 25]).map((r) => `<button class="chip ${d.radiusKm === r ? "active" : ""}" onclick="setDiscoverRadius(${r})">${esc(r ? t("radius.km", { n: r }) : t("radius.any"))}</button>`).join("") : ""}
+          ${discoverCenter(d) ? (deals ? [1, 3, 5, 10, 25, 50] : [2, 5, 10, 25, 50]).map((r) => `<button class="chip ${d.radiusKm === r ? "active" : ""}" onclick="setDiscoverRadius(${r})">${esc(t("radius.km", { n: r }))}</button>`).join("") : ""}
         </div>` : ""}
         <div class="sheet-list">
           ${picked.length ? `<button class="show-all" onclick="clearSelectedMerchant()">↩ ${esc(t("sheet.showAll", { n: list.length }))}</button>` : ""}
@@ -2030,6 +2036,17 @@ async function searchMerchants() {
   if (d.query) params.set("q", d.query);
   if (d.categoryId) params.set("categoryId", d.categoryId);
   if (d.bounds) Object.entries(d.bounds).forEach(([k, v]) => params.set(k, v));
+  // without the person's own position the list is limited to their chosen city (it may have been chosen since the last time)
+  if (!d.userLoc && !d.searchCenter) {
+    const city = localCity();
+    if (city && city.id) {
+      const unit = await api("GET", "/geo/units/" + encodeURIComponent(city.id));
+      if (unit.ok && unit.data.latitude != null && unit.data.longitude != null) {
+        if (!d.cityCenter) S._radiusFit = true; // the map goes to the city the first time
+        d.cityCenter = { lat: unit.data.latitude, lng: unit.data.longitude };
+      }
+    }
+  }
   const { ok, data } = await api("GET", "/merchant?" + params.toString());
   d.loading = false;
   d.areaDirty = false;
@@ -2342,7 +2359,7 @@ function renderDiscoverMap() {
 function syncRadiusLayer() {
   const d = S._discover;
   const map = S._map;
-  const center = d.searchCenter || d.userLoc;
+  const center = discoverCenter(d);
   const key = d.radiusKm && center ? `${d.radiusKm}|${center.lat}|${center.lng}` : "";
   if (key !== S._radiusDrawn) {
     S._radiusDrawn = key;

@@ -116,6 +116,7 @@ fun CityGate(container: AppContainer, signedInKey: Boolean) {
         country = c
         detected = guess?.city?.takeIf { it.country == c.isoCode2 }
         query = ""; results = emptyList(); searched = false; failed = false
+        if (LocationAsk.asking) return@LaunchedEffect // the location question is open: this window would cover it; its answer runs this again
         open = true
     }
 
