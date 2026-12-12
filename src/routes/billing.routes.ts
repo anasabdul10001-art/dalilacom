@@ -130,7 +130,11 @@ billingRouter.post("/checkout", requireAuth, route(async (req, res) => {
   params.set("line_items[0][price_data][recurring][interval]", "day");
   params.set("line_items[0][price_data][recurring][interval_count]", String(priced.plan.durationDays));
   params.set("line_items[0][price_data][product_data][name]", `دليلكم — ${priced.plan.name}`);
-  params.set("success_url", `${origin.replace(/\/$/, "")}/app/?billing=success`);
+  // back through our own page, which reads the session from Stripe and starts the plan even if Stripe's notice is late
+  params.set("success_url", `${origin.replace(/\/$/, "")}/billing/stripe/return?session_id={CHECKOUT_SESSION_ID}`);
+  const email = (await prisma.user.findUnique({ where: { id: req.user!.id }, select: { email: true } }))?.email;
+  // receipts from Stripe go to the person, and the payment shows under their name in the Stripe dashboard
+  if (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && !email.endsWith(".invalid")) params.set("customer_email", email);
   params.set("cancel_url", `${origin.replace(/\/$/, "")}/app/?billing=cancel`);
   params.set("subscription_data[metadata][dalilacomSubscriptionId]", sub.id);
   params.set("metadata[dalilacomSubscriptionId]", sub.id);
@@ -153,13 +157,47 @@ billingRouter.get("/paypal/return", route(async (req, res) => {
   res.redirect(303, `${site}/app/?billing=${result === "paid" ? "success" : result === "topup" ? "topup" : result === "pending" ? "pending" : "failed"}`);
 }));
 
-/** Stripe sends the customer back here after a wallet top-up: the session is read from Stripe itself, then credited once. */
+/** Stripe sends the customer back here after paying (a plan or a wallet top-up): the session is read from Stripe itself,
+ *  then the plan starts or the balance is added, once, whichever arrives first, this page or Stripe's notice. */
 billingRouter.get("/stripe/return", route(async (req, res) => {
   const site = (process.env.PUBLIC_APP_URL || "").replace(/\/$/, "");
   const sessionId = typeof req.query.session_id === "string" ? req.query.session_id : "";
-  const paid = /^cs_[A-Za-z0-9_]{5,200}$/.test(sessionId) && (await settleStripeTopup(sessionId).catch(() => false));
-  res.redirect(303, `${site}/app/?billing=${paid ? "topup" : "pending"}`);
+  const session = /^cs_[A-Za-z0-9_]{5,200}$/.test(sessionId) ? await readStripeSession(sessionId).catch(() => null) : null;
+  if (session?.metadata?.dalilacomTopupId) {
+    const paid = await settleStripeTopup(sessionId).catch(() => false);
+    return res.redirect(303, `${site}/app/?billing=${paid ? "topup" : "pending"}`);
+  }
+  const started = session ? await startStripePlan(session).catch(() => false) : false;
+  res.redirect(303, `${site}/app/?billing=${started ? "success" : "pending"}`);
 }));
+
+async function readStripeSession(sessionId: string) {
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key) return null;
+  const response = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}`, { headers: { Authorization: `Bearer ${key}` } });
+  return response.ok ? (await response.json()) as Record<string, any> : null;
+}
+
+/** A finished subscription checkout: the plan starts once, and only when the first payment is really in. True when the
+ *  plan is on (now or already). Slow bank debits (SEPA) start it later, from the paid invoice. */
+async function startStripePlan(session: Record<string, any>) {
+  const id = session.metadata?.dalilacomSubscriptionId || session.client_reference_id;
+  if (typeof id !== "string" || !session.subscription || session.payment_status !== "paid") return false;
+  const sub = await prisma.platformSubscription.findUnique({ where: { id }, include: { plan: true } });
+  if (!sub || sub.provider !== "STRIPE") return false;
+  // the return page only accepts the session this subscription opened (the notice is signed by Stripe already)
+  if (session.id && sub.providerCheckoutId && sub.providerCheckoutId !== session.id) return false;
+  if (sub.status !== "PENDING") return sub.status === "ACTIVE";
+  const endsAt = new Date(Date.now() + sub.plan.durationDays * DAY);
+  const externalId = typeof session.subscription === "string" ? session.subscription : String(session.subscription.id || "");
+  return prisma.$transaction(async tx => {
+    // claimed first: the return page and the notice can arrive together
+    const claimed = await tx.platformSubscription.updateMany({ where: { id, status: "PENDING" }, data: { status: "ACTIVE", providerSubscriptionId: externalId, currentPeriodEnd: endsAt } });
+    if (claimed.count === 0) return true;
+    await activatePlan(tx, sub.userId, sub.planId, sub.plan.service, endsAt);
+    return true;
+  });
+}
 
 /** The plan paid from the wallet, whatever its section; it then renews by itself until stopped. */
 billingRouter.post("/wallet", requireAuth, route(async (req, res) => {
@@ -214,7 +252,10 @@ billingRouter.get("/mine", requireAuth, route(async (req, res) => {
   const subscriptions = await prisma.platformSubscription.findMany({ where: { userId: req.user!.id }, include: { plan: { select: { name: true, service: true } } }, orderBy: { createdAt: "desc" }, take: 20 });
   const wallet = await walletSubscriptions(req.user!.id);
   // a plan paid from the wallet is listed once, as its renewing line
-  const listed = subscriptions.filter(sub => !(sub.provider === "WALLET" && wallet.some(w => w.planId === sub.planId)));
+  const stale = Date.now() - DAY;
+  const listed = subscriptions.filter(sub => !(sub.provider === "WALLET" && wallet.some(w => w.planId === sub.planId))
+    // a payment page opened and left, or one that failed to start, is not a subscription to show
+    && sub.status !== "FAILED" && !(sub.status === "PENDING" && ["STRIPE", "PAYPAL"].includes(sub.provider) && sub.createdAt.getTime() < stale));
   res.json([...wallet, ...listed.map(sub => ({ ...sub, renews: renews(sub) }))]);
 }));
 
@@ -276,19 +317,9 @@ billingRouter.post("/webhook/stripe", route(async (req, res) => {
   if (event.type === "checkout.session.completed" && object.metadata?.dalilacomTopupId) {
     await creditStripeSession(object);
   } else if (event.type === "checkout.session.completed") {
-    const id = object.metadata?.dalilacomSubscriptionId || object.client_reference_id;
-    // SEPA and other delayed methods can complete checkout before the first payment settles.
-    // Do not grant service until Stripe confirms the payment (invoice.paid also handles this).
-    if (typeof id === "string" && object.subscription && object.payment_status === "paid") {
-      const sub = await prisma.platformSubscription.findUnique({ where: { id }, include: { plan: true } });
-      if (sub && sub.status === "PENDING") {
-        const endsAt = new Date(Date.now() + sub.plan.durationDays * DAY);
-        await prisma.$transaction(async tx => {
-          await tx.platformSubscription.update({ where: { id }, data: { status: "ACTIVE", providerSubscriptionId: String(object.subscription), currentPeriodEnd: endsAt } });
-          await activatePlan(tx, sub.userId, sub.planId, sub.plan.service, endsAt);
-        });
-      }
-    }
+    // SEPA and other delayed methods can complete checkout before the first payment settles:
+    // no service until Stripe confirms the payment (invoice.paid also handles this).
+    await startStripePlan(object);
   } else if (event.type === "invoice.paid") {
     const externalId = invoiceSubscriptionId(object);
     const invoiceId = String(object.id || "");
