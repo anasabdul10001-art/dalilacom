@@ -7,8 +7,6 @@ import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.view.MotionEvent
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -134,10 +132,10 @@ fun LocationPicker(
         }
     }
 
-    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
-        if (grants.values.any { it }) useCurrentLocation()
-        else Toast.makeText(context, AppStrings.get(R.string.s_0ccab856), Toast.LENGTH_LONG).show()
-    }
+    val askLocation = rememberLocationPermission(
+        onGranted = { useCurrentLocation() },
+        onDenied = { Toast.makeText(context, AppStrings.get(R.string.s_0ccab856), Toast.LENGTH_LONG).show() },
+    )
 
     Column(modifier) {
         Text(AppStrings.get(R.string.s_23e47d75), style = MaterialTheme.typography.titleSmall)
@@ -192,7 +190,7 @@ fun LocationPicker(
         Row(verticalAlignment = Alignment.CenterVertically) {
             AppOutlinedButton(
                 onClick = {
-                    if (LocationHelper.hasPermission(context)) useCurrentLocation() else permissionLauncher.launch(LocationHelper.PERMISSIONS)
+                    askLocation()
                 },
                 shape = RoundedCornerShape(12.dp),
             ) {

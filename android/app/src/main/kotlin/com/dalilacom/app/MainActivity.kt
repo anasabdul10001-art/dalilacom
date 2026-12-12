@@ -51,6 +51,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) com.dalilacom.app.ui.common.LocationAsk.askedThisLaunch = false // the position is asked again on every launch while it is not allowed
         deepLink.value = metaReturnIntent(intent)
         notificationRoute.value = NotificationRoutes.fromIntent(intent)
         socialReturn.value = SocialReturn.from(intent)

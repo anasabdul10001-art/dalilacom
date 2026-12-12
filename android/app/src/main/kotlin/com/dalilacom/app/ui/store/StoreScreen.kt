@@ -2,11 +2,8 @@ package com.dalilacom.app.ui.store
 
 import com.dalilacom.app.ui.common.AppButton
 import com.dalilacom.app.ui.common.AppOutlinedButton
-import android.Manifest
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -276,13 +273,10 @@ fun StoreScreen(
     fun locate() {
         scope.launch { vm.setPosition(LocationHelper.current(context)) }
     }
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
-        if (granted.values.any { it }) locate() else vm.setPosition(null)
-    }
+    val askLocation = com.dalilacom.app.ui.common.rememberLocationPermission(onGranted = { locate() }, onDenied = { vm.setPosition(null) })
     fun chooseAroundMe() {
         vm.setScope("radius")
-        if (LocationHelper.hasPermission(context)) locate()
-        else permission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+        askLocation()
     }
     fun goBack() {
         if (vm.clearFilters()) { query = ""; advShop = ""; advFrom = ""; advTo = ""; advSold = "" } else onBack()

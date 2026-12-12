@@ -1429,4 +1429,8 @@
     <string name="subs_status_past_due">Überfällig</string>
     <string name="subs_status_cancelled">Storniert</string>
     <string name="subs_status_failed">Fehlgeschlagen</string>
+    <string name="loc_ask_title">Erlauben Sie Dalilacom, Ihren Standort zu kennen</string>
+    <string name="loc_ask_settings_body">Wir brauchen Ihren Standort, um Ihnen die nächsten Geschäfte und Rabatte zu zeigen. Der Standortzugriff ist derzeit ausgeschaltet. Sie können ihn in den App-Einstellungen erlauben.</string>
+    <string name="loc_ask_open_settings">Einstellungen öffnen</string>
+    <string name="loc_ask_not_now">Nicht jetzt</string>
 </resources>

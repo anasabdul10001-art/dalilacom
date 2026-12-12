@@ -2,8 +2,6 @@ package com.dalilacom.app.ui.discover
 
 import com.dalilacom.app.ui.common.AppOutlinedButton
 import com.dalilacom.app.ui.common.AppTextButton
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -57,9 +55,7 @@ fun DealsScreen(container: AppContainer, onMap: () -> Unit, onMerchant: (String)
     var showProfessionMenu by remember { mutableStateOf(false) }
     var showCategoryMenu by remember { mutableStateOf(false) }
     var showSortMenu by remember { mutableStateOf(false) }
-    val locationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-        scope.launch { location = LocationHelper.current(context) }
-    }
+    val askLocation = com.dalilacom.app.ui.common.rememberLocationPermission(onGranted = { scope.launch { location = LocationHelper.current(context) } })
     LaunchedEffect(Unit) {
         loading = true
         val merchantJob = scope.launch { merchants = container.discoverRepository.searchMerchants() }
@@ -130,7 +126,7 @@ fun DealsScreen(container: AppContainer, onMap: () -> Unit, onMerchant: (String)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 AppTextButton(onClick = { filtersOpen = !filtersOpen }) { Text("☷  ${AppStrings.get(R.string.deals_filters)}${if (filtersOpen) "  ▲" else "  ▼"}") }
                 Spacer(Modifier.weight(1f))
-                AppTextButton(onClick = { if (LocationHelper.hasPermission(context)) scope.launch { location = LocationHelper.current(context) } else locationLauncher.launch(LocationHelper.PERMISSIONS) }) { Icon(Icons.Filled.LocationOn, null); Text(AppStrings.get(R.string.deals_nearest)) }
+                AppTextButton(onClick = { askLocation() }) { Icon(Icons.Filled.LocationOn, null); Text(AppStrings.get(R.string.deals_nearest)) }
                 AppTextButton(onClick = onMap) { Icon(Icons.Filled.Map, null); Text(AppStrings.get(R.string.deals_map)) }
             }
         }

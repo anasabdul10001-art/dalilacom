@@ -603,7 +603,7 @@ async function render() {
   const keepQ = active && (active.id === "disc-q" || active.id === "mr-name" || active.id === "loc-search-q") ? active : null;
   const caret = keepQ ? [keepQ.selectionStart, keepQ.selectionEnd] : null;
   const chipsAt = el.querySelector(".float-chips") ? el.querySelector(".float-chips").scrollLeft : null; // the row of filters stays where the person scrolled it
-  el.innerHTML = brandMarkHtml() + renderScreen() + photoMenuHtml() + floatingButtonsHtml() + socialDockHtml() + landmarkClaimHtml() + landmarkSimilarHtml() + adImageAddHtml() + cityGateHtml() + mainNavHtml();
+  el.innerHTML = brandMarkHtml() + renderScreen() + photoMenuHtml() + floatingButtonsHtml() + socialDockHtml() + landmarkClaimHtml() + landmarkSimilarHtml() + adImageAddHtml() + cityGateHtml() + locBlockedHtml() + mainNavHtml();
   wireUpAfterRender();
   makeClickablesFocusable(el);
   wireChipRows(chipsAt);
@@ -1434,6 +1434,7 @@ function setLocationSearchRadius(value) {
 function useLocationSearchMyLocation() {
   const p = S._locationSearch;
   if (!navigator.geolocation) return toast(t("loc.unavailable"));
+  if (geoBlocked()) return;
   navigator.geolocation.getCurrentPosition((pos) => {
     p.center = { lat: pos.coords.latitude, lng: pos.coords.longitude };
     p.label = t("location.myLocation"); p.query = ""; p.suggestions = [];
@@ -1996,6 +1997,7 @@ async function setShareLocation(on) {
 function requestDiscoverLocation(recenter) {
   const d = discoverState();
   if (!navigator.geolocation) { d.locError = t("loc.unsupported"); return render(); }
+  if (geoBlocked()) { d.locError = locErrorText(1); return render(); }
   navigator.geolocation.getCurrentPosition(
     (pos) => {
       d.userLoc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
@@ -6864,6 +6866,7 @@ function pickAddressSuggestion(owner, index) {
 
 function pickUseMyLocation() {
   if (!navigator.geolocation) return toast("المتصفح لا يدعم تحديد الموقع");
+  if (geoBlocked()) return;
   navigator.geolocation.getCurrentPosition(
     (pos) => { pickSet(pos.coords.latitude, pos.coords.longitude, true); fillAddressFromPin(pos.coords.latitude, pos.coords.longitude); },
     () => toast("لم نتمكن من تحديد موقعك — اضغط على الخريطة لتحدده بنفسك"),
@@ -7113,6 +7116,7 @@ function fmtDistance(meters) {
 function locateUser() {
   return new Promise((resolve, reject) => {
     if (!navigator.geolocation) return reject(new Error("unsupported"));
+    if (geoBlocked()) return reject(Object.assign(new Error("denied"), { code: 1 }));
     navigator.geolocation.getCurrentPosition(
       (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
       reject,
@@ -7285,6 +7289,7 @@ function startNavigation() {
   const r = S._route;
   if (!r || !r.data || r.phase === "navigating") return;
   if (!navigator.geolocation) return toast(t("route.needLocation"));
+  if (geoBlocked()) return;
   const steps = r.data.steps || [];
   r.phase = "navigating";
   S._nav = { idx: Math.min(1, Math.max(0, steps.length - 1)), pos: null, heading: null, acc: null, off: 0, lastReroute: 0, spoke: {}, voice: navVoiceOn(), follow: true, arrived: false, dist: null, remM: r.data.distanceMeters, remS: r.data.durationSeconds, rerouting: false };
@@ -10793,6 +10798,47 @@ async function respSendInbox(id) {
 }
 
 
+/* ---- the device's position (owner, 2026-12-12): asked on every visit while it is not allowed, and right away when a location
+   button is tapped. A browser that already refused does not ask again by itself, so our message explains how to allow it. ---- */
+
+let GEO_STATE = "prompt";
+function geoWatchPermission() {
+  if (!navigator.permissions || !navigator.permissions.query) return Promise.resolve(GEO_STATE);
+  return navigator.permissions.query({ name: "geolocation" }).then((st) => {
+    GEO_STATE = st.state;
+    st.onchange = () => {
+      GEO_STATE = st.state;
+      if (GEO_STATE !== "denied" && S._locBlocked) { S._locBlocked = false; render(); }
+    };
+    return GEO_STATE;
+  }).catch(() => GEO_STATE);
+}
+/** True when the browser refuses the position without asking: our message then shows how to allow it. */
+function geoBlocked() {
+  if (GEO_STATE !== "denied") return false;
+  S._locBlocked = true;
+  render();
+  return true;
+}
+async function bootLocationPermission() {
+  if (!navigator.geolocation) return;
+  const state = await geoWatchPermission();
+  if (state === "granted") return;
+  if (state === "denied") return geoBlocked();
+  navigator.geolocation.getCurrentPosition(() => {}, () => {}, { timeout: 20000, maximumAge: 600000 });
+}
+function locBlockedHtml() {
+  if (!S._locBlocked) return "";
+  return `<div class="deals-intro">
+    <div class="deals-box city-gate" role="dialog" aria-modal="true" aria-labelledby="loc-blocked-title">
+      <div class="city-ico">${CITY_PIN_SVG}</div>
+      <h3 id="loc-blocked-title">${esc(t("locAsk.title"))}</h3>
+      <p class="city-sub">${esc(t("locAsk.webBody"))}</p>
+      <div class="city-actions"><button class="btn" onclick="S._locBlocked=false;render()">${esc(t("locAsk.ok"))}</button></div>
+    </div>
+  </div>`;
+}
+
 /* ---- the person's city: asked once (the first time the app is used, or the first sign-in); without it area announcements cannot reach them ---- */
 
 function localCity() {
@@ -10916,6 +10962,7 @@ function cityGateRefreshList() {
 function cityGateGps() {
   const g = S._cityGate;
   if (!navigator.geolocation) { g.error = t("city.gpsFailed"); return render(); }
+  if (geoBlocked()) return;
   g.error = null; g.searching = true; cityGateRefreshList();
   navigator.geolocation.getCurrentPosition(async (pos) => {
     const { ok, data } = await api("GET", "/geo/detect?" + new URLSearchParams({ lat: pos.coords.latitude, lng: pos.coords.longitude }));
@@ -11130,6 +11177,7 @@ const scriptsLoaded = new Promise((resolve) => document.readyState === "loading"
 
 Promise.all([bootSocialReturn(), scriptsLoaded]).then(([social]) => {
   setTimeout(ensureCity, 1200); // first use: ask for the city once
+  setTimeout(bootLocationPermission, 900); // every visit: ask for the position while it is not allowed
   bootBillingNotice();
   if (social) return;
   if (bootMetaReturn()) return;

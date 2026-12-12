@@ -1340,4 +1340,8 @@
     <string name="subs_status_past_due">متأخرة</string>
     <string name="subs_status_cancelled">ملغاة</string>
     <string name="subs_status_failed">فشلت</string>
+    <string name="loc_ask_title">اسمح لدليلكم بمعرفة موقعك</string>
+    <string name="loc_ask_settings_body">نحتاج إلى موقعك لنعرض لك المتاجر والحسومات الأقرب إليك. إذن الموقع مرفوض حالياً، ويمكنك السماح به من إعدادات التطبيق.</string>
+    <string name="loc_ask_open_settings">فتح الإعدادات</string>
+    <string name="loc_ask_not_now">ليس الآن</string>
 </resources>

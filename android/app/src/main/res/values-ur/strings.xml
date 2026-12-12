@@ -1336,4 +1336,8 @@
     <string name="subs_status_past_due">ادائیگی واجب</string>
     <string name="subs_status_cancelled">منسوخ</string>
     <string name="subs_status_failed">ناکام</string>
+    <string name="loc_ask_title">دلیلکم کو اپنا مقام جاننے کی اجازت دیں</string>
+    <string name="loc_ask_settings_body">آپ کے قریب ترین دکانیں اور رعایتیں دکھانے کے لیے ہمیں آپ کا مقام درکار ہے۔ اس وقت مقام تک رسائی بند ہے۔ آپ ایپ کی ترتیبات میں اجازت دے سکتے ہیں۔</string>
+    <string name="loc_ask_open_settings">ترتیبات کھولیں</string>
+    <string name="loc_ask_not_now">ابھی نہیں</string>
 </resources>

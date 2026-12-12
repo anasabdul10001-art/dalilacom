@@ -1336,4 +1336,8 @@
     <string name="subs_status_past_due">Past due</string>
     <string name="subs_status_cancelled">Cancelled</string>
     <string name="subs_status_failed">Failed</string>
+    <string name="loc_ask_title">Allow Dalilacom to know your location</string>
+    <string name="loc_ask_settings_body">We need your location to show you the nearest shops and discounts. Location access is currently off. You can allow it in the app settings.</string>
+    <string name="loc_ask_open_settings">Open settings</string>
+    <string name="loc_ask_not_now">Not now</string>
 </resources>

@@ -1337,4 +1337,8 @@
     <string name="subs_status_past_due">Vadesi geçti</string>
     <string name="subs_status_cancelled">İptal edildi</string>
     <string name="subs_status_failed">Başarısız</string>
+    <string name="loc_ask_title">Dalilacom\'un konumunuzu bilmesine izin verin</string>
+    <string name="loc_ask_settings_body">Size en yakın mağazaları ve indirimleri göstermek için konumunuza ihtiyacımız var. Konum erişimi şu anda kapalı. Uygulama ayarlarından izin verebilirsiniz.</string>
+    <string name="loc_ask_open_settings">Ayarları aç</string>
+    <string name="loc_ask_not_now">Şimdi değil</string>
 </resources>

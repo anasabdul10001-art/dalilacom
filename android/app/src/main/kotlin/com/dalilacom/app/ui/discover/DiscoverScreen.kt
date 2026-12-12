@@ -12,8 +12,6 @@ import com.dalilacom.app.ui.i18n.AppStrings
 import com.dalilacom.app.ui.common.formatDistance
 import com.dalilacom.app.ui.common.formatDuration
 import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -193,13 +191,10 @@ fun DiscoverScreen(
         }
     }
 
-    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
-        if (grants.values.any { it }) fetchLocation() else viewModel.onLocationDenied()
-    }
+    // not allowed yet: the question comes at once, then the position is fetched (owner, 2026-12-12)
+    val askLocation = com.dalilacom.app.ui.common.rememberLocationPermission(onGranted = { fetchLocation() }, onDenied = { viewModel.onLocationDenied() })
 
-    fun requestLocation() {
-        if (LocationHelper.hasPermission(context)) fetchLocation() else permissionLauncher.launch(LocationHelper.PERMISSIONS)
-    }
+    fun requestLocation() = askLocation()
 
     // "Directions" from anywhere: we need the user's position first, then the server draws the road.
     var routeWanted by remember { mutableStateOf<Pair<RouteTarget, String>?>(null) }

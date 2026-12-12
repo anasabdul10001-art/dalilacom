@@ -1336,4 +1336,8 @@
     <string name="subs_status_past_due">Прострочена</string>
     <string name="subs_status_cancelled">Скасована</string>
     <string name="subs_status_failed">Не вдалася</string>
+    <string name="loc_ask_title">Дозвольте Dalilacom визначати ваше місцезнаходження</string>
+    <string name="loc_ask_settings_body">Нам потрібне ваше місцезнаходження, щоб показати найближчі магазини та знижки. Зараз доступ до місцезнаходження вимкнено. Ви можете дозволити його в налаштуваннях застосунку.</string>
+    <string name="loc_ask_open_settings">Відкрити налаштування</string>
+    <string name="loc_ask_not_now">Не зараз</string>
 </resources>

@@ -105,6 +105,7 @@ fun HomeShell(rootNavController: NavHostController, container: AppContainer) {
     val factory = remember { ViewModelFactory(container) }
     com.dalilacom.app.ui.common.UpdatePrompt(container.storeRepository)
     var isGuest by remember { mutableStateOf(false) }
+    com.dalilacom.app.ui.common.LocationPermissionOnLaunch()
     com.dalilacom.app.ui.common.CityGate(container, signedInKey = isGuest)
     LaunchedEffect(Unit) {
         isGuest = !container.authRepository.hasStoredSession()
