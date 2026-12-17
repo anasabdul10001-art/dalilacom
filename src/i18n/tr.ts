@@ -399,6 +399,8 @@ export const pack: LanguagePack = {
       "حساب دليلكم": "Dalilacom hesabı",
       "عند الموافقة يقرأ دليلكم التعليقات الجديدة على فيديوهاتك، وينشر ردودًا علنية باسم قناتك تلقائيًا وفق القواعد والإعدادات التي تختارها.": "Onay verdiğinizde Dalilacom, videolarınızdaki yeni yorumları okur ve seçtiğiniz kurallara ve ayarlara göre kanalınız adına otomatik olarak herkese açık yanıtlar yayınlar.",
       "ويخفي التعليقات التي تحتوي على كلمات حددتها أنت، إن وُجدت.": "Varsa, belirlediğiniz kelimeleri içeren yorumları da gizler.",
+      "في الباقة المجانية يُضاف سطر قصير باسم دليلكم أسفل كل رد.": "Ücretsiz planda her yanıtın altına Dalilacom adını içeren kısa bir satır eklenir.",
+      "إذا فعّلت الردود الذكية، يُرسل نص التعليق إلى مزوّد ذكاء اصطناعي لكتابة الرد.": "Akıllı yanıtları açarsanız yorumun metni, yanıtı yazması için bir yapay zeka sağlayıcısına gönderilir.",
       "يمكنك إيقاف الرد أو حذف القناة في أي وقت من «القنوات»، أو إلغاء الإذن من إعدادات حسابك في غوغل.": "Yanıtları istediğiniz zaman “Kanallar” bölümünden durdurabilir, kanalı silebilir veya izni Google hesap ayarlarınızdan geri alabilirsiniz.",
       "أوافق وأربط القناة": "Onaylıyorum, kanalı bağla",
       "إلغاء": "İptal",

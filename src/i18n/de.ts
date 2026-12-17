@@ -386,6 +386,8 @@ export const pack: LanguagePack = {
       "حساب دليلكم": "Dalilacom-Konto",
       "عند الموافقة يقرأ دليلكم التعليقات الجديدة على فيديوهاتك، وينشر ردودًا علنية باسم قناتك تلقائيًا وفق القواعد والإعدادات التي تختارها.": "Wenn Sie zustimmen, liest Dalilacom die neuen Kommentare unter Ihren Videos und veröffentlicht automatisch öffentliche Antworten im Namen Ihres Kanals, nach den Regeln und Einstellungen, die Sie wählen.",
       "ويخفي التعليقات التي تحتوي على كلمات حددتها أنت، إن وُجدت.": "Außerdem werden Kommentare mit von Ihnen festgelegten Wörtern ausgeblendet, falls vorhanden.",
+      "في الباقة المجانية يُضاف سطر قصير باسم دليلكم أسفل كل رد.": "Im kostenlosen Tarif wird unter jeder Antwort eine kurze Zeile mit dem Namen Dalilacom hinzugefügt.",
+      "إذا فعّلت الردود الذكية، يُرسل نص التعليق إلى مزوّد ذكاء اصطناعي لكتابة الرد.": "Wenn Sie intelligente Antworten aktivieren, wird der Text des Kommentars an einen KI-Anbieter gesendet, der die Antwort schreibt.",
       "يمكنك إيقاف الرد أو حذف القناة في أي وقت من «القنوات»، أو إلغاء الإذن من إعدادات حسابك في غوغل.": "Sie können die Antworten jederzeit unter „Kanäle“ stoppen oder den Kanal löschen oder die Berechtigung in den Einstellungen Ihres Google-Kontos widerrufen.",
       "أوافق وأربط القناة": "Ich stimme zu, Kanal verbinden",
       "إلغاء": "Abbrechen",

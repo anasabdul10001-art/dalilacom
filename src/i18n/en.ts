@@ -425,6 +425,8 @@ export const en: LanguagePack = {
     "حساب دليلكم": "Dalilacom account",
     "عند الموافقة يقرأ دليلكم التعليقات الجديدة على فيديوهاتك، وينشر ردودًا علنية باسم قناتك تلقائيًا وفق القواعد والإعدادات التي تختارها.": "Once you agree, Dalilacom reads the new comments on your videos and automatically posts public replies in your channel's name, following the rules and settings you choose.",
     "ويخفي التعليقات التي تحتوي على كلمات حددتها أنت، إن وُجدت.": "It also hides comments that contain words you specified, if any.",
+    "في الباقة المجانية يُضاف سطر قصير باسم دليلكم أسفل كل رد.": "On the free plan, a short line with Dalilacom's name is added below every reply.",
+    "إذا فعّلت الردود الذكية، يُرسل نص التعليق إلى مزوّد ذكاء اصطناعي لكتابة الرد.": "If you switch on smart replies, the comment's text is sent to an AI provider to write the reply.",
     "يمكنك إيقاف الرد أو حذف القناة في أي وقت من «القنوات»، أو إلغاء الإذن من إعدادات حسابك في غوغل.": "You can stop the replies or delete the channel at any time under “Channels”, or withdraw the permission in your Google account settings.",
     "أوافق وأربط القناة": "I agree, connect the channel",
     "إلغاء": "Cancel",

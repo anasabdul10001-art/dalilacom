@@ -11,7 +11,7 @@ Requirements read on 2026-12-17: [verification requirements](https://support.goo
 | Permission revoked and data deleted when a channel is removed or access is withdrawn at Google | done (`youtubePoll.service.ts`) |
 | Comments deleted after 30 days | done |
 | Comments only go to AI providers that do not train on them | done (`NO_TRAINING_IDS` in `ai.service.ts`) |
-| Limited Use sentence, YouTube terms in our terms, badge and AI on our consent page, YouTube on the about page | texts drafted in `legal-drafts/google-verification-texts-2026-12.md`, waiting for the owner |
+| Limited Use sentence, YouTube terms in our terms, badge and AI on our consent page, YouTube on the about page | done 2026-12-17, approved by the owner (`legal-drafts/google-verification-texts-2026-12.md`) |
 | App logo at Google is the old red one | change to the orange one before submitting (branding is locked during review) |
 | Home page at Google is `https://dalilacom.com`, which shows visitors no privacy link | change to `https://dalilacom.com/about.html`, which describes the app and links the policy |
 | `youtube.force-ssl` not declared under Data Access | add it |
