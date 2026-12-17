@@ -71,8 +71,15 @@ function orderedProviders(): ProviderDef[] {
 
 const isConfigured = (def: ProviderDef) => Boolean(process.env[def.keyEnv]);
 
-export function aiAvailable(): boolean {
-  return DEFAULT_ORDER.some(isConfigured);
+/**
+ * Providers whose terms say API input is not used to train models. Google's "Limited Use" rules forbid passing YouTube data
+ * to anyone who would train on it, and the free tiers of the others may.
+ */
+const NO_TRAINING_IDS: Provider[] = ["groq", "openai", "anthropic"];
+const allowed = (def: ProviderDef, noTraining: boolean) => !noTraining || NO_TRAINING_IDS.includes(def.id);
+
+export function aiAvailable(noTraining = false): boolean {
+  return DEFAULT_ORDER.some((def) => isConfigured(def) && allowed(def, noTraining));
 }
 
 // A provider that just failed is skipped for a while (a dead key, a rate limit) instead of making every customer wait
@@ -338,6 +345,8 @@ export async function generateResponderReply(opts: {
   businessInfo?: string;
   history?: { customer: string; reply?: string | null }[];
   forceComplaint?: boolean;
+  /** Only providers that do not train on what they are sent (YouTube comments). */
+  noTraining?: boolean;
   onUsage?: (usage: AiCallUsage) => Promise<void> | void;
 }): Promise<ResponderAiAnswer | null> {
   const system = [
@@ -355,7 +364,7 @@ export async function generateResponderReply(opts: {
   ].filter(Boolean).join("\n");
   const earlier = (opts.history ?? []).flatMap((turn) => [...(turn.customer ? [`Customer: ${turn.customer}`] : []), ...(turn.reply ? [`You: ${turn.reply}`] : [])]);
   const user = JSON.stringify({ conversation: earlier, message: opts.message });
-  const result = await askDetailed(system, user, 500);
+  const result = await askDetailed(system, user, 500, opts.noTraining);
   if (result) { try { await opts.onUsage?.(result.usage); } catch { /* usage logging must never break a customer reply */ } }
   const parsed = jsonOf(result?.text ?? null);
   if (!result || !parsed) return null;
@@ -523,8 +532,8 @@ async function ask(system: string, user: string, maxTokens: number): Promise<str
   return (await askDetailed(system, user, maxTokens))?.text ?? null;
 }
 
-async function askDetailed(system: string, user: string, maxTokens: number): Promise<ProviderAnswer | null> {
-  const configured = orderedProviders().filter(isConfigured);
+async function askDetailed(system: string, user: string, maxTokens: number, noTraining = false): Promise<ProviderAnswer | null> {
+  const configured = orderedProviders().filter((def) => isConfigured(def) && allowed(def, noTraining));
   if (!configured.length) return null;
   const now = Date.now();
   const ready = configured.filter((def) => (cooldownUntil.get(def.id) ?? 0) <= now);

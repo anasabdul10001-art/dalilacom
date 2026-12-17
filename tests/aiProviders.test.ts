@@ -89,6 +89,17 @@ describe("Which providers exist and in what order", () => {
 });
 
 describe("Talking to each provider", () => {
+  it("sends YouTube comments only to providers that do not train on them", async () => {
+    withKeys("GEMINI", "NVIDIA", "OPENROUTER");
+    expect(aiAvailable()).toBe(true);
+    expect(aiAvailable(true)).toBe(false);
+    withKeys("GROQ");
+    process.env.AI_PROVIDER_ORDER = "gemini,groq";
+    const calls = stubProviders({ groq: { status: 500 } });
+    expect(await generateResponderReply({ message: "hi", noTraining: true })).toBeNull();
+    expect(order(calls)).toEqual(["groq"]);
+  });
+
   it("sends the right request to every OpenAI-compatible provider, with its own key and model", async () => {
     withKeys("GROQ", "CEREBRAS", "GEMINI", "OPENROUTER", "MISTRAL", "NVIDIA");
     process.env.GEMINI_MODEL = "gemini-test";

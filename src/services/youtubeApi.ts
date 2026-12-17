@@ -63,7 +63,8 @@ export async function exchangeYoutubeCode(code: string, redirectUri: string): Pr
   return { accessToken: String(data.access_token ?? ""), refreshToken: data.refresh_token ? String(data.refresh_token) : undefined, scope: String(data.scope ?? "") };
 }
 
-async function accessTokenFor(refreshToken: string): Promise<string> {
+async function accessTokenFor(refreshToken: string | undefined): Promise<string> {
+  if (!refreshToken) throw new YoutubeAuthError("انتهى إذن يوتيوب. اربط القناة من جديد"); // withdrawn and deleted
   const cached = accessTokens.get(refreshToken);
   if (cached && cached.until > Date.now()) return cached.token;
   const data = await tokenRequest({ grant_type: "refresh_token", refresh_token: refreshToken });
@@ -73,7 +74,8 @@ async function accessTokenFor(refreshToken: string): Promise<string> {
 }
 
 /** Gives the permission back to Google. Best effort: the connection is deleted on our side regardless. */
-export async function revokeYoutube(refreshToken: string): Promise<void> {
+export async function revokeYoutube(refreshToken: string | undefined): Promise<void> {
+  if (!refreshToken) return;
   accessTokens.delete(refreshToken);
   await fetch(REVOKE_URL, {
     method: "POST",

@@ -1,5 +1,5 @@
 import { prisma } from "../prisma";
-import { decryptJson } from "./crypto.service";
+import { decryptJson, encryptJson } from "./crypto.service";
 import { notify } from "./notification.service";
 import { handleIncoming } from "./responder.service";
 import { newestComments, quotaLeft, WRITE_COST, YoutubeAuthError, type YoutubeComment, YoutubeQuotaError } from "./youtubeApi";
@@ -83,11 +83,18 @@ async function answerNew(w: Watched) {
   }
 }
 
-/** Google no longer accepts the permission: the connection is switched off and its owner is told once. */
+/**
+ * Google no longer accepts the permission: the connection is switched off, the dead permission and the comments read with it
+ * are deleted at once (YouTube's rules), and its owner is told once. The empty connection itself goes after 29 days.
+ */
 async function permissionGone(w: Watched) {
   const changed = await prisma.channelConnection.updateMany({ where: { id: w.id, isActive: true }, data: { isActive: false } });
   forgetYoutubeConnections();
   if (!changed.count) return;
+  await prisma.$transaction([
+    prisma.responderInteraction.deleteMany({ where: { connectionId: w.id } }),
+    prisma.channelConnection.update({ where: { id: w.id }, data: { credentialsEnc: encryptJson({ channelId: w.channelId, goneAt: new Date().toISOString() }) } }),
+  ]);
   const row = await prisma.channelConnection.findUnique({ where: { id: w.id }, select: { userId: true } });
   if (row) await notify({ userId: row.userId, type: "SYSTEM", title: "توقف الربط بقناة يوتيوب", body: "انتهى إذن يوتيوب أو أُلغي. احذف القناة من «القنوات» ثم اربطها من جديد ليعود الرد على التعليقات.", data: { kind: "RESPONDER", reason: "youtube_permission" }, email: false });
 }
@@ -117,8 +124,14 @@ export async function pollYoutube(force = false): Promise<void> {
   }
 }
 
-/** Comments read from YouTube are deleted after 30 days. */
+/** Comments read from YouTube are deleted after 30 days, and so is a channel whose permission was withdrawn. */
 export async function purgeOldYoutube(): Promise<number> {
   const { count } = await prisma.responderInteraction.deleteMany({ where: { connection: { channel: { driver: "YOUTUBE" } }, createdAt: { lt: new Date(Date.now() - KEEP_DAYS * DAY) } } });
+  const off = await prisma.channelConnection.findMany({ where: { isActive: false, channel: { driver: "YOUTUBE" } }, select: { id: true, credentialsEnc: true } });
+  const gone = off.filter((row) => {
+    const { goneAt } = decryptJson<{ goneAt?: string }>(row.credentialsEnc);
+    return goneAt !== undefined && Date.now() - new Date(goneAt).getTime() > (KEEP_DAYS - 1) * DAY;
+  }).map((row) => row.id);
+  if (gone.length) await prisma.channelConnection.deleteMany({ where: { id: { in: gone }, isActive: false, interactions: { none: {} } } });
   return count;
 }

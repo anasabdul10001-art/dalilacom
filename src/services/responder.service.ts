@@ -500,6 +500,7 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
   };
 
   const hasAiPlan = access.hasAi;
+  const noTraining = connection.channel.driver === "YOUTUBE"; // Google allows YouTube data only with AI providers that do not train on it
   const aiLimit = access.aiLimit;
   // A picture or a voice note: when the owner lets the AI look and listen (and the quota is not used up) it becomes text and is
   // answered like a message; otherwise a person looks at it or listens to it.
@@ -557,7 +558,7 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
     const holdingReply = translateText(COMPLAINT_HOLDING_REPLY, customerLanguage);
     try {
       let answer: Awaited<ReturnType<typeof generateResponderReply>> = null;
-      if (hasAiPlan && aiAvailable() && (await consumeAi(userId, aiLimit))) {
+      if (hasAiPlan && aiAvailable(noTraining) && (await consumeAi(userId, aiLimit))) {
         answer = await generateResponderReply({
           message: aiText,
           businessDescription: sub.businessDescription,
@@ -565,6 +566,7 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
           businessInfo: await factsFor(connection, sub, msg.text),
           history: await historyFor(connection.id, msg.conversationRef),
           forceComplaint: true,
+          noTraining,
           onUsage: (usage) => recordAiCall(userId, usage),
         });
       }
@@ -588,12 +590,13 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
   const matchTracking = rule ? { matchedRuleId: rule.id } : { noMatchingRule: true };
 
   const writeWithAi = async (instructions: string): Promise<Awaited<ReturnType<typeof generateResponderReply>>> => {
-    if (!hasAiPlan || !aiAvailable() || !(await consumeAi(userId, aiLimit))) return null;
+    if (!hasAiPlan || !aiAvailable(noTraining) || !(await consumeAi(userId, aiLimit))) return null;
     const answer = await generateResponderReply({
       message: aiText,
       businessDescription: sub.businessDescription,
       tone: sub.tone,
       instructions,
+      noTraining,
       businessInfo: await factsFor(connection, sub, msg.text),
       history: await historyFor(connection.id, msg.conversationRef),
       onUsage: (usage) => recordAiCall(userId, usage),

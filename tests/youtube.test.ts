@@ -2,7 +2,7 @@ import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { app } from "../src/server";
 import { prisma } from "../src/prisma";
-import { decryptJson } from "../src/services/crypto.service";
+import { decryptJson, encryptJson } from "../src/services/crypto.service";
 import { forgetYoutubeConnections, pollYoutube, purgeOldYoutube } from "../src/services/youtubePoll.service";
 import { resetYoutubeQuota } from "../src/services/youtubeApi";
 import { YOUTUBE_SCOPE, youtubeState } from "../src/services/youtubeOAuth.service";
@@ -214,9 +214,19 @@ describe("Answering comments", () => {
 
   it("switches the connection off and tells the owner when Google took the permission back", async () => {
     const o = await connected();
+    await prisma.responderInteraction.create({ data: { userId: o.id, connectionId: o.connection.id, conversationRef: "comment:g1", authorName: "x", message: "y", status: "SENT", externalId: "g1" } });
     tokenError = true;
     await pollYoutube(true);
-    expect((await prisma.channelConnection.findUniqueOrThrow({ where: { id: o.connection.id } })).isActive).toBe(false);
+    const row = await prisma.channelConnection.findUniqueOrThrow({ where: { id: o.connection.id } });
+    expect(row.isActive).toBe(false);
+    // the dead permission and what was read with it are gone at once, the empty connection before 30 days are over
+    expect(decryptJson<any>(row.credentialsEnc).refreshToken).toBeUndefined();
+    expect(await prisma.responderInteraction.count({ where: { connectionId: row.id } })).toBe(0);
+    await purgeOldYoutube();
+    expect(await prisma.channelConnection.count({ where: { id: row.id } })).toBe(1);
+    await prisma.channelConnection.update({ where: { id: row.id }, data: { credentialsEnc: encryptJson({ goneAt: new Date(Date.now() - 30 * 86_400_000).toISOString() }) } });
+    await purgeOldYoutube();
+    expect(await prisma.channelConnection.count({ where: { id: row.id } })).toBe(0);
     expect(await prisma.notification.count({ where: { userId: o.id, title: "توقف الربط بقناة يوتيوب" } })).toBe(1);
   });
 
