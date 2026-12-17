@@ -432,6 +432,7 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
   if (!(await withinConnectionLimit(connection, access.maxConnections))) {
     return record({ status: "SKIPPED", reason: "plan_connection_limit" });
   }
+  if (msg.hold) return record({ status: "NEEDS_REVIEW", reason: msg.hold });
   // The owner took this conversation over: nothing automatic goes into it.
   if (isPaused(person?.contact)) {
     ownerIsThere = person!.contact.pauseSource === "PLATFORM";

@@ -108,6 +108,7 @@ data class ChannelDto(
     val key: String,
     val name: String,
     val connectable: Boolean,
+    val driver: String = "",
     val fields: List<ChannelFieldDto> = emptyList(),
 )
 
@@ -261,6 +262,10 @@ data class MetaOAuthStartDto(
     val scopes: List<String> = emptyList(),
     val expiresInMinutes: Int = 15,
 )
+
+/** Google's sign-in address for linking a YouTube channel. */
+@Serializable
+data class YoutubeOAuthStartDto(val url: String)
 
 @Serializable
 data class MetaPageDto(

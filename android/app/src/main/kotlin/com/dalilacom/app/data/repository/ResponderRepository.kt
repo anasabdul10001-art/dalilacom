@@ -106,6 +106,7 @@ class ResponderRepository(private val api: ApiService) {
     // ---- Facebook Login (no Page token is ever typed by the merchant) ----
     suspend fun metaStatus() = call(AppStrings.get(R.string.s_a4409754)) { api.getMetaOAuthStatus() }
     suspend fun metaStart() = call(AppStrings.get(R.string.s_55cf1553)) { api.startMetaOAuth() }
+    suspend fun youtubeStart() = call(AppStrings.get(R.string.responder_yt_failed)) { api.startYoutubeOAuth() }
     suspend fun metaSession(sessionId: String) = call(AppStrings.get(R.string.s_d685576e)) { api.getMetaOAuthSession(sessionId) }
     suspend fun metaComplete(sessionId: String, pageId: String, driver: String) =
         call(AppStrings.get(R.string.s_6e274458)) { api.completeMetaOAuth(MetaOAuthCompleteRequest(sessionId, pageId, driver)) }

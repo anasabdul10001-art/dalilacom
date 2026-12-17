@@ -219,4 +219,10 @@
     <string name="promo_free_2m" formatted="false">2 مہینے مفت</string>
     <string name="promo_free_months">%1$d ماہ مفت</string>
     <string name="promo_free_days">%1$d دن مفت</string>
+    <string name="responder_yt_help" formatted="false">جواب دہندہ آپ کی ویڈیوز کے نئے تبصروں کا جواب چند منٹوں میں دیتا ہے۔ جوابات عوامی ہوتے ہیں کیونکہ یوٹیوب میں نجی پیغامات نہیں ہیں۔</string>
+    <string name="responder_yt_connect" formatted="false">یوٹیوب جوڑیں</string>
+    <string name="responder_yt_consent" formatted="false">آپ اس گوگل اکاؤنٹ سے سائن اِن کرتے ہیں جو آپ کا چینل چلاتا ہے، پھر اس کے نام سے خودکار جوابات کی منظوری دیتے ہیں۔</string>
+    <string name="responder_yt_done" formatted="false">یوٹیوب چینل جڑ گیا</string>
+    <string name="responder_yt_failed" formatted="false">یوٹیوب چینل نہیں جڑ سکا</string>
+    <string name="responder_reason_yt_limit" formatted="false">چینل یوٹیوب پر روزانہ جوابات کی حد تک پہنچ گیا</string>
 </resources>

@@ -16,6 +16,9 @@ import { activate, AlreadyRunningError, connectionLimit, getActiveResponderEntit
 import { getCatalog } from "../services/plan.service";
 import { RESPONDER_TEMPLATES } from "../data/responderTemplates";
 import { metaOAuthRouter } from "./metaOAuth.routes";
+import { youtubeOAuthRouter } from "./youtubeOAuth.routes";
+import { youtubeConnectableFor } from "../services/youtubeOAuth.service";
+import { forgetYoutubeConnections } from "../services/youtubePoll.service";
 import { responderConversationRouter } from "./responderConversation.routes";
 import { responderFlowRouter } from "./responderFlow.routes";
 import { responderKnowledgeRouter } from "./responderKnowledge.routes";
@@ -33,6 +36,8 @@ export const responderRouter = Router();
 
 // "Log in with Facebook" so a merchant never has to paste a Page token (section 7/23).
 responderRouter.use("/meta", metaOAuthRouter);
+// The same idea for a YouTube channel: "Sign in with Google", then a page that asks for consent to automatic replies.
+responderRouter.use("/youtube", youtubeOAuthRouter);
 // Direct conversations and the customer list.
 responderRouter.use(responderConversationRouter);
 responderRouter.use(responderFlowRouter);
@@ -66,6 +71,7 @@ const CREDENTIAL_FIELDS = {
     { key: "title", label: "عنوان النافذة", secret: false },
     { key: "greeting", label: "رسالة الترحيب في النافذة (اختياري)", secret: false },
   ],
+  YOUTUBE: [], // connected by signing in with Google (youtubeOAuth.routes.ts), never by pasting anything
   META_PENDING: [],
 } as const;
 
@@ -294,7 +300,7 @@ responderRouter.get("/channels", requireAuth, route(async (req, res) => {
   const lang = resolveLanguage(req);
   const all = await prisma.socialChannel.findMany({ where: { isEnabled: true }, orderBy: { createdAt: "asc" } });
   const noWhatsapp = await whatsappBlockedFor(req.user!.id);
-  const channels = all.filter((c) => !(noWhatsapp && (c.driver === "WHATSAPP" || c.key === "whatsapp")));
+  const channels = all.filter((c) => !(noWhatsapp && (c.driver === "WHATSAPP" || c.key === "whatsapp")) && (c.driver !== "YOUTUBE" || youtubeConnectableFor(req.user!.role)));
   res.json(
     channels.map((c) => ({
       id: c.id,
@@ -322,7 +328,7 @@ responderRouter.get("/connections", requireAuth, route(async (req, res) => {
       accountName: c.accountName,
       isActive: c.isActive,
       driver: c.channel.driver,
-      supportsPosts: c.channel.driver === "FACEBOOK" || c.channel.driver === "INSTAGRAM",
+      supportsPosts: c.channel.driver === "FACEBOOK" || c.channel.driver === "INSTAGRAM" || c.channel.driver === "YOUTUBE",
       // Only generic-webhook users need the URL (they paste it into the other platform); Telegram sets it itself.
       hookUrl: c.channel.driver === "GENERIC_WEBHOOK" ? `${base}/hooks/${c.hookToken}` : null,
       // the line the owner pastes into their website
@@ -390,7 +396,8 @@ responderRouter.patch("/connections/:id", requireAuth, route(async (req, res) =>
   if (!parsed.success) return sendValidationError(res, parsed.error);
   const existing = await prisma.channelConnection.findUnique({ where: { id: req.params.id } });
   if (!existing || existing.userId !== req.user!.id) return sendError(res, 404, "NOT_FOUND", "Connection not found");
-  const updated = await prisma.channelConnection.update({ where: { id: existing.id }, data: { isActive: parsed.data.isActive } });
+  const updated = await prisma.channelConnection.update({ where: { id: existing.id }, data: { isActive: parsed.data.isActive, ...(parsed.data.isActive && !existing.isActive ? { pollSince: new Date() } : {}) } });
+  forgetYoutubeConnections();
   res.json({ id: updated.id, isActive: updated.isActive });
 }));
 
@@ -416,6 +423,7 @@ responderRouter.delete("/connections/:id", requireAuth, route(async (req, res) =
     prisma.responderInteraction.deleteMany({ where: { connectionId: existing.id } }),
     prisma.channelConnection.delete({ where: { id: existing.id } }),
   ]);
+  forgetYoutubeConnections();
   res.json({ deleted: true });
 }));
 

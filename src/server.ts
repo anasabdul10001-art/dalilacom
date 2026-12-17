@@ -31,6 +31,7 @@ import { storeRouter } from "./routes/store.routes";
 import { auctionRouter } from "./routes/auction.routes";
 import { settleDueAuctions } from "./services/auction.service";
 import { sendDueFollowUps } from "./services/responderFollowUp.service";
+import { pollYoutube, purgeOldYoutube } from "./services/youtubePoll.service";
 import { adsRouter } from "./routes/ads.routes";
 import { reviewsRouter } from "./routes/reviews.routes";
 import { favoritesRouter } from "./routes/favorites.routes";
@@ -317,9 +318,13 @@ if (process.env.NODE_ENV !== "test") {
       sendDueFollowUps().catch(logFail("Responder follow-ups"));
       // chat window messages are kept 30 days
       purgeOldWebchat().catch(logFail("Chat window clean-up"));
+      // comments read from YouTube too (its rules)
+      purgeOldYoutube().catch(logFail("YouTube clean-up"));
     };
     setTimeout(tick, 60_000).unref();
     setInterval(tick, 15 * 60 * 1000).unref();
+    // New YouTube comments. Looks every minute whether a round is due (every 10 minutes); a round that finds nothing new does not wake the database.
+    setInterval(() => pollYoutube().catch(logFail("YouTube comments")), 60_000).unref();
   } else {
     console.log("Background jobs are off on this service");
   }

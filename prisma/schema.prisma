@@ -1716,6 +1716,7 @@ enum ChannelDriver {
   INSTAGRAM
   WHATSAPP
   WEBCHAT
+  YOUTUBE
 }
 
 // A social channel the super admin offers. GENERIC_WEBHOOK lets new platforms be added without code.
@@ -1741,6 +1742,7 @@ model ChannelConnection {
   accountName       String? // the Page / account name as the platform shows it, so people see a name, not just an id
   hookToken         String   @unique
   isActive          Boolean  @default(true)
+  pollSince         DateTime? // channels read by polling (YouTube): nothing older than this is answered
   createdAt         DateTime @default(now())
 
   user         User                   @relation(fields: [userId], references: [id])

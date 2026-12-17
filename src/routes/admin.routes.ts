@@ -27,6 +27,7 @@ import { adjustBalance, creditsForAmount, InsufficientBalanceError } from "../se
 import { aiProviderStatus, aiTotals, aiUsage, testProvider } from "../services/ai.service";
 import bcrypt from "bcryptjs";
 import { eraseAccount } from "../services/accountDeletion.service";
+import { forgetYoutubeConnections } from "../services/youtubePoll.service";
 import { previewLaunchReset, resetEnabled, RESET_PHRASE, runLaunchReset } from "../services/launchReset.service";
 import { isSupportedLanguage } from "../lib/languages";
 import { hashOf } from "../services/contentTranslation.service";
@@ -714,6 +715,7 @@ adminRouter.delete("/channel-connections/:id", route(async (req, res) => {
     prisma.responderInteraction.deleteMany({ where: { connectionId: existing.id } }),
     prisma.channelConnection.delete({ where: { id: existing.id } }),
   ]);
+  forgetYoutubeConnections();
   res.json({ deleted: true });
 }));
 
@@ -735,7 +737,9 @@ adminRouter.patch("/channels/:id", route(async (req, res) => {
   if (!parsed.success) return sendValidationError(res, parsed.error);
   const existing = await prisma.socialChannel.findUnique({ where: { id: req.params.id } });
   if (!existing) return sendError(res, 404, "NOT_FOUND", "Channel not found");
-  res.json(await prisma.socialChannel.update({ where: { id: existing.id }, data: parsed.data }));
+  const updated = await prisma.socialChannel.update({ where: { id: existing.id }, data: parsed.data });
+  forgetYoutubeConnections();
+  res.json(updated);
 }));
 
 /* ---------------- plans paid by bank transfer (confirmed by hand once the money is in the account) ---------------- */

@@ -15,7 +15,7 @@ const createSecurityHeaders = (allowInlineEventHandlers: boolean) => helmet({
       scriptSrcAttr: allowInlineEventHandlers ? ["'unsafe-inline'"] : ["'none'"],
       styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://cdnjs.cloudflare.com"],
       fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
-      imgSrc: ["'self'", "data:", "https://*.tile.openstreetmap.org", "https://cdnjs.cloudflare.com", "https://*.fbcdn.net", "https://*.cdninstagram.com"], // cdnjs: the map library's own pin pictures; fbcdn/cdninstagram: post thumbnails in the responder's post picker
+      imgSrc: ["'self'", "data:", "https://*.tile.openstreetmap.org", "https://cdnjs.cloudflare.com", "https://*.fbcdn.net", "https://*.cdninstagram.com", "https://i.ytimg.com"], // cdnjs: the map library's own pin pictures; fbcdn/cdninstagram: post thumbnails in the responder's post picker
       connectSrc: ["'self'"],
       objectSrc: ["'none'"],
       frameAncestors: ["'none'"],

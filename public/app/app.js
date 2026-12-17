@@ -10480,7 +10480,11 @@ function respChannels() {
           <button class="btn" onclick="respMetaLink()">${c.driver === "INSTAGRAM" ? "ربط إنستغرام عبر فيسبوك (الأسهل)" : "ربط بحساب فيسبوك (الأسهل)"}</button>
           <p class="muted">${c.driver === "INSTAGRAM" ? "تسجّل الدخول بفيسبوك وتختار الصفحة المرتبطة بحسابك على إنستغرام، دون حاجة إلى أي أرقام أو رموز." : "تسجّل الدخول بفيسبوك وتختار صفحتك، دون حاجة إلى أي أرقام أو رموز."}</p>
           <div class="muted" style="margin:8px 0">أو يدويًا:</div>` : ""}
-        ${c.connectable ? `
+        ${c.driver === "YOUTUBE" ? `
+          <p class="muted">يرد المجيب على التعليقات الجديدة تحت فيديوهاتك خلال دقائق من نشرها. الردود علنية، لأن يوتيوب لا يتيح الرسائل الخاصة.</p>
+          <button class="btn" onclick="respYoutubeLink()">ربط يوتيوب</button>
+          <p class="muted">تسجّل الدخول بحساب غوغل الذي يدير قناتك، ثم توافق على الرد التلقائي باسمها.</p>`
+        : c.connectable ? `
           ${c.fields.map((f) => `<div class="field"><label>${esc(f.label)}</label><input id="cf-${c.id}-${f.key}" ${f.secret ? 'type="password"' : ""} autocomplete="off" /></div>`).join("")}
           <button class="btn small" onclick="respConnect('${c.id}', ${JSON.stringify(c.fields.map((f) => f.key)).replace(/"/g, "&quot;")})">ربط</button>`
         : `<p class="muted">${esc(t(c.driver === "FACEBOOK" || c.driver === "INSTAGRAM" ? "سيتوفر ربط فيسبوك وإنستغرام بعد أن توافق Meta على التطبيق — يمكنك استخدام تيليغرام في الوقت الحالي" : "الربط بحسابات ميتا يحتاج إلى موافقتهم — غير متاح بعد."))}</p>`}
@@ -10505,6 +10509,14 @@ function respChannels() {
 async function respMetaLink() {
   S.error = null;
   const { ok, data } = await api("GET", "/responder/meta/oauth/start?platform=web");
+  if (!ok) { S.error = errMsg(data, "تعذّر بدء الربط"); return render(); }
+  location.href = data.url;
+}
+
+/** Starts "Sign in with Google" for a YouTube channel; our own page asks for consent before anything is connected, then comes back to /app/. */
+async function respYoutubeLink() {
+  S.error = null;
+  const { ok, data } = await api("GET", "/responder/youtube/oauth/start?platform=web");
   if (!ok) { S.error = errMsg(data, "تعذّر بدء الربط"); return render(); }
   location.href = data.url;
 }
@@ -10680,7 +10692,7 @@ function respRules() {
       <div class="field"><label>القناة</label>
         <select id="ru-channel"><option value="">كل القنوات</option>${r.channels.filter((c) => c.connectable).map((c) => `<option value="${c.id}" ${d.channel === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div>
       ${socialConns.length ? `
-      <div class="field"><label>منشورات محددة (فيسبوك / إنستغرام) — اتركها فارغة لتنطبق على كل شيء</label>
+      <div class="field"><label>منشورات أو فيديوهات محددة (فيسبوك وإنستغرام ويوتيوب) — اتركها فارغة لتنطبق على كل شيء</label>
         <select id="ru-conn">${socialConns.map((c) => `<option value="${c.id}" ${d.conn === c.id ? "selected" : ""}>${esc(c.channel)}${c.accountName || c.externalAccountId ? " — " + esc(c.accountName || c.externalAccountId) : ""}</option>`).join("")}</select>
         <button class="btn small outline" style="width:auto;margin-top:6px" onclick="respLoadPosts()">تحميل منشوراتي</button>
         ${r.postsError ? `<p class="muted" style="color:#b71c1c">${esc(r.postsError)}</p>` : ""}
@@ -10785,7 +10797,7 @@ function respUseTemplate(key, index) {
 function respInbox() {
   const r = S._resp;
   const label = { SENT: ["success", "تم الرد"], NEEDS_REVIEW: ["warning", "بانتظار ردك"], FAILED: ["danger", "فشل الإرسال"], SKIPPED: ["neutral", "تجاهلناها"] };
-  const reason = { complaint: "شكوى", paused: "المجيب متوقف في هذه المحادثة", handled_by_owner: "رددت عليها بنفسك", ai_unavailable: "الذكاء الاصطناعي غير متاح", ai_requires_plan: "تحتاج إلى خطة فيها ذكاء اصطناعي", ai_quota_exhausted: "انتهت حصة الذكاء الاصطناعي", empty_template: "نص الرد فارغ", no_matching_rule: "لا توجد قاعدة مطابقة", subscription_inactive: "الاشتراك منتهي", basic_plan_required: "لا توجد خطة فعّالة", responder_disabled: "المجيب متوقف من الإعدادات", comment_hidden: "تعليق مخفي", hide_failed: "تعذّر إخفاء التعليق", unsupported_content: "صورة أو صوت أو مرفق", plan_connection_limit: "حساب خارج حد الباقة", private_reply_failed: "تعذّر إرسال الرسالة الخاصة", order_link: "أُرسل رابط الطلب", booking_link: "أُرسل رابط الحجز", story_mention: "ذكرك في قصته", flow: "محادثة متعددة الخطوات", flow_done: "اكتملت محادثة متعددة الخطوات", follow_up: "متابعة", broadcast: "رسالة جماعية", opted_out: "طلب إيقاف الرسائل الجماعية" };
+  const reason = { complaint: "شكوى", youtube_daily_limit: "بلغت القناة حد الردود اليومي على يوتيوب", paused: "المجيب متوقف في هذه المحادثة", handled_by_owner: "رددت عليها بنفسك", ai_unavailable: "الذكاء الاصطناعي غير متاح", ai_requires_plan: "تحتاج إلى خطة فيها ذكاء اصطناعي", ai_quota_exhausted: "انتهت حصة الذكاء الاصطناعي", empty_template: "نص الرد فارغ", no_matching_rule: "لا توجد قاعدة مطابقة", subscription_inactive: "الاشتراك منتهي", basic_plan_required: "لا توجد خطة فعّالة", responder_disabled: "المجيب متوقف من الإعدادات", comment_hidden: "تعليق مخفي", hide_failed: "تعذّر إخفاء التعليق", unsupported_content: "صورة أو صوت أو مرفق", plan_connection_limit: "حساب خارج حد الباقة", private_reply_failed: "تعذّر إرسال الرسالة الخاصة", order_link: "أُرسل رابط الطلب", booking_link: "أُرسل رابط الحجز", story_mention: "ذكرك في قصته", flow: "محادثة متعددة الخطوات", flow_done: "اكتملت محادثة متعددة الخطوات", follow_up: "متابعة", broadcast: "رسالة جماعية", opted_out: "طلب إيقاف الرسائل الجماعية" };
   return `
     ${errorBanner()}
     ${r.inbox.length === 0 ? uiEmpty("💬", "لم تصل رسائل بعد") : r.inbox.map((i) => {
@@ -11125,15 +11137,16 @@ function bootMerchantLink() {
 function bootMetaReturn() {
   const q = new URLSearchParams(location.search);
   if (q.get("meta") !== "1") return false;
+  const youtube = q.get("channel") === "youtube";
   try { history.replaceState(null, "", location.pathname); } catch (e) {}
   if (!S.token) return false;
   S.stack = [];
   S.params = {};
   (S._site = S._site || {}).responder = "channels";
-  S._resp = { loading: true, tab: "channels", notice: q.get("ok") === "1" ? "تم ربط الصفحة ✅" : null };
+  S._resp = { loading: true, tab: "channels", notice: q.get("ok") === "1" ? (youtube ? "تم ربط قناة يوتيوب" : "تم ربط الصفحة ✅") : null };
   go("responder");
-  if (q.get("ok") !== "1") { // set after go(), which clears the last error
-    S.error = tr("تعذّر ربط الصفحة. جرّب من جديد.") + (q.get("msg") ? " (" + q.get("msg") + ")" : "");
+  if (q.get("ok") !== "1" && q.get("cancelled") !== "1") { // set after go(), which clears the last error
+    S.error = tr(youtube ? "تعذّر ربط قناة يوتيوب" : "تعذّر ربط الصفحة. جرّب من جديد.") + (q.get("msg") ? " (" + q.get("msg") + ")" : "");
     render();
   }
   loadResponder(); // go() only loads when there is no state yet, and this state is already marked as loading

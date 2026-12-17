@@ -219,4 +219,10 @@
     <string name="promo_free_2m" formatted="false">2 місяці безкоштовно</string>
     <string name="promo_free_months">%1$d міс. безкоштовно</string>
     <string name="promo_free_days">%1$d дн. безкоштовно</string>
+    <string name="responder_yt_help" formatted="false">Автовідповідач відповідає на нові коментарі під вашими відео за кілька хвилин. Відповіді відкриті, бо в YouTube немає приватних повідомлень.</string>
+    <string name="responder_yt_connect" formatted="false">Підключити YouTube</string>
+    <string name="responder_yt_consent" formatted="false">Ви входите в акаунт Google, який керує каналом, і погоджуєтеся на автоматичні відповіді від його імені.</string>
+    <string name="responder_yt_done" formatted="false">Канал YouTube підключено</string>
+    <string name="responder_yt_failed" formatted="false">Не вдалося підключити канал YouTube</string>
+    <string name="responder_reason_yt_limit" formatted="false">Канал досяг денного ліміту відповідей на YouTube</string>
 </resources>

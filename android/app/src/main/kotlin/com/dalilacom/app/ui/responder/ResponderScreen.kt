@@ -93,6 +93,7 @@ private fun reasonText(reason: String?): Int? = when (reason) {
     "comment_hidden" -> R.string.responder_reason_hidden
     "hide_failed" -> R.string.responder_reason_hide_failed
     "unsupported_content" -> R.string.responder_reason_attachment
+    "youtube_daily_limit" -> R.string.responder_reason_yt_limit
     "plan_connection_limit" -> R.string.responder_reason_limit
     "private_reply_failed" -> R.string.responder_reason_private_failed
     "paused" -> R.string.responder_reason_paused
@@ -121,6 +122,8 @@ fun ResponderScreen(
     metaConnectionId: String? = null,
     /** Several Pages: the server sent the session so the merchant picks inside the app. */
     metaSessionId: String? = null,
+    /** The return is about a YouTube channel (signed in with Google), not a Facebook Page. */
+    linkedYoutube: Boolean = false,
 ) {
     val viewModel: ResponderViewModel = viewModel(factory = factory)
     val state by viewModel.uiState.collectAsState()
@@ -128,7 +131,7 @@ fun ResponderScreen(
 
     // The browser handed the flow back: either it already connected a Page, or it wants the app to pick one.
     LaunchedEffect(metaOk, metaConnectionId) {
-        if (metaOk != null) viewModel.onMetaReturned(metaOk, metaConnectionId)
+        if (metaOk != null) viewModel.onMetaReturned(metaOk, metaConnectionId, linkedYoutube)
     }
     LaunchedEffect(metaSessionId) {
         metaSessionId?.let { viewModel.loadMetaSession(it) }
@@ -139,6 +142,14 @@ fun ResponderScreen(
         state.metaAuthUrl?.let {
             loginUrl = it
             viewModel.consumeMetaAuthUrl()
+        }
+    }
+    // Google refuses to sign anyone in inside an app's own page, so YouTube's link goes to the phone's browser.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(state.youtubeAuthUrl) {
+        state.youtubeAuthUrl?.let {
+            viewModel.consumeYoutubeAuthUrl()
+            runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(it))) }
         }
     }
     loginUrl?.let { MetaLoginWebView(url = it, onClose = { loginUrl = null }) }
@@ -351,7 +362,13 @@ private fun ChannelsTab(
                 }
                 // Facebook and Instagram are meant to be connected by signing in, not by pasting a
                 // token — the fields stay available as a manual fallback only.
-                if (expanded && channel.connectable) {
+                if (expanded && channel.connectable && channel.driver == "YOUTUBE") {
+                    Text(stringResource(R.string.responder_yt_help), style = MaterialTheme.typography.bodySmall)
+                    Spacer(Modifier.height(8.dp))
+                    AppButton(onClick = { viewModel.startYoutubeOAuth() }, enabled = !busy && !state.metaLoading, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.responder_yt_connect)) }
+                    Spacer(Modifier.height(6.dp))
+                    Text(stringResource(R.string.responder_yt_consent), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+                } else if (expanded && channel.connectable) {
                     if (channel.key == "facebook" || channel.key == "instagram") {
                         Text(
                             AppStrings.get(R.string.s_a26cb7f2),

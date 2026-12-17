@@ -219,4 +219,10 @@
     <string name="promo_free_2m" formatted="false">2 Monate gratis</string>
     <string name="promo_free_months">%1$d Monate gratis</string>
     <string name="promo_free_days">%1$d Tage gratis</string>
+    <string name="responder_yt_help" formatted="false">Neue Kommentare unter Ihren Videos werden innerhalb weniger Minuten beantwortet. Die Antworten sind öffentlich, da YouTube keine privaten Nachrichten anbietet.</string>
+    <string name="responder_yt_connect" formatted="false">YouTube verbinden</string>
+    <string name="responder_yt_consent" formatted="false">Sie melden sich mit dem Google-Konto an, das Ihren Kanal verwaltet, und stimmen dann automatischen Antworten in seinem Namen zu.</string>
+    <string name="responder_yt_done" formatted="false">YouTube-Kanal verbunden</string>
+    <string name="responder_yt_failed" formatted="false">Der YouTube-Kanal konnte nicht verbunden werden</string>
+    <string name="responder_reason_yt_limit" formatted="false">Der Kanal hat sein tägliches YouTube-Antwortlimit erreicht</string>
 </resources>

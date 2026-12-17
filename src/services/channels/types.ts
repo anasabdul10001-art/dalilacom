@@ -13,6 +13,8 @@ export interface IncomingMessage {
   media?: MediaRef;
   /** Instagram: the message answers one of the account's stories ("reply"), or is a story that mentions the account ("mention", no text). */
   story?: "reply" | "mention";
+  /** Nothing automatic may be sent for this one (a platform limit was reached): it waits for a person, with this reason. */
+  hold?: string;
 }
 
 export interface MediaRef {

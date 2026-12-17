@@ -28,24 +28,30 @@ import {
 
 export const metaOAuthRouter = Router();
 
-function escapeHtml(value: string): string {
+export function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);
 }
 
-function page(title: string, body: string, deepLink?: string, autoRedirect = true): string {
+export function page(title: string, body: string, deepLink?: string, autoRedirect = true): string {
   const link = deepLink
     ? `<p><a class="btn"${autoRedirect ? ' data-auto-redirect="true"' : ""} href="${escapeHtml(deepLink)}">${autoRedirect ? "عد إلى تطبيق دليلكم" : "افتح تطبيق دليلكم لاختيار الصفحة"}</a></p>`
     : "";
   return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${escapeHtml(title)}</title><style>
-body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#faf7f7;color:#1a1a1a;margin:0;padding:40px 16px;text-align:center}
-.card{max-width:520px;margin:0 auto;background:#fff;border-radius:16px;padding:28px;box-shadow:0 6px 24px rgba(0,0,0,.06)}
-h2{color:#BA2A34;margin:0 0 8px}p{line-height:1.7;color:#444}
-.btn{display:inline-block;margin-top:12px;background:#BA2A34;color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:700}
-.pg{display:block;text-align:start;border:1px solid #eee;border-radius:12px;padding:14px;margin:10px 0}
+<title>${escapeHtml(title)}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&family=Tajawal:wght@400;700&display=swap"><style>
+body{font-family:Tajawal,system-ui,-apple-system,"Segoe UI",sans-serif;background:#f5f5f6;color:#1c1c20;margin:0;padding:32px 16px;text-align:center}
+.card{max-width:480px;margin:0 auto;background:#fff;border:1px solid #e6e6ea;border-radius:16px;padding:28px 24px}
+.logo{display:block;height:44px;width:auto;margin:0 auto 18px}
+h1{font-family:Cairo,Tajawal,system-ui,sans-serif;font-size:22px;line-height:1.5;margin:0 0 12px}p{line-height:1.7;color:#44444a;margin:0 0 12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:48px;margin-top:8px;background:#f48050;color:#1c1c20;text-decoration:none;padding:10px 24px;border:0;border-radius:14px;font:inherit;font-weight:700;cursor:pointer}
+.btn:focus-visible,a:focus-visible{outline:3px solid #c4552b;outline-offset:2px}
+.pg{display:block;text-align:start;border:1px solid #e6e6ea;border-radius:14px;padding:14px;margin:10px 0}
 .pg b{display:block;margin-bottom:8px}.pg a{margin-inline-end:8px}
-.muted{color:#888;font-size:13px}</style></head>
-<body><div class="card"><h2>🅳 دليلكم</h2><p>${escapeHtml(title)}</p>${body}${link}</div>${autoRedirect && deepLink ? '<script src="/meta-oauth-return.js" defer></script>' : ""}</body></html>`;
+.facts{margin:0 0 18px;border:1px solid #e6e6ea;border-radius:14px;text-align:start}
+.facts div{display:flex;justify-content:space-between;gap:16px;padding:12px 14px}.facts div+div{border-top:1px solid #e6e6ea}
+.facts dt{color:#6b6b70}.facts dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.wide{width:100%}.links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin-top:18px}
+.muted{color:#6b6b70;font-size:14px}</style></head>
+<body><div class="card"><img class="logo" src="/brand/logo-full-horizontal-color.png" alt="DALILACOM"><h1>${escapeHtml(title)}</h1>${body}${link}</div>${autoRedirect && deepLink ? '<script src="/meta-oauth-return.js" defer></script>' : ""}</body></html>`;
 }
 
 /* ---------------- what the app asks before showing the button ---------------- */

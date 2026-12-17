@@ -219,4 +219,10 @@
     <string name="promo_free_2m" formatted="false">2 महीने मुफ़्त</string>
     <string name="promo_free_months">%1$d महीने मुफ़्त</string>
     <string name="promo_free_days">%1$d दिन मुफ़्त</string>
+    <string name="responder_yt_help" formatted="false">रिस्पॉन्डर आपके वीडियो की नई टिप्पणियों का जवाब कुछ मिनटों में देता है। जवाब सार्वजनिक होते हैं, क्योंकि YouTube में निजी संदेश नहीं हैं।</string>
+    <string name="responder_yt_connect" formatted="false">YouTube जोड़ें</string>
+    <string name="responder_yt_consent" formatted="false">आप उस Google खाते से साइन इन करते हैं जो आपका चैनल संभालता है, फिर उसके नाम से अपने-आप जवाब देने की सहमति देते हैं।</string>
+    <string name="responder_yt_done" formatted="false">YouTube चैनल जुड़ गया</string>
+    <string name="responder_yt_failed" formatted="false">YouTube चैनल नहीं जुड़ सका</string>
+    <string name="responder_reason_yt_limit" formatted="false">चैनल YouTube पर रोज़ के जवाबों की सीमा तक पहुँच गया</string>
 </resources>

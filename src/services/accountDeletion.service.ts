@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import { prisma } from "../prisma";
+import { youtubeRelease } from "./youtubeOAuth.service";
 
 /**
  * Deletes a person's data while keeping what the books need. Everything personal goes (profile, photo, contact details,
@@ -9,6 +10,7 @@ import { prisma } from "../prisma";
  * people's accounts depend on keep making sense. A shop is taken off the map.
  */
 export async function anonymizeAccount(userId: string): Promise<void> {
+  const releaseYoutube = await youtubeRelease(userId);
   await prisma.$transaction(async (tx) => {
     const user = await tx.user.findUnique({ where: { id: userId }, select: { id: true } });
     if (!user) return;
@@ -64,6 +66,7 @@ export async function anonymizeAccount(userId: string): Promise<void> {
       },
     });
   });
+  releaseYoutube();
 }
 
 /**
@@ -72,6 +75,7 @@ export async function anonymizeAccount(userId: string): Promise<void> {
  * Returns what happened.
  */
 export async function eraseAccount(userId: string): Promise<"deleted" | "anonymized"> {
+  const releaseYoutube = await youtubeRelease(userId);
   try {
     await prisma.$transaction(async (tx) => {
       await tx.cartItem.deleteMany({ where: { cart: { userId } } });
@@ -105,6 +109,7 @@ export async function eraseAccount(userId: string): Promise<"deleted" | "anonymi
       await tx.merchantProfile.deleteMany({ where: { userId } }); // refused by the database when the shop has products, orders or discounts
       await tx.user.delete({ where: { id: userId } });
     });
+    releaseYoutube();
     return "deleted";
   } catch {
     await anonymizeAccount(userId);

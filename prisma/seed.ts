@@ -46,6 +46,7 @@ async function main() {
     { key: "facebook", name: "Facebook", driver: "FACEBOOK" as const },
     { key: "instagram", name: "Instagram", driver: "INSTAGRAM" as const },
     { key: "webchat", name: "نافذة محادثة لموقعك", driver: "WEBCHAT" as const },
+    { key: "youtube", name: "YouTube", driver: "YOUTUBE" as const },
   ];
   // These were catalogued as META_PENDING before their drivers existed — switch them over.
   for (const key of ["facebook", "instagram", "whatsapp"]) {

@@ -220,4 +220,10 @@
     <string name="promo_free_2m" formatted="false">2 ay ücretsiz</string>
     <string name="promo_free_months">%1$d ay ücretsiz</string>
     <string name="promo_free_days">%1$d gün ücretsiz</string>
+    <string name="responder_yt_help" formatted="false">Yanıtlayıcı, videolarınızın altındaki yeni yorumları birkaç dakika içinde yanıtlar. YouTube özel mesaj sunmadığı için yanıtlar herkese açıktır.</string>
+    <string name="responder_yt_connect" formatted="false">YouTube\'u bağla</string>
+    <string name="responder_yt_consent" formatted="false">Kanalınızı yöneten Google hesabıyla giriş yapar, ardından kanal adına otomatik yanıtlara onay verirsiniz.</string>
+    <string name="responder_yt_done" formatted="false">YouTube kanalı bağlandı</string>
+    <string name="responder_yt_failed" formatted="false">YouTube kanalı bağlanamadı</string>
+    <string name="responder_reason_yt_limit" formatted="false">Kanal günlük YouTube yanıt sınırına ulaştı</string>
 </resources>

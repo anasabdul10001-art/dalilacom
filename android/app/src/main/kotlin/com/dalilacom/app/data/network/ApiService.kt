@@ -925,6 +925,9 @@ interface ApiService {
     @GET("responder/meta/oauth/start")
     suspend fun startMetaOAuth(): Response<MetaOAuthStartDto>
 
+    @GET("responder/youtube/oauth/start")
+    suspend fun startYoutubeOAuth(): Response<YoutubeOAuthStartDto>
+
     @GET("responder/meta/oauth/session/{id}")
     suspend fun getMetaOAuthSession(@Path("id") id: String): Response<MetaOAuthSessionDto>
 

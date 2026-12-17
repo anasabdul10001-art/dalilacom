@@ -67,6 +67,7 @@ data class ResponderUiState(
     // is a URL the screen must open in a browser, and metaPages is the picker once the browser hands
     // the flow back to the app.
     val metaStatus: MetaOAuthStatusDto? = null,
+    val youtubeAuthUrl: String? = null,
     val metaAuthUrl: String? = null,
     val metaSessionId: String? = null,
     val metaPages: List<MetaPageDto> = emptyList(),
@@ -485,6 +486,17 @@ class ResponderViewModel(private val repository: ResponderRepository, private va
         }
     }
 
+    /** Asks the server for Google's sign-in address; the screen opens it in the phone's browser. */
+    fun startYoutubeOAuth() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(metaLoading = true, error = null, info = null) }
+            val result = repository.youtubeStart()
+            _uiState.update { it.copy(metaLoading = false, youtubeAuthUrl = result.getOrNull()?.url, error = result.exceptionOrNull()?.message) }
+        }
+    }
+
+    fun consumeYoutubeAuthUrl() = _uiState.update { it.copy(youtubeAuthUrl = null) }
+
     /** The URL was handed to the browser — clear it so a recomposition doesn't open it twice. */
     fun consumeMetaAuthUrl() = _uiState.update { it.copy(metaAuthUrl = null) }
 
@@ -525,11 +537,11 @@ class ResponderViewModel(private val repository: ResponderRepository, private va
     fun clearMetaPages() = _uiState.update { it.copy(metaPages = emptyList(), metaSessionId = null) }
 
     /** Back from the browser through the dalilacom:// deep link: report it and reload the channels. */
-    fun onMetaReturned(ok: Boolean, connectionId: String?) {
+    fun onMetaReturned(ok: Boolean, connectionId: String?, youtube: Boolean = false) {
         _uiState.update {
             it.copy(
-                info = if (ok) AppStrings.get(R.string.s_7121fbcc) else null,
-                error = if (ok) null else AppStrings.get(R.string.s_c758841f),
+                info = if (ok) AppStrings.get(if (youtube) R.string.responder_yt_done else R.string.s_7121fbcc) else null,
+                error = if (ok) null else AppStrings.get(if (youtube) R.string.responder_yt_failed else R.string.s_c758841f),
             )
         }
         if (ok && connectionId != null) refresh()

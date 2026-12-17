@@ -219,4 +219,10 @@
     <string name="promo_free_2m" formatted="false">شهران مجانًا</string>
     <string name="promo_free_months">%1$d أشهر مجانًا</string>
     <string name="promo_free_days">%1$d يومًا مجانًا</string>
+    <string name="responder_yt_help" formatted="false">يرد المجيب على التعليقات الجديدة تحت فيديوهاتك خلال دقائق من نشرها. الردود علنية، لأن يوتيوب لا يتيح الرسائل الخاصة.</string>
+    <string name="responder_yt_connect" formatted="false">ربط يوتيوب</string>
+    <string name="responder_yt_consent" formatted="false">تسجّل الدخول بحساب غوغل الذي يدير قناتك، ثم توافق على الرد التلقائي باسمها.</string>
+    <string name="responder_yt_done" formatted="false">تم ربط قناة يوتيوب</string>
+    <string name="responder_yt_failed" formatted="false">تعذّر ربط قناة يوتيوب</string>
+    <string name="responder_reason_yt_limit" formatted="false">بلغت القناة حد الردود اليومي على يوتيوب</string>
 </resources>

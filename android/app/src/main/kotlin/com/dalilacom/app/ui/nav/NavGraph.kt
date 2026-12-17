@@ -419,6 +419,8 @@ fun DalilacomNavGraph(
             // Page, a failure, or a session for the in-app picker. Listed separately so a missing
             // query parameter never stops the link from matching.
             deepLinks = listOf(
+                navDeepLink { uriPattern = "dalilacom://responder/meta?ok={ok}&connectionId={connectionId}&channel={channel}" },
+                navDeepLink { uriPattern = "dalilacom://responder/meta?ok={ok}&channel={channel}" },
                 navDeepLink { uriPattern = "dalilacom://responder/meta?ok={ok}&connectionId={connectionId}" },
                 navDeepLink { uriPattern = "dalilacom://responder/meta?ok={ok}" },
                 navDeepLink { uriPattern = "dalilacom://responder/meta?session={session}" },
@@ -426,6 +428,7 @@ fun DalilacomNavGraph(
             arguments = listOf(
                 navArgument("ok") { type = NavType.StringType; nullable = true; defaultValue = null },
                 navArgument("connectionId") { type = NavType.StringType; nullable = true; defaultValue = null },
+                navArgument("channel") { type = NavType.StringType; nullable = true; defaultValue = null },
                 navArgument("session") { type = NavType.StringType; nullable = true; defaultValue = null },
             ),
         ) { entry ->
@@ -456,6 +459,7 @@ fun DalilacomNavGraph(
                         metaOk = entry.arguments?.getString("ok")?.let { it == "1" },
                         metaConnectionId = entry.arguments?.getString("connectionId"),
                         metaSessionId = entry.arguments?.getString("session"),
+                        linkedYoutube = entry.arguments?.getString("channel") == "youtube",
                     )
                 },
             )
