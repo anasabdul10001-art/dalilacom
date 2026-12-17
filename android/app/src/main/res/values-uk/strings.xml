@@ -486,6 +486,8 @@
     <string name="conn_delete_body">Записані в ньому розмови буде видалено, а відповіді припиняться.</string>
     <string name="open_post">Відкрити публікацію</string>
     <string name="fmt_posts_selected">Обрано публікацій: %1$d</string>
+    <string name="fmt_posts_unseen">З них немає у списку вище: %1$d.</string>
+    <string name="posts_clear_selection">Скасувати вибір</string>
     <string name="fmt_keywords">Ключові слова: %1$s</string>
     <string name="fmt_limited_posts">обмежено публікаціями: %1$d</string>
     <string name="fmt_fixed_reply">Фіксована відповідь: %1$s</string>

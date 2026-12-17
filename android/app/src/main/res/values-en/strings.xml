@@ -486,6 +486,8 @@
     <string name="conn_delete_body">Its recorded conversations will be deleted and replies will stop.</string>
     <string name="open_post">Open the post</string>
     <string name="fmt_posts_selected">%1$d posts selected</string>
+    <string name="fmt_posts_unseen">%1$d of them are not in the list above.</string>
+    <string name="posts_clear_selection">Clear selection</string>
     <string name="fmt_keywords">Keywords: %1$s</string>
     <string name="fmt_limited_posts">limited to %1$d posts</string>
     <string name="fmt_fixed_reply">Fixed reply: %1$s</string>

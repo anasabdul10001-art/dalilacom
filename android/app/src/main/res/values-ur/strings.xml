@@ -486,6 +486,8 @@
     <string name="conn_delete_body">اس کی ریکارڈ شدہ گفتگو حذف ہو جائے گی اور جوابات رک جائیں گے۔</string>
     <string name="open_post">پوسٹ کھولیں</string>
     <string name="fmt_posts_selected">%1$d پوسٹس منتخب</string>
+    <string name="fmt_posts_unseen">ان میں سے %1$d اوپر کی فہرست میں نہیں ہیں۔</string>
+    <string name="posts_clear_selection">انتخاب ختم کریں</string>
     <string name="fmt_keywords">کلیدی الفاظ: %1$s</string>
     <string name="fmt_limited_posts">%1$d پوسٹس تک محدود</string>
     <string name="fmt_fixed_reply">مقررہ جواب: %1$s</string>

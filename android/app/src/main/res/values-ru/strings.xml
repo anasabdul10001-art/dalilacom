@@ -486,6 +486,8 @@
     <string name="conn_delete_body">Записанные в нём диалоги будут удалены, а ответы прекратятся.</string>
     <string name="open_post">Открыть публикацию</string>
     <string name="fmt_posts_selected">Выбрано публикаций: %1$d</string>
+    <string name="fmt_posts_unseen">Из них нет в списке выше: %1$d.</string>
+    <string name="posts_clear_selection">Снять выбор</string>
     <string name="fmt_keywords">Ключевые слова: %1$s</string>
     <string name="fmt_limited_posts">ограничено публикациями: %1$d</string>
     <string name="fmt_fixed_reply">Фиксированный ответ: %1$s</string>

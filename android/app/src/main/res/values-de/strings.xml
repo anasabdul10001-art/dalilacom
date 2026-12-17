@@ -428,6 +428,8 @@
     <string name="fmt_hook_url">Empfangslink: %1$s</string>
     <string name="fmt_connect_ig">Instagram verbinden (@%1$s)</string>
     <string name="fmt_posts_selected">%1$d Beiträge ausgewählt</string>
+    <string name="fmt_posts_unseen">%1$d davon sind in der Liste oben nicht zu sehen.</string>
+    <string name="posts_clear_selection">Auswahl aufheben</string>
     <string name="fmt_keywords">Stichwörter: %1$s</string>
     <string name="fmt_limited_posts">auf %1$d Beiträge beschränkt</string>
     <string name="fmt_fixed_reply">Feste Antwort: %1$s</string>

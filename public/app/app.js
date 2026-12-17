@@ -9750,6 +9750,8 @@ async function loadResponder() {
   const tab = (S._resp && S._resp.tab) || "overview";
   const keep = S._resp || {};
   S._resp = { loading: false, tab, notice: keep.notice, needsTopUp: keep.needsTopUp, ruleDraft: keep.ruleDraft, posts: keep.posts, selectedPosts: keep.selectedPosts, postsError: keep.postsError, status: st.ok ? st.data : null, channels: ch.ok ? ch.data : [], connections: cn.ok ? cn.data : [], rules: ru.ok ? ru.data : [], inbox: ib.ok ? ib.data : [], stats: sx.ok ? sx.data : null, plans: plans.ok ? plans.data : [], templates: templates.ok ? templates.data : [], templateGroup: keep.templateGroup };
+  // the rule being edited stays open, otherwise saving it would add a second rule
+  if (S._resp.rules.some((x) => x.id === keep.editingRuleId)) S._resp.editingRuleId = keep.editingRuleId;
   render();
 }
 
@@ -10655,6 +10657,7 @@ function respRules() {
   const socialConns = (r.connections || []).filter((c) => c.supportsPosts);
   const posts = r.posts || [];
   const picked = r.selectedPosts || [];
+  const unseen = posts.length ? picked.filter((id) => !posts.some((p) => p.id === id)).length : 0; // chosen earlier, not among the loaded ones
   return `
     ${errorBanner()}
     ${respFlowsCard()}
@@ -10706,7 +10709,7 @@ function respRules() {
               ${/^https:\/\//.test(p.url || "") ? `<a href="${esc(p.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">فتح المنشور</a>` : ""}
             </span>
           </label>`).join("")}
-        ${picked.length ? `<p class="muted">📌 ${picked.length} منشور محدد — تردّ القاعدة على التعليقات عليها فقط.</p>` : ""}
+        ${picked.length ? `<p class="muted">📌 ${picked.length} منشور محدد — تردّ القاعدة على التعليقات عليها فقط.</p>${unseen ? `<p class="muted">${unseen} منها غير ظاهرة في القائمة أعلاه.</p>` : ""}<button class="btn small outline" style="width:auto;margin-top:6px" onclick="respClearPosts()">إلغاء تحديد الكل</button>` : ""}
       </div>` : ""}
       <p class="muted" style="margin-bottom:8px">الشكاوى لا يُردّ عليها آليًا أبدًا — تنتظر ردّك في صندوق الوارد.</p>
       <button class="btn" onclick="respAddRule()">${r.editingRuleId ? "حفظ التعديل" : "إضافة القاعدة"}</button>
@@ -10758,7 +10761,7 @@ async function respLoadPosts() {
   snapshotRuleDraft();
   const connId = qs("ru-conn") && qs("ru-conn").value;
   if (!connId) return;
-  S._resp.postsError = null; S._resp.posts = []; S._resp.selectedPosts = [];
+  S._resp.postsError = null; S._resp.posts = []; // what is already chosen stays chosen
   const { ok, data } = await api("GET", "/responder/connections/" + connId + "/posts");
   if (ok) S._resp.posts = data; else S._resp.postsError = errMsg(data, "تعذّر جلب المنشورات");
   render();
@@ -10766,6 +10769,11 @@ async function respLoadPosts() {
 function respTogglePost(id) {
   const cur = S._resp.selectedPosts || [];
   S._resp.selectedPosts = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
+  snapshotRuleDraft();
+  render();
+}
+function respClearPosts() {
+  S._resp.selectedPosts = [];
   snapshotRuleDraft();
   render();
 }

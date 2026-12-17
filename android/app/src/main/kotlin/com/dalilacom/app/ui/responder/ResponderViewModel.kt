@@ -405,9 +405,10 @@ class ResponderViewModel(private val repository: ResponderRepository, private va
     fun toggleRule(id: String, active: Boolean) = act(null) { repository.toggleRule(id, active) }
 
     /** Loads the recent posts of a Facebook/Instagram connection so a rule can be limited to some of them. */
+    /** What is already chosen stays chosen, so a post can be added to a saved rule. */
     fun loadPosts(connectionId: String) {
         viewModelScope.launch {
-            _uiState.update { it.copy(postsLoading = true, postsConnectionId = connectionId, posts = emptyList(), selectedPostIds = emptySet(), error = null) }
+            _uiState.update { it.copy(postsLoading = true, postsConnectionId = connectionId, posts = emptyList(), error = null) }
             val result = repository.posts(connectionId)
             _uiState.update { it.copy(postsLoading = false, posts = result.getOrNull().orEmpty(), error = result.exceptionOrNull()?.message) }
         }

@@ -614,6 +614,9 @@ private fun RulesTab(state: ResponderUiState, viewModel: ResponderViewModel) {
         }
         if (state.selectedPostIds.isNotEmpty()) {
             Text(AppStrings.get(R.string.fmt_posts_selected, state.selectedPostIds.size), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
+            val unseen = if (state.posts.isEmpty()) 0 else state.selectedPostIds.count { id -> state.posts.none { it.id == id } }
+            if (unseen > 0) Text(AppStrings.get(R.string.fmt_posts_unseen, unseen), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+            AppTextButton(onClick = { viewModel.selectPosts(emptyList()) }) { Text(stringResource(R.string.posts_clear_selection)) }
         }
     }
 

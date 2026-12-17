@@ -490,6 +490,8 @@
     <string name="conn_delete_body">ستُحذف محادثاتها المسجّلة ويتوقف الرد عليها.</string>
     <string name="open_post">فتح المنشور</string>
     <string name="fmt_posts_selected">%1$d منشور محدد</string>
+    <string name="fmt_posts_unseen">%1$d منها غير ظاهرة في القائمة أعلاه.</string>
+    <string name="posts_clear_selection">إلغاء تحديد الكل</string>
     <string name="fmt_keywords">الكلمات: %1$s</string>
     <string name="fmt_limited_posts">محصورة بـ %1$d منشور</string>
     <string name="fmt_fixed_reply">رد ثابت: %1$s</string>

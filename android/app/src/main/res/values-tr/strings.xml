@@ -487,6 +487,8 @@
     <string name="conn_delete_body">Kayıtlı sohbetleri silinir ve yanıtlar durur.</string>
     <string name="open_post">Gönderiyi aç</string>
     <string name="fmt_posts_selected">%1$d gönderi seçildi</string>
+    <string name="fmt_posts_unseen">Bunlardan %1$d tanesi yukarıdaki listede görünmüyor.</string>
+    <string name="posts_clear_selection">Seçimi temizle</string>
     <string name="fmt_keywords">Anahtar kelimeler: %1$s</string>
     <string name="fmt_limited_posts">%1$d gönderiyle sınırlı</string>
     <string name="fmt_fixed_reply">Sabit yanıt: %1$s</string>
