@@ -12,15 +12,15 @@ Requirements read on 2026-12-17: [verification requirements](https://support.goo
 | Comments deleted after 30 days | done |
 | Comments only go to AI providers that do not train on them | done (`NO_TRAINING_IDS` in `ai.service.ts`) |
 | Limited Use sentence, YouTube terms in our terms, badge and AI on our consent page, YouTube on the about page | done 2026-12-17, approved by the owner (`legal-drafts/google-verification-texts-2026-12.md`) |
-| App logo at Google is the old red one | change to the orange one before submitting (branding is locked during review) |
-| Home page at Google is `https://dalilacom.com`, which shows visitors no privacy link | change to `https://dalilacom.com/about.html`, which describes the app and links the policy |
+| App logo at Google | orange one saved 2026-12-17 (`brand-kit/logo/google-app-logo-480.png`); locked while a review runs |
+| Home page at Google | `https://dalilacom.com/about.html` since 2026-12-17: it describes the app and links the policy, the front page does not |
 | `youtube.force-ssl` not declared under Data Access | add it |
-| Branding verified and published | must come first, usually minutes, 2-3 business days if a person looks |
+| Branding verified and published | an earlier attempt failed only because the site was not registered to the account. Ownership was proven 2026-12-17 about 19:00; Google asks to wait 24 hours, so from 2026-12-18 about 20:00: Branding > info icon > View issues > "I have fixed the issues" > Proceed (approved by the owner). Usually minutes, 2-3 business days if a person looks |
 | Demo video | to record, after the texts and the logo |
 
 ## Order
 
-1. Publish the four texts. 2. Logo and home page at Google, then "Verify branding". 3. Declare the scope. 4. Record the video, upload it unlisted. 5. Owner reads everything, then submit. 6. After approval: `YOUTUBE_PUBLIC_ACCESS=true` in Render.
+1. Publish the four texts (done). 2. Logo and home page at Google (done), then the branding check (from 2026-12-18 evening). 3. Declare the scope. 4. Record the video, upload it unlisted. 5. Owner reads everything, then submit. 6. After approval: `YOUTUBE_PUBLIC_ACCESS=true` in Render.
 
 ## Answers for the form
 
