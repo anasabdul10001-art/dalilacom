@@ -323,7 +323,7 @@ if (process.env.NODE_ENV !== "test") {
     };
     setTimeout(tick, 60_000).unref();
     setInterval(tick, 15 * 60 * 1000).unref();
-    // New YouTube comments. Looks every minute whether a round is due (every 10 minutes); a round that finds nothing new does not wake the database.
+    // New YouTube comments. Looks every minute whether a round is due (every 2 minutes, less often with many channels); a round that finds nothing new does not wake the database.
     setInterval(() => pollYoutube().catch(logFail("YouTube comments")), 60_000).unref();
   } else {
     console.log("Background jobs are off on this service");

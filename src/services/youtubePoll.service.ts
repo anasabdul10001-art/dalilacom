@@ -12,7 +12,7 @@ import { newestComments, quotaLeft, WRITE_COST, YoutubeAuthError, type YoutubeCo
  */
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
-export const POLL_EVERY_MS = 10 * MINUTE;
+export const POLL_EVERY_MS = 2 * MINUTE;
 /** Reading may use at most this much of the day's quota, so most of it is left for replies. */
 const READ_BUDGET = 3000;
 const MAX_PAGES = 3;
