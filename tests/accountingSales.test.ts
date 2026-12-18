@@ -100,3 +100,23 @@ describe("accounting: where a sale happened", () => {
     expect(list.body.map((x: { channel: string }) => x.channel).sort()).toEqual(["DISTRIBUTOR", "SHOP", "STREET"]);
   });
 });
+
+describe("accounting: what the server writes by itself is read in the reader's language", () => {
+  it("shows the entries in the language asked for and keeps the stored words", async () => {
+    const a = await subscriber("lang1");
+    const tea = await product(a, { name: "Tea" });
+    expect((await sale(a, { items: [{ productId: tea.id, quantity: 1 }], customerName: "Sam" })).status).toBe(201);
+    const english = (await request(app).get("/accounting/entries").set({ ...a.auth, "Accept-Language": "en" })).body as { category: string; description: string }[];
+    expect(english.map((e) => e.category).sort()).toEqual(["Cost of goods sold", "Sales"]);
+    expect(english[0].description).toBe("Sales invoice #1 — Sam");
+    const csv = await request(app).get("/accounting/export.csv").set({ ...a.auth, "Accept-Language": "de" });
+    expect(csv.text).not.toMatch(/[\u0621-\u064A]{2}/);
+
+    // an entry typed by hand in Arabic, read and saved again in English, stays in the same category
+    const typed = await request(app).post("/accounting/entries").set(a.auth).send({ type: "INCOME", category: "مبيعات", description: "Cash day", amountCents: 500, currency: "EUR" });
+    expect(typed.status).toBe(201);
+    const saved = await request(app).patch(`/accounting/entries/${typed.body.id}`).set({ ...a.auth, "Accept-Language": "en" }).send({ category: "Sales", description: "Cash day 2" });
+    expect(saved.body).toMatchObject({ category: "Sales", description: "Cash day 2" });
+    expect((await prisma.accountingEntry.findUniqueOrThrow({ where: { id: typed.body.id } })).category).toBe("مبيعات");
+  });
+});

@@ -6,6 +6,8 @@ import { prisma } from "../prisma";
 import { sendError, sendValidationError } from "../lib/apiError";
 import { requireAuth, requireRole } from "../middleware/auth";
 import { approveBroadcast, BroadcastError, BroadcastTarget, previewBroadcast, rejectBroadcast, submitBroadcast } from "../services/broadcast.service";
+import { resolveLanguage } from "../lib/languages";
+import { translateReasons } from "../services/contentTranslation.service";
 
 /**
  * Announcements to people in a place. The super admin can reach any country, city or area; a merchant can reach an
@@ -45,6 +47,9 @@ function targetOf(data: z.infer<typeof previewSchema>): BroadcastTarget {
   return { countryId, geoUnitId, latitude, longitude, radiusKm, followers, everyone, role };
 }
 
+/** The reasons an announcement was refused, in the sender's language. */
+const inReaderWords = async (reasons: string[], lang: string) => (await translateReasons(lang, reasons.map((text) => ({ text })), ["text"])).map((r) => r.text);
+
 broadcastRouter.post("/preview", route(async (req, res) => {
   const parsed = previewSchema.safeParse(req.body);
   if (!parsed.success) return sendValidationError(res, parsed.error);
@@ -61,7 +66,7 @@ broadcastRouter.post("/", route(async (req, res) => {
   const { title, body, productId, discountId } = parsed.data;
   try {
     const result = await submitBroadcast({ id: req.user!.id, role: req.user!.role }, targetOf(parsed.data), { title, body, productId, discountId });
-    res.status(201).json(result);
+    res.status(201).json("reasons" in result && result.reasons ? { ...result, reasons: await inReaderWords(result.reasons, resolveLanguage(req)) } : result);
   } catch (err) {
     return fail(res, err);
   }
@@ -81,7 +86,9 @@ broadcastRouter.get("/", route(async (req, res) => {
     // the admin needs to know whose announcement it is
     include: admin ? { sender: { select: { fullName: true, email: true, merchantProfile: { select: { businessName: true } } } } } : undefined,
   });
-  res.json(rows);
+  const lang = resolveLanguage(req);
+  const shown = await translateReasons(lang, rows, ["reviewNote"]);
+  res.json(await Promise.all(shown.map(async (r) => ({ ...r, aiReasons: Array.isArray(r.aiReasons) ? await inReaderWords(r.aiReasons as string[], lang) : r.aiReasons }))));
 }));
 
 broadcastRouter.post("/:id/approve", requireRole(Role.ADMIN), route(async (req, res) => {

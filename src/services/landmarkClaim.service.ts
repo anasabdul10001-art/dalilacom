@@ -213,7 +213,7 @@ export async function askForInfo(id: string, adminId: string, message: string) {
 export async function rejectClaim(id: string, adminId: string, reason: string) {
   const claim = await loadOpenClaim(id);
   await prisma.landmarkClaim.update({ where: { id }, data: { status: "REJECTED", adminMessage: reason.trim(), decidedById: adminId, decidedAt: new Date() } });
-  await notify({ userId: claim.userId, type: NotificationType.SYSTEM, title: "لم نتمكن من قبول طلبك", body: `رُفض طلبك للمطالبة بـ «${claim.landmark.name}». السبب: ${reason.trim()}`, data: { type: "landmark_claim", claimId: id } });
+  await notify({ userId: claim.userId, type: NotificationType.SYSTEM, title: "لم نتمكن من قبول طلبك", body: `رُفض طلبك للمطالبة بـ «${claim.landmark.name}». السبب: ${reason.trim()}`, freeText: reason, data: { type: "landmark_claim", claimId: id } });
 }
 
 /**

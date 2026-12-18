@@ -57,7 +57,7 @@ import java.time.temporal.ChronoUnit
 /** "On the whole shop" / "On section: X" / "On: a, b" - what a discount covers, in words. */
 @Composable
 fun discountScopeText(scope: String, section: DiscountSectionDto?, productNames: List<String>): String = when {
-    scope == "SECTION" && section != null -> stringResource(R.string.disc_on_section, if (AppStrings.language == "en" && section.nameEn.isNotBlank()) section.nameEn else section.name)
+    scope == "SECTION" && section != null -> stringResource(R.string.disc_on_section, if (AppStrings.language == "ar") section.name else section.nameEn.ifBlank { section.name })
     scope == "PRODUCTS" && productNames.isNotEmpty() -> stringResource(R.string.disc_on_products, productNames.joinToString(", "))
     else -> stringResource(R.string.disc_on_all)
 }

@@ -10,6 +10,8 @@ import { PLAN_LIMIT_MESSAGE, responderAccess } from "../services/responderPlan.s
 import { assignConversation, staffNames, supportStaff } from "../services/responderTeam.service";
 import { MAX_BROADCASTS_PER_DAY, previewBroadcast, sendBroadcast } from "../services/responderBroadcast.service";
 import { isPaused, PAUSE_FOREVER, pauseAfterOwnerWrote, replyWindowEnds, settleWaiting } from "../services/responderConversation.service";
+import { resolveLanguage } from "../lib/languages";
+import { translateText } from "../i18n";
 
 /**
  * The owner's side of the direct conversations: read one whole, write in it, silence the responder in it, and keep what
@@ -20,13 +22,16 @@ export const responderConversationRouter = Router();
 const withChannel = { connection: { include: { channel: true } } } satisfies Prisma.ResponderContactInclude;
 type Contact = Prisma.ResponderContactGetPayload<{ include: typeof withChannel }>;
 
-const view = (c: Contact) => {
+/** "Website visitor 1a2b": the name the server gives someone who left none. */
+const visitorName = (name: string | null, lang: string) => (name && /^زائر الموقع /.test(name) ? translateText(name, lang) : name);
+
+const view = (c: Contact, lang: string) => {
   const windowEnds = replyWindowEnds(c.connection.channel.driver, c.lastCustomerAt);
   return {
     id: c.id,
-    channel: c.connection.channel.name,
+    channel: translateText(c.connection.channel.name, lang),
     driver: c.connection.channel.driver,
-    authorName: c.authorName,
+    authorName: visitorName(c.authorName, lang),
     name: c.name,
     phone: c.phone,
     email: c.email,
@@ -79,7 +84,7 @@ responderConversationRouter.get("/conversations", requireAuth, route(async (req,
     conversations: contacts.map((c) => {
       const row = last.find((i) => same(i, c));
       return {
-        ...view(c),
+        ...view(c, resolveLanguage(req)),
         assignedName: c.assignedStaffId ? names.get(c.assignedStaffId) ?? null : null,
         preview: (row ? (row.byOwner ? row.reply ?? "" : row.message) : "").slice(0, 120),
         waiting: waiting.find((w) => same(w, c))?._count._all ?? 0,
@@ -117,7 +122,7 @@ responderConversationRouter.get("/conversations/:id", requireAuth, route(async (
   });
   const names = await staffNames(req.user!.id, [contact.assignedStaffId, ...messages.map((m) => m.staffId)]);
   res.json({
-    ...view(contact),
+    ...view(contact, resolveLanguage(req)),
     assignedName: contact.assignedStaffId ? names.get(contact.assignedStaffId) ?? null : null,
     messages: messages.reverse().map(({ staffId, ...m }) => ({ ...m, staffName: staffId ? names.get(staffId) ?? null : null })),
   });
@@ -134,7 +139,7 @@ responderConversationRouter.post("/conversations/:id/send", requireAuth, route(a
   const sub = await getSubscription(userId);
   if (!sub.enabled) return sendError(res, 403, "FORBIDDEN", "المجيب الآلي متوقف من إعداداتك");
   if (!(await responderAccess(userId)).allowed) return sendError(res, 403, "BASIC_PLAN_REQUIRED", "يجب أن تكون لديك خطة فعّالة لترد على الرسائل");
-  if (!view(contact).canReply) return sendError(res, 409, "REPLY_WINDOW_CLOSED", "مرّ أكثر من 24 ساعة على آخر رسالة من هذا الزبون، ولا تسمح المنصة بالإرسال قبل أن يكتب من جديد");
+  if (!view(contact, resolveLanguage(req)).canReply) return sendError(res, 409, "REPLY_WINDOW_CLOSED", "مرّ أكثر من 24 ساعة على آخر رسالة من هذا الزبون، ولا تسمح المنصة بالإرسال قبل أن يكتب من جديد");
   try {
     await sendThroughConnection(contact.connection, parsed.data.reply, contact.conversationRef);
   } catch (err) {
@@ -146,7 +151,7 @@ responderConversationRouter.post("/conversations/:id/send", requireAuth, route(a
   });
   await prisma.responderContact.update({ where: { id: contact.id }, data: { lastMessageAt: new Date() } });
   await pauseAfterOwnerWrote(contact, sub.pauseHours, "REPLY");
-  res.status(201).json(view((await own(userId, contact.id))!));
+  res.status(201).json(view((await own(userId, contact.id))!, resolveLanguage(req)));
 }));
 
 // hours: how long the responder stays quiet; null = until resumed; 0 = resume now.
@@ -160,7 +165,7 @@ responderConversationRouter.post("/conversations/:id/pause", requireAuth, route(
   const { hours } = parsed.data;
   const pausedUntil = hours === null ? PAUSE_FOREVER : hours === 0 ? null : new Date(Date.now() + hours * 60 * 60 * 1000);
   await prisma.responderContact.update({ where: { id: contact.id }, data: { pausedUntil, pauseSource: pausedUntil ? "OWNER" : null } });
-  res.json(view((await own(req.user!.id, contact.id))!));
+  res.json(view((await own(req.user!.id, contact.id))!, resolveLanguage(req)));
 }));
 
 const optional = (max: number) => z.string().trim().max(max).nullable().transform((v) => v || null);
@@ -178,7 +183,7 @@ responderConversationRouter.patch("/conversations/:id", requireAuth, route(async
   const contact = await own(req.user!.id, req.params.id);
   if (!contact) return notFound(res);
   await prisma.responderContact.update({ where: { id: contact.id }, data: parsed.data });
-  res.json(view((await own(req.user!.id, contact.id))!));
+  res.json(view((await own(req.user!.id, contact.id))!, resolveLanguage(req)));
 }));
 
 // Removes the person and everything recorded from this conversation (a customer may ask to be erased).
@@ -255,6 +260,6 @@ responderConversationRouter.post("/conversations/:id/assign", requireAuth, route
   // a staff member taking one for themselves does not need telling
   if (req.staffActor && target) await prisma.responderContact.update({ where: { id: contact.id }, data: { assignedStaffId: target, assignedAt: new Date() } });
   else await assignConversation(userId, contact.id, target, { authorName: contact.name || contact.authorName });
-  res.json(view((await own(userId, contact.id))!));
+  res.json(view((await own(userId, contact.id))!, resolveLanguage(req)));
 }));
 

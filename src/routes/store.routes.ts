@@ -15,6 +15,7 @@ import { resolveLanguage } from "../lib/languages";
 import { translateProducts, translateRecords } from "../services/contentTranslation.service";
 import { avatarUrl } from "../lib/profile";
 import { auctionView } from "../services/auction.service";
+import { translateText } from "../i18n";
 
 /**
  * The online store: every shop's products in one place, like a marketplace. Read-only and public; buying goes
@@ -150,7 +151,7 @@ storeRouter.get("/home", route(async (req, res) => {
   }).filter((s) => s !== null);
   if (live.length) void prisma.adBooking.updateMany({ where: { id: { in: live.map((a) => a.id) } }, data: { impressions: { increment: 1 } } }).catch(() => {});
   const cheapest = [...settings.ads.packages].sort((a, b) => a.credits - b.credits)[0];
-  const adOffer = cheapest ? { fromCredits: cheapest.credits, days: cheapest.days, creditName: settings.creditName } : null;
+  const adOffer = cheapest ? { fromCredits: cheapest.credits, days: cheapest.days, creditName: translateText(settings.creditName, resolveLanguage(req)) } : null;
 
   const bestSellers = best.map((p) => view(p, market));
   const dealViews = deals.map((p) => view(p, market));

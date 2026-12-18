@@ -5,7 +5,7 @@ import request from "supertest";
 // The AI is replaced by a tiny dictionary so the tests are fast and do not need a key.
 const calls: string[][] = [];
 const DICT: Record<string, Record<string, string>> = {
-  English: { "فستان صيفي خفيف": "Light summer dress", "قماش قطن ١٠٠٪": "100% cotton fabric", "محل ممتاز وخدمة سريعة": "Excellent shop and fast service", "خصم نهاية الموسم": "End of season sale", "نحن نبيع الملابس منذ ٢٠١٠": "We have sold clothes since 2010", "فرع حلب": "Aleppo branch" },
+  English: { "فستان صيفي خفيف": "Light summer dress", "قماش قطن ١٠٠٪": "100% cotton fabric", "محل ممتاز وخدمة سريعة": "Excellent shop and fast service", "خصم نهاية الموسم": "End of season sale", "نحن نبيع الملابس منذ ٢٠١٠": "We have sold clothes since 2010", "فرع حلب": "Aleppo branch", "الصورة غير واضحة": "The photo is not clear" },
   Arabic: { "Light summer dress": "فستان صيفي خفيف" },
 };
 let failing = false;
@@ -51,6 +51,23 @@ async function shopWithProduct(name: string, description: string, bio: string) {
   const product = await prisma.product.create({ data: { merchantId: reg.body.id, name, description, priceCents: 1000, stock: 5, specs: [{ label: "قماش قطن ١٠٠٪", value: "XL" }] } });
   return { owner, shopId: reg.body.id as string, productId: product.id };
 }
+
+describe("Why something was refused, for its owner", () => {
+  it("is read in the owner's language in the notification and on the row, and stays as written in the database", async () => {
+    const { notify } = await import("../src/services/notification.service");
+    const { translateReasons } = await import("../src/services/contentTranslation.service");
+    const owner = await account("reason", { language: "en" });
+    const reason = "الصورة غير واضحة";
+    await notify({ userId: owner.id, type: "SYSTEM", title: "لم يُقبل منتجك", body: `«Dress»: ${reason}`, freeText: reason, data: { kind: "PRODUCT_REJECTED" }, email: false });
+    const inbox = await request(app).get("/notifications").set({ ...owner.auth, "Accept-Language": "en" });
+    expect(inbox.body.items[0]).toMatchObject({ body: "«Dress»: The photo is not clear", data: { kind: "PRODUCT_REJECTED" } });
+    expect(inbox.body.items[0].title).not.toMatch(/[\u0621-\u064A]/);
+    const row = { id: "1", moderationNote: reason };
+    expect(await translateReasons("en", [row], ["moderationNote"])).toEqual([{ id: "1", moderationNote: "The photo is not clear" }]);
+    expect(row.moderationNote).toBe(reason);
+    expect(await translateReasons("en", [{ note: "غير مناسب للنشر" }], ["note"])).toEqual([{ note: "Not suitable to publish" }]); // ours: no AI needed
+  });
+});
 
 describe("which texts are translated", () => {
   it("only the ones written in the other script; numbers, sizes and the reader's own language are left alone", () => {

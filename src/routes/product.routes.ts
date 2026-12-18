@@ -12,10 +12,11 @@ import { aiQuotaFor, buyAiPackage, ensureCanUseAi, recordAiUse, setAiAutoRenew }
 import { getSettings } from "../services/settings.service";
 import { route } from "../lib/asyncRoute";
 import { isSupportedLanguage, resolveLanguage } from "../lib/languages";
+import { localizeFields } from "../i18n";
 import { sectionOfProductCategory } from "../services/productCategory.service";
 import { REVIEWED_FIELDS, moderateProduct } from "../services/productModeration.service";
 import { optionalUserId } from "../services/viewerCountry.service";
-import { translateProducts } from "../services/contentTranslation.service";
+import { translateProducts, translateReasons } from "../services/contentTranslation.service";
 import { draftProductFromPhoto, visionAvailable } from "../services/ai.service";
 import { STORE_SECTIONS, isStoreSection } from "../lib/storeSections";
 import { priceColumns } from "../lib/pricing";
@@ -125,7 +126,7 @@ productRouter.post("/", requireAuth, requireRole(Role.MERCHANT), route(async (re
     return sendError(res, 402, "MARKETPLACE_PLAN_REQUIRED", "وصلت للعدد المجاني لهذا الشهر. اختر باقة للمتابعة.");
   }
   const outcome = await moderateProduct(product.id); // looked at before anyone sees it
-  res.status(201).json({ ...product, moderation: outcome.moderation, moderationNote: outcome.note });
+  res.status(201).json((await translateReasons(resolveLanguage(req), [{ ...product, moderation: outcome.moderation, moderationNote: outcome.note }], ["moderationNote"]))[0]);
 }));
 
 /* ---------------- a product from a photo: upload, then let the AI suggest the words ---------------- */
@@ -159,15 +160,17 @@ productRouter.post("/photos/:id/enhance", requireAuth, requireRole(Role.MERCHANT
   res.status(201).json({ id: created.id, url: `/store/photos/${created.id}`, from: photo.id });
 }));
 
+const PLAN_NAME = new Set(["name"]);
+
 /** What the shop has left of its free AI uses this month, and what a use costs after that. */
 productRouter.get("/ai-quota", requireAuth, requireRole(Role.MERCHANT), route(async (req, res) => {
-  res.json({ ...(await aiQuotaFor(req.user!.id)), photoEdit: imageEditAvailable(), describe: visionAvailable() });
+  res.json(localizeFields({ ...(await aiQuotaFor(req.user!.id)), photoEdit: imageEditAvailable(), describe: visionAvailable() }, PLAN_NAME, resolveLanguage(req)));
 }));
 
 /** The monthly packages a shop can buy, and the one it has now. */
 productRouter.get("/ai-packages", requireAuth, requireRole(Role.MERCHANT), route(async (req, res) => {
   const [settings, quota] = await Promise.all([getSettings(), aiQuotaFor(req.user!.id)]);
-  res.json({ packages: settings.ai.packages, quota });
+  res.json(localizeFields({ packages: settings.ai.packages, quota }, PLAN_NAME, resolveLanguage(req)));
 }));
 
 productRouter.post("/ai-subscribe", requireAuth, requireRole(Role.MERCHANT), route(async (req, res) => {
@@ -181,7 +184,7 @@ productRouter.post("/ai-subscribe", requireAuth, requireRole(Role.MERCHANT), rou
     if (err instanceof ApiError) return sendError(res, err.status, err.code, err.message);
     throw err;
   }
-  res.status(201).json({ quota: await aiQuotaFor(req.user!.id) });
+  res.status(201).json(localizeFields({ quota: await aiQuotaFor(req.user!.id) }, PLAN_NAME, resolveLanguage(req)));
 }));
 
 productRouter.patch("/ai-subscription", requireAuth, requireRole(Role.MERCHANT), route(async (req, res) => {
@@ -193,7 +196,7 @@ productRouter.patch("/ai-subscription", requireAuth, requireRole(Role.MERCHANT),
     if (err instanceof ApiError) return sendError(res, err.status, err.code, err.message);
     throw err;
   }
-  res.json({ quota: await aiQuotaFor(req.user!.id) });
+  res.json(localizeFields({ quota: await aiQuotaFor(req.user!.id) }, PLAN_NAME, resolveLanguage(req)));
 }));
 
 const editSchema = z.object({ action: z.enum(["clean", "white_bg", "studio", "recolor"]), color: z.enum(PHOTO_COLORS).optional() }).refine((d) => d.action !== "recolor" || !!d.color, { message: "color is required" });
@@ -244,7 +247,7 @@ productRouter.post("/photos/:id/edit", requireAuth, requireRole(Role.MERCHANT), 
   }
   const created = await prisma.productPhoto.create({ data: { merchantId: found.merchant.id, mime: "image/jpeg", data: improved }, select: { id: true } });
   if (engine === "ai") await recordAiUse(req.user!.id, `photo:${action}`); // only a real AI edit is counted
-  res.status(201).json({ id: created.id, url: `/store/photos/${created.id}`, from: photo.id, engine, quota: await aiQuotaFor(req.user!.id) });
+  res.status(201).json({ id: created.id, url: `/store/photos/${created.id}`, from: photo.id, engine, quota: localizeFields(await aiQuotaFor(req.user!.id), PLAN_NAME, resolveLanguage(req)) });
 }));
 
 const drafts = new Map<string, { day: string; n: number }>();
@@ -292,7 +295,7 @@ productRouter.post("/ai-draft", requireAuth, requireRole(Role.MERCHANT), route(a
   if (draft) await recordAiUse(req.user!.id, "describe");
   // the department that matches the section the AI picked: the category the shop starts from (it can refine it)
   const department = draft?.section ? await prisma.productCategory.findUnique({ where: { slug: `p-${draft.section}` }, select: { id: true } }) : null;
-  res.json({ available: true, draft, priceHint, productCategoryId: department?.id ?? null, quota: await aiQuotaFor(req.user!.id) });
+  res.json({ available: true, draft, priceHint, productCategoryId: department?.id ?? null, quota: localizeFields(await aiQuotaFor(req.user!.id), PLAN_NAME, resolveLanguage(req)) });
 }));
 
 // Merchant: manage their own catalog, including inactive/out-of-stock items (section 59.1)
@@ -305,7 +308,7 @@ productRouter.get("/mine", requireAuth, requireRole(Role.MERCHANT), route(async 
     where: { merchantId: merchant.id },
     orderBy: { createdAt: "desc" },
   });
-  res.json(products);
+  res.json(await translateReasons(resolveLanguage(req), products, ["moderationNote"]));
 }));
 
 // Creation defaults must not overwrite stock or member-price settings during partial updates.
@@ -365,7 +368,7 @@ productRouter.patch("/:id", requireAuth, requireRole(Role.MERCHANT), route(async
   // a change to what shoppers read or see has to be looked at again; a price or a stock change does not
   const changed = REVIEWED_FIELDS.some((f) => (f === "images" ? images !== undefined : (rest as Record<string, unknown>)[f] !== undefined));
   const outcome = changed ? await moderateProduct(product.id) : { moderation: product.moderation, note: product.moderationNote };
-  res.json({ ...product, moderation: outcome.moderation, moderationNote: outcome.note });
+  res.json((await translateReasons(resolveLanguage(req), [{ ...product, moderation: outcome.moderation, moderationNote: outcome.note }], ["moderationNote"]))[0]);
 }));
 
 const listProductsSchema = z.object({

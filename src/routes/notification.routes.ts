@@ -12,10 +12,10 @@ import {
   notifyExpiringMembership,
   setPreferences,
   unreadCount,
+  notificationWords,
 } from "../services/notification.service";
 import { registerDevice, unregisterDevice } from "../services/push.service";
 import { resolveLanguage } from "../lib/languages";
-import { translateText } from "../i18n";
 
 export const notificationRouter = Router();
 notificationRouter.use(requireAuth);
@@ -31,7 +31,7 @@ notificationRouter.get("/", route(async (req, res) => {
     skip: req.query.skip ? Number(req.query.skip) : undefined,
   });
   const lang = resolveLanguage(req);
-  res.json({ items: items.map((n) => ({ ...n, title: translateText(n.title, lang), body: n.body ? translateText(n.body, lang) : n.body })), unread });
+  res.json({ items: await Promise.all(items.map(async (n) => ({ ...n, ...(await notificationWords(n, lang)) }))), unread });
 }));
 
 // Cheap enough to poll for the badge on every app foreground.

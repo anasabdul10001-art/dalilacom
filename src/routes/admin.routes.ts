@@ -1242,7 +1242,7 @@ adminRouter.post("/discounts/:id/reject", route(async (req, res) => {
   if (!d) return sendError(res, 404, "NOT_FOUND", "الحسم غير موجود");
   const why = reason.success ? reason.data.reason : undefined;
   await prisma.discount.update({ where: { id: d.id }, data: { status: "REJECTED", rejectionReason: why ?? null } });
-  await notify({ userId: d.merchant.userId, type: "SYSTEM", title: "لم تتم الموافقة على حسمك", body: why ? `${d.title} — السبب: ${why}` : d.title, data: { kind: "DISCOUNT_REJECTED", discountId: d.id }, email: false });
+  await notify({ userId: d.merchant.userId, type: "SYSTEM", title: "لم تتم الموافقة على حسمك", body: why ? `${d.title} — السبب: ${why}` : d.title, freeText: why, data: { kind: "DISCOUNT_REJECTED", discountId: d.id }, email: false });
   res.json({ ok: true });
 }));
 

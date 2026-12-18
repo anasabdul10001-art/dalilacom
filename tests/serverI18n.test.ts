@@ -5,7 +5,7 @@ import { app } from "../src/server";
 import { prisma } from "../src/prisma";
 import { emailService } from "../src/services/email.service";
 import { notify } from "../src/services/notification.service";
-import { translateText, translateHtml, localizeBody, registeredLanguages } from "../src/i18n";
+import { translateText, translateHtml, localizeBody, localizeFields, localizeFieldErrors, keepOwnTexts, registeredLanguages } from "../src/i18n";
 import { uniqueEmail } from "./helpers";
 
 const sendSpy = vi.spyOn(emailService, "send").mockResolvedValue();
@@ -49,6 +49,54 @@ describe("translateText", () => {
   it("only rewrites message fields of a response body", () => {
     const body = { message: "الباقة غير موجودة", name: "الباقة غير موجودة", items: [{ message: "الباقة غير موجودة" }], error: { code: "X", message: "الباقة غير موجودة" } };
     expect(localizeBody(body, "en")).toEqual({ message: "Plan not found", name: "الباقة غير موجودة", items: [{ message: "الباقة غير موجودة" }], error: { code: "X", message: "Plan not found" } });
+  });
+});
+
+describe("Arabic the server wrote never reaches a reader of another language", () => {
+  const ARABIC = /[\u0621-\u064A]{2}/;
+  const others = registeredLanguages().filter((l) => l !== "ur"); // Urdu is written in the same letters
+  const sentences = [
+    "Sam حجز موعدًا بتاريخ 2026-12-20 10:00.", "تم تثبيت موعدك لدى Sam", "ألغى Sam الموعد.", "موعدك لدى Sam في 2026-12-20 10:00.",
+    "السبب: Bad photo. تم إرجاع المبلغ إلى محفظتك.", "تم قبول «Dress» وأصبح الزبائن يشاهدونه.", "«Sam» انضم لفريقك",
+    "Sam حاول يسجّل من جهاز جديد (Xiaomi)", "الزبون رفض استلام الطلب ORD-1", "فاتورة بيع #12 — Sam", "مرتجع فاتورة شراء #3",
+    "رواتب مستحقة للفترة من 2026-03-01 إلى 2026-03-31 · عدد الموظفين 4", "راتب Sam", "الطلب ORD-12",
+    "تبقّى 3 أيام. جدّد الاشتراك ليستمر الرد على زبائنك.", "استخدمت 80 من 100 رد. بعد انتهاء الحصة يستمر المجيب بالقواعد والردود الثابتة.", "اكتملت حصة الذكاء الاصطناعي",
+  ];
+  it.each(others)("in %s", (lang) => {
+    for (const text of sentences) expect(translateText(text, lang), text).not.toMatch(ARABIC);
+  });
+
+  it("translates a plan's own name inside a sentence, and no name a person chose", () => {
+    expect(translateText("تم منحك خطة «الباقة الأساسية» لمدة 30 يومًا.", "en")).not.toMatch(ARABIC);
+    expect(translateText("«مبيعات» انضم لفريقك", "en")).toBe("«مبيعات» joined your team");
+  });
+
+  it("translates the listed fields at any depth and leaves the rest, dates included", () => {
+    const at = new Date();
+    expect(localizeFields({ rows: [{ category: "مبيعات", name: "مبيعات", at }] }, new Set(["category"]), "en")).toEqual({ rows: [{ category: "Sales", name: "مبيعات", at }] });
+    expect(localizeFields({ category: "مبيعات" }, new Set(["category"]), "ar")).toEqual({ category: "مبيعات" });
+  });
+
+  it("keeps the stored wording when a translated text comes back untouched", () => {
+    expect(keepOwnTexts({ category: "Sales", description: "New words" }, { category: "مبيعات", description: "قديم" }, "en")).toEqual({ category: "مبيعات", description: "New words" });
+  });
+
+  it("says in plain words why a field was refused", async () => {
+    const refusal = { error: { code: "VALIDATION_ERROR", message: "طلب غير صالح", details: { formErrors: [], fieldErrors: { a: ["Too small: expected string to have >=3 characters"], b: ["المنطقة الزمنية غير صالحة"], c: ["Invalid option: expected one of \"A\"|\"B\""] } } } };
+    const fields = (lang: string) => (localizeFieldErrors(refusal, lang) as typeof refusal).error.details.fieldErrors;
+    expect(fields("en")).toEqual({ a: ["Write at least 3 characters"], b: ["Invalid time zone"], c: ["Check what you wrote"] });
+    expect(fields("ar").a).toEqual(["اكتب 3 أحرف على الأقل"]);
+    const bad = { email: "x", password: "1", fullName: "S" };
+    for (const lang of ["ar", "de"]) {
+      const res = await request(app).post("/auth/register").set("Accept-Language", lang).send(bad);
+      expect(res.status).toBe(400);
+      const texts = Object.values(res.body.error.details.fieldErrors as Record<string, string[]>).flat();
+      expect(texts.length).toBeGreaterThan(0);
+      for (const text of texts) {
+        expect(text).not.toMatch(/expected|Invalid|Too small/);
+        if (lang === "ar") expect(text).toMatch(ARABIC); else expect(text).not.toMatch(ARABIC);
+      }
+    }
   });
 });
 

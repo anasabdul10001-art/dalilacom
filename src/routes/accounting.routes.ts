@@ -18,6 +18,9 @@ import { marketOfUser } from "../services/viewerCountry.service";
 import { notify } from "../services/notification.service";
 import * as settle from "../services/accountingSettlement.service";
 import { actAsBusinessStaff, actorOf, accrueSaleCommission, reduceSaleCommission } from "../services/businessStaff.service";
+import { localizeOwnTexts } from "../lib/localize";
+import { keepOwnTexts, translateText } from "../i18n";
+import { resolveLanguage } from "../lib/languages";
 /** The largest single accounting entry, in minor units. Far below 2^53, so sums of many entries stay exact as JSON numbers. */
 const MAX_ENTRY_CENTS = 9_000_000_000_000;
 
@@ -75,6 +78,8 @@ const plain = <T extends { amountCents: bigint }>(row: T) => {
 const FREE_COUNTED = /^\/(entries|sales|purchases|invoices\/[^/]+\/confirm|products\/[^/]+\/sell|parties\/[^/]+\/(charges|payments)|(sales|purchases)\/[^/]+\/returns)$/;
 
 export const accountingRouter = Router();
+// the categories, descriptions and notes the server writes by itself are kept in Arabic and read in the reader's language
+accountingRouter.use(localizeOwnTexts(["category", "description", "note", "unit"]));
 accountingRouter.use(requireAuth, route(actAsBusinessStaff), route(async (req, res, next) => {
   const access = await accountingAccess(req.user!.id);
   if (!access.allowed) return sendError(res, 402, "ACCOUNTING_PLAN_REQUIRED", "المحاسبة تحتاج إلى باقة فعّالة. افتح صفحة الأسعار.");
@@ -212,11 +217,11 @@ const editableSources = ["MANUAL", "INVOICE"];
 accountingRouter.patch("/entries/:id", route(async (req, res) => {
   const parsed = entrySchema.partial().safeParse(req.body);
   if (!parsed.success) return sendValidationError(res, parsed.error);
-  const row = await prisma.accountingEntry.findFirst({ where: { id: req.params.id, userId: req.user!.id }, select: { id: true, source: true } });
+  const row = await prisma.accountingEntry.findFirst({ where: { id: req.params.id, userId: req.user!.id }, select: { id: true, source: true, category: true, description: true } });
   if (!row) return sendError(res, 404, "NOT_FOUND", "القيد غير موجود");
   if (row.source === "PAYROLL") return sendError(res, 409, "CONFLICT", "هذا القيد يُسجَّل تلقائيًا من نظام الموارد البشرية ولا يمكن تعديله");
   if (!editableSources.includes(row.source)) return sendError(res, 409, "CONFLICT", "هذا القيد يُسجَّل تلقائيًا من الطلب ولا يمكن تعديله");
-  const { occurredAt, ...rest } = parsed.data;
+  const { occurredAt, ...rest } = keepOwnTexts(parsed.data, row, resolveLanguage(req));
   res.json(plain(await prisma.accountingEntry.update({ where: { id: row.id }, data: { ...rest, ...(occurredAt ? { occurredAt: new Date(occurredAt) } : {}) } })));
 }));
 
@@ -276,10 +281,10 @@ accountingRouter.patch("/products/:id", route(async (req, res) => {
   const sent = req.body && typeof req.body === "object" ? req.body : {};
   const data = Object.fromEntries(Object.entries(parsed.data).filter(([k]) => k in sent)) as typeof parsed.data;
   if (data.taxRateId && (await ownRateId(req.user!.id, data.taxRateId)) === undefined) return sendError(res, 404, "NOT_FOUND", "نسبة الضريبة غير موجودة");
-  const p = await prisma.accountingProduct.findFirst({ where: { id: req.params.id, userId: req.user!.id }, select: { id: true } });
+  const p = await prisma.accountingProduct.findFirst({ where: { id: req.params.id, userId: req.user!.id }, select: { id: true, unit: true } });
   if (!p) return sendError(res, 404, "NOT_FOUND", "المنتج غير موجود");
   try {
-    res.json(await prisma.accountingProduct.update({ where: { id: p.id }, data: { ...data, ...(data.barcode !== undefined ? { barcode: data.barcode || null } : {}), ...(data.sku !== undefined ? { sku: data.sku || null } : {}) } }));
+    res.json(await prisma.accountingProduct.update({ where: { id: p.id }, data: { ...keepOwnTexts(data, p, resolveLanguage(req)), ...(data.barcode !== undefined ? { barcode: data.barcode || null } : {}), ...(data.sku !== undefined ? { sku: data.sku || null } : {}) } }));
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") return sendError(res, 409, "CONFLICT", "هذا الباركود مستخدم لمنتج آخر لديك");
     throw err;
@@ -898,7 +903,7 @@ accountingRouter.patch("/recurring/:id", route(async (req, res) => {
   if (!parsed.success) return sendValidationError(res, parsed.error);
   const own = await prisma.accountingRecurring.findFirst({ where: { id: req.params.id, userId: req.user!.id } });
   if (!own) return sendError(res, 404, "NOT_FOUND", "غير موجود");
-  const data: Prisma.AccountingRecurringUpdateInput = { ...parsed.data };
+  const data: Prisma.AccountingRecurringUpdateInput = keepOwnTexts(parsed.data, own, resolveLanguage(req));
   // resumed after a pause: it starts again from the next date, it does not write what was missed while it was off
   if (parsed.data.active === true && !own.active) { const today = dayStr(new Date()); let nd = own.nextDue, guard = 0; while (nd < today && guard++ < 5000) nd = nextOccurrence(nd, own.frequency, own.anchorDay); data.nextDue = nd; }
   const row = await prisma.accountingRecurring.update({ where: { id: own.id }, data });
@@ -1338,9 +1343,10 @@ accountingRouter.delete("/cash/close", route(async (req, res) => {
 
 accountingRouter.get("/export.csv", route(async (req, res) => {
   const rows = await prisma.accountingEntry.findMany({ where: { userId: req.user!.id }, orderBy: { occurredAt: "asc" }, take: 10000 });
+  const lang = resolveLanguage(req);
   // a text that starts with = + - @ would be run as a formula by Excel and the like: a leading ' keeps it plain text
   const quote = (v: unknown) => `"${String(v ?? "").replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
-  const csv = ["Datum;Typ;Kategorie;Beschreibung;Betrag;Waehrung;Quelle", ...rows.map((r) => [r.occurredAt.toISOString(), r.type, r.category, r.description, (Number(r.amountCents) / 100).toFixed(2), r.currency, r.source].map(quote).join(";"))].join("\r\n");
+  const csv = ["Datum;Typ;Kategorie;Beschreibung;Betrag;Waehrung;Quelle", ...rows.map((r) => [r.occurredAt.toISOString(), r.type, translateText(r.category, lang), translateText(r.description ?? "", lang), (Number(r.amountCents) / 100).toFixed(2), r.currency, r.source].map(quote).join(";"))].join("\r\n");
   res.set({ "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": "attachment; filename=dalilacom-accounting.csv", "Cache-Control": "no-store" }).send("\uFEFF" + csv);
 }));
 

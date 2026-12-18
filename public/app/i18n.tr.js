@@ -1735,6 +1735,7 @@ DICT.tr = {
   "reg.userTitle": "Arıyorum ve Dalilacom'dan yararlanmak istiyorum",
   "reg.userSub": "Yerleri, hizmetleri ve ürünleri keşfetmek ve kampanyalardan yararlanmak isteyenler için.",
   "reg.bizNote": "Hesabı oluşturduktan sonra işletme bilgilerinizi isteyeceğiz",
+  "sp.free": "Ücretsiz mağaza paketiniz", "sp.freeCount": "Aylık ürün sayısı: {n}", "sp.freeBoth": "ikinci el ve sıfır", "sp.freeUsed": "yalnızca ikinci el",
   "sp.title": "Mağazam",
   "sp.choose": "Satışı açmak ve ürünlerinizi eklemek için mağaza paketinizi seçin. Ücretsiz bir paket ve başka paketler vardır.",
   "sp.change": "Paketinizi değiştirin veya yenileyin",

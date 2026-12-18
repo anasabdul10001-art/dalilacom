@@ -16,6 +16,8 @@ import { commissionOnPayment } from "../services/referral.service";
 import { sniffImageMime } from "../lib/image";
 import { createPaypalOrder, paypalAccessToken, paypalBase, paypalKeys, paypalTakes, settlePaypalOrder } from "../services/paypalOrder.service";
 import { attachReceipt, BankTransferError, myBankTransfers, priceFor, publicBankAccount, startBankTransfer, submitBankTransfer } from "../services/bankTransfer.service";
+import { translateText } from "../i18n";
+import { resolveLanguage } from "../lib/languages";
 
 export const billingRouter = Router();
 const DAY = 86_400_000;
@@ -129,7 +131,7 @@ billingRouter.post("/checkout", requireAuth, route(async (req, res) => {
   params.set("line_items[0][price_data][unit_amount]", String(priced.amountCents));
   params.set("line_items[0][price_data][recurring][interval]", "day");
   params.set("line_items[0][price_data][recurring][interval_count]", String(priced.plan.durationDays));
-  params.set("line_items[0][price_data][product_data][name]", `دليلكم — ${priced.plan.name}`);
+  params.set("line_items[0][price_data][product_data][name]", translateText(`دليلكم — ${priced.plan.name}`, resolveLanguage(req)));
   // back through our own page, which reads the session from Stripe and starts the plan even if Stripe's notice is late
   params.set("success_url", `${origin.replace(/\/$/, "")}/billing/stripe/return?session_id={CHECKOUT_SESSION_ID}`);
   const email = (await prisma.user.findUnique({ where: { id: req.user!.id }, select: { email: true } }))?.email;

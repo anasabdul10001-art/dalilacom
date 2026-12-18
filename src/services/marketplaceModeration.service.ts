@@ -35,7 +35,7 @@ export async function moderateMarketplaceListing(id: string) {
   } else if (status === "ACTIVE") {
     await notify({ userId: listing.userId, type: "SYSTEM", title: "تمت الموافقة على إعلانك ✅", body: `«${listing.title}» أصبح ظاهرًا في سوق المستخدمين.`, data: { kind: "MARKETPLACE_APPROVED", listingId: id }, email: false });
   } else {
-    await notify({ userId: listing.userId, type: "SYSTEM", title: "لم تتم الموافقة على إعلانك", body: `«${listing.title}»: ${reviewNote}`, data: { kind: "MARKETPLACE_REJECTED", listingId: id }, email: false });
+    await notify({ userId: listing.userId, type: "SYSTEM", title: "لم تتم الموافقة على إعلانك", body: `«${listing.title}»: ${reviewNote}`, freeText: reviewNote, data: { kind: "MARKETPLACE_REJECTED", listingId: id }, email: false });
   }
   return updated;
 }

@@ -159,7 +159,7 @@ async function api(method, path, body) {
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
     const data = await res.json().catch(() => ({}));
-    if (window.autoTranslateNoteNames) window.autoTranslateNoteNames(data); // names in the answer are never auto-translated
+    if (window.autoTranslateNoteNames) window.autoTranslateNoteNames(data, 0, path); // names and private texts in the answer are never auto-translated
     if (method !== "GET" && res.ok && S._onboarding) S._onboarding.at = 0; // any write may change the setup checklist
     if (res.status === 401 && S.token) {
       // An expired/revoked session drops the visitor back onto the (public) store, not a login wall.
@@ -8617,7 +8617,7 @@ function screenStorePlans() {
   const current = d.current && d.active
     ? `<div class="card"><strong>${esc(t("sp.current", { name: d.current.name }))}</strong>${d.current.endsAt ? `<p class="muted" style="margin:4px 0 0">${esc(t("sp.until", { date: day(d.current.endsAt) }))} · ${countdownHtml(d.current.endsAt)}</p>` : ""}<div style="height:10px"></div>${open}</div>`
     : "";
-  const intro = d.freeTier ? `<div class="card"><strong>${LANG === "en" ? "Your free store package" : "باقة متجرك المجانية"}</strong><p class="muted">${d.freeTier.freeListingsPerMonth} ${LANG === "en" ? "products each month" : "منتجات بالشهر"} · ${d.freeTier.allowNewProducts ? (LANG === "en" ? "used and new" : "مستعمل وجديد") : (LANG === "en" ? "used items only" : "مستعمل فقط")}</p>${open}</div><div class="section-title">${esc(t("sp.change"))}</div>` : !d.required ? `<div class="card"><p>${esc(t("sp.noPlansYet"))}</p>${open}</div>` : !d.active ? `<p class="screen-sub">${esc(t("sp.choose"))}</p>` : `<div class="section-title">${esc(t("sp.change"))}</div>`;
+  const intro = d.freeTier ? `<div class="card"><strong>${esc(t("sp.free"))}</strong><p class="muted">${esc(t("sp.freeCount", { n: d.freeTier.freeListingsPerMonth }))} · ${esc(t(d.freeTier.allowNewProducts ? "sp.freeBoth" : "sp.freeUsed"))}</p>${open}</div><div class="section-title">${esc(t("sp.change"))}</div>` : !d.required ? `<div class="card"><p>${esc(t("sp.noPlansYet"))}</p>${open}</div>` : !d.active ? `<p class="screen-sub">${esc(t("sp.choose"))}</p>` : `<div class="section-title">${esc(t("sp.change"))}</div>`;
   const plans = d.plans.map((p) => `
     <div class="card plan-card">
       <div class="title-line"><strong>${esc(p.name)}</strong><span class="price">${esc(price(p))}</span></div>

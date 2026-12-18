@@ -11,6 +11,9 @@ import { requireAuth } from "../middleware/auth";
 import { getSettings } from "../services/settings.service";
 import { isSyrianLocalWallet, SYRIA_ONLY_MESSAGE, viewerInSyria } from "../services/syriaOnly.service";
 import { adjustBalance, creditsForAmount, creditsForShamCash, usdRateFor, normalizeReference, SHAM_CASH, shamCashConfigured, verifyShamCashTransfer, verifyUsdtTransfer } from "../services/wallet.service";
+import { resolveLanguage } from "../lib/languages";
+import { translateText } from "../i18n";
+import { translateReasons } from "../services/contentTranslation.service";
 
 /** Said when a transaction number was already submitted (by anyone): a number is accepted once. */
 const DUPLICATE_TOPUP = "هذا الطلب موجود سابقًا — رقم العملية مستخدم من قبل";
@@ -49,7 +52,7 @@ walletRouter.get("/methods", requireAuth, route(async (req, res) => {
     creditsPerUsd: s.creditsPerUsd,
     usdtTrc20Address: s.payment.usdtTrc20Address || null,
     // auto: the transfer is checked and credited at once; currency: what people pay this account in; usdRate: units of it per dollar (0 = the team converts by hand)
-    localWallets: localWallets.map((w) => ({ ...w, currency: (w.currency || "USD").toUpperCase(), usdRate: usdRateFor(w.currency, s.payment), auto: w.key === SHAM_CASH && shamCashConfigured() })),
+    localWallets: (await translateReasons(resolveLanguage(req), localWallets, ["label"])).map((w) => ({ ...w, currency: (w.currency || "USD").toUpperCase(), usdRate: usdRateFor(w.currency, s.payment), auto: w.key === SHAM_CASH && shamCashConfigured() })),
     sypPerUsd: inSyria ? s.payment.sypPerUsd : 0,
   });
 }));
@@ -143,7 +146,7 @@ walletRouter.post("/topups", requireAuth, route(async (req, res) => {
       // the transfer exists but cannot be credited by itself (amount unknown or different from what was typed, unknown currency, provider down)
       const note = !check.ok ? "تعذّر التحقق الآلي من شام كاش" : "الحوالة موجودة لكن المبلغ أو العملة تحتاج مراجعة";
       const pending = await prisma.topUpRequest.create({ data: { userId, method, reference: number, amountClaimed, currency: walletCurrency, status: "PENDING", note } });
-      return res.status(201).json(pending);
+      return res.status(201).json({ ...pending, note: translateText(note, resolveLanguage(req)) });
     }
 
     const request = await prisma.topUpRequest.create({
@@ -172,5 +175,6 @@ walletRouter.post("/topups/online", requireAuth, route(async (req, res) => {
 walletRouter.get("/topups", requireAuth, route(async (req, res) => {
   // an online payment that was opened and left is not a request anyone is waiting on
   const list = await prisma.topUpRequest.findMany({ where: { userId: req.user!.id, NOT: { method: { in: ["STRIPE", "PAYPAL"] }, status: "PENDING" } }, orderBy: { createdAt: "desc" }, take: 50 });
-  res.json(list);
+  const lang = resolveLanguage(req);
+  res.json(list.map((t) => ({ ...t, note: t.note ? translateText(t.note, lang) : t.note })));
 }));

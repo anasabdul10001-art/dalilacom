@@ -19,6 +19,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.dalilacom.app.DalilacomApp
 import com.dalilacom.app.R
+import com.dalilacom.app.ui.i18n.inAppLanguage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -59,10 +60,10 @@ class LocationReportService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val channelId = "hr_tracking"
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) nm.createNotificationChannel(NotificationChannel(channelId, getString(R.string.hr_trk_notifTitle), NotificationManager.IMPORTANCE_LOW))
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) nm.createNotificationChannel(NotificationChannel(channelId, inAppLanguage().getString(R.string.hr_trk_notifTitle), NotificationManager.IMPORTANCE_LOW))
         val notification: Notification = NotificationCompat.Builder(this, channelId)
             .setSmallIcon(R.drawable.ic_stat_dalilacom)
-            .setContentTitle(getString(R.string.hr_trk_notifTitle))
+            .setContentTitle(inAppLanguage().getString(R.string.hr_trk_notifTitle))
             .setOngoing(true)
             .build()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) startForeground(4711, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION) else startForeground(4711, notification)

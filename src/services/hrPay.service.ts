@@ -243,7 +243,9 @@ async function bookExpense(tx: Prisma.TransactionClient, company: HrCompany, run
     amountCents: total, currency: company.currency, category,
     // the month that was worked, whenever it was paid; but never later than now, so a run paid before its period ends still shows in this month's figures
     occurredAt: new Date(Math.min(new Date(`${dateKey(run.periodEnd)}T12:00:00.000Z`).getTime(), Date.now())),
-    description: `${paid ? "رواتب الفترة" : "رواتب مستحقة للفترة"} من ${dateKey(run.periodStart)} إلى ${dateKey(run.periodEnd)} · عدد الموظفين ${payslips.length}`,
+    description: paid
+      ? `رواتب الفترة من ${dateKey(run.periodStart)} إلى ${dateKey(run.periodEnd)} · عدد الموظفين ${payslips.length}`
+      : `رواتب مستحقة للفترة من ${dateKey(run.periodStart)} إلى ${dateKey(run.periodEnd)} · عدد الموظفين ${payslips.length}`,
   };
   await tx.accountingEntry.upsert({
     where: { userId_sourceKey: { userId: company.ownerId, sourceKey } },

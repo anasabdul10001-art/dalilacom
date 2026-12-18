@@ -182,7 +182,7 @@ export async function rejectAd(id: string, reason?: string): Promise<AdBooking> 
     await refund(tx, ad, "refund");
     return ad;
   });
-  await notify({ userId: await ownerOf(updated), type: "SYSTEM", title: "لم تتم الموافقة على إعلانك في المتجر", body: reason ? `السبب: ${reason}. تم إرجاع المبلغ إلى محفظتك.` : "تم إرجاع المبلغ إلى محفظتك.", data: { kind: "AD_REJECTED", adId: id }, email: false });
+  await notify({ userId: await ownerOf(updated), type: "SYSTEM", title: "لم تتم الموافقة على إعلانك في المتجر", body: reason ? `السبب: ${reason}. تم إرجاع المبلغ إلى محفظتك.` : "تم إرجاع المبلغ إلى محفظتك.", freeText: reason, data: { kind: "AD_REJECTED", adId: id }, email: false });
   return updated;
 }
 
@@ -287,7 +287,7 @@ export async function rejectBannerBooking(id: string, reason?: string): Promise<
     return row;
   });
   const owner = await prisma.merchantProfile.findUniqueOrThrow({ where: { id: b.merchantId }, select: { userId: true } });
-  await notify({ userId: owner.userId, type: "SYSTEM", title: "لم يتم حجز البانر الكبير", body: reason ? `السبب: ${reason}. تم إرجاع المبلغ إلى محفظتك.` : "تم إرجاع المبلغ إلى محفظتك.", data: { kind: "BANNER_BOOKING_REJECTED", bookingId: id }, email: false });
+  await notify({ userId: owner.userId, type: "SYSTEM", title: "لم يتم حجز البانر الكبير", body: reason ? `السبب: ${reason}. تم إرجاع المبلغ إلى محفظتك.` : "تم إرجاع المبلغ إلى محفظتك.", freeText: reason, data: { kind: "BANNER_BOOKING_REJECTED", bookingId: id }, email: false });
   return b;
 }
 

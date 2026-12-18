@@ -74,3 +74,13 @@ class LocalizedContext(base: Context, language: AppLanguage) : ContextWrapper(ba
     override fun getResources(): Resources = localizedResources
     val configuration: Configuration get() = localizedConfiguration
 }
+
+/**
+ * This context speaking the app's own language. Services, notifications and screens of other libraries live outside the app's
+ * screens: their plain context follows the phone's language, and falls back to Arabic when the app does not have that one.
+ */
+fun Context.inAppLanguage(): Context {
+    val container = (applicationContext as? com.dalilacom.app.DalilacomApp)?.container
+    val code = container?.let { runCatching { kotlinx.coroutines.runBlocking { it.sessionStore.getLanguage() } }.getOrNull() }
+    return LocalizedContext(this, AppLanguages.find(code))
+}

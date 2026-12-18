@@ -4,7 +4,7 @@ import { discountScopeInfo, discountState, liveDiscountWhere, peopleLeftMap, tim
 import { optionalUserId } from "../services/viewerCountry.service";
 import { createSuggestion } from "../services/categorySuggestion.service";
 import { notify } from "../services/notification.service";
-import { translateRecords } from "../services/contentTranslation.service";
+import { translateReasons, translateRecords } from "../services/contentTranslation.service";
 import { hasActiveStorePlan, storePlanRequired, storePlansFor, subscribeStorePlan } from "../services/storePlan.service";
 import { z } from "zod";
 import { route } from "../lib/asyncRoute";
@@ -98,7 +98,7 @@ merchantRouter.post("/register", requireAuth, route(async (req, res) => {
     id: merchant.id,
     businessName: merchant.businessName,
     approvalStatus: review.status,
-    reason: review.status === "APPROVED" ? null : review.note,
+    reason: review.status === "APPROVED" ? null : (await translateReasons(resolveLanguage(req), [{ note: review.note }], ["note"]))[0].note,
   });
 }));
 
@@ -138,7 +138,8 @@ merchantRouter.get("/me", requireAuth, requireRole(Role.MERCHANT), route(async (
   if (!merchant) {
     return sendError(res, 404, "NOT_FOUND", "Merchant profile not found");
   }
-  const { _count, ...profile } = withOwnerProfile(merchant);
+  const { _count, ...own } = withOwnerProfile(merchant);
+  const [profile] = await translateReasons(resolveLanguage(req), [own], ["rejectionReason", "reviewNote"]);
   const categoryRow = await prisma.category.findUnique({ where: { id: merchant.categoryId }, select: { isOnline: true } });
   const isFitnessProvider = await isFitnessProviderCategory(merchant.categoryId);
   const suggestion = await prisma.categorySuggestion.findFirst({ where: { merchantId: merchant.id }, orderBy: { createdAt: "desc" }, select: { name: true, status: true, note: true } });
@@ -149,7 +150,7 @@ merchantRouter.get("/me", requireAuth, requireRole(Role.MERCHANT), route(async (
   res.json({
     ...profile,
     isFitnessProvider,
-    categorySuggestion: suggestion,
+    categorySuggestion: suggestion && (await translateReasons(resolveLanguage(req), [suggestion], ["note"]))[0],
     categoryOnline: categoryRow?.isOnline ?? false,
     storePlan: { required: configuredPlanRequired && !freeStoreAvailable, active: freeStoreAvailable || !configuredPlanRequired || hasActiveStorePlan(merchant) },
     onboarding: {
@@ -220,7 +221,8 @@ merchantRouter.patch("/me", requireAuth, requireRole(Role.MERCHANT), route(async
   if (data.businessName !== undefined || data.address !== undefined || data.categoryId) {
     if (existing.approvalStatus === "REJECTED") await prisma.merchantProfile.update({ where: { id: existing.id }, data: { approvalStatus: "PENDING", rejectionReason: null } });
     await reviewShopQuick(existing.id, { wasApproved: existing.approvalStatus === "APPROVED" });
-    return res.json(await prisma.merchantProfile.findUnique({ where: { id: existing.id } }));
+    const reviewed = await prisma.merchantProfile.findUniqueOrThrow({ where: { id: existing.id } });
+    return res.json((await translateReasons(resolveLanguage(req), [reviewed], ["rejectionReason", "reviewNote"]))[0]);
   }
   res.json(updated);
 }));
@@ -500,10 +502,18 @@ merchantRouter.put("/shipping-methods", requireAuth, requireRole(Role.MERCHANT),
 
 /* ---------------- the shop's store plan: the store opens when a plan is chosen ---------------- */
 
+/** The store's plans as the admin wrote them, in the reader's language. */
+async function storePlansInWords(shop: Parameters<typeof storePlansFor>[0], country: string | null, lang: string) {
+  const info = await storePlansFor(shop, country);
+  const plans = await translateReasons(lang, info.plans, ["name", "description"]);
+  const current = info.current && (await translateReasons(lang, [info.current], ["name"]))[0];
+  return { ...info, current, plans: await Promise.all(plans.map(async (p) => ({ ...p, features: await translateReasons(lang, p.features, ["text"]) }))) };
+}
+
 merchantRouter.get("/store-plans", requireAuth, requireRole(Role.MERCHANT), route(async (req, res) => {
   const shop = await prisma.merchantProfile.findUnique({ where: { userId: req.user!.id }, include: { user: { select: { countryCode: true } } } });
   if (!shop) return sendError(res, 404, "NOT_FOUND", "Merchant profile not found");
-  const [plans, settings] = await Promise.all([storePlansFor(shop, shop.user.countryCode), getSettings()]);
+  const [plans, settings] = await Promise.all([storePlansInWords(shop, shop.user.countryCode, resolveLanguage(req)), getSettings()]);
   const freeListingsPerMonth = settings.marketplace.freeListingsPerMonth;
   res.json({ ...plans, required: plans.required && freeListingsPerMonth === 0, active: freeListingsPerMonth > 0 || plans.active, freeTier: freeListingsPerMonth > 0 ? { freeListingsPerMonth, allowNewProducts: settings.marketplace.allowNewProducts } : null });
 }));
@@ -521,7 +531,7 @@ merchantRouter.post("/store-plans/subscribe", requireAuth, requireRole(Role.MERC
     throw err;
   }
   const fresh = await prisma.merchantProfile.findUniqueOrThrow({ where: { id: own.merchant.id } });
-  const [plans, settings] = await Promise.all([storePlansFor(fresh, owner?.countryCode ?? null), getSettings()]);
+  const [plans, settings] = await Promise.all([storePlansInWords(fresh, owner?.countryCode ?? null, resolveLanguage(req)), getSettings()]);
   const freeListingsPerMonth = settings.marketplace.freeListingsPerMonth;
   res.json({ ...plans, required: plans.required && freeListingsPerMonth === 0, active: freeListingsPerMonth > 0 || plans.active, freeTier: freeListingsPerMonth > 0 ? { freeListingsPerMonth, allowNewProducts: settings.marketplace.allowNewProducts } : null });
 }));
@@ -622,7 +632,8 @@ merchantRouter.get("/discounts", requireAuth, requireRole(Role.MERCHANT), route(
     prisma.discountTransaction.groupBy({ by: ["discountId", "membershipId"], where: { merchantId: merchant.id, discountId: { not: null } } }),
   ]);
   const scopeOf = await discountScopeInfo(rows);
-  res.json(rows.map((d) => {
+  const shown = await translateReasons(resolveLanguage(req), rows, ["rejectionReason"]);
+  res.json(shown.map((d) => {
     const u = usage.find((x) => x.discountId === d.id);
     return {
       id: d.id, title: d.title, percent: d.percent, description: d.description, startDate: d.startDate, endDate: d.endDate,

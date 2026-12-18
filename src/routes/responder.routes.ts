@@ -31,6 +31,7 @@ import { isDirect, isTimezone, pauseAfterOwnerWrote } from "../services/responde
 import { isMetaDriver, META_NOT_OPEN_MESSAGE, META_WHATSAPP_NOT_OPEN_MESSAGE, metaOpenFor } from "../lib/metaAccess";
 import { whatsappBlockedFor } from "../lib/whatsappAvailability";
 import { WHATSAPP_RESTRICTED_MESSAGE } from "../services/channels/whatsapp.driver";
+import { translateReasons } from "../services/contentTranslation.service";
 
 export const responderRouter = Router();
 
@@ -120,7 +121,7 @@ responderRouter.get("/status", requireAuth, route(async (req, res) => {
     // no paid plan and no trial: the free plan answers, within its limits
     onFreePlan: access.free && access.allowed,
     planLimits: access.limits,
-    activePlans: entitlements.map(({ plan, status, source, trialEndsAt, periodEnd }) => ({ id: plan.id, name: plan.name, includesAi: plan.includesAi, aiReplyLimit: plan.aiReplyLimit, status, source, trialEndsAt, periodEnd })),
+    activePlans: await translateReasons(resolveLanguage(req), entitlements.map(({ plan, status, source, trialEndsAt, periodEnd }) => ({ id: plan.id, name: plan.name, includesAi: plan.includesAi, aiReplyLimit: plan.aiReplyLimit, status, source, trialEndsAt, periodEnd })), ["name"]),
     trialAvailable: !sub.trialUsed && settings.responder.trialDays > 0,
     trialDays: settings.responder.trialDays,
     trialEndsAt: sub.trialEndsAt,
@@ -158,7 +159,8 @@ responderRouter.get("/plans", requireAuth, route(async (req, res) => {
   ]);
   const detailsById = new Map(planDetails.map((plan) => [plan.id, plan]));
   const usedTrials = new Set(existingTrials.map((entitlement) => entitlement.planId));
-  const offers = await prisma.planOffer.findMany({ where: { planId: { in: plans.map((plan) => plan.id) }, isActive: true, AND: [{ OR: [{ startsAt: null }, { startsAt: { lte: new Date() } }] }, { OR: [{ endsAt: null }, { endsAt: { gt: new Date() } }] }] } });
+  const rows = await prisma.planOffer.findMany({ where: { planId: { in: plans.map((plan) => plan.id) }, isActive: true, AND: [{ OR: [{ startsAt: null }, { startsAt: { lte: new Date() } }] }, { OR: [{ endsAt: null }, { endsAt: { gt: new Date() } }] }] } });
+  const offers = await translateReasons(resolveLanguage(req), rows, ["text"]);
   // Card payment is offered only when the server really has Stripe set up.
   const cardPayment = Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET && process.env.PUBLIC_APP_URL);
   res.json(plans.map((plan) => ({
@@ -291,7 +293,9 @@ responderRouter.get("/stats", requireAuth, route(async (req, res) => {
   const count = (status: string) => groups.find((g) => g.status === status)?._count._all ?? 0;
   const rules = await prisma.responderRule.findMany({ where: { id: { in: usage.map((x) => x.matchedRuleId!).filter(Boolean) }, userId: req.user!.id }, select: { id: true, name: true } });
   const report = await richStats(req.user!.id, since);
-  res.json({ ...report, days: 30, sent: count("SENT"), needsReview: count("NEEDS_REVIEW"), failed: count("FAILED"), skipped: count("SKIPPED"), topRules: usage.map((x) => ({ id: x.matchedRuleId, name: rules.find((r) => r.id === x.matchedRuleId)?.name ?? "Deleted rule", count: x._count._all })), unmatchedCount, unmatchedSamples });
+  const lang = resolveLanguage(req);
+  const byAccount = report.byAccount.map((a) => ({ ...a, name: a.name === a.channel ? translateText(a.name, lang) : a.name, channel: translateText(a.channel, lang) }));
+  res.json({ ...report, byAccount, days: 30, sent: count("SENT"), needsReview: count("NEEDS_REVIEW"), failed: count("FAILED"), skipped: count("SKIPPED"), topRules: usage.map((x) => ({ id: x.matchedRuleId, name: rules.find((r) => r.id === x.matchedRuleId)?.name ?? "Deleted rule", count: x._count._all })), unmatchedCount, unmatchedSamples });
 }));
 
 /* ---------------- channels & connections ---------------- */
@@ -323,7 +327,7 @@ responderRouter.get("/connections", requireAuth, route(async (req, res) => {
   res.json(
     list.map((c) => ({
       id: c.id,
-      channel: c.channel.name,
+      channel: translateText(c.channel.name, resolveLanguage(req)),
       externalAccountId: c.externalAccountId,
       accountName: c.accountName,
       isActive: c.isActive,
@@ -544,7 +548,7 @@ responderRouter.get("/inbox", requireAuth, route(async (req, res) => {
     orderBy: { createdAt: "desc" },
     take: 100,
   });
-  res.json(list.map((i) => ({ ...i, channel: i.connection.channel.name, connection: undefined })));
+  res.json(list.map((i) => ({ ...i, channel: translateText(i.connection.channel.name, resolveLanguage(req)), connection: undefined })));
 }));
 
 // A person answers a message the responder held back (complaints, failed sends, AI unavailable).

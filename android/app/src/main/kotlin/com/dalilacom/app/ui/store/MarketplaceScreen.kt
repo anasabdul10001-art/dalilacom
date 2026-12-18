@@ -28,7 +28,6 @@ import java.io.ByteArrayOutputStream
 
 @Composable
 fun MarketplaceScreen(container: AppContainer, onBack: () -> Unit, onLogin: () -> Unit, onOpenStore: (String) -> Unit) {
-    val en = AppStrings.language == "en"
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var items by remember { mutableStateOf<List<MarketplaceListingDto>>(emptyList()) }

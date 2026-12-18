@@ -14,6 +14,9 @@ import { viewerCountry } from "../services/viewerCountry.service";
 import { moderateMarketplaceListing } from "../services/marketplaceModeration.service";
 import { subscribeStorePlan } from "../services/storePlan.service";
 import { countSellerListings, hasPaidSellerPlan, sellerListingQuota } from "../services/sellerListingsQuota.service";
+import { translateText } from "../i18n";
+import { resolveLanguage } from "../lib/languages";
+import { translateReasons } from "../services/contentTranslation.service";
 
 export const marketplaceRouter = Router();
 const MAX_PHOTO_BYTES = 1_500_000;
@@ -78,7 +81,8 @@ marketplaceRouter.get("/mine", requireAuth, route(async (req, res) => {
     prisma.marketplaceStore.findUnique({ where: { userId: req.user!.id } }),
   ]);
   const priced = await Promise.all(plans.map(async p => ({ id: p.id, name: p.name, durationDays: p.durationDays, priceCredits: await creditsChargeFor(p, countryCode) })));
-  res.json({ store, listings, quota, plans: priced });
+  const lang = resolveLanguage(req);
+  res.json({ store, listings: await translateReasons(lang, listings, ["reviewNote"]), quota, plans: priced.map((p) => ({ ...p, name: translateText(p.name, lang) })) });
 }));
 
 marketplaceRouter.get("/photos/:id", route(async (req, res) => {

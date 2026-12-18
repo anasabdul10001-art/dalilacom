@@ -76,7 +76,7 @@ async function announce(userId: string, name: string, status: Status, note: stri
   if (status === "APPROVED") {
     if (before !== "APPROVED") await notify({ userId, type: "SYSTEM", title: mapListed ? "قُبل نشاطك ✅" : "متجرك جاهز ✅", body: mapListed ? `أصبح «${name}» على دليلكم ويظهر للزبائن.` : `«${name}» جاهز لإضافة المنتجات. يمكنك إضافة عنوانه إلى الخريطة بشكل منفصل إذا رغبت.`, data: { kind: "SHOP_APPROVED" }, email: false });
   } else if (status === "REJECTED") {
-    await notify({ userId, type: "SYSTEM", title: "لم يُقبل نشاطك", body: `«${name}»: ${note ?? "غير مناسب للنشر"}. يمكنك تعديل معلوماتك والمحاولة من جديد.`, data: { kind: "SHOP_REJECTED" }, email: false });
+    await notify({ userId, type: "SYSTEM", title: "لم يُقبل نشاطك", body: `«${name}»: ${note ?? "غير مناسب للنشر"}. يمكنك تعديل معلوماتك والمحاولة من جديد.`, freeText: note, data: { kind: "SHOP_REJECTED" }, email: false });
   } else {
     await tellAdmins(name, note);
   }

@@ -409,6 +409,6 @@ export async function rejectBroadcast(id: string, admin: Sender, reason: string)
     return marked;
   });
   if (claimed.count === 0) throw new BroadcastError(409, "ALREADY_REVIEWED", "This announcement was already reviewed");
-  await notify({ userId: row.senderId, type: "SYSTEM", title: "تم رفض إعلانك", body: `السبب: ${reason}`, data: { kind: "BROADCAST_REVIEW", broadcastId: id }, email: false });
+  await notify({ userId: row.senderId, type: "SYSTEM", title: "تم رفض إعلانك", body: `السبب: ${reason}`, freeText: reason, data: { kind: "BROADCAST_REVIEW", broadcastId: id }, email: false });
   return { id, status: "REJECTED", targeted: row.targeted, delivered: 0, reasons: [reason] };
 }

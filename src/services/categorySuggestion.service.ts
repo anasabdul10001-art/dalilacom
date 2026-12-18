@@ -110,5 +110,5 @@ export async function mergeSuggestion(id: string, categoryId: string) {
 export async function rejectSuggestion(id: string, reason: string) {
   const row = await pending(id);
   await prisma.categorySuggestion.update({ where: { id }, data: { status: "REJECTED", note: reason.trim() || null, resolvedAt: new Date() } });
-  await notify({ userId: row.userId, type: "SYSTEM", title: "لم يُقبل اقتراح المهنة", body: reason.trim() ? `السبب: ${reason.trim()}` : "اختر أقرب مهنة من القائمة.", data: { kind: "CATEGORY_REJECTED" }, email: false });
+  await notify({ userId: row.userId, type: "SYSTEM", title: "لم يُقبل اقتراح المهنة", body: reason.trim() ? `السبب: ${reason.trim()}` : "اختر أقرب مهنة من القائمة.", freeText: reason, data: { kind: "CATEGORY_REJECTED" }, email: false });
 }

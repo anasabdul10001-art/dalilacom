@@ -3,6 +3,7 @@ import { prisma } from "../prisma";
 import { SUPPORTED_LANGUAGES, isSupportedLanguage } from "../lib/languages";
 import { detectCustomerLanguage } from "../lib/customerLanguage";
 import { translateBatch } from "./ai.service";
+import { translateText } from "../i18n";
 
 /**
  * Texts people typed (a product's description, a shop's bio, a comment, a branch's name...) are shown in the language of
@@ -114,6 +115,14 @@ export async function translateRecords(lang: string, records: (Rec | null | unde
     const v = r[k];
     if (typeof v === "string") { const t = found.get(v.trim()); if (t) r[k] = t; }
   }
+}
+
+/** Why something was refused (written by the AI in Arabic, or by an admin), for its owner to read: our own sentences first, the rest by the AI. */
+export async function translateReasons<T extends object>(lang: string, records: T[], keys: string[]): Promise<T[]> {
+  const copies = records.map((r) => ({ ...r }) as Rec);
+  for (const r of copies) for (const k of keys) if (typeof r[k] === "string") r[k] = translateText(r[k] as string, lang);
+  await translateRecords(lang, copies, keys);
+  return copies as T[];
 }
 
 /** A product's own texts: its name and description, and the labels and values of its details. */

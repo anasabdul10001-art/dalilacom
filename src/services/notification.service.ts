@@ -6,6 +6,7 @@ import { notificationEmailHtml } from "./emailTemplates";
 import { sendPushToUser } from "./push.service";
 import { DEFAULT_LANGUAGE } from "../lib/languages";
 import { translateText } from "../i18n";
+import { translateTexts } from "./contentTranslation.service";
 
 /** Every type the app knows about, in the order the preferences screen lists them (section 87). */
 export const NOTIFICATION_TYPES = Object.values(NotificationType);
@@ -20,6 +21,8 @@ export interface NotifyInput {
   title: string;
   body?: string | null;
   data?: Prisma.InputJsonValue;
+  /** The part of [body] a person or the AI wrote freely (why something was refused): it has no ready translation, so the AI makes one. */
+  freeText?: string | null;
   /** Set false for bulk announcements: inbox + push only, never an email. */
   email?: boolean;
 }
@@ -28,6 +31,18 @@ export interface NotifyResult {
   mode: NotificationMode;
   created: boolean;
   emailed: boolean;
+}
+
+/** A notification's words in [lang]: the ready translation of the sentence around, and the AI's for the free text inside it. */
+export async function notificationWords(n: { title: string; body?: string | null; data?: unknown }, lang: string): Promise<{ title: string; body: string | null }> {
+  const data = n.data && typeof n.data === "object" && !Array.isArray(n.data) ? (n.data as Record<string, unknown>) : {};
+  const free = typeof data.freeText === "string" ? data.freeText.trim() : "";
+  let body = n.body ?? null;
+  if (body && free && body.includes(free)) {
+    const own = (await translateTexts([free], lang).catch(() => new Map<string, string>())).get(free);
+    if (own) body = body.replace(free, () => own);
+  }
+  return { title: translateText(n.title, lang), body: body ? translateText(body, lang) : body };
 }
 
 /** Nothing stored for a (user, type) pair means the default: FULL. */
@@ -45,6 +60,9 @@ export async function notify(input: NotifyInput): Promise<NotifyResult> {
   const mode = await effectiveMode(input.userId, input.type).catch(() => NotificationMode.FULL);
   if (mode === NotificationMode.OFF) return { mode, created: false, emailed: false };
 
+  const extra = input.data && typeof input.data === "object" && !Array.isArray(input.data) ? (input.data as Record<string, unknown>) : {};
+  const data = input.freeText?.trim() ? ({ ...extra, freeText: input.freeText.trim() } as Prisma.InputJsonObject) : input.data;
+
   let created = false;
   try {
     await prisma.notification.create({
@@ -53,7 +71,7 @@ export async function notify(input: NotifyInput): Promise<NotifyResult> {
         type: input.type,
         title: input.title,
         body: input.body ?? null,
-        data: input.data,
+        data,
       },
     });
     created = true;
@@ -67,8 +85,7 @@ export async function notify(input: NotifyInput): Promise<NotifyResult> {
   // the recipient's own language, which the app saves on the account whenever the user switches.
   const recipient = await prisma.user.findUnique({ where: { id: input.userId }, select: { email: true, language: true } }).catch(() => null);
   const lang = recipient?.language ?? DEFAULT_LANGUAGE;
-  const title = translateText(input.title, lang);
-  const body = input.body ? translateText(input.body, lang) : input.body;
+  const { title, body } = await notificationWords({ title: input.title, body: input.body, data }, lang);
 
   // FULL = inbox + push + email. Push is best-effort (it never throws) and does nothing without Firebase configured.
   await sendPushToUser(input.userId, {
@@ -175,7 +192,9 @@ export async function notifyExpiringMembership(userId: string): Promise<NotifyRe
     userId,
     type: NotificationType.MEMBERSHIP_EXPIRING,
     title: "عضويتك تنتهي قريبًا",
-    body: `تبقّى ${daysLeft} ${daysLeft === 1 ? "يوم" : "أيام"} على انتهاء عضويتك. جدّدها لتستمر في الاستفادة من الحسومات.`,
+    body: daysLeft === 1
+      ? `تبقّى ${daysLeft} يوم على انتهاء عضويتك. جدّدها لتستمر في الاستفادة من الحسومات.`
+      : `تبقّى ${daysLeft} أيام على انتهاء عضويتك. جدّدها لتستمر في الاستفادة من الحسومات.`,
     data: { membershipId: membership.id, endDate: membership.endDate.toISOString() },
   });
 }

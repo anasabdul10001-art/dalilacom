@@ -4,6 +4,7 @@
  * languages — any Arabic text somewhere in the code that has no translation at all.
  * Everything takes the project root as a parameter so the tests can run it on a temporary copy.
  */
+import ts from "typescript";
 import fs from "fs";
 import path from "path";
 import vm from "vm";
@@ -209,6 +210,28 @@ function arabicLiterals(source: string): { text: string; line: number; template:
   return out;
 }
 
+/**
+ * Arabic texts of a server file, read from its syntax tree. A text with values inside comes in variants, the values being replaced
+ * by a number, a date or a word, so the patterns can be tried on it.
+ */
+function serverLiterals(file: string, source: string): { texts: string[]; line: number }[] {
+  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
+  const out: { texts: string[]; line: number }[] = [];
+  const lines = source.split("\n");
+  const add = (node: ts.Node, texts: string[]) => {
+    const line = tree.getLineAndCharacterOfPosition(node.getStart(tree)).line;
+    // a line marked "i18n-words" lists words the server looks for, not text a user reads
+    if (texts.some(hasArabic) && !lines[line].includes("// i18n-words")) out.push({ texts, line: line + 1 });
+  };
+  const visit = (node: ts.Node) => {
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) add(node, [node.text]);
+    else if (ts.isTemplateExpression(node)) add(node, ["1", "2026-01-02", "X"].map((value) => node.head.text + node.templateSpans.map((span) => value + span.literal.text).join("")));
+    ts.forEachChild(node, visit);
+  };
+  visit(tree);
+  return out;
+}
+
 function walk(dir: string, extensions: string[], skip: (file: string) => boolean = () => false): string[] {
   if (!fs.existsSync(dir)) return [];
   const out: string[] = [];
@@ -223,7 +246,7 @@ function walk(dir: string, extensions: string[], skip: (file: string) => boolean
 }
 
 /** Server files whose Arabic is data or an internal word list, not text a user reads. */
-const SERVER_IGNORE = ["src/i18n/", "src/lib/languages.ts", "src/data/localNames.ts", "src/services/category.service.ts", "src/services/geo.service.ts", "src/services/responder.service.ts", "src/lib/storeSections.ts", "src/services/demoStore.service.ts", "src/services/ai.service.ts", "src/lib/orderIntent.ts", "src/lib/stopWords.ts", "src/lib/responderLimits.ts"];
+const SERVER_IGNORE = ["src/i18n/", "src/lib/languages.ts", "src/data/localNames.ts", "src/services/category.service.ts", "src/services/geo.service.ts", "src/lib/storeSections.ts", "src/services/demoStore.service.ts", "src/services/ai.service.ts", "src/lib/orderIntent.ts", "src/lib/stopWords.ts", "src/lib/responderLimits.ts", "src/lib/shareMeta.ts"];
 
 export async function checkLanguages(root: string): Promise<CheckReport> {
   const langs = registeredLanguages(root).filter((l) => l.code !== "ar");
@@ -304,6 +327,11 @@ export async function checkLanguages(root: string): Promise<CheckReport> {
     return [...(enWeb?.patterns ?? []), ...enPack.patterns].some(([re]) => re.test(trimmed));
   };
 
+  // what the server sends is translated by the server's own pack: a translation that only the website has does not help the app
+  // Judged by the result: a pattern that translates only half of a sentence leaves Arabic in it, and that is not a translation.
+  const { translateText } = (await import(pathToFileURL(path.join(root, "src/i18n/index.ts")).href)) as { translateText: (text: string, lang: string) => string };
+  const translatedByServer = (text: string) => text.trim() in enPack.phrases || !hasArabic(translateText(text.trim(), "en"));
+
   const appJs = path.join(root, "public/app/app.js");
   if (fs.existsSync(appJs)) {
     for (const { text, line } of arabicLiterals(read(appJs).text)) {
@@ -317,10 +345,11 @@ export async function checkLanguages(root: string): Promise<CheckReport> {
     for (const { text, line } of arabicLiterals(read(file).text)) uncovered.android.push(`${path.relative(root, file)}:${line}  ${text}`);
   }
   for (const file of walk(path.join(root, "src"), [".ts"], (f) => SERVER_IGNORE.some((s) => f.replace(/\\/g, "/").includes(s)))) {
-    for (const { text, line, template } of arabicLiterals(read(file).text)) {
-      if (template) continue; // texts with values inside are matched by patterns; they cannot be judged statically
-      const pieces = text.split(/<[^>]*>/).map((p) => p.trim()).filter((p) => hasArabic(p));
-      for (const piece of pieces) if (!translatedByEn(piece) && !isOnlyPunctuation(piece)) uncovered.server.push(`${path.relative(root, file)}:${line}  ${piece}`);
+    for (const { texts, line } of serverLiterals(file, read(file).text)) {
+      const pieces = texts.map((text) => text.split(/<[^>]*>/).map((p) => p.trim()));
+      pieces[0].forEach((piece, i) => {
+        if (hasArabic(piece) && !isOnlyPunctuation(piece) && !pieces.some((variant) => translatedByServer(variant[i] ?? piece))) uncovered.server.push(`${path.relative(root, file)}:${line}  ${piece.replace(/\n/g, " ")}`);
+      });
     }
   }
   return { languages, uncovered };

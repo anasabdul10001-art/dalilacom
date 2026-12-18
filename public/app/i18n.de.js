@@ -922,6 +922,7 @@ DICT.de = {
   "reg.userTitle": "Ich suche und möchte von Dalilacom profitieren",
   "reg.userSub": "Für Menschen, die Orte, Dienste und Produkte entdecken und die Angebote nutzen möchten.",
   "reg.bizNote": "Nach dem Erstellen des Kontos fragen wir nach den Angaben zu Ihrem Betrieb",
+  "sp.free": "Ihr kostenloses Shop-Paket", "sp.freeCount": "Produkte pro Monat: {n}", "sp.freeBoth": "gebraucht und neu", "sp.freeUsed": "nur gebraucht",
   "sp.title": "Mein Shop",
   "sp.choose": "Wählen Sie Ihren Shop-Tarif, um mit dem Verkauf zu beginnen und Ihre Produkte hinzuzufügen. Es gibt einen kostenlosen Tarif und weitere Tarife.",
   "sp.change": "Tarif ändern oder verlängern",

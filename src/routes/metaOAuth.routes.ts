@@ -139,7 +139,9 @@ metaOAuthRouter.get("/oauth/callback", route(async (req, res) => {
   if (pages.length === 0) {
     const names = skipped.map((p) => escapeHtml(p.name.slice(0, 80))).join("، ");
     const detail = skipped.length > 0
-      ? `<p>وجدنا ${names ? `«${names}»` : "صفحة"} لكن فيسبوك لم يمنحنا صلاحية الإدارة عليها. يحدث هذا غالبًا عندما تكون الصفحة ضمن حافظة أعمال وليس لديك عليها وصول مباشر كمدير صفحة. أضف نفسك مدير صفحة مباشرة من إعدادات الصفحة (وصول فيسبوك الكامل) وجرّب من جديد.</p>`
+      ? names
+        ? `<p>وجدنا «${names}» لكن فيسبوك لم يمنحنا صلاحية الإدارة عليها. يحدث هذا غالبًا عندما تكون الصفحة ضمن حافظة أعمال وليس لديك عليها وصول مباشر كمدير صفحة. أضف نفسك مدير صفحة مباشرة من إعدادات الصفحة (وصول فيسبوك الكامل) وجرّب من جديد.</p>`
+        : "<p>وجدنا صفحة لكن فيسبوك لم يمنحنا صلاحية الإدارة عليها. يحدث هذا غالبًا عندما تكون الصفحة ضمن حافظة أعمال وليس لديك عليها وصول مباشر كمدير صفحة. أضف نفسك مدير صفحة مباشرة من إعدادات الصفحة (وصول فيسبوك الكامل) وجرّب من جديد.</p>"
       : "<p>ليس في حسابك صفحات فيسبوك تديرها، أو لم تمنح صلاحية الوصول إلى صفحاتك.</p>";
     return res.status(400).send(page("لم نجد صفحات", detail, back({ ok: "0", msg: (inReaderLanguage(skipped.length > 0 ? "وجدنا الصفحة لكن فيسبوك لم يمنحنا صلاحية الإدارة عليها" : "ليس في حسابك صفحات فيسبوك تديرها، أو لم تمنح صلاحية الوصول إلى صفحاتك") + (diag ? ` [${diag}]` : "")).slice(0, 400) })));
   }
@@ -166,7 +168,7 @@ metaOAuthRouter.get("/oauth/callback", route(async (req, res) => {
       const fbParams = new URLSearchParams({ session: sessionId, page: p.id, driver: "FACEBOOK", sig: signPickerToken(sessionId, p.id, "FACEBOOK"), ...(web ? { web: "1" } : {}) });
       const fb = `<a class="btn" href="/responder/meta/oauth/pick?${escapeHtml(fbParams.toString())}">ربط الصفحة</a>`;
       const ig = p.instagramAccountId
-        ? `<a class="btn" href="/responder/meta/oauth/pick?${escapeHtml(new URLSearchParams({ session: sessionId, page: p.id, driver: "INSTAGRAM", sig: signPickerToken(sessionId, p.id, "INSTAGRAM"), ...(web ? { web: "1" } : {}) }).toString())}">ربط إنستغرام${p.instagramUsername ? ` (@${escapeHtml(p.instagramUsername.slice(0, 100))})` : ""}</a>`
+        ? `<a class="btn" href="/responder/meta/oauth/pick?${escapeHtml(new URLSearchParams({ session: sessionId, page: p.id, driver: "INSTAGRAM", sig: signPickerToken(sessionId, p.id, "INSTAGRAM"), ...(web ? { web: "1" } : {}) }).toString())}">${p.instagramUsername ? `ربط إنستغرام (@${escapeHtml(p.instagramUsername.slice(0, 100))})` : "ربط إنستغرام"}</a>`
         : "";
       return `<div class="pg"><b>${pageName}</b>${fb}${ig}</div>`;
     })

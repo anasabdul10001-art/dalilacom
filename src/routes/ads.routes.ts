@@ -10,6 +10,8 @@ import { AD_SLOTS, AdError, adAvailability, adState, bookAd, bookBanner, cancelA
 import { CREATIVE_SIZES, MAX_CREATIVE_BYTES, creativeIds, getCreative, saveCreative } from "../services/adCreative.service";
 import { optionalUserId } from "../services/viewerCountry.service";
 import { route } from "../lib/asyncRoute";
+import { translateReasons } from "../services/contentTranslation.service";
+import { resolveLanguage } from "../lib/languages";
 
 /**
  * Advertising space in the online store: what it costs (the admin sets the days and the prices), booking it from a shop's
@@ -77,7 +79,8 @@ adsRouter.get("/banners/mine", requireAuth, requireRole(Role.MERCHANT), route(as
   const merchant = await ownMerchant(req.user!.id);
   const rows = await prisma.bannerBooking.findMany({ where: { merchantId: merchant.id }, orderBy: { createdAt: "desc" }, take: 50 });
   const withPicture = await creativeIds("BANNER", rows.map((b) => b.id));
-  res.json(rows.map((b) => ({ id: b.id, days: b.days, credits: b.credits, requestedStart: b.requestedStart, status: b.status, phone: b.phone, rejectionReason: b.rejectionReason, hasImage: withPicture.has(b.id) })));
+  const shown = await translateReasons(resolveLanguage(req), rows, ["rejectionReason"]);
+  res.json(shown.map((b) => ({ id: b.id, days: b.days, credits: b.credits, requestedStart: b.requestedStart, status: b.status, phone: b.phone, rejectionReason: b.rejectionReason, hasImage: withPicture.has(b.id) })));
 }));
 
 const creativeBody = express.raw({ type: ["image/jpeg", "image/png", "image/webp"], limit: MAX_CREATIVE_BYTES });
@@ -121,7 +124,8 @@ adsRouter.get("/mine", requireAuth, requireRole(Role.MERCHANT), route(async (req
     take: 100,
   });
   const withPicture = await creativeIds("SPACE", rows.map((a) => a.id));
-  res.json(rows.map((a) => ({
+  const shown = await translateReasons(resolveLanguage(req), rows, ["rejectionReason"]);
+  res.json(shown.map((a) => ({
     id: a.id,
     hasImage: withPicture.has(a.id),
     product: a.product,

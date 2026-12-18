@@ -3,6 +3,7 @@
  * Any text on screen written in another language than the reader's (a word nobody translated, a plan or a notice the admin
  * typed in Arabic only) is sent to the server, translated once by the AI, kept there for everybody and here in the browser,
  * and swapped in place. Names of shops and people stay as they are, and so does anything inside [translate="no"] or a field.
+ * What people keep privately (a patient's file, the accounts, the employees, the customers' messages) never leaves for the AI.
  */
 (function () {
   const ARABIC = /[؀-ۿ]/g;
@@ -10,6 +11,9 @@
   const SKIP = 'script,style,textarea,input,select,code,pre,[translate="no"],[contenteditable="true"],.leaflet-container,.avatar';
   const NAME_KEYS = /^(businessName|fullName|displayName|firstName|lastName|ownerName|customerName|merchantName|sellerName|storeName|shopName|userName|accountName|payerName|authorName|senderName|employeeName|contactName)$/;
   const names = new Set(); // names seen in the server's answers: never translated
+  const PRIVATE = /^\/(doctor-care|appointments|fitness-plans|fitness-enrollments|hr|accounting|business-staff|invoices|orders|addresses|wallet|responder(?!\/(plans|channels)))(\/|\?|$)/;
+  const privateTexts = new Set(); // everything written in those answers
+  const isPrivate = (text) => { for (const own of privateTexts) if (text.includes(own)) return true; return false; };
   const lang = () => (typeof LANG === "string" ? LANG : "ar");
   let cache = {}, cacheLang = null, queue = new Set(), timer = null, busy = false;
   const tried = new Set(); // asked once in this visit and the server had nothing (yet): not asked again until the next visit
@@ -39,8 +43,14 @@
     return ar / (ar + latin) >= 0.3;
   }
 
-  /** Called with every answer from the server: remembers the names in it. */
-  window.autoTranslateNoteNames = function (data, depth) {
+  function notePrivate(value, depth) {
+    if (typeof value === "string") { for (const line of value.split("\n")) { const text = line.trim(); if (text.length >= 3 && /[؀-ۿA-Za-z]{2}/.test(text)) privateTexts.add(text); } return; }
+    if (value && typeof value === "object" && depth < 8) for (const k in value) notePrivate(value[k], depth + 1);
+  }
+
+  /** Called with every answer from the server: remembers the names in it, and what is private. */
+  window.autoTranslateNoteNames = function (data, depth, path) {
+    if (path && PRIVATE.test(path)) notePrivate(data, 0);
     if (!data || typeof data !== "object" || (depth || 0) > 6) return;
     if (Array.isArray(data)) { for (let i = 0; i < data.length && i < 500; i++) window.autoTranslateNoteNames(data[i], (depth || 0) + 1); return; }
     for (const k in data) {
@@ -60,6 +70,7 @@
       if (!text || tried.has(text) || !wrongLanguage(text)) continue;
       const hit = cache[text];
       if (hit) n.nodeValue = raw.replace(text, hit);
+      else if (isPrivate(text)) tried.add(text);
       else queue.add(text);
     }
     document.querySelectorAll("[placeholder]").forEach((el) => {

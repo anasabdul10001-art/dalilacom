@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type Request } from "express";
 import { onceByRequestId } from "../middleware/idempotency";
 import { z } from "zod";
 import { route } from "../lib/asyncRoute";
@@ -14,6 +14,8 @@ import * as devices from "../services/hrDevice.service";
 import * as lock from "../services/hrDeviceLock.service";
 import * as track from "../services/hrTrack.service";
 import { monthRange, unifiedSummary } from "../services/unifiedSummary.service";
+import { resolveLanguage } from "../lib/languages";
+import { localizeFields } from "../i18n";
 
 /**
  * The readers (fingerprint, card, face, or the program that collects from them) send their punches here with their own key
@@ -86,7 +88,10 @@ me.post("/leave-requests", route(async (req, res) => {
   res.status(201).json(await time.createLeaveRequest(req.hrMe!, parsed.data));
 }));
 me.post("/leave-requests/:id/cancel", route(async (req, res) => res.json(await time.cancelLeaveRequest(req.hrMe!, req.params.id))));
-me.get("/payslips", route(async (req, res) => res.json(await pay.myPayslips(req.hrMe!))));
+/** A payslip's lines: the one the server adds by itself ("commissions") in the reader's language. */
+const payWords = <T>(req: Request, body: T): T => localizeFields(body, new Set(["name"]), resolveLanguage(req), "components");
+
+me.get("/payslips", route(async (req, res) => res.json(payWords(req, await pay.myPayslips(req.hrMe!)))));
 me.get("/salary", route(async (req, res) => res.json(await pay.mySalary(req.hrMe!))));
 me.get("/advances", route(async (req, res) => res.json(await pay.myAdvances(req.hrMe!))));
 me.post("/advances", route(async (req, res) => {
@@ -310,9 +315,9 @@ manage.post("/payroll-runs", route(async (req, res) => {
   if (!parsed.success) return sendValidationError(res, parsed.error);
   res.status(201).json(await pay.createRun(req.hr!.company.id, parsed.data));
 }));
-manage.get("/payroll-runs/:id", route(async (req, res) => res.json(await pay.getRun(req.hr!.company.id, req.params.id))));
-manage.post("/payroll-runs/:id/process", route(async (req, res) => res.json(await pay.processRun(req.hr!, req.params.id))));
-manage.post("/payroll-runs/:id/mark-paid", route(async (req, res) => res.json(await pay.markPaid(req.hr!, req.params.id))));
+manage.get("/payroll-runs/:id", route(async (req, res) => res.json(payWords(req, await pay.getRun(req.hr!.company.id, req.params.id)))));
+manage.post("/payroll-runs/:id/process", route(async (req, res) => res.json(payWords(req, await pay.processRun(req.hr!, req.params.id)))));
+manage.post("/payroll-runs/:id/mark-paid", route(async (req, res) => res.json(payWords(req, await pay.markPaid(req.hr!, req.params.id)))));
 manage.post("/payroll-runs/:id/revert-paid", route(async (req, res) => {
   if (!req.hr!.isOwner) return res.status(403).json({ error: { code: "FORBIDDEN", message: "صاحب النشاط وحده يُرجع دفعة الرواتب" } });
   res.json(await pay.revertPaid(req.hr!, req.params.id));

@@ -18,7 +18,6 @@ import com.dalilacom.app.ui.i18n.AppStrings
 @Composable
 fun MarketplaceStoreScreen(container: AppContainer, storeId: String, onBack: () -> Unit) {
     var details by remember(storeId) { mutableStateOf<MarketplaceStoreDetailDto?>(null) }
-    val en = AppStrings.language == "en"
     LaunchedEffect(storeId) { details = container.marketplaceRepository.store(storeId) }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         AppTextButton(onClick = onBack) { Text(AppStrings.get(R.string.s_fa9309cd)) }

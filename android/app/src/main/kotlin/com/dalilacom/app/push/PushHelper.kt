@@ -17,6 +17,7 @@ import com.dalilacom.app.MainActivity
 import com.dalilacom.app.R
 import com.google.firebase.FirebaseApp
 import com.google.firebase.messaging.FirebaseMessaging
+import com.dalilacom.app.ui.i18n.inAppLanguage
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
@@ -34,8 +35,8 @@ object PushHelper {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, context.getString(R.string.push_channel_name), NotificationManager.IMPORTANCE_HIGH).apply {
-                description = context.getString(R.string.push_channel_description)
+            NotificationChannel(CHANNEL_ID, context.inAppLanguage().getString(R.string.push_channel_name), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = context.inAppLanguage().getString(R.string.push_channel_description)
             },
         )
     }
@@ -69,7 +70,7 @@ object PushHelper {
             .setSmallIcon(R.drawable.ic_stat_dalilacom)
             .setColor(ContextCompat.getColor(context, R.color.brand_orange))
             .setLargeIcon(BitmapFactory.decodeResource(context.resources, R.drawable.ic_notification_large))
-            .setSubText(context.getString(R.string.app_name))
+            .setSubText(context.inAppLanguage().getString(R.string.app_name))
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
