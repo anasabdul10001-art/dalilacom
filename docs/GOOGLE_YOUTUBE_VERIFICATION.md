@@ -14,17 +14,23 @@ Requirements read on 2026-12-17: [verification requirements](https://support.goo
 | Limited Use sentence, YouTube terms in our terms, badge and AI on our consent page, YouTube on the about page | done 2026-12-17, approved by the owner (`legal-drafts/google-verification-texts-2026-12.md`) |
 | App logo at Google | orange one saved 2026-12-17 (`brand-kit/logo/google-app-logo-480.png`); locked while a review runs |
 | Home page at Google | `https://dalilacom.com/about.html` since 2026-12-17: it describes the app and links the policy, the front page does not |
-| `youtube.force-ssl` not declared under Data Access | add it |
+| `youtube.force-ssl` declared under Data Access | done 2026-12-18, saved without the explanation and the video; nothing submitted |
 | Branding verified and published | done 2026-12-18: Google shows "verified and is being shown to users" |
 | Demo video | to record, after the texts and the logo |
 
 ## Order
 
-1. Publish the four texts (done). 2. Logo and home page at Google (done), branding verified and published (done 2026-12-18). 3. Declare the scope. 4. Record the video, upload it unlisted. 5. Owner reads everything, then submit. 6. After approval: `YOUTUBE_PUBLIC_ACCESS=true` in Render.
+1. Publish the four texts (done). 2. Logo and home page at Google (done), branding verified and published (done 2026-12-18). 3. Declare the scope (done 2026-12-18). 4. Record the video, upload it unlisted. 5. Owner reads everything, then submit. 6. After approval: `YOUTUBE_PUBLIC_ACCESS=true` in Render.
 
 ## Answers for the form
 
 **Scope:** `https://www.googleapis.com/auth/youtube.force-ssl`
+
+**The form has one box, at most 1000 characters (seen 2026-12-18). Paste this:**
+
+> Dalilacom is a platform for small businesses. Its auto-responder answers comments customers leave on a business's channels. The owner connects their own YouTube channel and agrees on our consent page before anything starts. We call only: channels.list (show which channel is connected), playlistItems.list (choose videos for a reply rule), commentThreads.list (read new comments on the owner's videos), comments.insert (post the reply the owner wrote, or a smart reply they switched on) and comments.setModerationStatus (hide comments with words the owner listed). Owners see every comment and reply, can pause rules, and can disconnect with one button, which revokes the token and deletes stored data. Comments are deleted after 30 days. We never upload, edit or delete videos or use the data for ads. youtube.readonly is not enough: it can read comments but cannot reply or hide them. comments.insert and comments.setModerationStatus require youtube.force-ssl, the only YouTube scope we request.
+
+The longer answers below are for e-mail questions from the reviewer.
 
 **How will the scope be used?**
 
@@ -50,5 +56,7 @@ Record the whole browser window so that the address bar is visible.
 6. The video on YouTube: a viewer account writes a comment. About 2 minutes later the reply is there. Cut the wait.
 7. Inbox: the comment and its reply. Then the list of words to hide: one comment is hidden.
 8. Channels > delete: the connection is gone. Reconnect the channel after filming, and check its three rules.
+
+Google's form (2026-12-18) also says: the "unverified app" screen appears and must be shown in the video; every OAuth client of the project must be in it (there is one, "Dalilacom web"); do not ask ordinary users for the scope before approval (ours is admins only).
 
 Captions in English on each step. No passwords, private e-mail addresses or other people's data in the picture.
