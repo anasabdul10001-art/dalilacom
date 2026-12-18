@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ship_kind_delivery">Livraison par la boutique</string>
+    <string name="ship_kind_pickup">Retrait à la boutique</string>
+    <string name="ship_kind_courier">Transporteur externe</string>
+    <string name="ship_courier">Expédition par un transporteur</string>
+    <string name="addr_title">Adresse de livraison</string>
+    <string name="addr_ph">Ville, quartier, rue, numéro</string>
+    <string name="addr_phone">Un numéro de téléphone pour vous joindre</string>
+    <string name="addr_need_order">Indiquez l\'adresse de livraison et votre numéro de téléphone</string>
+    <string name="ord_addr">Adresse</string>
+    <string name="ord_phone">Téléphone</string>
+    <string name="ord_courier">Transporteur</string>
+    <string name="ord_tracking">Numéro de suivi</string>
+    <string name="ord_ask_courier">Quel est le nom du transporteur ?</string>
+    <string name="ord_ask_tracking">Quel est le numéro de suivi ?</string>
+</resources>

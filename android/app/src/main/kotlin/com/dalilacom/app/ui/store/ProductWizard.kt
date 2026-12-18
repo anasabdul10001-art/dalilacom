@@ -271,7 +271,7 @@ fun ProductWizardScreen(container: AppContainer, startAuction: Boolean = false, 
         voiceField = field
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, when (ui.lang) { "ar" -> "ar-SY"; "de" -> "de-DE"; "ru" -> "ru-RU"; "uk" -> "uk-UA"; "tr" -> "tr-TR"; "hi" -> "hi-IN"; "ur" -> "ur-PK"; "es" -> "es-ES"; else -> "en-US" })
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, when (ui.lang) { "ar" -> "ar-SY"; "de" -> "de-DE"; "ru" -> "ru-RU"; "uk" -> "uk-UA"; "tr" -> "tr-TR"; "hi" -> "hi-IN"; "ur" -> "ur-PK"; "es" -> "es-ES"; "fr" -> "fr-FR"; else -> "en-US" })
         }
         runCatching { speech.launch(intent) }.onFailure { Toast.makeText(context, context.getString(R.string.wiz_no_voice), Toast.LENGTH_SHORT).show() }
     }

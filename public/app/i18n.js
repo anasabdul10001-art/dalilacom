@@ -21,6 +21,19 @@ function loadSavedLang() {
 
 let LANG = DEFAULT_LANG;
 
+/** A language's name in the language on screen: "French" in English, "Französisch" in German. The browser knows them all. */
+const LANG_NAME_FIX = { ar: { ur: "الأردية" } };
+function langName(code) {
+  if (LANG_NAME_FIX[LANG] && LANG_NAME_FIX[LANG][code]) return LANG_NAME_FIX[LANG][code];
+  const own = (LANGS[code] && LANGS[code].name) || code;
+  try {
+    const name = new Intl.DisplayNames([LANG], { type: "language", fallback: "none" }).of(code) || own;
+    return name.charAt(0).toLocaleUpperCase(LANG) + name.slice(1);
+  } catch (e) {
+    return own; // an old browser without these names
+  }
+}
+
 /** t("sheet.count", { n: 5 }) -> the current language's text; falls back to Arabic, then to the key itself. */
 function t(key, vars) {
   let text = (DICT[LANG] && DICT[LANG][key]) ?? DICT[DEFAULT_LANG][key] ?? key;

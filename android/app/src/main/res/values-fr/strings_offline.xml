@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="offline_saved">Enregistré sur le téléphone. L\'envoi se fera automatiquement au retour de la connexion.</string>
+    <string name="offline_pending">Modifications en attente de connexion : %d</string>
+    <string name="hr_job_inPending">Pointage enregistré sur le téléphone et en attente d\'envoi.</string>
+    <string name="offline_refused">%d modifications ont été refusées par le serveur lors de leur envoi au retour de la connexion, et n\'ont pas été enregistrées :</string>
+    <string name="offline_dismiss">Ignorer</string>
+    <string name="hr_invite_copy">Copier le code</string>
+    <string name="hr_invite_copied">Le code a été copié.</string>
+</resources>

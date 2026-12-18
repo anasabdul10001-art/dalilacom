@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auc_filter">Enchères</string>
+    <string name="auc_sort_ending">Bientôt terminées</string>
+    <string name="auc_badge">Enchère</string>
+    <string name="auc_bids">%1$d enchère(s)</string>
+    <string name="auc_ends_in">Se termine dans</string>
+    <string name="auc_your_bid">Votre enchère</string>
+    <string name="auc_min">minimum %1$s</string>
+    <string name="auc_bid_btn">Enchérir</string>
+    <string name="auc_placed">Votre enchère est placée</string>
+    <string name="auc_failed">L\'enchère n\'a pas pu être placée</string>
+    <string name="auc_you_lead">Votre enchère est la plus haute pour le moment</string>
+    <string name="auc_rule">Chaque enchère doit dépasser la meilleure d\'au moins 5 pour cent. Une enchère dans les deux dernières minutes prolonge la vente de deux minutes.</string>
+    <string name="auc_history">Dernières enchères</string>
+    <string name="auc_you">vous</string>
+    <string name="auc_won">Vous avez remporté cette enchère</string>
+    <string name="auc_won_sub">Finalisez l\'achat avant le %1$s, sinon vous perdez votre chance.</string>
+    <string name="auc_won_list">Vous avez remporté cette enchère : finalisez l\'achat.</string>
+    <string name="auc_shipping">Mode de livraison</string>
+    <string name="auc_payment">Mode de paiement</string>
+    <string name="auc_buy">Acheter pour %1$s</string>
+    <string name="auc_need_address">Saisissez l\'adresse de livraison et votre numéro de téléphone.</string>
+    <string name="auc_paid">Vous avez finalisé cet achat. Votre commande est dans Mes commandes.</string>
+    <string name="auc_ended_sold">Cette enchère est terminée.</string>
+    <string name="auc_ended_no_bids">Cette enchère s\'est terminée sans offre.</string>
+    <string name="auc_sell">Mode de vente</string>
+    <string name="auc_fixed">Prix fixe</string>
+    <string name="auc_auction">Enchère</string>
+    <string name="auc_sell_help">Les acheteurs enchérissent sur le produit et le plus offrant l\'emporte à la fin du temps. Il s\'agit d\'une seule pièce et son prix ne peut plus être modifié après le départ.</string>
+    <string name="auc_duration">Durée de l\'enchère</string>
+    <string name="auc_d24">1 jour</string>
+    <string name="auc_d72">3 jours</string>
+    <string name="auc_d168">7 jours</string>
+    <string name="auc_start_price">Prix de départ</string>
+    <string name="auc_sell_cta">Vendez aux enchères tout ce qui vous appartient</string>
+    <string name="auc_sell_cta_sub">Pas besoin de boutique ni d\'entreprise. Ajoutez une photo et un prix de départ, et laissez les acheteurs se départager.</string>
+    <string name="auc_sell_cta_btn">Lancer une enchère</string>
+</resources>

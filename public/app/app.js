@@ -357,13 +357,12 @@ const LANG_DD_CHECK = `<svg viewBox="0 0 24 24" width="18" height="18" fill="non
 function langChipsHtml() {
   const key = langMenuKey() + ":dd";
   const open = S._langMenu === key;
-  const cur = LANGS[LANG] || {};
   return `<div class="lang-dd${open ? " open" : ""}">
     <button type="button" class="lang-dd-btn" aria-haspopup="listbox" aria-expanded="${open}" onclick="S._langMenu=S._langMenu==='${key}'?false:'${key}';render()">
-      <span class="lang-dd-globe">${FAB_LANG_SVG}</span><span class="lang-dd-name">${esc(cur.name || LANG)}</span>${LANG_DD_CHEVRON}
+      <span class="lang-dd-globe">${FAB_LANG_SVG}</span><span class="lang-dd-name">${esc(langName(LANG))}</span>${LANG_DD_CHEVRON}
     </button>
     ${open ? `<div class="lang-dd-shade" onclick="S._langMenu=false;render()"></div>
-    <div class="lang-dd-menu" role="listbox">${Object.entries(LANGS).map(([code, l]) => `<button type="button" role="option" aria-selected="${code === LANG}" class="${code === LANG ? "active" : ""}" onclick="setLang('${code}')"><span class="lang-dd-code">${esc(code.toUpperCase())}</span><span class="lang-dd-label">${esc(l.name)}</span>${code === LANG ? LANG_DD_CHECK : ""}</button>`).join("")}</div>` : ""}
+    <div class="lang-dd-menu" role="listbox">${Object.keys(LANGS).map((code) => `<button type="button" role="option" aria-selected="${code === LANG}" class="${code === LANG ? "active" : ""}" onclick="setLang('${code}')"><span class="lang-dd-code">${esc(code.toUpperCase())}</span><span class="lang-dd-label">${esc(langName(code))}</span>${code === LANG ? LANG_DD_CHECK : ""}</button>`).join("")}</div>` : ""}
   </div>`;
 }
 
@@ -5718,14 +5717,14 @@ function wizSavedLang() {
 
 /** A list to choose the language the AI writes the product in (not the language of the page). */
 function wizLangHtml(note) {
-  const w = S._wiz, open = S._langMenu === "wiz", cur = LANGS[w.lang] || {};
+  const w = S._wiz, open = S._langMenu === "wiz";
   return `<div class="field lang-dd-full"><label>${esc(t("wiz.contentLang"))}</label>
     <div class="lang-dd${open ? " open" : ""}${open && S._langUp ? " up" : ""}" translate="no">
       <button type="button" class="lang-dd-btn" aria-haspopup="listbox" aria-expanded="${open}" onclick="wizLangToggle(this)">
-        <span class="lang-dd-globe">${FAB_LANG_SVG}</span><span class="lang-dd-name">${esc(cur.name || w.lang)}</span>${LANG_DD_CHEVRON}
+        <span class="lang-dd-globe">${FAB_LANG_SVG}</span><span class="lang-dd-name">${esc(langName(w.lang))}</span>${LANG_DD_CHEVRON}
       </button>
       ${open ? `<div class="lang-dd-shade" onclick="S._langMenu=false;render()"></div>
-      <div class="lang-dd-menu" role="listbox">${Object.entries(LANGS).map(([code, l]) => `<button type="button" role="option" aria-selected="${code === w.lang}" class="${code === w.lang ? "active" : ""}" onclick="wizSetLang('${code}')"><span class="lang-dd-code">${esc(code.toUpperCase())}</span><span class="lang-dd-label">${esc(l.name)}</span>${code === w.lang ? LANG_DD_CHECK : ""}</button>`).join("")}</div>` : ""}
+      <div class="lang-dd-menu" role="listbox">${Object.keys(LANGS).map((code) => `<button type="button" role="option" aria-selected="${code === w.lang}" class="${code === w.lang ? "active" : ""}" onclick="wizSetLang('${code}')"><span class="lang-dd-code">${esc(code.toUpperCase())}</span><span class="lang-dd-label">${esc(langName(code))}</span>${code === w.lang ? LANG_DD_CHECK : ""}</button>`).join("")}</div>` : ""}
     </div>
     <p class="muted" style="font-size:12.5px;margin:6px 0 0">${esc(note)}</p></div>`;
 }
@@ -5769,7 +5768,7 @@ function wizVoice(field) {
   if (!Rec) return;
   if (S._rec) { try { S._rec.stop(); } catch (e) {} S._rec = null; w.listening = null; render(); return; }
   const rec = new Rec();
-  rec.lang = { ar: "ar-SY", de: "de-DE", ru: "ru-RU", uk: "uk-UA", tr: "tr-TR", hi: "hi-IN", ur: "ur-PK", es: "es-ES" }[w.lang] || "en-US";
+  rec.lang = { ar: "ar-SY", de: "de-DE", ru: "ru-RU", uk: "uk-UA", tr: "tr-TR", hi: "hi-IN", ur: "ur-PK", es: "es-ES", fr: "fr-FR" }[w.lang] || "en-US";
   rec.interimResults = false;
   rec.onresult = (e) => {
     const said = Array.from(e.results).map((r) => r[0].transcript).join(" ").trim();
@@ -8217,7 +8216,7 @@ const langMenuKey = () => S.screen + ":" + S.homeTab;
 function toggleLangMenu() { S._langMenu = S._langMenu === langMenuKey() ? false : langMenuKey(); render(); }
 function langMenuHtml(extra) {
   if (S._langMenu !== langMenuKey()) return "";
-  return `<div class="lang-menu${extra || ""}">${Object.entries(LANGS).map(([code, l]) => `<button class="${code === LANG ? "active" : ""}" onclick="setLang('${code}')">${esc(l.name)}</button>`).join("")}</div>`;
+  return `<div class="lang-menu${extra || ""}">${Object.keys(LANGS).map((code) => `<button class="${code === LANG ? "active" : ""}" onclick="setLang('${code}')">${esc(langName(code))} <small>${esc(code.toUpperCase())}</small></button>`).join("")}</div>`;
 }
 
 function setLang(code) {
@@ -9536,7 +9535,7 @@ function screenProductEdit() {
       ${p.isNew ? `<div class="field"><label>${esc(t("auc.sell"))}</label>
         <div class="wiz-seg"><button class="${!p.auction ? "on" : ""}" onclick="snapshotProdEditDraft();S._prodEdit.auction=0;render()">${esc(t("auc.fixed"))}</button><button class="${p.auction ? "on" : ""}" onclick="snapshotProdEditDraft();S._prodEdit.auction=S._prodEdit.auction||72;render()">🔨 ${esc(t("auc.auction"))}</button></div>
         ${p.auction ? `<p class="muted" style="margin:6px 0">${esc(t("auc.sellHelp"))}</p><label>${esc(t("auc.duration"))}</label><div class="wiz-seg">${[24, 72, 168].map((h) => `<button class="${p.auction === h ? "on" : ""}" onclick="snapshotProdEditDraft();S._prodEdit.auction=${h};render()">${esc(t("auc.d" + h))}</button>`).join("")}</div>` : ""}</div>` : ""}
-      <div class="field"><label>${p.auction ? esc(t("auc.startPrice")) : "السعر"}${hasTwoMoneys() ? ` (${esc(shopMoneyCode())})` : ""}</label><input id="pe-price" placeholder="مثال: 25.00" value="${esc(p.price)}" /></div>
+      <div class="field"><label>${p.auction ? esc(t("auc.startPrice")) : tr("السعر")}${hasTwoMoneys() ? ` (${esc(shopMoneyCode())})` : ""}</label><input id="pe-price" placeholder="مثال: 25.00" value="${esc(p.price)}" /></div>
       ${p.auction ? "" : `<div class="field"><label>المخزون</label><input id="pe-stock" inputmode="numeric" value="${esc(p.stock)}" placeholder="${esc(t("pe.stockPh"))}" /></div>`}
     </div>
     <div class="field"><label>SKU (اختياري)</label><input id="pe-sku" placeholder="مثال: SH-001" value="${esc(p.sku)}" /></div>

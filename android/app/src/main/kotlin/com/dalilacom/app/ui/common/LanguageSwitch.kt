@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpOffset
@@ -63,6 +64,7 @@ fun LanguageChips(modifier: Modifier = Modifier, onColor: Boolean = false, fill:
 @Composable
 fun LanguageDropdown(current: AppLanguage, onPick: (AppLanguage) -> Unit, modifier: Modifier = Modifier, onColor: Boolean = false, fill: Boolean = false) {
     var open by remember { mutableStateOf(false) }
+    val screen = LocalConfiguration.current.locales[0]
     val turn by animateFloatAsState(if (open) 180f else 0f, label = "lang-arrow")
     val primary = MaterialTheme.colorScheme.primary
     val ink = if (onColor) Color.White else MaterialTheme.colorScheme.onSurface
@@ -78,7 +80,7 @@ fun LanguageDropdown(current: AppLanguage, onPick: (AppLanguage) -> Unit, modifi
             Row(Modifier.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Language, contentDescription = null, tint = if (onColor) Color.White else primary, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(10.dp))
-                Text(current.nativeName, color = ink, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                Text(current.nameIn(screen), color = ink, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, modifier = Modifier.weight(1f))
                 Spacer(Modifier.width(8.dp))
                 Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = null, tint = ink.copy(alpha = 0.7f), modifier = Modifier.size(22.dp).rotate(turn))
             }
@@ -118,7 +120,7 @@ fun LanguageDropdown(current: AppLanguage, onPick: (AppLanguage) -> Unit, modifi
                         }
                         Spacer(Modifier.width(12.dp))
                         Text(
-                            language.nativeName, modifier = Modifier.weight(1f), fontSize = 15.sp,
+                            language.nameIn(screen), modifier = Modifier.weight(1f), fontSize = 15.sp,
                             fontWeight = if (chosen) FontWeight.Bold else FontWeight.Medium,
                             color = if (chosen) primary else MaterialTheme.colorScheme.onSurface,
                         )

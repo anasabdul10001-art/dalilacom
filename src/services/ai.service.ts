@@ -703,7 +703,7 @@ export interface ProductDraft {
 
 // how each of the platform's languages is named to the AI
 const WRITING_LANGUAGE: Record<string, string> = {
-  ar: "Modern Standard Arabic", en: "English", de: "German", ru: "Russian", uk: "Ukrainian", tr: "Turkish", hi: "Hindi", ur: "Urdu", es: "Spanish",
+  ar: "Modern Standard Arabic", en: "English", de: "German", ru: "Russian", uk: "Ukrainian", tr: "Turkish", hi: "Hindi", ur: "Urdu", es: "Spanish", fr: "French",
 };
 
 /**

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="staff_title">Personnel de l\'entreprise</string>
+    <string name="staff_my_work_title">Mon travail</string>
+    <string name="staff_help">Invitez votre personnel à travailler sur votre comptabilité, chacun avec un rôle défini. Chaque opération est enregistrée au nom de la personne qui l\'a faite, et vous décidez de ses accès et de ses commissions.</string>
+    <string name="staff_add">Ajouter un membre du personnel</string>
+    <string name="staff_name">Nom du membre du personnel</string>
+    <string name="staff_role_cashier">Caissier</string>
+    <string name="staff_role_stock">Magasinier</string>
+    <string name="staff_role_assistant">Aide-comptable</string>
+    <string name="staff_role_manager">Responsable</string>
+    <string name="staff_help_cashier">Enregistre les ventes et ne voit que ses propres factures, sans les bénéfices ni les relevés d\'argent.</string>
+    <string name="staff_help_stock">Voit les produits, modifie les quantités et fait les inventaires, sans les ventes ni l\'argent.</string>
+    <string name="staff_help_assistant">Enregistre les ventes, revenus, dépenses, paiements et achats, sans suppression, export ni rapports.</string>
+    <string name="staff_help_manager">Toute la comptabilité sauf les offres et les abonnements.</string>
+    <string name="staff_rate">Taux de commission sur les ventes</string>
+    <string name="staff_rate_help">Une part du net de chaque vente enregistrée par cette personne (hors taxe). Laissez zéro pour aucune commission.</string>
+    <string name="staff_fixed">Salaire mensuel fixe (une note pour vous)</string>
+    <string name="staff_saved">Enregistré</string>
+    <string name="staff_none">Vous n\'avez encore ajouté personne</string>
+    <string name="staff_invite">Code d\'invitation</string>
+    <string name="staff_invite_show">Donnez ce code à la personne. Elle le saisit sur la page de comptabilité avec son propre compte. Il est valable 7 jours.</string>
+    <string name="staff_copy">Copier le code</string>
+    <string name="staff_copied">Code copié</string>
+    <string name="staff_state_pending">En attente d\'acceptation</string>
+    <string name="staff_state_linked">Lié à un compte</string>
+    <string name="staff_state_none">Non invité</string>
+    <string name="staff_edit_rate">Modifier la commission</string>
+    <string name="staff_remove">Retirer</string>
+    <string name="staff_save">Enregistrer</string>
+    <string name="staff_cancel">Annuler</string>
+    <string name="staff_remove_confirm" formatted="true">Retirer %1$s ? Son accès s\'arrête aussitôt ; ses opérations et ses commissions gagnées sont conservées.</string>
+    <string name="staff_unpaid">Commissions non versées</string>
+    <string name="staff_pay">Verser les commissions</string>
+    <string name="staff_pay_confirm" formatted="true">Verser %1$s de commissions à %2$s ? Une dépense sera enregistrée en comptabilité.</string>
+    <string name="staff_paid">Versement des commissions enregistré</string>
+    <string name="staff_join_title">Un propriétaire d\'entreprise vous a donné un code d\'invitation ?</string>
+    <string name="staff_join_help">Saisissez le code d\'invitation et votre lieu de travail apparaît en comptabilité.</string>
+    <string name="staff_join_btn">Rejoindre</string>
+    <string name="staff_joined">Vous avez rejoint l\'équipe</string>
+    <string name="staff_switch_mine">Ma comptabilité</string>
+    <string name="staff_working_at" formatted="true">Vous travaillez chez %1$s</string>
+    <string name="staff_my_rate" formatted="true">Votre commission est de %1$.1f %% des ventes</string>
+    <string name="staff_commissions">Vos commissions</string>
+    <string name="staff_no_commissions">Aucune commission pour le moment</string>
+    <string name="staff_status_accrued">Non versée</string>
+    <string name="staff_status_paid">Payée</string>
+    <string name="staff_status_void">Annulé</string>
+    <string name="staff_role_driver">Livreur</string>
+    <string name="staff_help_driver">Prend les commandes prêtes de la boutique, les livre et enregistre la livraison, sans accès à la comptabilité.</string>
+    <string name="staff_pay_salary">Verser le salaire fixe</string>
+    <string name="staff_pay_salary_confirm" formatted="true">Verser le salaire fixe (%1$s) à %2$s ? Une dépense sera enregistrée en comptabilité.</string>
+    <string name="staff_deliveries_title">Livraisons</string>
+    <string name="staff_refresh">Actualiser</string>
+    <string name="staff_no_deliveries">Aucune commande prête à livrer pour le moment</string>
+    <string name="staff_order_shipped">En route</string>
+    <string name="staff_order_preparing">Prête à emporter</string>
+    <string name="staff_pickup">J\'ai pris la commande</string>
+    <string name="staff_deliver">Livrée</string>
+    <string name="staff_picked_up">La commande est à vous et en route</string>
+    <string name="staff_delivered">Livraison enregistrée</string>
+    <string name="staff_role_marketer">Responsable marketing</string>
+    <string name="staff_help_marketer">Prépare les offres de la boutique et envoie des annonces à ses abonnés, sans accès à la comptabilité ni aux publicités payantes.</string>
+    <string name="staff_marketing_title">Marketing</string>
+    <string name="staff_offer_new">Nouvelle offre</string>
+    <string name="staff_offer_title">Titre</string>
+    <string name="staff_offer_percent">Taux de remise (pourcentage)</string>
+    <string name="staff_offer_note">L\'offre est vérifiée par l\'administration avant d\'être visible par les clients.</string>
+    <string name="staff_offer_add">Ajouter l\'offre</string>
+    <string name="staff_offer_none">Aucune offre pour le moment</string>
+    <string name="staff_offer_stop">Arrêter</string>
+    <string name="staff_offer_start">Démarrer</string>
+    <string name="staff_announce_title">Annonce aux abonnés</string>
+    <string name="staff_announce_help">Elle parvient aux abonnés de l\'entreprise après vérification par l\'administration. Chacun peut désactiver les messages promotionnels dans ses réglages de notifications.</string>
+    <string name="staff_announce_body">Texte de l\'annonce</string>
+    <string name="staff_announce_send">Envoyer pour vérification</string>
+    <string name="staff_announce_sent">Envoyé pour vérification</string>
+    <string name="staff_hr_link">Lier à la paie</string>
+    <string name="staff_hr_linked" formatted="true">Lié à la paie : %1$s</string>
+    <string name="staff_hr_pick">Choisissez l\'employé de la paie dont le bulletin reçoit ces commissions</string>
+    <string name="staff_hr_none">Aucun lien</string>
+    <string name="rcpt_title">Réception de la commande</string>
+    <string name="rcpt_pending">Votre commande a été livrée. Confirmez que vous l\'avez reçue, ou refusez-la. Sans réponse avant le %1$s, elle est considérée comme acceptée.</string>
+    <string name="rcpt_accept">J\'ai reçu la commande</string>
+    <string name="rcpt_reject">Je ne l\'ai pas reçue, ou il y a un problème</string>
+    <string name="rcpt_reason_prompt">Écrivez le motif du refus</string>
+    <string name="rcpt_accepted">Vous avez confirmé la réception de la commande</string>
+    <string name="rcpt_accepted_auto">Acceptée automatiquement après 10 jours</string>
+    <string name="rcpt_rejected">Vous avez refusé la commande</string>
+    <string name="rcpt_reason">Motif : %1$s</string>
+    <string name="rcpt_shop_pending">En attente de la confirmation de réception du client</string>
+    <string name="rcpt_shop_accepted">Le client a confirmé la réception</string>
+    <string name="rcpt_shop_accepted_auto">Acceptée automatiquement après 10 jours</string>
+    <string name="rcpt_shop_rejected">Le client a refusé la commande</string>
+    <string name="staff_role_support" formatted="false">Chargé des réponses</string>
+    <string name="staff_help_support" formatted="false">Répond à vos clients dans les conversations du répondeur automatique depuis son propre compte, sans accès à la comptabilité, à l\'argent ni aux réglages.</string>
+    <string name="staff_replies_title" formatted="false">Réponses aux clients</string>
+</resources>

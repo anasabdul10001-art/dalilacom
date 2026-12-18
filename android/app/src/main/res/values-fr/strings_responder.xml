@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="responder_templates_title">Règles prêtes à l\'emploi</string>
+    <string name="responder_templates_help">Choisissez votre type d\'activité, puis lisez la règle et modifiez-la avant de l\'enregistrer.</string>
+    <string name="responder_template_use">Utiliser</string>
+    <string name="responder_applies_title">La règle s\'applique à</string>
+    <string name="responder_applies_all">Commentaires et messages</string>
+    <string name="responder_applies_comments">Commentaires uniquement</string>
+    <string name="responder_applies_messages">Messages uniquement</string>
+    <string name="responder_private_reply">Message privé à l\'auteur du commentaire (Facebook et Instagram, facultatif)</string>
+    <string name="responder_buttons">Boutons de réponse rapide sous un message (facultatif, séparés par des virgules)</string>
+    <string name="responder_buttons_help">Trois boutons au maximum, de 20 caractères chacun au plus.</string>
+    <string name="responder_buttons_invalid">Utilisez trois boutons au maximum, de 20 caractères chacun au plus</string>
+    <string name="responder_private_value">Message privé : %1$s</string>
+    <string name="responder_buttons_value">Boutons : %1$s</string>
+    <string name="responder_hide_words">Mots qui masquent un commentaire (séparés par des virgules)</string>
+    <string name="responder_hide_words_hint">Exemple : insulte, lien publicitaire</string>
+    <string name="responder_hide_words_help">Fonctionne sur les commentaires Facebook et Instagram. Un commentaire masqué ne reçoit pas de réponse.</string>
+    <string name="responder_reason_complaint">Réclamation</string>
+    <string name="responder_reason_ai_unavailable">L\'IA n\'est pas disponible</string>
+    <string name="responder_reason_ai_plan">Nécessite une offre avec IA</string>
+    <string name="responder_reason_ai_quota">Le quota d\'IA est épuisé</string>
+    <string name="responder_reason_no_rule">Aucune règle correspondante</string>
+    <string name="responder_reason_no_plan">Aucune offre active</string>
+    <string name="responder_reason_disabled">Le répondeur est éteint dans les réglages</string>
+    <string name="responder_reason_hidden">Commentaire masqué</string>
+    <string name="responder_reason_hide_failed">Impossible de masquer le commentaire</string>
+    <string name="responder_reason_attachment">Image, message vocal ou pièce jointe</string>
+    <string name="responder_reason_limit">Compte au-delà de la limite de l\'offre</string>
+    <string name="responder_reason_private_failed">Le message privé n\'a pas pu être envoyé</string>
+    <string name="responder_chat_tab" formatted="false">Conversations</string>
+    <string name="responder_chat_intro" formatted="false">Tous ceux qui vous ont écrit en privé apparaissent ici. Ouvrez une conversation pour la lire en entier, répondre vous-même ou y mettre le répondeur en pause.</string>
+    <string name="responder_chat_search" formatted="false">Rechercher par nom, numéro ou e-mail</string>
+    <string name="responder_chat_refresh" formatted="false">Rechercher et actualiser</string>
+    <string name="responder_chat_export" formatted="false">Télécharger la liste des clients</string>
+    <string name="responder_chat_exported" formatted="false">Fichier enregistré</string>
+    <string name="responder_chat_export_failed" formatted="false">Impossible de télécharger le fichier</string>
+    <string name="responder_chat_load_failed" formatted="false">Impossible de charger les conversations</string>
+    <string name="responder_chat_none" formatted="false">Aucune conversation pour le moment</string>
+    <string name="responder_chat_waiting" formatted="false">En attente de votre réponse</string>
+    <string name="responder_chat_paused_here" formatted="false">Le répondeur est en pause ici</string>
+    <string name="responder_chat_active_here" formatted="false">Le répondeur est actif ici</string>
+    <string name="responder_chat_back" formatted="false">Retour aux conversations</string>
+    <string name="responder_chat_resumes">Le répondeur reprend le %1$s</string>
+    <string name="responder_chat_pause" formatted="false">Mettre le répondeur en pause pour ce client</string>
+    <string name="responder_chat_resume" formatted="false">Reprendre le répondeur pour ce client</string>
+    <string name="responder_chat_refresh_one" formatted="false">Actualiser la conversation</string>
+    <string name="responder_chat_automatic" formatted="false">Message automatique</string>
+    <string name="responder_chat_not_sent" formatted="false">Non envoyé</string>
+    <string name="responder_chat_you" formatted="false">Vous</string>
+    <string name="responder_chat_bot" formatted="false">Répondeur</string>
+    <string name="responder_chat_reply" formatted="false">Écrivez votre réponse</string>
+    <string name="responder_chat_send" formatted="false">Envoyer</string>
+    <string name="responder_chat_window_closed" formatted="false">Plus de 24 heures se sont écoulées depuis le dernier message de ce client, et la plateforme ne permet pas d\'envoyer avant qu\'il n\'écrive à nouveau</string>
+    <string name="responder_chat_customer" formatted="false">Informations du client</string>
+    <string name="responder_chat_name" formatted="false">Nom</string>
+    <string name="responder_chat_phone" formatted="false">Numéro de téléphone</string>
+    <string name="responder_chat_email" formatted="false">E-mail</string>
+    <string name="responder_chat_tags" formatted="false">Étiquettes (séparées par des virgules)</string>
+    <string name="responder_chat_note" formatted="false">Note</string>
+    <string name="responder_chat_save" formatted="false">Enregistrer</string>
+    <string name="responder_chat_delete" formatted="false">Supprimer le client</string>
+    <string name="responder_chat_delete_confirm" formatted="false">Ce client et tous les messages de la conversation seront supprimés de Dalilacom. Cette action est irréversible. Continuer ?</string>
+    <string name="responder_chat_cancel" formatted="false">Annuler</string>
+    <string name="responder_reason_paused" formatted="false">Le répondeur est en pause dans cette conversation</string>
+    <string name="responder_reason_handled" formatted="false">Vous avez répondu vous-même</string>
+    <string name="responder_auto_title" formatted="false">Messages automatiques et passage à vous</string>
+    <string name="responder_auto_pause" formatted="false">Quand vous répondez vous-même à un client, le répondeur se met en pause dans cette conversation pendant</string>
+    <string name="responder_auto_pause_never" formatted="false">Jamais</string>
+    <string name="responder_auto_pause_1" formatted="false">1 heure</string>
+    <string name="responder_auto_pause_6" formatted="false">6 heures</string>
+    <string name="responder_auto_pause_12" formatted="false">12 heures</string>
+    <string name="responder_auto_pause_24" formatted="false">Une journée entière</string>
+    <string name="responder_auto_pause_72" formatted="false">3 jours</string>
+    <string name="responder_auto_welcome" formatted="false">Message de bienvenue ({name} = nom du client)</string>
+    <string name="responder_auto_welcome_help" formatted="false">Envoyé à une personne qui écrit pour la première fois, ou un mois après son dernier message. Laissez vide pour le désactiver.</string>
+    <string name="responder_auto_away" formatted="false">Message d\'absence</string>
+    <string name="responder_auto_away_help" formatted="false">Envoyé une fois toutes les 12 heures à un client qui écrit en dehors des heures de travail. Vos règles continuent de fonctionner.</string>
+    <string name="responder_auto_days" formatted="false">Jours de travail</string>
+    <string name="responder_auto_from" formatted="false">Du</string>
+    <string name="responder_auto_to" formatted="false">Au</string>
+    <string name="responder_auto_zone" formatted="false">Fuseau horaire des heures de travail</string>
+    <string name="responder_auto_ask" formatted="false">Question pour obtenir le numéro du client</string>
+    <string name="responder_auto_ask_help" formatted="false">Envoyée une fois après la première réponse si le numéro du client est inconnu. Le numéro est enregistré dans la liste des clients.</string>
+    <string name="responder_store_title" formatted="false">Votre boutique sur Dalilacom</string>
+    <string name="responder_store_allow" formatted="false">Laisser l\'IA répondre d\'après ma boutique</string>
+    <string name="responder_store_help" formatted="false">Elle lit ce qu\'un client voit sur la page de votre boutique : produits et prix, adresse, téléphone et horaires, et remises en cours. Elle ne lit ni les coûts ni les stocks. Fonctionne avec les offres qui incluent l\'IA.</string>
+    <string name="responder_links_title" formatted="false">Commande et réservation depuis la conversation</string>
+    <string name="responder_links_orders" formatted="false">Envoyer le lien de commande à ceux qui veulent acheter</string>
+    <string name="responder_links_booking" formatted="false">Envoyer le lien de réservation à ceux qui veulent un rendez-vous</string>
+    <string name="responder_links_help" formatted="false">Quand un client écrit en message privé qu\'il veut commander ou réserver, le répondeur envoie le lien de votre page sur Dalilacom et le client y termine avec son propre compte. Il ne prend ni commande ni paiement dans la conversation. Si le message correspond à l\'une de vos règles, la réponse de la règle arrive d\'abord, puis le lien.</string>
+    <string name="responder_reason_order_link" formatted="false">Lien de commande envoyé</string>
+    <string name="responder_reason_booking_link" formatted="false">Lien de réservation envoyé</string>
+    <string name="responder_bc_title">Message à plusieurs clients</string>
+    <string name="responder_bc_help">Le message part à tous ceux qui vous ont écrit et n\'ont pas demandé l\'arrêt. Sur Facebook et Instagram, il n\'atteint que ceux qui ont écrit dans les dernières 24 heures, et WhatsApp n\'est pas inclus. La façon de ne plus en recevoir est ajoutée à la fin.</string>
+    <string name="responder_bc_tag">Envoyé aux clients portant l\'étiquette : %1$s</string>
+    <string name="responder_bc_hint">Écrivez le message...</string>
+    <string name="responder_bc_reaches">Personnes que le message atteindra : %1$d</string>
+    <string name="responder_bc_send">Envoyer à tous</string>
+    <string name="responder_bc_result">Envoyés %1$d · Envoi impossible %2$d · Non atteints %3$d</string>
+    <string name="responder_bc_confirm">Envoyer ce message maintenant à tous les clients sélectionnés ? Cette action est irréversible.</string>
+    <string name="responder_bc_cancel">Annuler</string>
+    <string name="responder_bc_done">Envoyé</string>
+    <string name="responder_bc_failed">Envoi impossible</string>
+    <string name="responder_reason_broadcast">Message groupé</string>
+    <string name="responder_reason_opted_out">Ont demandé l\'arrêt des messages groupés</string>
+    <string name="responder_report_title">Rapport détaillé</string>
+    <string name="responder_report_messages">Messages reçus : %1$d</string>
+    <string name="responder_report_customers">Clients dans la liste : %1$d</string>
+    <string name="responder_report_new">Nouveaux clients : %1$d</string>
+    <string name="responder_report_optout">Ont demandé l\'arrêt des messages groupés : %1$d</string>
+    <string name="responder_report_owner">Réponses écrites par vous : %1$d</string>
+    <string name="responder_report_orders">Liens de commande envoyés : %1$d</string>
+    <string name="responder_report_booking">Liens de réservation envoyés : %1$d</string>
+    <string name="responder_report_broadcasts">Messages groupés envoyés : %1$d</string>
+    <string name="responder_report_ai">Réponses de l\'IA : %1$d</string>
+    <string name="responder_report_by_account">Messages par compte</string>
+    <string name="responder_variants">Autres formulations de la réponse (facultatif : une par ligne, 5 au maximum). Le répondeur en choisit une à chaque fois, pour que le commentaire ne se répète pas avec le même texte</string>
+    <string name="responder_variants_value">Autres formulations : %1$s</string>
+    <string name="responder_auto_follow_on" formatted="false">Relancer ceux qui ne répondent pas à la réponse</string>
+    <string name="responder_auto_follow_hours" formatted="false">Heures d\'attente avant la relance (de 1 à 23)</string>
+    <string name="responder_auto_follow_text" formatted="false">Texte de la relance ({name} = nom du client)</string>
+    <string name="responder_auto_follow_help" formatted="false">Elle part une seule fois, à une personne qui n\'a pas écrit depuis votre réponse, pendant les heures de travail, et dans les 24 heures suivant son dernier message sur Facebook et Instagram. Laissez vide pour une question prête dans la langue du client.</string>
+    <string name="responder_reason_follow_up" formatted="false">Suivi</string>
+    <string name="responder_flow_title" formatted="false">Conversations en plusieurs étapes</string>
+    <string name="responder_flow_help" formatted="false">Des questions que le répondeur pose au client l\'une après l\'autre ; les réponses sont réunies et vous parviennent une fois complètes. Exemple : commander un produit ou réserver. Le client écrit « annuler » pour en sortir.</string>
+    <string name="responder_flow_kind_text" formatted="false">Texte libre</string>
+    <string name="responder_flow_kind_name" formatted="false">Nom</string>
+    <string name="responder_flow_kind_phone" formatted="false">Numéro de téléphone</string>
+    <string name="responder_flow_kind_email" formatted="false">E-mail</string>
+    <string name="responder_flow_kind_choice" formatted="false">Choix dans une liste</string>
+    <string name="responder_flow_new" formatted="false">Nouvelle conversation</string>
+    <string name="responder_flow_stopped" formatted="false">Arrêté</string>
+    <string name="responder_flow_turn_on" formatted="false">Activer</string>
+    <string name="responder_flow_turn_off" formatted="false">Arrêter</string>
+    <string name="responder_flow_name" formatted="false">Nom de la conversation</string>
+    <string name="responder_flow_keys" formatted="false">Mots qui la démarrent (séparés par des virgules)</string>
+    <string name="responder_flow_steps" formatted="false">Étapes</string>
+    <string name="responder_flow_question" formatted="false">Question</string>
+    <string name="responder_flow_kind" formatted="false">Type de réponse</string>
+    <string name="responder_flow_options" formatted="false">Choix (séparés par des virgules)</string>
+    <string name="responder_flow_add_step" formatted="false">Ajouter une étape</string>
+    <string name="responder_flow_remove_step" formatted="false">Supprimer l\'étape</string>
+    <string name="responder_flow_done" formatted="false">Message à la fin (facultatif)</string>
+    <string name="responder_flow_save" formatted="false">Enregistrer la conversation</string>
+    <string name="responder_flow_requests" formatted="false">Demandes terminées</string>
+    <string name="responder_flow_invalid" formatted="false">Écrivez le nom de la conversation, un mot qui la démarre et une question pour chaque étape (et au moins deux choix pour une liste)</string>
+    <string name="responder_reason_flow" formatted="false">Conversation en plusieurs étapes</string>
+    <string name="responder_reason_flow_done" formatted="false">Conversation en plusieurs étapes terminée</string>
+    <string name="responder_know_title" formatted="false">Ce que vous apprenez à l\'IA</string>
+    <string name="responder_know_help" formatted="false">L\'IA utilise ces informations seulement quand elle rédige une réponse, et choisit ce qui correspond à la question du client. Ajoutez des notes (politique de retour, livraison, questions fréquentes) ou le lien d\'une page de votre site. Une réponse fixe n\'en lit rien.</string>
+    <string name="responder_know_refresh" formatted="false">Actualiser</string>
+    <string name="responder_know_note_title" formatted="false">Titre de la note</string>
+    <string name="responder_know_text" formatted="false">Texte (20000 caractères au maximum)</string>
+    <string name="responder_know_file_help" formatted="false">Seuls les fichiers en texte brut sont acceptés. Copiez le texte de tout autre fichier et collez-le ici.</string>
+    <string name="responder_know_pick" formatted="false">Charger depuis un fichier texte</string>
+    <string name="responder_know_save" formatted="false">Enregistrer la note</string>
+    <string name="responder_know_url" formatted="false">Lien d\'une page de votre site</string>
+    <string name="responder_know_read_button" formatted="false">Lire la page</string>
+    <string name="responder_know_read" formatted="false">La page a été lue</string>
+    <string name="responder_know_failed" formatted="false">Impossible d\'ouvrir ce lien</string>
+    <string name="responder_team_unassigned" formatted="false">Non attribuées</string>
+    <string name="responder_team_mine" formatted="false">Mes conversations</string>
+    <string name="responder_team_assigned_to">Attribuée à %1$s</string>
+    <string name="responder_team_who" formatted="false">Qui répond à cette conversation</string>
+    <string name="responder_team_nobody" formatted="false">Personne</string>
+    <string name="responder_team_release" formatted="false">Laisser cette conversation</string>
+    <string name="responder_team_take" formatted="false">Prendre cette conversation</string>
+    <string name="responder_team_title" formatted="false">Équipe de réponse</string>
+    <string name="responder_team_help" formatted="false">Votre personnel répond à vos clients depuis son propre compte et ne voit que les conversations : ni les règles, ni les réglages, ni les offres, ni le téléchargement de la liste des clients. La personne saisit le code d\'invitation sur la page d\'accueil de la comptabilité et le lieu de travail apparaît.</string>
+    <string name="responder_team_code_help" formatted="false">Code d\'invitation (valable une fois, pendant 7 jours)</string>
+    <string name="responder_team_linked" formatted="false">Lié</string>
+    <string name="responder_team_pending" formatted="false">En attente de l\'acceptation de l\'invitation</string>
+    <string name="responder_team_new_code" formatted="false">Nouveau code d\'invitation</string>
+    <string name="responder_team_remove" formatted="false">Retirer</string>
+    <string name="responder_team_name" formatted="false">Nom du membre du personnel</string>
+    <string name="responder_team_add" formatted="false">Ajouter un chargé des réponses</string>
+    <string name="responder_team_auto" formatted="false">Attribuer automatiquement une conversation à traiter à la personne la moins occupée</string>
+    <string name="responder_embed_help" formatted="false">Collez cette ligne dans les pages de votre site pour que la fenêtre de discussion apparaisse aux visiteurs</string>
+    <string name="responder_embed_note" formatted="false">La fenêtre fonctionne uniquement sur votre site. Ses messages sont conservés 30 jours et la conversation reste dans votre liste de conversations. Indiquez dans la politique de confidentialité de votre site que vous conservez les conversations de la fenêtre.</string>
+    <string name="responder_integ_title" formatted="false">Connecter vos programmes</string>
+    <string name="responder_integ_help" formatted="false">Le répondeur envoie un message vers un lien de votre choix (une feuille Google Sheets, un programme intermédiaire ou votre serveur) à chaque événement choisi, signé avec le secret de cette connexion. Le message contient seulement ce que vous voyez dans vos conversations. Vous êtes responsable de la protection des données des clients une fois arrivées dans votre programme.</string>
+    <string name="responder_integ_secret" formatted="false">Secret de signature (affiché seulement maintenant, conservez-le)</string>
+    <string name="responder_integ_last">Dernier envoi : %1$s</string>
+    <string name="responder_integ_test" formatted="false">Envoyer un test</string>
+    <string name="responder_integ_name" formatted="false">Nom de la connexion</string>
+    <string name="responder_integ_url" formatted="false">Lien de réception (commence par https)</string>
+    <string name="responder_integ_events" formatted="false">Événements envoyés</string>
+    <string name="responder_integ_add" formatted="false">Ajouter une connexion</string>
+    <string name="responder_integ_sheets" formatted="false">Comment connecter une feuille Google Sheets ?</string>
+    <string name="responder_integ_step1" formatted="false">1. Dans la feuille Google Sheets, ouvrez le menu Extensions, puis les scripts.</string>
+    <string name="responder_integ_step2" formatted="false">2. Supprimez son contenu et collez le texte suivant.</string>
+    <string name="responder_integ_step3" formatted="false">3. Choisissez Déployer, puis Déployer en tant qu\'application web, et autorisez l\'accès à tous.</string>
+    <string name="responder_integ_step4" formatted="false">4. Copiez le lien de l\'application et collez-le ici dans le champ du lien de réception. Chaque événement ajoute une ligne à la feuille.</string>
+    <string name="responder_integ_ev_contact" formatted="false">Nouveau client</string>
+    <string name="responder_integ_ev_flow" formatted="false">Demande terminée dans une conversation en plusieurs étapes</string>
+    <string name="responder_integ_ev_person" formatted="false">Message qui nécessite une personne</string>
+    <string name="responder_integ_test_ok" formatted="false">Le message de test est arrivé</string>
+    <string name="responder_integ_test_fail" formatted="false">Le message de test n\'est pas arrivé</string>
+    <string name="responder_integ_failed" formatted="false">Le message n\'a pas pu être envoyé. Vérifiez le lien.</string>
+    <string name="responder_media_title" formatted="false">Images et messages vocaux</string>
+    <string name="responder_media_switch" formatted="false">Laisser l\'IA regarder les images et écouter les messages vocaux</string>
+    <string name="responder_media_help" formatted="false">Quand un client envoie une image ou un message vocal en message privé, l\'IA décrit l\'image ou transcrit le message vocal, puis y répond. Le fichier est envoyé au fournisseur d\'IA le temps de la lecture et n\'est pas conservé ; nous gardons seulement le texte obtenu, que vous voyez dans la conversation. Une réponse IA est décomptée de votre quota. Si la lecture échoue, le message reste en attente de vous.</string>
+    <string name="responder_auto_story" formatted="false">Réponse à une personne qui vous mentionne dans sa story Instagram ({name} = nom du client)</string>
+    <string name="responder_auto_story_help" formatted="false">Elle part une fois par mention et ne vous demande rien. Laissez vide pour la désactiver. Ce que quelqu\'un écrit en réponse à votre story apparaît dans la conversation avec le signe ↩.</string>
+    <string name="responder_reason_story" formatted="false">Vous a mentionné dans une story</string>
+    <string name="responder_free_title" formatted="false">Vous utilisez l\'offre gratuite limitée</string>
+    <string name="responder_free_replies">Réponses automatiques par mois : %1$d</string>
+    <string name="responder_free_rules">Nombre de règles : %1$d</string>
+    <string name="responder_free_ai" formatted="false">Intelligence artificielle</string>
+    <string name="responder_free_broadcasts" formatted="false">Messages groupés</string>
+    <string name="responder_free_widget" formatted="false">Fenêtre de discussion pour le site web</string>
+    <string name="responder_free_team" formatted="false">Équipe de réponse</string>
+    <string name="responder_free_flows" formatted="false">Conversations en plusieurs étapes</string>
+    <string name="responder_free_integrations" formatted="false">Connexion de programmes externes</string>
+    <string name="responder_free_followups" formatted="false">Relance des clients</string>
+    <string name="responder_free_help" formatted="false">Une ligne DALILACOM s\'affiche sous les réponses. Choisissez une offre payante pour ouvrir l\'IA et les autres fonctions.</string>
+    <string name="promo_free_1m" formatted="false">1 mois gratuit</string>
+    <string name="promo_free_2m" formatted="false">2 mois gratuits</string>
+    <string name="promo_free_months">%1$d mois gratuits</string>
+    <string name="promo_free_days">%1$d jours gratuits</string>
+    <string name="responder_yt_help" formatted="false">Le répondeur répond en quelques minutes aux nouveaux commentaires sous vos vidéos. Les réponses sont publiques, car YouTube ne propose pas de messages privés.</string>
+    <string name="responder_yt_connect" formatted="false">Connecter YouTube</string>
+    <string name="responder_yt_consent" formatted="false">Vous vous connectez avec le compte Google qui gère votre chaîne, puis vous acceptez les réponses automatiques en son nom.</string>
+    <string name="responder_yt_done" formatted="false">Chaîne YouTube connectée</string>
+    <string name="responder_yt_failed" formatted="false">Impossible de connecter la chaîne YouTube</string>
+    <string name="responder_reason_yt_limit" formatted="false">La chaîne a atteint sa limite quotidienne de réponses YouTube</string>
+</resources>

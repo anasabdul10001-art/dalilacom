@@ -20,6 +20,7 @@
     hi: { title: "हमसे बात करें", placeholder: "अपना संदेश लिखें...", send: "भेजें", open: "चैट खोलें", close: "बंद करें", wait: "आपका संदेश मिल गया। हम जल्द जवाब देंगे।", fail: "कनेक्ट नहीं हो सका। कृपया फिर कोशिश करें।", note: "यह बातचीत इस वेबसाइट के मालिक के पास सेव रहती है।" },
     ur: { title: "ہم سے بات کریں", placeholder: "اپنا پیغام لکھیں...", send: "بھیجیں", open: "چیٹ کھولیں", close: "بند کریں", wait: "آپ کا پیغام مل گیا۔ ہم جلد جواب دیں گے۔", fail: "رابطہ نہیں ہو سکا۔ دوبارہ کوشش کریں۔", note: "یہ گفتگو اس ویب سائٹ کے مالک کے پاس محفوظ رہتی ہے۔" },
     es: { title: "Chatea con nosotros", placeholder: "Escribe tu mensaje...", send: "Enviar", open: "Abrir el chat", close: "Cerrar", wait: "Recibimos tu mensaje. Te responderemos pronto.", fail: "No se pudo conectar. Inténtalo de nuevo.", note: "El dueño de este sitio web guarda esta conversación." },
+    fr: { title: "Discutez avec nous", placeholder: "Écrivez votre message...", send: "Envoyer", open: "Ouvrir la discussion", close: "Fermer", wait: "Nous avons reçu votre message. Nous vous répondrons bientôt.", fail: "Connexion impossible. Réessayez.", note: "Le propriétaire de ce site conserve cette conversation." },
   };
   var lang = String(document.documentElement.lang || navigator.language || "en").slice(0, 2).toLowerCase();
   var T = TEXT[lang] || TEXT.en;

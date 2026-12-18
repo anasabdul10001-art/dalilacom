@@ -61,7 +61,7 @@ export function invalidateCategoryCache() {
 }
 
 /** "médico" -> "medico": the form people type on a phone. Kept beside the accented one in a searchable list, never instead of it. */
-export const withoutAccents = (text: string) => text.normalize("NFD").replace(/([a-z])[\u0300-\u036f]+/g, "$1").normalize("NFC");
+export const withoutAccents = (text: string) => text.normalize("NFD").replace(/([a-z])[\u0300-\u036f]+/g, "$1").replace(/œ/g, "oe").normalize("NFC");
 
 export async function loadCategoryTree() {
   if (cache && Date.now() - cache.at < TTL_MS) return cache;

@@ -8,7 +8,14 @@ import androidx.annotation.StringRes
 import java.util.Locale
 
 /** One language the app can be shown in. [rtl] decides the layout direction of the whole UI. */
-data class AppLanguage(val code: String, val nativeName: String, val rtl: Boolean)
+data class AppLanguage(val code: String, val nativeName: String, val rtl: Boolean) {
+    /** Its name in the language on screen: "French" in English, "Französisch" in German. The phone knows them all. */
+    fun nameIn(screen: Locale): String {
+        if (screen.language == "ar" && code == "ur") return "الأردية" // the same spelling as the website's
+        val name = Locale(code).getDisplayLanguage(screen)
+        return if (name.isBlank() || name == code) nativeName else name.replaceFirstChar { it.titlecase(screen) }
+    }
+}
 
 /**
  * To add a language: add a line here and create res/values-<code>/strings.xml with the same keys as
@@ -28,6 +35,7 @@ object AppLanguages {
         AppLanguage("hi", "हिन्दी", rtl = false),
         AppLanguage("ur", "اردو", rtl = true),
         AppLanguage("es", "Español", rtl = false),
+        AppLanguage("fr", "Français", rtl = false),
         // </languages>
     )
 

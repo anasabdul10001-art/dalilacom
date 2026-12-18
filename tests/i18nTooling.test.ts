@@ -87,26 +87,26 @@ describe("npm run i18n:add", () => {
     const root = copyProject("refuse");
     await expect(addLanguage(root, { code: "en", name: "English", dir: "ltr" })).rejects.toThrow(/already exists/);
     await expect(addLanguage(root, { code: "deu", name: "Deutsch", dir: "ltr" })).rejects.toThrow(/two lowercase letters/);
-    await expect(addLanguage(root, { code: "fr", name: "Français", dir: "up" as never })).rejects.toThrow(/rtl/);
+    await expect(addLanguage(root, { code: "it", name: "Italiano", dir: "up" as never })).rejects.toThrow(/rtl/);
   });
 });
 
 describe("npm run i18n:check", () => {
   it("reports a missing key per platform for a language that fell behind", async () => {
     const root = copyProject("behind");
-    await addLanguage(root, { code: "fr", name: "Français", dir: "ltr" });
-    // drop one text from each platform's French files
-    const webFile = path.join(root, "public/app/i18n.fr.js");
+    await addLanguage(root, { code: "it", name: "Italiano", dir: "ltr" });
+    // drop one text from each platform's Italian files
+    const webFile = path.join(root, "public/app/i18n.it.js");
     fs.writeFileSync(webFile, fs.readFileSync(webFile, "utf8").replace(/\n\s*"tab\.map": "Map",?/, "\n").replace('"tab.map": "Map", ', ""));
-    const xml = path.join(root, "android/app/src/main/res/values-fr/strings.xml");
+    const xml = path.join(root, "android/app/src/main/res/values-it/strings.xml");
     fs.writeFileSync(xml, fs.readFileSync(xml, "utf8").replace(/\s*<string name="tab_map">[^<]*<\/string>/, ""));
-    const pack = path.join(root, "src/i18n/fr.ts");
+    const pack = path.join(root, "src/i18n/it.ts");
     fs.writeFileSync(pack, fs.readFileSync(pack, "utf8").replace(/\n\s*"الباقة غير موجودة": "Plan not found",/, ""));
 
-    const french = (await checkLanguages(root)).languages.find((l) => l.code === "fr")!;
-    expect(french.missing.web).toContain("DICT tab.map");
-    expect(french.missing.android).toContain("string tab_map");
-    expect(french.missing.server).toContain("الباقة غير موجودة");
+    const italian = (await checkLanguages(root)).languages.find((l) => l.code === "it")!;
+    expect(italian.missing.web).toContain("DICT tab.map");
+    expect(italian.missing.android).toContain("string tab_map");
+    expect(italian.missing.server).toContain("الباقة غير موجودة");
     expect(formatReport(await checkLanguages(root)).failed).toBe(true);
   });
 

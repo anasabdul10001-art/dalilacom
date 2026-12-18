@@ -16,7 +16,8 @@ const BOOK_WORDS = list(
   "randevu randevular rezervasyon rezerve ayırtmak ayırt " +
   "अपॉइंटमेंट बुकिंग बुक आरक्षण " +
   "اپائنٹمنٹ بکنگ بک " +
-  "cita citas reservar reserva reservo agendar turno",
+  "cita citas reservar reserva reservo agendar turno " +
+  "rdv réserver reserver réservation réserve",
 );
 
 const ORDER_WORDS = list(
@@ -28,19 +29,24 @@ const ORDER_WORDS = list(
   "sipariş siparişi satın almak alacağım " +
   "ऑर्डर आर्डर खरीदना ख़रीदना खरीदूँगा मंगवाना " +
   "آرڈر خریدنا خریدنی خریدوں منگوانا " +
-  "pedir pedido comprar compro compra encargar encargo ordenar",
+  "pedir pedido comprar compro compra encargar encargo ordenar " +
+  "commander commande acheter achète achete achat",
 );
 
 const NEITHER = [
   // cancelling
   "الغاء", "الغي", "الغيت", "الغيه", "cancel", "cancelled", "canceled", "stornieren", "storniert", "absagen",
-  "отменить", "отмена", "отменяю", "скасувати", "скасування", "скасовую", "iptal", "iptal et", "iptal etmek", "vazgeçtim", "रद्द", "कैंसल", "منسوخ", "کینسل", "cancelar", "cancelo", "cancelado", "cancelación", "cancelacion", "anular",
+  "отменить", "отмена", "отменяю", "скасувати", "скасування", "скасовую", "iptal", "iptal et", "iptal etmek", "vazgeçtim", "रद्द", "कैंसल", "منسوخ", "کینسل", "cancelar", "cancelo", "cancelado", "cancelación", "cancelacion", "anular", "annuler", "annule", "annulé", "annulée", "annulation",
   // one they already have
   "طلبي", "طلبيتي", "حجزي", "موعدي", "my order", "my booking", "my appointment", "meine bestellung", "meiner bestellung", "mein termin", "meinen termin",
   "мой заказ", "моего заказа", "моя запись", "моє замовлення", "мого замовлення", "мій запис", "siparişim", "siparişimi", "randevum", "randevumu", "rezervasyonum",
   "मेरा ऑर्डर", "मेरे ऑर्डर", "मेरी बुकिंग", "मेरी अपॉइंटमेंट", "میرا آرڈر", "میرے آرڈر", "میری بکنگ", "میری اپائنٹمنٹ",
   "mi pedido", "mis pedidos", "mi compra", "mi reserva", "mi cita", "mi turno",
+  "ma commande", "mes commandes", "mon achat", "ma réservation", "ma reservation", "mon rendez vous", "mon rdv",
 ].map(normalizeText);
+
+// "rendez" alone also means "give back" in French, so the two words count together
+const BOOK_PHRASES = ["rendez vous", "rendez-vous"].map(normalizeText);
 
 export interface Intent {
   book: boolean;
@@ -53,5 +59,5 @@ export function intentOf(message: string): Intent {
   if (NEITHER.some((phrase) => padded.includes(` ${phrase} `))) return { book: false, order: false };
   // "و" is written attached to the word after it ("and I want to book")
   const words = text.split(" ").flatMap((w) => (w.length > 3 && w.startsWith("و") ? [w, w.slice(1)] : [w]));
-  return { book: words.some((w) => BOOK_WORDS.has(w)), order: words.some((w) => ORDER_WORDS.has(w)) };
+  return { book: words.some((w) => BOOK_WORDS.has(w)) || BOOK_PHRASES.some((phrase) => padded.includes(` ${phrase} `)), order: words.some((w) => ORDER_WORDS.has(w)) };
 }

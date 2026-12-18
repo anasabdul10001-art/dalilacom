@@ -245,6 +245,7 @@ const COMPLAINT_WORDS = [
   "شکایت", "بکواس", "دھوکہ", "دھوکا", "پیسے واپس", "کام نہیں کر", "خراب", "ٹوٹا", "نہیں آیا", "نہیں ملا", "گھٹیا", // i18n-words
   "queja", "estafa", "reembolso", "devuélvanme", "no funciona", "está roto", "llegó roto", "defectuoso", "no llegó", "no ha llegado", "pésimo", "mal servicio",
   "devuelvanme", "esta roto", "llego roto", "no llego", "pesimo", "decepcionad",
+  "plainte", "arnaque", "escroc", "rembours", "ne marche pas", "marche pas", "ne fonctionne pas", "cassé", "arrivé casse", "défectueux", "defectueux", "pas reçu", "pas recu", "pas arrivé", "jamais arrivé", "jamais reçu", "jamais recu", "mauvais service", "déçu", "inadmissible",
 ];
 
 function looksLikeComplaint(text: string) {
