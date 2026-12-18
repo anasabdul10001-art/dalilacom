@@ -15,12 +15,12 @@ Requirements read on 2026-12-17: [verification requirements](https://support.goo
 | App logo at Google | orange one saved 2026-12-17 (`brand-kit/logo/google-app-logo-480.png`); locked while a review runs |
 | Home page at Google | `https://dalilacom.com/about.html` since 2026-12-17: it describes the app and links the policy, the front page does not |
 | `youtube.force-ssl` not declared under Data Access | add it |
-| Branding verified and published | an earlier attempt failed only because the site was not registered to the account. Ownership was proven 2026-12-17 about 19:00; Google asks to wait 24 hours, so from 2026-12-18 about 20:00: Branding > info icon > View issues > "I have fixed the issues" > Proceed (approved by the owner). Usually minutes, 2-3 business days if a person looks |
+| Branding verified and published | **verified 2026-12-18** (passed within seconds of asking again). Not published yet: Branding > info icon > "Publish branding", before 2026-12-25 or the result expires. Waiting for the owner's OK |
 | Demo video | to record, after the texts and the logo |
 
 ## Order
 
-1. Publish the four texts (done). 2. Logo and home page at Google (done), then the branding check (from 2026-12-18 evening). 3. Declare the scope. 4. Record the video, upload it unlisted. 5. Owner reads everything, then submit. 6. After approval: `YOUTUBE_PUBLIC_ACCESS=true` in Render.
+1. Publish the four texts (done). 2. Logo and home page at Google (done), branding check (passed 2026-12-18), then publish the branding. 3. Declare the scope. 4. Record the video, upload it unlisted. 5. Owner reads everything, then submit. 6. After approval: `YOUTUBE_PUBLIC_ACCESS=true` in Render.
 
 ## Answers for the form
 
