@@ -122,6 +122,23 @@ describe("a product from a photo", () => {
     expect(sent.messages[1].content[1].image_url.url).toMatch(/^data:image\/png;base64,/);
   });
 
+  it("is written in the language the shop chose, else in the language of the app", async () => {
+    const s = await shop(await reservedIsoCode2(prisma));
+    const photo = (await upload(s.owner.auth)).body;
+    const asked = async (body: object, accept: string) => {
+      fetchStub.mockClear();
+      aiSays({ name: "Kopfhörer", description: "Schwarze Kopfhörer." });
+      expect((await request(app).post("/products/ai-draft").set(s.owner.auth).set("Accept-Language", accept).send({ photoId: photo.id, ...body })).status).toBe(200);
+      return JSON.stringify(JSON.parse(fetchStub.mock.calls[0][1].body).messages);
+    };
+    const german = await asked({ lang: "de" }, "ar");
+    expect(german).toContain("in German");
+    expect(german).not.toContain("Arabic");
+    expect(await asked({}, "tr")).toContain("in Turkish"); // an app that does not send a choice yet
+    expect(await asked({ lang: "ar" }, "en")).toContain("in Modern Standard Arabic");
+    expect((await request(app).post("/products/ai-draft").set(s.owner.auth).send({ photoId: photo.id, lang: "xx" })).status).toBe(400);
+  });
+
   it("never trusts a section the AI made up, and says so when no AI can see", async () => {
     const s = await shop(await reservedIsoCode2(prisma));
     const photo = (await upload(s.owner.auth)).body;

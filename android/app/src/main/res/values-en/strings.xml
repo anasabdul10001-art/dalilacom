@@ -638,6 +638,9 @@
     <string name="wiz_pick_photo">Choose from photos</string>
     <string name="wiz_main_photo">Main</string>
     <string name="wiz_uploading">Uploading the photo...</string>
+    <string name="wiz_content_lang">Product text language</string>
+    <string name="wiz_content_lang_sub">We write the product name, description and details in this language.</string>
+    <string name="wiz_content_lang_redo">If you change the language, we write the name, description and details again.</string>
     <string name="wiz_next">Next</string>
     <string name="wiz_manual">I want to write it myself</string>
     <string name="wiz_analyzing">Looking at your photo...</string>

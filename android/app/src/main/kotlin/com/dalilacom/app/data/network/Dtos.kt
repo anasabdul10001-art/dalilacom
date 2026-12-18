@@ -1184,7 +1184,7 @@ data class PhotoEditResponse(val id: String, val url: String, val quota: AiQuota
 data class ProductPhotoDto(val id: String, val url: String)
 
 @Serializable
-data class AiDraftRequest(val photoId: String)
+data class AiDraftRequest(val photoId: String, val lang: String)
 
 @Serializable
 data class AiDraftDto(

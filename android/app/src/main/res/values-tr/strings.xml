@@ -639,6 +639,9 @@
     <string name="wiz_pick_photo">Fotoğraflardan seç</string>
     <string name="wiz_main_photo">Ana</string>
     <string name="wiz_uploading">Fotoğraf yükleniyor...</string>
+    <string name="wiz_content_lang">Ürün metninin dili</string>
+    <string name="wiz_content_lang_sub">Ürünün adını, açıklamasını ve özelliklerini bu dilde yazarız.</string>
+    <string name="wiz_content_lang_redo">Dili değiştirirseniz adı, açıklamayı ve özellikleri yeniden yazarız.</string>
     <string name="wiz_next">İleri</string>
     <string name="wiz_manual">Kendim yazmak istiyorum</string>
     <string name="wiz_analyzing">Fotoğrafınıza bakılıyor...</string>

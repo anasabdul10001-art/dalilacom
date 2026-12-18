@@ -1563,7 +1563,9 @@ html[dir="rtl"] .store-slide.has-img::before { background: linear-gradient(270de
 .lang-dd-menu button.active { background: color-mix(in srgb, var(--primary) 10%, transparent); color: var(--primary); font-weight: 800; }
 .lang-dd-code { flex: none; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; background: var(--surface-alt); color: var(--text-muted); }
 .lang-dd-menu button.active .lang-dd-code { background: var(--primary); color: #fff; }
-.lang-dd-label { flex: 1; }
+.lang-dd-label { flex: 1; text-align: start; }
+.lang-dd.up .lang-dd-menu { top: auto; bottom: calc(100% + 6px); }
+.lang-dd-full .lang-dd-menu { max-height: min(440px, 60vh); overflow-y: auto; }
 @media (min-width: 900px) { .lang-menu.in-stack { inset-inline-start: 150px; bottom: 80px; } }
 .fab-stack { position: fixed; inset-inline-start: 12px; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 500; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; width: max-content; pointer-events: none; } /* the box can be wider than its two buttons: only the buttons take taps, never the page area around them */
 .fab-stack > * { pointer-events: auto; }

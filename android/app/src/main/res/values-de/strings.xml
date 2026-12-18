@@ -554,6 +554,9 @@
     <string name="wiz_pick_photo">Aus Fotos wählen</string>
     <string name="wiz_main_photo">Haupt</string>
     <string name="wiz_uploading">Foto wird hochgeladen...</string>
+    <string name="wiz_content_lang">Sprache der Produkttexte</string>
+    <string name="wiz_content_lang_sub">Wir schreiben Name, Beschreibung und Angaben zum Produkt in dieser Sprache.</string>
+    <string name="wiz_content_lang_redo">Wenn Sie die Sprache ändern, schreiben wir Name, Beschreibung und Angaben neu.</string>
     <string name="wiz_next">Weiter</string>
     <string name="wiz_manual">Ich möchte es selbst schreiben</string>
     <string name="wiz_analyzing">Wir sehen uns Ihr Foto an...</string>

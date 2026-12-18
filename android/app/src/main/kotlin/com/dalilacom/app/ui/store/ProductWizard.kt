@@ -91,6 +91,7 @@ import android.graphics.BitmapFactory
 data class WizPhoto(val url: String, val id: String, val bytes: ByteArray, val enhanced: Boolean = false)
 
 data class WizardUi(
+    val lang: String, // the language the product's words are written in, chosen by the shop (not the language of the app)
     val step: String = "photos", // photos | analyzing | form | done
     val photos: List<WizPhoto> = emptyList(),
     val uploading: Boolean = false,
@@ -117,15 +118,15 @@ data class WizardUi(
     val moderationNote: String? = null,
 )
 
-class ProductWizardViewModel(private val store: StoreRepository, private val products: ProductRepository, private val merchant: com.dalilacom.app.data.repository.MerchantRepository) : ViewModel() {
-    private val _ui = MutableStateFlow(WizardUi())
+class ProductWizardViewModel(private val store: StoreRepository, private val products: ProductRepository, private val merchant: com.dalilacom.app.data.repository.MerchantRepository, private val prefs: android.content.SharedPreferences) : ViewModel() {
+    private val _ui = MutableStateFlow(WizardUi(lang = prefs.getString("content_lang", null) ?: AppStrings.language))
     val ui: StateFlow<WizardUi> = _ui.asStateFlow()
 
     init {
         viewModelScope.launch { _ui.update { it.copy(sections = store.allSections(), productCategories = store.productCategories()) } }
     }
 
-    fun reset() = _ui.update { WizardUi(sections = it.sections, productCategories = it.productCategories) }
+    fun reset() = _ui.update { WizardUi(lang = it.lang, sections = it.sections, productCategories = it.productCategories) }
 
     fun addPhoto(bytes: ByteArray?) {
         if (bytes == null) { _ui.update { it.copy(error = AppStrings.get(R.string.photo_failed)) }; return }
@@ -144,30 +145,45 @@ class ProductWizardViewModel(private val store: StoreRepository, private val pro
 
     fun removePhoto(i: Int) = _ui.update { it.copy(photos = it.photos.filterIndexed { k, _ -> k != i }) }
 
-    fun analyze() {
+    private fun keepLang(code: String) = prefs.edit().putString("content_lang", code).apply()
+
+    /** Before the photo is looked at it is only a choice; after it, the words are written again in the new language. */
+    fun setLang(code: String) {
+        val before = _ui.value.lang
+        if (code == before) return
+        keepLang(code)
+        _ui.update { it.copy(lang = code) }
+        if (_ui.value.step == "form") analyze(before)
+    }
+
+    /** [langBefore] is set when the words are written again: the category and condition the shop chose then stay. */
+    fun analyze(langBefore: String? = null) {
         val first = _ui.value.photos.firstOrNull() ?: return
+        val again = langBefore != null
         _ui.update { it.copy(step = "analyzing", error = null) }
         viewModelScope.launch {
-            store.aiDraft(first.id)
+            store.aiDraft(first.id, _ui.value.lang)
                 .onSuccess { r ->
                     val d = r.draft
+                    if (d == null && langBefore != null) keepLang(langBefore)
                     _ui.update {
                         it.copy(
                             step = "form",
+                            lang = if (d == null && langBefore != null) langBefore else it.lang,
                             aiAvailable = r.available,
                             hintMin = r.priceHint?.min, hintMax = r.priceHint?.max,
                             name = d?.name ?: it.name,
-                            alternatives = d?.alternatives ?: emptyList(),
+                            alternatives = d?.alternatives ?: it.alternatives,
                             description = d?.description ?: it.description,
                             specs = d?.specs ?: it.specs,
-                            section = d?.section ?: it.section,
-                            categoryId = r.productCategoryId ?: it.categoryId,
-                            condition = d?.condition ?: it.condition,
+                            section = d?.section?.takeIf { _ -> !again } ?: it.section,
+                            categoryId = r.productCategoryId?.takeIf { _ -> !again || it.categoryId.isBlank() } ?: it.categoryId,
+                            condition = d?.condition?.takeIf { _ -> !again } ?: it.condition,
                             error = if (r.available && d == null) AppStrings.get(R.string.wiz_ai_miss) else null,
                         )
                     }
                 }
-                .onFailure { e -> _ui.update { it.copy(step = "form", aiAvailable = false, error = e.message) } }
+                .onFailure { e -> langBefore?.let(::keepLang); _ui.update { if (langBefore != null) it.copy(step = "form", lang = langBefore, error = e.message) else it.copy(step = "form", aiAvailable = false, error = e.message) } }
         }
     }
 
@@ -232,9 +248,9 @@ class ProductWizardViewModel(private val store: StoreRepository, private val pro
 
 @Composable
 fun ProductWizardScreen(container: AppContainer, startAuction: Boolean = false, onBack: () -> Unit, onManual: () -> Unit, onOpenProduct: (String) -> Unit, onOpenShipping: () -> Unit = {}, onBackToShop: () -> Unit = {}, onBackToAccount: () -> Unit = {}, onOpenAiPlans: () -> Unit = {}) {
-    val vm: ProductWizardViewModel = viewModel(factory = viewModelFactory { initializer { ProductWizardViewModel(container.storeRepository, container.productRepository, container.merchantRepository) } })
-    val ui by vm.ui.collectAsState()
     val context = LocalContext.current
+    val vm: ProductWizardViewModel = viewModel(factory = viewModelFactory { initializer { ProductWizardViewModel(container.storeRepository, container.productRepository, container.merchantRepository, context.applicationContext.getSharedPreferences("product_wizard", android.content.Context.MODE_PRIVATE)) } })
+    val ui by vm.ui.collectAsState()
     val scope = rememberCoroutineScope()
     androidx.compose.runtime.LaunchedEffect(Unit) { if (startAuction) vm.setAuction(72) }
 
@@ -255,7 +271,7 @@ fun ProductWizardScreen(container: AppContainer, startAuction: Boolean = false, 
         voiceField = field
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, when (AppStrings.language) { "ar" -> "ar-SY"; "hi" -> "hi-IN"; "ur" -> "ur-PK"; else -> "en-US" })
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, when (ui.lang) { "ar" -> "ar-SY"; "de" -> "de-DE"; "ru" -> "ru-RU"; "uk" -> "uk-UA"; "tr" -> "tr-TR"; "hi" -> "hi-IN"; "ur" -> "ur-PK"; else -> "en-US" })
         }
         runCatching { speech.launch(intent) }.onFailure { Toast.makeText(context, context.getString(R.string.wiz_no_voice), Toast.LENGTH_SHORT).show() }
     }
@@ -325,9 +341,20 @@ private fun PhotosStep(ui: WizardUi, vm: ProductWizardViewModel, camera: () -> U
             AddPhotoTile("🖼️", stringResource(R.string.wiz_pick_photo), true, gallery, Modifier.weight(1f))
         }
         if (ui.uploading) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) { CircularProgressIndicator(Modifier.size(22.dp)); Spacer(Modifier.width(10.dp)); Text(stringResource(R.string.wiz_uploading)) }
+        ContentLanguage(ui, vm, R.string.wiz_content_lang_sub)
         ui.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        AppButton(onClick = vm::analyze, enabled = ui.photos.isNotEmpty() && !ui.uploading, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.wiz_next) + "  ›", fontSize = 17.sp, fontWeight = FontWeight.Bold) }
+        AppButton(onClick = { vm.analyze() }, enabled = ui.photos.isNotEmpty() && !ui.uploading, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.wiz_next) + "  ›", fontSize = 17.sp, fontWeight = FontWeight.Bold) }
         AppTextButton(onClick = onManual, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text(stringResource(R.string.wiz_manual)) }
+    }
+}
+
+/** The language the product is written in, chosen by the shop. */
+@Composable
+private fun ContentLanguage(ui: WizardUi, vm: ProductWizardViewModel, note: Int) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        FieldLabel(stringResource(R.string.wiz_content_lang))
+        com.dalilacom.app.ui.common.LanguageDropdown(com.dalilacom.app.ui.i18n.AppLanguages.find(ui.lang), { vm.setLang(it.code) }, Modifier.fillMaxWidth(), fill = true)
+        Text(stringResource(note), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
     }
 }
 
@@ -353,6 +380,8 @@ private fun FormStep(ui: WizardUi, vm: ProductWizardViewModel, listen: (String) 
                 if (bmp != null) androidx.compose.foundation.Image(bitmap = bmp, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(64.dp).clip(RoundedCornerShape(10.dp)))
             }
         }
+
+        if (ui.aiAvailable != false) ContentLanguage(ui, vm, R.string.wiz_content_lang_redo)
 
         FieldLabel(stringResource(R.string.wiz_name))
         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -387,7 +416,7 @@ private fun FormStep(ui: WizardUi, vm: ProductWizardViewModel, listen: (String) 
             OutlinedTextField(value = ui.description, onValueChange = vm::setDescription, placeholder = { Hint(stringResource(R.string.wiz_desc_ph)) }, minLines = 3, shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f))
             MicButton { listen("description") }
         }
-        AppTextButton(onClick = vm::autoDescription) { Text(stringResource(R.string.wiz_auto_desc)) }
+        if (ui.lang == AppStrings.language) AppTextButton(onClick = vm::autoDescription) { Text(stringResource(R.string.wiz_auto_desc)) }
 
         FieldLabel(stringResource(R.string.wiz_specs))
         ui.specs.forEachIndexed { i, x ->

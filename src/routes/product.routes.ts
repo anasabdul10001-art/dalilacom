@@ -11,7 +11,7 @@ import { PHOTO_COLORS, editPhotoWithAi, imageEditAvailable, instructionFor } fro
 import { aiQuotaFor, buyAiPackage, ensureCanUseAi, recordAiUse, setAiAutoRenew } from "../services/aiQuota.service";
 import { getSettings } from "../services/settings.service";
 import { route } from "../lib/asyncRoute";
-import { resolveLanguage } from "../lib/languages";
+import { isSupportedLanguage, resolveLanguage } from "../lib/languages";
 import { sectionOfProductCategory } from "../services/productCategory.service";
 import { REVIEWED_FIELDS, moderateProduct } from "../services/productModeration.service";
 import { optionalUserId } from "../services/viewerCountry.service";
@@ -250,9 +250,12 @@ productRouter.post("/photos/:id/edit", requireAuth, requireRole(Role.MERCHANT), 
 const drafts = new Map<string, { day: string; n: number }>();
 const DAILY_DRAFTS = 60;
 
-/** Looks at an uploaded photo and suggests the name, description, section and details (and what similar products cost). */
+/**
+ * Looks at an uploaded photo and suggests the name, description, section and details (and what similar products cost).
+ * [lang] is the language the shop chose for the texts; an app that does not send it gets the language it is shown in.
+ */
 productRouter.post("/ai-draft", requireAuth, requireRole(Role.MERCHANT), route(async (req, res) => {
-  const parsed = z.object({ photoId: z.string().uuid() }).safeParse(req.body);
+  const parsed = z.object({ photoId: z.string().uuid(), lang: z.string().refine(isSupportedLanguage, "Unknown language").optional() }).safeParse(req.body);
   if (!parsed.success) return sendValidationError(res, parsed.error);
   const found = await getOwnApprovedMerchant(req.user!.id);
   if ("error" in found) return sendError(res, 403, "FORBIDDEN", found.error ?? "Forbidden");
@@ -272,7 +275,7 @@ productRouter.post("/ai-draft", requireAuth, requireRole(Role.MERCHANT), route(a
   }
   drafts.set(req.user!.id, { day, n: count + 1 });
 
-  const draft = await draftProductFromPhoto({ mime: photo.mime as "image/jpeg" | "image/png" | "image/webp", data: Buffer.from(photo.data) }, STORE_SECTIONS.map((s) => s.id));
+  const draft = await draftProductFromPhoto({ mime: photo.mime as "image/jpeg" | "image/png" | "image/webp", data: Buffer.from(photo.data) }, STORE_SECTIONS.map((s) => s.id), parsed.data.lang ?? resolveLanguage(req));
 
   // what others in the same section ask, to help the shop price it
   let priceHint: { min: number; median: number; max: number; count: number } | null = null;

@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { prisma } from "../prisma";
 import { SUPPORTED_LANGUAGES, isSupportedLanguage } from "../lib/languages";
+import { detectCustomerLanguage } from "../lib/customerLanguage";
 import { translateBatch } from "./ai.service";
 
 /**
@@ -12,6 +13,8 @@ import { translateBatch } from "./ai.service";
 
 const ARABIC = /[\u0600-\u06FF]/g;
 const LATIN = /[A-Za-z\u00C0-\u024F]/g;
+const CYRILLIC = /[\u0400-\u04FF]/g;
+const DEVANAGARI = /[\u0900-\u0963]/g;
 const MAX_TEXT = 1500;
 const BATCH = 25;
 const PROMPT_NAME: Record<string, string> = { ar: "Arabic", en: "English" };
@@ -21,14 +24,28 @@ let pausedUntil = 0; // when the AI did not answer, do not ask again for a minut
 
 export const hashOf = (text: string) => crypto.createHash("sha1").update(text.trim()).digest("hex");
 
-/** Does this text read in a different language than [lang]? (Arabic script against the rest, since those are the platform's two scripts.) */
+/**
+ * Does this text read in a different language than [lang]? Told by the script (Arabic, Cyrillic, Devanagari, Latin), and between
+ * two languages of one script only when the text clearly shows it (Urdu, Ukrainian, Turkish or German letters and words).
+ */
 export function needsTranslation(text: string, lang: string): boolean {
   const t = text.trim();
   if (t.length < 3 || t.length > MAX_TEXT) return false;
   const ar = (t.match(ARABIC) ?? []).length;
   const latin = (t.match(LATIN) ?? []).length;
-  if (ar + latin < 3) return false; // numbers, emoji, a size
-  return lang === "ar" ? ar / (ar + latin) < 0.3 : ar / (ar + latin) >= 0.3;
+  const cyrillic = (t.match(CYRILLIC) ?? []).length;
+  const hindi = (t.match(DEVANAGARI) ?? []).length;
+  const all = ar + latin + cyrillic + hindi;
+  if (all < 3) return false; // numbers, emoji, a size
+  if (cyrillic / all >= 0.3) {
+    if (lang === "uk") return /[ыэъё]/i.test(t); // letters Ukrainian does not have
+    return lang !== "ru" || detectCustomerLanguage(t) === "uk";
+  }
+  if (hindi / all >= 0.3) return lang !== "hi";
+  if (ar / all >= 0.3) return lang === "ar" ? detectCustomerLanguage(t) === "ur" : lang !== "ur" || detectCustomerLanguage(t) !== "ur";
+  if (lang === "ar") return true;
+  const written = detectCustomerLanguage(t); // English is also its answer for "some other Latin language", so only Turkish and German count
+  return (written === "tr" || written === "de") && written !== lang;
 }
 
 function targetName(lang: string): string {

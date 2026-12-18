@@ -5700,8 +5700,52 @@ async function cancelMyAd(id) {
 
 /* ---------------- a product from a photo (for shops that are not used to typing) ---------------- */
 
+/** The language the product's words are written in: what the shop chose last time, else the language of the page. */
+function wizSavedLang() {
+  try { const saved = localStorage.getItem("dlk_content_lang"); if (saved && LANGS[saved]) return saved; } catch (e) {}
+  return LANG;
+}
+
+/** A list to choose the language the AI writes the product in (not the language of the page). */
+function wizLangHtml(note) {
+  const w = S._wiz, open = S._langMenu === "wiz", cur = LANGS[w.lang] || {};
+  return `<div class="field lang-dd-full"><label>${esc(t("wiz.contentLang"))}</label>
+    <div class="lang-dd${open ? " open" : ""}${open && S._langUp ? " up" : ""}" translate="no">
+      <button type="button" class="lang-dd-btn" aria-haspopup="listbox" aria-expanded="${open}" onclick="wizLangToggle(this)">
+        <span class="lang-dd-globe">${FAB_LANG_SVG}</span><span class="lang-dd-name">${esc(cur.name || w.lang)}</span>${LANG_DD_CHEVRON}
+      </button>
+      ${open ? `<div class="lang-dd-shade" onclick="S._langMenu=false;render()"></div>
+      <div class="lang-dd-menu" role="listbox">${Object.entries(LANGS).map(([code, l]) => `<button type="button" role="option" aria-selected="${code === w.lang}" class="${code === w.lang ? "active" : ""}" onclick="wizSetLang('${code}')"><span class="lang-dd-code">${esc(code.toUpperCase())}</span><span class="lang-dd-label">${esc(l.name)}</span>${code === w.lang ? LANG_DD_CHECK : ""}</button>`).join("")}</div>` : ""}
+    </div>
+    <p class="muted" style="font-size:12.5px;margin:6px 0 0">${esc(note)}</p></div>`;
+}
+
+/** The list opens towards the side with more room, so the bottom bar never covers its end. */
+function wizLangToggle(btn) {
+  const r = btn.getBoundingClientRect();
+  S._langUp = window.innerHeight - r.bottom - 110 < r.top;
+  S._langMenu = S._langMenu === "wiz" ? false : "wiz";
+  render();
+}
+
+function wizKeepLang(code) {
+  S._wiz.lang = code;
+  try { localStorage.setItem("dlk_content_lang", code); } catch (e) {}
+}
+
+/** Before the photo is looked at it is only a choice; after it, the words are written again in the new language. */
+function wizSetLang(code) {
+  const w = S._wiz;
+  S._langMenu = false;
+  if (!LANGS[code] || code === w.lang) return render();
+  const before = w.lang;
+  wizKeepLang(code);
+  if (w.step === "form") wizAnalyze(before); else render();
+}
+
 function openProductWizard() {
-  S._pcat = null; S._wiz = { step: "photos", photos: [], specs: [], stock: "", auction: 0, condition: "NEW", section: "", categoryId: "", name: "", description: "", price: "", alternatives: [], busy: false, error: null };
+  S._langMenu = false;
+  S._pcat = null; S._wiz = { lang: wizSavedLang(), step: "photos", photos: [], specs: [], stock: "", auction: 0, condition: "NEW", section: "", categoryId: "", name: "", description: "", price: "", alternatives: [], busy: false, error: null };
   go("productWizard");
   if (!S._wizSections) api("GET", "/store/sections?all=1").then((r) => { if (r.ok) { S._wizSections = r.data; render(); } });
 }
@@ -5715,7 +5759,7 @@ function wizVoice(field) {
   if (!Rec) return;
   if (S._rec) { try { S._rec.stop(); } catch (e) {} S._rec = null; w.listening = null; render(); return; }
   const rec = new Rec();
-  rec.lang = LANG === "ar" ? "ar-SY" : LANG === "hi" ? "hi-IN" : LANG === "ur" ? "ur-PK" : "en-US";
+  rec.lang = { ar: "ar-SY", de: "de-DE", ru: "ru-RU", uk: "uk-UA", tr: "tr-TR", hi: "hi-IN", ur: "ur-PK" }[w.lang] || "en-US";
   rec.interimResults = false;
   rec.onresult = (e) => {
     const said = Array.from(e.results).map((r) => r[0].transcript).join(" ").trim();
@@ -5746,6 +5790,7 @@ function screenProductWizard() {
         ${w.photos.length < 4 ? `<label class="wiz-add"><input type="file" accept="image/*" multiple onchange="wizPickFiles(this)" hidden><b>🖼️</b><span>${esc(t("wiz.pickPhoto"))}</span></label>` : ""}
       </div>
       ${w.uploading ? `<p class="muted" style="text-align:center">${esc(t("wiz.uploading"))}</p>` : ""}
+      ${wizLangHtml(t("wiz.contentLangSub"))}
       ${w.error ? `<div class="error-banner">${esc(w.error)}</div>` : ""}
       <button class="btn wiz-go" ${w.photos.length === 0 || w.uploading ? "disabled" : ""} onclick="wizAnalyze()">${esc(t("wiz.next"))} ›</button>
       <button class="link-btn" style="display:block;margin:10px auto 0" onclick="go('productEdit', {productId:null})">${esc(t("wiz.manual"))}</button>`;
@@ -5777,8 +5822,10 @@ function screenProductWizard() {
     ${w.quota ? `<p class="muted" style="font-size:12px;margin:0 0 8px">✨ ${esc(w.quota.subscription && w.quota.subscription.left > 0 ? t("ai.subLeft", { n: w.quota.subscription.left, total: w.quota.subscription.uses, date: new Date(w.quota.subscription.endDate).toLocaleDateString(LANG, { day: "numeric", month: "short" }) }) : w.quota.freeLeft > 0 ? t("ai.freeLeft", { n: w.quota.freeLeft, total: w.quota.freePerMonth }) : w.quota.creditsPerUse > 0 ? t("ai.paidPer", { n: usdNum(w.quota.creditsPerUse), balance: usdNum(w.quota.balance) }) : t("ai.noMore"))}</p>` : ""}
     <div class="wiz-top">${w.photos.slice(0, 4).map((p) => `<img src="${esc(p.preview)}" alt="">`).join("")}</div>
 
+    ${w.aiAvailable === false ? "" : wizLangHtml(t("wiz.contentLangRedo"))}
+
     <div class="field"><label>${esc(t("wiz.name"))}</label>
-      <div class="wiz-row"><input value="${esc(w.name)}" oninput="S._wiz.name=this.value" placeholder="${esc(t("wiz.namePh"))}">${mic("name")}</div>
+      <div class="wiz-row"><input dir="${LANGS[w.lang].dir}" value="${esc(w.name)}" oninput="S._wiz.name=this.value" placeholder="${esc(t("wiz.namePh"))}">${mic("name")}</div>
       ${w.alternatives.length ? `<div class="wiz-chips">${w.alternatives.map((n) => `<button onclick="S._wiz.name='${esc(n).replace(/'/g, "&#39;")}';render()">${esc(n)}</button>`).join("")}</div>` : ""}</div>
 
     <div class="field"><label>${esc(t("wiz.section"))}</label>
@@ -5788,8 +5835,8 @@ function screenProductWizard() {
       <div class="wiz-seg"><button class="${w.condition === "NEW" ? "on" : ""}" onclick="S._wiz.condition='NEW';render()">${esc(t("wiz.cond.NEW"))}</button><button class="${w.condition === "USED" ? "on" : ""}" onclick="S._wiz.condition='USED';render()">${esc(t("wiz.cond.USED"))}</button></div></div>
 
     <div class="field"><label>${esc(t("wiz.description"))}</label>
-      <div class="wiz-row"><textarea rows="4" oninput="S._wiz.description=this.value" placeholder="${esc(t("wiz.descPh"))}">${esc(w.description)}</textarea>${mic("description")}</div>
-      <button class="link-btn" onclick="wizAutoDescription()">✨ ${esc(t("wiz.autoDesc"))}</button></div>
+      <div class="wiz-row"><textarea dir="${LANGS[w.lang].dir}" rows="4" oninput="S._wiz.description=this.value" placeholder="${esc(t("wiz.descPh"))}">${esc(w.description)}</textarea>${mic("description")}</div>
+      ${w.lang === LANG ? `<button class="link-btn" onclick="wizAutoDescription()">✨ ${esc(t("wiz.autoDesc"))}</button>` : ""}</div>
 
     <div class="field"><label>${esc(t("wiz.specs"))}</label>
       ${w.specs.map((x, i) => `<div class="wiz-spec"><input value="${esc(x.label)}" onchange="S._wiz.specs[${i}].label=this.value" placeholder="${esc(t("wiz.specLabel"))}"><input value="${esc(x.value)}" onchange="S._wiz.specs[${i}].value=this.value" placeholder="${esc(t("wiz.specValue"))}"><button onclick="S._wiz.specs.splice(${i},1);render()" aria-label="x">✕</button></div>`).join("")}
@@ -5988,10 +6035,11 @@ function photoMenuHtml() {
 function wizRemovePhoto(i) { S._wiz.photos.splice(i, 1); render(); }
 
 /** The AI looks at the first photo and suggests the words; whatever it cannot do, the shop simply types or says. */
-async function wizAnalyze() {
+async function wizAnalyze(langBefore) {
   const w = S._wiz;
+  const again = !!langBefore; // only the words change; the category and condition the shop chose stay
   w.step = "analyzing"; w.error = null; render();
-  const { ok, data } = await api("POST", "/products/ai-draft", { photoId: w.photos[0].id });
+  const { ok, data } = await api("POST", "/products/ai-draft", { photoId: w.photos[0].id, lang: w.lang });
   w.step = "form";
   if (ok) {
     w.aiAvailable = data.available;
@@ -6000,11 +6048,12 @@ async function wizAnalyze() {
     const d = data.draft;
     if (d) {
       w.name = d.name; w.alternatives = d.alternatives || []; w.description = d.description || ""; w.specs = d.specs || [];
-      if (d.section) w.section = d.section;
+      if (d.section && !again) w.section = d.section;
       if (data.productCategoryId && !w.categoryId) { w.categoryId = data.productCategoryId; if (S._pcat && S._pcat.tree.length) pcatPick("wizPickCategory", data.productCategoryId); }
-      if (d.condition) w.condition = d.condition;
-    } else if (data.available) w.error = t("wiz.aiMiss");
-  } else { w.aiAvailable = false; w.error = errMsg(data, null); }
+      if (d.condition && !again) w.condition = d.condition;
+    } else if (data.available) { w.error = t("wiz.aiMiss"); if (again) wizKeepLang(langBefore); }
+  } else if (again) { wizKeepLang(langBefore); w.error = errMsg(data, t("wiz.aiMiss")); } // the words already there stay
+  else { w.aiAvailable = false; w.error = errMsg(data, null); }
   render();
 }
 

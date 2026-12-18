@@ -1869,7 +1869,7 @@ DICT.tr = {
   "wiz.pickPhoto": "Fotoğraflardan seç",
   "wiz.mainPhoto": "Ana",
   "wiz.uploading": "Fotoğraf yükleniyor...",
-  "wiz.next": "İleri",
+  "wiz.contentLang": "Ürün metninin dili", "wiz.contentLangSub": "Ürünün adını, açıklamasını ve özelliklerini bu dilde yazarız.", "wiz.contentLangRedo": "Dili değiştirirseniz adı, açıklamayı ve özellikleri yeniden yazarız.", "wiz.next": "İleri",
   "wiz.manual": "Kendim yazmak istiyorum",
   "wiz.analyzing": "Fotoğrafınıza bakılıyor...",
   "wiz.analyzingSub": "Ad ve açıklama hazırlanıyor, bir dakika",

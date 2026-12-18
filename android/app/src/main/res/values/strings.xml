@@ -642,6 +642,9 @@
     <string name="wiz_pick_photo">اختر من الصور</string>
     <string name="wiz_main_photo">الأساسية</string>
     <string name="wiz_uploading">جارٍ رفع الصورة...</string>
+    <string name="wiz_content_lang">لغة كتابة المنتج</string>
+    <string name="wiz_content_lang_sub">نكتب اسم المنتج ووصفه ومواصفاته بهذه اللغة.</string>
+    <string name="wiz_content_lang_redo">عند تغيير اللغة نكتب الاسم والوصف والمواصفات من جديد.</string>
     <string name="wiz_next">التالي</string>
     <string name="wiz_manual">أريد كتابة المعلومات بنفسي</string>
     <string name="wiz_analyzing">نفحص صورتك...</string>

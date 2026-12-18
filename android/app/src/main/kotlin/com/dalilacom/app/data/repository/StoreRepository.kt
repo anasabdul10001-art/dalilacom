@@ -101,8 +101,9 @@ class StoreRepository(private val api: ApiService) {
 
     suspend fun aiQuota(): com.dalilacom.app.data.network.AiQuotaDto? = safeApiCall { api.aiQuota() }?.takeIf { it.isSuccessful }?.body()
 
-    suspend fun aiDraft(photoId: String): Result<AiDraftResponseDto> {
-        val response = safeApiCall { api.aiDraft(AiDraftRequest(photoId)) } ?: return Result.failure(Exception(AppStrings.get(R.string.photo_offline)))
+    /** [lang]: the language the shop wants its product written in. */
+    suspend fun aiDraft(photoId: String, lang: String): Result<AiDraftResponseDto> {
+        val response = safeApiCall { api.aiDraft(AiDraftRequest(photoId, lang)) } ?: return Result.failure(Exception(AppStrings.get(R.string.photo_offline)))
         val body = response.body()
         return if (response.isSuccessful && body != null) Result.success(body) else Result.failure(Exception(errorText(response, AppStrings.get(R.string.wiz_ai_miss))))
     }

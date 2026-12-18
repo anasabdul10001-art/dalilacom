@@ -1056,7 +1056,7 @@ DICT.de = {
   "wiz.pickPhoto": "Aus Fotos wählen",
   "wiz.mainPhoto": "Haupt",
   "wiz.uploading": "Foto wird hochgeladen...",
-  "wiz.next": "Weiter",
+  "wiz.contentLang": "Sprache der Produkttexte", "wiz.contentLangSub": "Wir schreiben Name, Beschreibung und Angaben zum Produkt in dieser Sprache.", "wiz.contentLangRedo": "Wenn Sie die Sprache ändern, schreiben wir Name, Beschreibung und Angaben neu.", "wiz.next": "Weiter",
   "wiz.manual": "Ich möchte es selbst schreiben",
   "wiz.analyzing": "Wir sehen uns Ihr Foto an...",
   "wiz.analyzingSub": "Name und Beschreibung werden vorbereitet, einen Moment",

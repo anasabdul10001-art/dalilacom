@@ -638,6 +638,9 @@
     <string name="wiz_pick_photo">Выбрать из фото</string>
     <string name="wiz_main_photo">Главное</string>
     <string name="wiz_uploading">Загружаем фото...</string>
+    <string name="wiz_content_lang">Язык описания товара</string>
+    <string name="wiz_content_lang_sub">Название, описание и характеристики товара мы напишем на этом языке.</string>
+    <string name="wiz_content_lang_redo">Если сменить язык, мы заново напишем название, описание и характеристики.</string>
     <string name="wiz_next">Далее</string>
     <string name="wiz_manual">Хочу написать сам</string>
     <string name="wiz_analyzing">Смотрим на ваше фото...</string>

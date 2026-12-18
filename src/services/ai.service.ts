@@ -3,6 +3,7 @@
 // free tiers (Cerebras, SambaNova, Gemini, OpenRouter, Mistral, NVIDIA NIM, Together, Hugging Face), then the cheap
 // paid ones (DeepSeek, OpenAI), and Anthropic last as the paid safety net.
 import { prisma } from "../prisma";
+import { SUPPORTED_LANGUAGES } from "../lib/languages";
 
 const PROVIDER_IDS = ["groq", "cerebras", "sambanova", "gemini", "openrouter", "mistral", "nvidia", "together", "huggingface", "deepseek", "openai", "anthropic"] as const;
 type Provider = (typeof PROVIDER_IDS)[number];
@@ -699,19 +700,29 @@ export interface ProductDraft {
   keywords: string[];
 }
 
-/** From a shop's photo: a name, a description and the details to start from (the shop corrects them). Null when no AI could see it. */
-export async function draftProductFromPhoto(image: PhotoInput, sectionIds: string[]): Promise<ProductDraft | null> {
+// how each of the platform's languages is named to the AI
+const WRITING_LANGUAGE: Record<string, string> = {
+  ar: "Modern Standard Arabic", en: "English", de: "German", ru: "Russian", uk: "Ukrainian", tr: "Turkish", hi: "Hindi", ur: "Urdu",
+};
+
+/**
+ * From a shop's photo: a name, a description and the details to start from (the shop corrects them), written in [lang], the
+ * language the shop chose for its product. Null when no AI could see it.
+ */
+export async function draftProductFromPhoto(image: PhotoInput, sectionIds: string[], lang: string): Promise<ProductDraft | null> {
+  const language = WRITING_LANGUAGE[lang] ?? SUPPORTED_LANGUAGES.find((l) => l.code === lang)?.name ?? "English";
   const system =
-    "You help a small shop owner in Syria put a product on an online store, in simple clear Arabic that any customer understands. " + PHOTO_RULES;
+    `You help a small shop owner put a product on an online store, in simple clear ${language} that any customer understands. ` +
+    `Write every text in ${language} only, whatever language is printed on the product (brand and model names stay as they are). ` + PHOTO_RULES;
   const user =
     `Look at the product in the picture and answer as JSON with exactly these keys: ` +
-    `"name": a short Arabic product name (2 to 6 words); ` +
-    `"alternatives": 3 other short Arabic names a shop might use; ` +
+    `"name": a short product name in ${language} (2 to 6 words); ` +
+    `"alternatives": 3 other short names in ${language} a shop might use; ` +
     `"section": one of ${JSON.stringify(sectionIds)} or null; ` +
-    `"description": 2 or 3 short simple Arabic sentences saying what it is, what it is good for and how it looks; ` +
-    `"specs": up to 6 objects {"label","value"} in Arabic, only for what is visible or certain (for example اللون, النوع, الخامة, الحالة); ` +
+    `"description": 2 or 3 short simple sentences in ${language} saying what it is, what it is good for and how it looks; ` +
+    `"specs": up to 6 objects {"label","value"}, both in ${language}, only for what is visible or certain (for example colour, type, material, condition); ` +
     `"condition": "NEW" or "USED" or null; ` +
-    `"keywords": 6 words in Arabic and English that someone would search to find it.`;
+    `"keywords": 6 words in ${language} that someone would search to find it.`;
   const parsed = jsonOf(await askWithPhoto(system, user, image, 700));
   if (!parsed) return null;
   const section = text(parsed.section, 30);

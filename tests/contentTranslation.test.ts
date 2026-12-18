@@ -62,6 +62,16 @@ describe("which texts are translated", () => {
     expect(needsTranslation("2500", "en")).toBe(false);
     expect(needsTranslation("😀", "en")).toBe(false);
   });
+
+  it("a product written in any of the languages is translated for the readers of the others", () => {
+    const texts = { ru: "Чёрные беспроводные наушники", uk: "Чорні навушники і зарядний пристрій", hi: "काले वायरलेस हेडफ़ोन", tr: "Siyah kablosuz kulaklık", ur: "سیاہ وائرلیس ہیڈ فون کی قیمت", ar: "سماعات سوداء لاسلكية" };
+    for (const [written, sample] of Object.entries(texts)) {
+      expect(needsTranslation(sample, written), `${written} for itself`).toBe(false);
+      for (const reader of ["ar", "en", "hi"]) if (reader !== written) expect(needsTranslation(sample, reader), `${written} for ${reader}`).toBe(true);
+    }
+    expect(needsTranslation(texts.ru, "uk")).toBe(true);
+    expect(needsTranslation(texts.uk, "ru")).toBe(true);
+  });
 });
 
 describe("a text somebody typed, read in another language", () => {

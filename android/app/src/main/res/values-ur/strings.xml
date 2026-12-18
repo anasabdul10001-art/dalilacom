@@ -638,6 +638,9 @@
     <string name="wiz_pick_photo">تصاویر سے منتخب کریں</string>
     <string name="wiz_main_photo">مرکزی</string>
     <string name="wiz_uploading">تصویر اپ لوڈ ہو رہی ہے...</string>
+    <string name="wiz_content_lang">پروڈکٹ کے متن کی زبان</string>
+    <string name="wiz_content_lang_sub">ہم پروڈکٹ کا نام، تفصیل اور خصوصیات اسی زبان میں لکھتے ہیں۔</string>
+    <string name="wiz_content_lang_redo">زبان بدلنے پر ہم نام، تفصیل اور خصوصیات دوبارہ لکھتے ہیں۔</string>
     <string name="wiz_next">آگے</string>
     <string name="wiz_manual">میں خود لکھنا چاہتا ہوں</string>
     <string name="wiz_analyzing">آپ کی تصویر دیکھی جا رہی ہے...</string>

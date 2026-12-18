@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dalilacom.app.DalilacomApp
+import com.dalilacom.app.ui.i18n.AppLanguage
 import com.dalilacom.app.ui.i18n.AppLanguages
 import kotlinx.coroutines.launch
 
@@ -55,7 +56,12 @@ fun LanguageChips(modifier: Modifier = Modifier, onColor: Boolean = false, fill:
     val container = (LocalContext.current.applicationContext as DalilacomApp).container
     val scope = rememberCoroutineScope()
     val saved by container.sessionStore.languageFlow.collectAsState(initial = null)
-    val current = AppLanguages.find(saved)
+    LanguageDropdown(AppLanguages.find(saved), { scope.launch { container.sessionStore.saveLanguage(it.code) } }, modifier, onColor, fill)
+}
+
+/** The button and its list alone: [onPick] decides what the chosen language is for (the app itself, the words of a product...). */
+@Composable
+fun LanguageDropdown(current: AppLanguage, onPick: (AppLanguage) -> Unit, modifier: Modifier = Modifier, onColor: Boolean = false, fill: Boolean = false) {
     var open by remember { mutableStateOf(false) }
     val turn by animateFloatAsState(if (open) 180f else 0f, label = "lang-arrow")
     val primary = MaterialTheme.colorScheme.primary
@@ -95,7 +101,7 @@ fun LanguageChips(modifier: Modifier = Modifier, onColor: Boolean = false, fill:
                             .background(if (chosen) primary.copy(alpha = 0.10f) else Color.Transparent)
                             .clickable {
                                 open = false
-                                scope.launch { container.sessionStore.saveLanguage(language.code) }
+                                onPick(language)
                             }
                             .padding(horizontal = 10.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
