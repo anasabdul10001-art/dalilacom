@@ -14,9 +14,10 @@ param(
   [int]$DailyFileBudgetMB = 25,   # size of the file tables that still goes into every daily copy (about twice that in traffic)
   [int]$KeepDaily = 14,
   [int]$KeepFull = 8,
+  [int]$Tries = 3,
   [switch]$ForceFull,
   [switch]$ForceLight,
-  [switch]$Quiet                  # no Windows notification
+  [switch]$Quiet                  # no notification and no note on the desktop
 )
 $ErrorActionPreference = "Stop"
 $Image = "postgres:18"            # its pg_dump reads every server up to version 18
@@ -28,6 +29,8 @@ $log = Join-Path $OutDir "backup-log.txt"
 $work = Join-Path $OutDir "work"
 $checkName = "dalilacom-restore-check-$PID"
 $partial = $null
+# Windows notifications are switched off on the owner's laptop, so a failure also leaves a note on the desktop; the next good copy removes it
+$note = Join-Path ([Environment]::GetFolderPath("Desktop")) "النسخة الاحتياطية لدليلكم لم تنجح.txt"
 
 function Write-Log([string]$text) {
   $line = "{0:yyyy-MM-dd HH:mm:ss}  {1}" -f (Get-Date), $text
@@ -106,7 +109,12 @@ try {
 
   # ---- full or light?
   $psql = @("psql", "-XAt", "-v", "ON_ERROR_STOP=1", "-f")
-  $fileBytes = [long](Invoke-Docker ($base + $psql + "/work/sizes.sql") "Reading the sizes" | Select-Object -Last 1)
+  $fileBytes = $null
+  for ($try = 1; $null -eq $fileBytes; $try++) {
+    # right after the laptop wakes up the internet may not be there yet: three tries, two minutes apart
+    try { $fileBytes = [long](Invoke-Docker ($base + $psql + "/work/sizes.sql") "Reading the sizes" | Select-Object -Last 1) }
+    catch { if ($try -ge $Tries) { throw }; Write-Log "try $try did not connect, trying again"; Start-Sleep 120 }
+  }
   $fileMB = [math]::Round($fileBytes / 1MB, 1)
   $lastFull = Get-ChildItem $OutDir -Filter "dalilacom-*-full.dump" | Sort-Object Name | Select-Object -Last 1
   $full = $fileMB -le $DailyFileBudgetMB -or -not $lastFull -or $lastFull.LastWriteTime -lt (Get-Date).AddDays(-7).AddHours(2)
@@ -163,11 +171,17 @@ try {
   $fulls | Select-Object -Skip $keepFulls | Where-Object { $monthly -notcontains $_.Name } | Remove-Item -Confirm:$false
   $mb = [math]::Round((Get-Item (Join-Path $OutDir $name)).Length / 1MB, 2)
   Write-Log "OK $name  $mb MB, $($after.Count) tables, $rows rows, restored and compared (file tables: $fileMB MB)"
+  if (-not $Quiet -and (Test-Path -LiteralPath $note)) { Remove-Item -LiteralPath $note -Confirm:$false }
 }
 catch {
   $msg = $_.Exception.Message
   if (Test-Path $OutDir) { Write-Log "FAILED: $msg" } else { Write-Host "FAILED: $msg" }
   Show-Notice "لم تنجح النسخة الاحتياطية لدليلكم" "افتح كلود واكتب له: النسخة الاحتياطية لم تنجح"
+  if (-not $Quiet) {
+    $last = Get-ChildItem $OutDir -Filter "dalilacom-*.dump" -ErrorAction SilentlyContinue | Where-Object { $_.Name -match "-(full|light)\.dump$" } | Sort-Object Name | Select-Object -Last 1
+    $when = if ($last) { $last.LastWriteTime.ToString("yyyy-MM-dd HH:mm") } else { "لا توجد" }
+    Set-Content -LiteralPath $note -Encoding UTF8 -Value "النسخة الاحتياطية لقاعدة بيانات دليلكم لم تنجح اليوم.", "آخر نسخة سليمة: $when", "افتح كلود واكتب له: النسخة الاحتياطية لم تنجح.", "يُحذف هذا الملف تلقائيًا عند نجاح النسخة التالية."
+  }
   $failed = $true
 }
 finally {
