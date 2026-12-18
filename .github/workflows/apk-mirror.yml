@@ -1,0 +1,40 @@
+# Publishes the app file that is on offer at dalilacom.com as a release here, so downloads do not use the website's traffic.
+# The website sends people to this copy only when its SHA-256 matches (src/services/apkMirror.service.ts).
+name: App file copy
+
+on:
+  schedule:
+    - cron: "40 11 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: apk-mirror
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Publish the newest app file
+        run: |
+          set -euo pipefail
+          info=$(curl -fsS --retry 3 --max-time 60 https://dalilacom.com/app-download)
+          if [ "$(jq -r .available <<<"$info")" != "true" ]; then echo "No app file on offer"; exit 0; fi
+          version=$(jq -r .version <<<"$info")
+          sha=$(jq -r .sha256 <<<"$info")
+          [[ "$version" =~ ^[0-9]+(\.[0-9]+){0,3}$ && "$sha" =~ ^[0-9a-f]{64}$ ]] || { echo "Unexpected version or checksum"; exit 1; }
+          tag="app-v$version"
+          have=$(gh api "repos/$GH_REPO/releases/tags/$tag" --jq '.assets[].digest' 2>/dev/null || true)
+          if grep -qx "sha256:$sha" <<<"$have"; then echo "$tag is already here"; exit 0; fi
+          curl -fsSL --retry 3 --max-time 300 -o Dalilacom.apk "https://dalilacom.com/download/dalilacom.apk?direct=1"
+          echo "$sha  Dalilacom.apk" | sha256sum -c -
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" Dalilacom.apk --clobber
+          else
+            gh release create "$tag" Dalilacom.apk --title "Dalilacom $version (Android)" --notes "The official Android app file from https://dalilacom.com/download.html"
+          fi

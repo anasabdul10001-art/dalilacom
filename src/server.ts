@@ -56,6 +56,7 @@ import { getVisibleSocialLinks } from "./services/socialLinks.service";
 import { landmarkRouter } from "./routes/landmark.routes";
 import { searchRouter } from "./routes/search.routes";
 import { getAppDownloadInfo, getDownloadableApk, getAppUpdate } from "./services/appRelease.service";
+import { findApkMirror } from "./services/apkMirror.service";
 import { securityHeaders, staticDocumentSecurityHeaders } from "./lib/securityHeaders";
 import { corsMiddleware } from "./lib/corsConfig";
 import { localizeResponses } from "./lib/localize";
@@ -197,7 +198,13 @@ app.get("/app-update", route(async (_req, res) => {
   const [update, links] = await Promise.all([getAppUpdate(), getVisibleSocialLinks()]);
   res.json({ version: update.version, notify: update.notify, playUrl: links.find((l) => l.platform === "googleplay")?.url ?? null });
 }));
-app.get("/download/dalilacom.apk", route(async (_req, res) => {
+// Normally the download goes to our GitHub release (no traffic limit); ?direct=1 always takes the website's own copy.
+app.get("/download/dalilacom.apk", route(async (req, res) => {
+  if (req.query.direct !== "1") {
+    const info = await getAppDownloadInfo();
+    const mirror = info.hasFile && info.visible && info.version && info.sha256 ? await findApkMirror(info.version, info.sha256) : null;
+    if (mirror) return res.set({ "Cache-Control": "no-store", "X-Robots-Tag": "noindex" }).redirect(302, mirror);
+  }
   const file = await getDownloadableApk();
   if (!file) return res.status(404).type("text/plain").send("Not available");
   res.set({

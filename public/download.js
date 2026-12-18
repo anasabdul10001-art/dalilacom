@@ -66,6 +66,7 @@ function showOffer(info) {
     var btn = document.getElementById("btn-" + l);
     var na = document.getElementById("na-" + l);
     var ver = document.getElementById("ver-" + l);
+    document.getElementById("alt-" + l).hidden = !(info && info.available);
     if (info && info.available) {
       btn.removeAttribute("aria-disabled");
       na.hidden = true;
