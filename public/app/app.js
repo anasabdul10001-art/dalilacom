@@ -1494,7 +1494,11 @@ function syncLocationSearchCircle() {
   const key = `${p.center.lat},${p.center.lng},${p.radiusKm}`;
   if (S._locSearchViewKey !== key) {
     S._locSearchViewKey = key;
-    map.fitBounds(S._locSearchCircle.getBounds(), { padding: [36, 36], maxZoom: 14, animate: false });
+    // the circle goes in the part of the map the white panel leaves free, when there is enough of it
+    const panel = document.querySelector(".location-search-panel");
+    const covered = panel ? panel.offsetTop + panel.offsetHeight : 0;
+    const top = map.getSize().y - covered > 200 ? covered + 24 : 36;
+    map.fitBounds(S._locSearchCircle.getBounds(), { paddingTopLeft: [36, top], paddingBottomRight: [36, 36], maxZoom: 14, animate: false });
   }
 }
 
