@@ -5759,7 +5759,7 @@ function wizVoice(field) {
   if (!Rec) return;
   if (S._rec) { try { S._rec.stop(); } catch (e) {} S._rec = null; w.listening = null; render(); return; }
   const rec = new Rec();
-  rec.lang = { ar: "ar-SY", de: "de-DE", ru: "ru-RU", uk: "uk-UA", tr: "tr-TR", hi: "hi-IN", ur: "ur-PK" }[w.lang] || "en-US";
+  rec.lang = { ar: "ar-SY", de: "de-DE", ru: "ru-RU", uk: "uk-UA", tr: "tr-TR", hi: "hi-IN", ur: "ur-PK", es: "es-ES" }[w.lang] || "en-US";
   rec.interimResults = false;
   rec.onresult = (e) => {
     const said = Array.from(e.results).map((r) => r[0].transcript).join(" ").trim();

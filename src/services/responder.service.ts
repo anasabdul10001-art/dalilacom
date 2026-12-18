@@ -243,6 +243,8 @@ const COMPLAINT_WORDS = [
   "şikayet", "şikâyet", "berbat", "rezalet", "dolandırıcı", "para iadesi", "paramı geri", "çalışmıyor", "bozuk", "gelmedi", "ulaşmadı", "kötü hizmet",
   "शिकायत", "बकवास", "धोखा", "पैसे वापस", "काम नहीं कर", "खराब", "ख़राब", "टूटा", "नहीं आया", "नहीं मिला", "घटिया",
   "شکایت", "بکواس", "دھوکہ", "دھوکا", "پیسے واپس", "کام نہیں کر", "خراب", "ٹوٹا", "نہیں آیا", "نہیں ملا", "گھٹیا", // i18n-words
+  "queja", "estafa", "reembolso", "devuélvanme", "no funciona", "está roto", "llegó roto", "defectuoso", "no llegó", "no ha llegado", "pésimo", "mal servicio",
+  "devuelvanme", "esta roto", "llego roto", "no llego", "pesimo", "decepcionad",
 ];
 
 function looksLikeComplaint(text: string) {

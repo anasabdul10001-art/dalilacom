@@ -60,6 +60,9 @@ export function invalidateCategoryCache() {
   cache = null;
 }
 
+/** "médico" -> "medico": the form people type on a phone. Kept beside the accented one in a searchable list, never instead of it. */
+export const withoutAccents = (text: string) => text.normalize("NFD").replace(/([a-z])[\u0300-\u036f]+/g, "$1").normalize("NFC");
+
 export async function loadCategoryTree() {
   if (cache && Date.now() - cache.at < TTL_MS) return cache;
   const rows = await prisma.category.findMany({ include: { translations: true } });
@@ -74,6 +77,7 @@ export async function loadCategoryTree() {
       }
       for (const s of t.synonyms) haystack.add(normalizeText(s));
     }
+    for (const h of [...haystack]) haystack.add(withoutAccents(h));
     byId.set(r.id, { id: r.id, slug: r.slug, parentId: r.parentId, icon: r.icon, isOnline: r.isOnline, sortOrder: r.sortOrder, names, haystack: [...haystack].filter(Boolean), children: [] });
   }
   const roots: CategoryNode[] = [];

@@ -1,7 +1,7 @@
 import { prisma } from "../prisma";
 import { DEFAULT_LANGUAGE } from "../lib/languages";
 import { isStoreSection } from "../lib/storeSections";
-import { normalizeText, scoreHaystack, words } from "./category.service";
+import { normalizeText, withoutAccents, scoreHaystack, words } from "./category.service";
 import { PRODUCT_CATEGORY_TR } from "../data/localNames";
 
 /** The categories products are filed under (departments > categories > kinds), cached briefly like the professions. */
@@ -30,7 +30,7 @@ export async function loadProductCategories() {
     const names: Record<string, string> = { [DEFAULT_LANGUAGE]: r.name };
     if (r.nameEn) names.en = r.nameEn;
     Object.assign(names, PRODUCT_CATEGORY_TR[r.slug] ?? {}); // the names in the other languages
-    const haystack = [...new Set([r.name, r.nameEn ?? "", ...r.synonyms, ...Object.values(PRODUCT_CATEGORY_TR[r.slug] ?? {})].map(normalizeText).filter(Boolean))];
+    const haystack = [...new Set([r.name, r.nameEn ?? "", ...r.synonyms, ...Object.values(PRODUCT_CATEGORY_TR[r.slug] ?? {})].map(normalizeText).flatMap((h) => [h, withoutAccents(h)]).filter(Boolean))];
     byId.set(r.id, { id: r.id, slug: r.slug, parentId: r.parentId, icon: r.icon, section: r.section, isCustom: r.isCustom, sortOrder: r.sortOrder, names, haystack, children: [] });
   }
   const roots: ProductCategoryNode[] = [];

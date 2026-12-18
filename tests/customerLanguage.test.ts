@@ -22,6 +22,12 @@ describe("Which language a customer wrote in", () => {
     ["hi", "iPhone 15 की कीमत?"],
     ["ur", "یہ کتنے کا ہے؟"],
     ["ur", "قیمت کیا؟"],
+    ["es", "¿Cuánto cuesta?"],
+    ["es", "Hola, precio?"],
+    ["es", "Camiseta de algodón para hombre"],
+    ["es", "Zapatos para las fiestas"],
+    ["en", "Combien ça coûte la livraison?"],
+    ["en", "New shoes for men"],
   ])("%s: %s", (expected, text) => {
     expect(detectCustomerLanguage(text)).toBe(expected);
   });
@@ -32,7 +38,7 @@ describe("Which language a customer wrote in", () => {
   });
 
   it("has the fixed customer texts in every language", () => {
-    for (const lang of ["en", "de", "ru", "uk", "tr", "hi"]) {
+    for (const lang of ["en", "de", "ru", "uk", "tr", "hi", "es"]) {
       for (const text of ["%s", "⚡ بواسطة دليلكم"]) {
         const source = text === "%s" ? "نعتذر منك على هذا الإزعاج 🙏 وصلت رسالتك إلى فريقنا، وسيتواصل معك أحد أعضاء الفريق قريبًا." : text;
         expect(translateText(source, lang)).not.toMatch(/[\u0600-\u06ff]/);

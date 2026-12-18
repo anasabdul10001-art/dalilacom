@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="offline_saved">Guardado en el teléfono. Se enviará solo cuando vuelva la conexión.</string>
+    <string name="offline_pending">Cambios que esperan conexión para enviarse: %d</string>
+    <string name="hr_job_inPending">Entrada guardada en el teléfono y pendiente de enviar.</string>
+    <string name="offline_refused">El servidor rechazó %d cambios al enviarlos cuando volvió la conexión, y no se guardaron:</string>
+    <string name="offline_dismiss">Descartar</string>
+    <string name="hr_invite_copy">Copiar el código</string>
+    <string name="hr_invite_copied">El código se copió.</string>
+</resources>

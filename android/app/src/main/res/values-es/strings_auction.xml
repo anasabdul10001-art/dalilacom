@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auc_filter">Subastas</string>
+    <string name="auc_sort_ending">Terminan pronto</string>
+    <string name="auc_badge">Subasta</string>
+    <string name="auc_bids">%1$d puja(s)</string>
+    <string name="auc_ends_in">Termina en</string>
+    <string name="auc_your_bid">Tu puja</string>
+    <string name="auc_min">mínimo %1$s</string>
+    <string name="auc_bid_btn">Pujar</string>
+    <string name="auc_placed">Tu puja se registró</string>
+    <string name="auc_failed">No se pudo registrar la puja</string>
+    <string name="auc_you_lead">Tu puja es la más alta ahora mismo</string>
+    <string name="auc_rule">Cada puja debe superar a la más alta en al menos un 5 por ciento. Una puja en los dos últimos minutos alarga la subasta dos minutos.</string>
+    <string name="auc_history">Últimas pujas</string>
+    <string name="auc_you">tú</string>
+    <string name="auc_won">Ganaste esta subasta</string>
+    <string name="auc_won_sub">Completa la compra antes del %1$s o perderás la oportunidad.</string>
+    <string name="auc_won_list">Ganaste esta subasta: completa la compra.</string>
+    <string name="auc_shipping">Método de envío</string>
+    <string name="auc_payment">Método de pago</string>
+    <string name="auc_buy">Comprar por %1$s</string>
+    <string name="auc_need_address">Escribe la dirección de entrega y tu número de teléfono.</string>
+    <string name="auc_paid">Completaste esta compra. Tu pedido está en Mis pedidos.</string>
+    <string name="auc_ended_sold">Esta subasta ha terminado.</string>
+    <string name="auc_ended_no_bids">Esta subasta terminó sin pujas.</string>
+    <string name="auc_sell">Cómo vender</string>
+    <string name="auc_fixed">Precio fijo</string>
+    <string name="auc_auction">Subasta</string>
+    <string name="auc_sell_help">Los compradores pujan por el producto y gana quien más ofrezca cuando se acabe el tiempo. Es una sola pieza y su precio no se puede cambiar una vez que empieza.</string>
+    <string name="auc_duration">Duración de la subasta</string>
+    <string name="auc_d24">1 día</string>
+    <string name="auc_d72">3 días</string>
+    <string name="auc_d168">7 días</string>
+    <string name="auc_start_price">Precio inicial</string>
+    <string name="auc_sell_cta">Vende en subasta cualquier cosa tuya</string>
+    <string name="auc_sell_cta_sub">No necesitas tienda ni negocio. Pon una foto y un precio inicial y deja que los compradores compitan.</string>
+    <string name="auc_sell_cta_btn">Iniciar una subasta</string>
+</resources>

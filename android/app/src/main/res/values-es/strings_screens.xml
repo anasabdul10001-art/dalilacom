@@ -1,0 +1,1080 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts of the screens, keyed by a hash of the Arabic source. Same keys in every language; rename a key when you next touch its screen. (English) -->
+<resources>
+    <string name="s_00246e91" formatted="false">Mis pedidos</string>
+    <string name="s_004f489c" formatted="false">Define tu horario</string>
+    <string name="s_01f05ae9" formatted="false">Aún no tienes pedidos</string>
+    <string name="s_0224de46" formatted="false">Canal conectado</string>
+    <string name="s_02cdc94a" formatted="false">Conectar Instagram</string>
+    <string name="s_04230bfd" formatted="false">Descripción del negocio</string>
+    <string name="s_04c5e56f" formatted="false">Define la ubicación de tu tienda en el mapa</string>
+    <string name="s_064be38d" formatted="false">Exportar comprobante (PDF)</string>
+    <string name="s_06a4e0cc" formatted="false">No se pudo cargar la billetera</string>
+    <string name="s_073f5f4b" formatted="false">Teléfono (opcional)</string>
+    <string name="s_0a2bc37f" formatted="false">Solicitud de recarga recibida; esperando la confirmación de la administración</string>
+    <string name="s_0a92494e" formatted="false">Nombre</string>
+    <string name="s_0b149b76" formatted="false">Confirmar el descuento</string>
+    <string name="s_0b9aea6f" formatted="false">No se pudo cambiar la cantidad</string>
+    <string name="s_0be90459" formatted="false">Horario</string>
+    <string name="s_0c05c599" formatted="false">No se pudo enviar la respuesta</string>
+    <string name="s_0c6c1d53" formatted="false">Prepara tu tienda para que la vean los clientes</string>
+    <string name="s_0ccab856" formatted="false">No se dio permiso de ubicación; toca el mapa para definir la ubicación de la tienda</string>
+    <string name="s_0e1bedb9" formatted="false">Mis lugares guardados</string>
+    <string name="s_10ceb09f" formatted="false">Registrarse como:</string>
+    <string name="s_14293463" formatted="false">No disponible por ahora</string>
+    <string name="s_14737605" formatted="false">Regla añadida</string>
+    <string name="s_153612e1" formatted="false">Comprobante de descuento</string>
+    <string name="s_1699cdea" formatted="false">Añadir descuento</string>
+    <string name="s_18d994f4" formatted="false">Nuevo producto</string>
+    <string name="s_1aa879ba" formatted="false">Precio de miembro</string>
+    <string name="s_1b98cbb3" formatted="false">Aún no hay descuentos</string>
+    <string name="s_1be55892" formatted="false">Mis canales conectados</string>
+    <string name="s_1bef7f7d" formatted="false">WhatsApp (con código de país, p. ej. 9639xxxxxxxx)</string>
+    <string name="s_1dbf1d4a" formatted="false">Escribe tu correo y contraseña</string>
+    <string name="s_1e3477e2" formatted="false">Te pediremos los datos de tu tienda después de crear la cuenta</string>
+    <string name="s_21019a65" formatted="false">Conectar la página</string>
+    <string name="s_2136e58d" formatted="false">Respondedor automático</string>
+    <string name="s_21a1bc3f" formatted="false">Descripción (opcional)</string>
+    <string name="s_221bae78" formatted="false">No se pudo cargar el estado</string>
+    <string name="s_222d012d" formatted="false">Guardar el horario</string>
+    <string name="s_23e47d75" formatted="false">El lugar de tu tienda en el mapa</string>
+    <string name="s_249b177e" formatted="false">La guía completa de tu ciudad</string>
+    <string name="s_261429f0" formatted="false">+ Nuevo producto</string>
+    <string name="s_2a837234" formatted="false">Conectar el canal</string>
+    <string name="s_2d2bbdc2" formatted="false">Eliminar</string>
+    <string name="s_2e1a34c3" formatted="false">,</string>
+    <string name="s_2e3f9ed4" formatted="false">Transfiere USDT (red TRC20) a esta dirección y luego pega el ID de la transacción (txid); el servidor lo verifica automáticamente:</string>
+    <string name="s_2f1a3ab7" formatted="false">Define tus días y horas de trabajo: los clientes ven «Abierto ahora» o «Cerrado». Si cierras después de medianoche, elige una hora de cierre menor que la de apertura (por ejemplo 18:00 – 02:00).</string>
+    <string name="s_305fe0fc" formatted="false">Suscríbete a un plan para activar tu tarjeta digital</string>
+    <string name="s_328ddce5" formatted="false">Volver</string>
+    <string name="s_33093b21" formatted="false">Escribe un importe de cuenta válido</string>
+    <string name="s_341d926d" formatted="false">No se pudo guardar el producto</string>
+    <string name="s_347c4ba8" formatted="false">No se pudo quitar la foto</string>
+    <string name="s_38ceca24" formatted="false">Respuesta fija</string>
+    <string name="s_3bb9ad91" formatted="false">Inicia sesión primero para continuar</string>
+    <string name="s_3ea19382" formatted="false">Datos de inicio de sesión incorrectos</string>
+    <string name="s_3f8e51fe" formatted="false">Mi tarjeta</string>
+    <string name="s_3fc7c056" formatted="false">Mi carrito</string>
+    <string name="s_41066d88" formatted="false">Registrarse</string>
+    <string name="s_413c51af" formatted="false">Total</string>
+    <string name="s_41b05461" formatted="false">Activo</string>
+    <string name="s_42186a14" formatted="false">Eliminar la foto</string>
+    <string name="s_424fa77c" formatted="false">No se pudo eliminar el producto</string>
+    <string name="s_43010e9c" formatted="false">No se pudieron guardar los datos de la tienda</string>
+    <string name="s_432dc00c" formatted="false">No se pudo cargar el producto</string>
+    <string name="s_439b0d4e" formatted="false">Sin activar</string>
+    <string name="s_44048fac" formatted="false">Confirmada</string>
+    <string name="s_46242623" formatted="false">Escribe tu nombre</string>
+    <string name="s_471a369e" formatted="false">No se pudo añadir la regla</string>
+    <string name="s_47228890" formatted="false">No se pudo eliminar</string>
+    <string name="s_47352f90" formatted="false">Añade tu primer producto</string>
+    <string name="s_47428e01" formatted="false">Escribe tu respuesta</string>
+    <string name="s_48e7fe4b" formatted="false">Escribe el número de miembro y el código de 6 dígitos</string>
+    <string name="s_4a3ccec5" formatted="false">Horario</string>
+    <string name="s_4b028e52" formatted="false">Esperando tu respuesta</string>
+    <string name="s_4b860f78" formatted="false">Contraseña (al menos 8 caracteres)</string>
+    <string name="s_4d977cf7" formatted="false">ID de la transacción (txid)</string>
+    <string name="s_4e387930" formatted="false">Prueba gratis</string>
+    <string name="s_5059c36f" formatted="false">WhatsApp (opcional, con código de país)</string>
+    <string name="s_51963665" formatted="false">Código actual</string>
+    <string name="s_51ed1058" formatted="false">Elige el método de pago y escribe el número de la operación</string>
+    <string name="s_53655660" formatted="false">Canales</string>
+    <string name="s_53bd39b7" formatted="false">Canales disponibles</string>
+    <string name="s_54b49c02" formatted="false">Instrucciones para la IA</string>
+    <string name="s_55cf1553" formatted="false">No se pudo iniciar la conexión con Facebook</string>
+    <string name="s_56be3fdb" formatted="false">Escribe un nombre de regla y al menos una palabra clave</string>
+    <string name="s_56ee6e0d" formatted="false">Guardar</string>
+    <string name="s_571d102a" formatted="false">Aún no has definido la ubicación</string>
+    <string name="s_57833160" formatted="false">Aún no hay canales conectados</string>
+    <string name="s_58c8a282" formatted="false">Visitante</string>
+    <string name="s_59539fc9" formatted="false">Nombre de la tienda</string>
+    <string name="s_5bf826c5" formatted="false">Cerrar</string>
+    <string name="s_5f05466a" formatted="false">Cancelado</string>
+    <string name="s_5f10f855" formatted="false">No se pudieron cargar los métodos de pago</string>
+    <string name="s_5ffc2bb8" formatted="false">Nombre de la regla</string>
+    <string name="s_60e251d0" formatted="false">¿No tienes una cuenta? Crea una</string>
+    <string name="s_615e65ba" formatted="false">SKU (opcional)</string>
+    <string name="s_621e568d" formatted="false">Recargar</string>
+    <string name="s_625e3fc7" formatted="false">Negocio</string>
+    <string name="s_6310b20d" formatted="false">Elige la página</string>
+    <string name="s_64cf6641" formatted="false">Mi perfil</string>
+    <string name="s_6617ed19" formatted="false">No pudimos obtener tu ubicación; toca el mapa para definirla a mano</string>
+    <string name="s_66414100" formatted="false">Recargado y saldo añadido</string>
+    <string name="s_67636cc3" formatted="false">Enviar solicitud de recarga</string>
+    <string name="s_676f8348" formatted="false">No se pudo registrar la cuenta de negocio</string>
+    <string name="s_6793a69f" formatted="false">Productos</string>
+    <string name="s_69bbe90d" formatted="false">Aún no hay productos</string>
+    <string name="s_69c86923" formatted="false">‹ Volver</string>
+    <string name="s_6c21e27c" formatted="false">Algo salió mal</string>
+    <string name="s_6d05e053" formatted="false">Tono de la respuesta (por ejemplo: cercano y breve)</string>
+    <string name="s_6e274458" formatted="false">No se pudo conectar la página</string>
+    <string name="s_6e3a209c" formatted="false">Pedido no encontrado</string>
+    <string name="s_7009c3b0" formatted="false">%1$.5f, %2$.5f</string>
+    <string name="s_70a771db" formatted="false">No se pudo confirmar el descuento</string>
+    <string name="s_7121fbcc" formatted="false">Facebook conectado ✅</string>
+    <string name="s_746ec1bd" formatted="false">El precio de miembro debe ser menor que el precio normal</string>
+    <string name="s_749f9cfe" formatted="false">Añade tu negocio al mapa</string>
+    <string name="s_760c65a1" formatted="false">Teléfono</string>
+    <string name="s_77eb6cfd" formatted="false">Sobre ti o tu tienda (lo ven los clientes y aparece en las facturas)</string>
+    <string name="s_79e32d1f" formatted="false">⏳ Tu solicitud espera la aprobación de la administración; tu tienda no aparecerá en el mapa antes.</string>
+    <string name="s_79e3c383" formatted="false">No se pudo guardar el horario</string>
+    <string name="s_7b3296cc" formatted="false">Aún no hay mensajes</string>
+    <string name="s_7c75fec5" formatted="false">Categoría</string>
+    <string name="s_7d943798" formatted="false">Aún no hay pedidos</string>
+    <string name="s_7ef9f7a4" formatted="false">Añadido al carrito ✓</string>
+    <string name="s_7f9255f4" formatted="false">Añadir regla</string>
+    <string name="s_7feb59f4" formatted="false">Dalilacom</string>
+    <string name="s_8008e7e0" formatted="false">Datos y ubicación de la tienda</string>
+    <string name="s_8522fb76" formatted="false">Número de miembro</string>
+    <string name="s_8562adb5" formatted="false">No se pudo iniciar sesión</string>
+    <string name="s_860f094a" formatted="false">No se pudo hacer el pedido</string>
+    <string name="s_864c0780" formatted="false">Nombre del producto</string>
+    <string name="s_8970aed0" formatted="false">El código escaneado no es válido</string>
+    <string name="s_89a4c18a" formatted="false">Activo</string>
+    <string name="s_8a3cd750" formatted="false">Empezar a preparar</string>
+    <string name="s_8a942763" formatted="false">Añadir una foto</string>
+    <string name="s_8aed060f" formatted="false">Pendiente</string>
+    <string name="s_8bf6ddd2" formatted="false">Suscribirse</string>
+    <string name="s_8c6117b6" formatted="false">Iniciar sesión</string>
+    <string name="s_8c7eace2" formatted="false">Inicia sesión con Facebook y elige la página donde trabajará el respondedor automático; sin copiar tokens.</string>
+    <string name="s_8c7ec7a1" formatted="false">Usar mi ubicación actual</string>
+    <string name="s_8c818f60" formatted="false">No se pudo cargar el estado; vuelve e inténtalo de nuevo</string>
+    <string name="s_8d0496d3" formatted="false">Revisa el nombre, el precio y las existencias del producto</string>
+    <string name="s_8f2679b1" formatted="false">Los métodos de recarga no están activados ahora mismo; contacta con la administración</string>
+    <string name="s_90a91c96" formatted="false">Resumen</string>
+    <string name="s_90cf87a4" formatted="false">Enviar</string>
+    <string name="s_911aafd4" formatted="false">Confirmar</string>
+    <string name="s_92dc656f" formatted="false">No se pudo preparar el documento</string>
+    <string name="s_935d8234" formatted="false">Motivo de la cancelación</string>
+    <string name="s_937c3091" formatted="false">Suscripción renovada</string>
+    <string name="s_93a7f5f0" formatted="false">Ir al carrito</string>
+    <string name="s_96a2838a" formatted="false">Escribe un título para el descuento y un porcentaje entre 1 y 100</string>
+    <string name="s_97b1b92d" formatted="false">Así te encuentran los clientes: toca el mapa para poner el marcador donde está tu tienda.</string>
+    <string name="s_9855a904" formatted="false">Añade un descuento para miembros</string>
+    <string name="s_98bd1e1e" formatted="false">No se pudo guardar</string>
+    <string name="s_98df46fb" formatted="false">Deshacer</string>
+    <string name="s_997f9752" formatted="false">✅ Datos de la tienda guardados</string>
+    <string name="s_99ca558f" formatted="false">No se pudo suscribir a la membresía</string>
+    <string name="s_9a2547dd" formatted="false">O escribe los datos de membresía a mano</string>
+    <string name="s_9a40a38b" formatted="false">Hacer el pedido</string>
+    <string name="s_9aa19dc9" formatted="false">Conectar Facebook</string>
+    <string name="s_9b30f06e" formatted="false">Porcentaje %</string>
+    <string name="s_9b5be5df" formatted="false">No se pudo añadir el producto</string>
+    <string name="s_9cb17c57" formatted="false">Aún no hay movimientos</string>
+    <string name="s_a0b697cb" formatted="false">Editar producto</string>
+    <string name="s_a1ec84ae" formatted="false">Datos del negocio guardados</string>
+    <string name="s_a24110f8" formatted="false">‹ Volver a la cuenta de cliente</string>
+    <string name="s_a26cb7f2" formatted="false">Lo mejor es conectar con el botón «Conectar Facebook» de arriba, sin pegar tokens. Los campos de abajo son para la conexión manual si la necesitas.</string>
+    <string name="s_a2750cc7" formatted="false">Tu saldo</string>
+    <string name="s_a2daab91" formatted="false">El producto está activo</string>
+    <string name="s_a2e93da9" formatted="false">Motivo</string>
+    <string name="s_a3836012" formatted="false">Cuando esté activo, este botón abrirá directamente la página de Facebook.</string>
+    <string name="s_a3ac8fb2" formatted="false">No se pudo leer la foto; prueba con otra</string>
+    <string name="s_a3e249b8" formatted="false">No se pudieron cargar las reglas</string>
+    <string name="s_a3e7dfc4" formatted="false">Bandeja de entrada</string>
+    <string name="s_a40a6e99" formatted="false">Crear cuenta</string>
+    <string name="s_a4409754" formatted="false">No se pudo cargar el estado de la conexión con Facebook</string>
+    <string name="s_a549b16b" formatted="false">Respondido</string>
+    <string name="s_a5e584ae" formatted="false">Texto de la respuesta (usa {name} para el nombre del cliente)</string>
+    <string name="s_a5f6da27" formatted="false">No se pudieron cargar las publicaciones</string>
+    <string name="s_a652e16c" formatted="false">Este producto no está disponible</string>
+    <string name="s_a6a44b5b" formatted="false">En preparación</string>
+    <string name="s_a6ed2a71" formatted="false">Vencida</string>
+    <string name="s_a6f73674" formatted="false">Mensajes recibidos</string>
+    <string name="s_a860cf2b" formatted="false">Mi ubicación</string>
+    <string name="s_ab03953f" formatted="false">Aprobación de la administración</string>
+    <string name="s_ac634572" formatted="false">✅ Tu perfil se guardó</string>
+    <string name="s_ada6e57a" formatted="false">No se pudo cargar tu perfil</string>
+    <string name="s_af7715dd" formatted="false">Descuento confirmado ✓</string>
+    <string name="s_afabc0f2" formatted="false">No se pudo enviar la solicitud de recarga</string>
+    <string name="s_b045d443" formatted="false">Mis reglas</string>
+    <string name="s_b257b4e1" formatted="false">Quitar</string>
+    <string name="s_b4bbf18b" formatted="false">Cancelar el pedido</string>
+    <string name="s_b4f76c3a" formatted="false">Editar</string>
+    <string name="s_b6066a1e" formatted="false">Número de operación de la transferencia</string>
+    <string name="s_b642dd5a" formatted="false">Reglas</string>
+    <string name="s_b6aa0c7d" formatted="false">Precio</string>
+    <string name="s_b89a6549" formatted="false">La conexión con Facebook aún no está activada en el servidor (necesita una app de Meta y la aprobación de permisos).</string>
+    <string name="s_baffa49c" formatted="false">Dirección</string>
+    <string name="s_bb31982c" formatted="false">Copiar el primer día abierto a todos los días</string>
+    <string name="s_bb6cc0f4" formatted="false">Crear una cuenta nueva</string>
+    <string name="s_bb8520e6" formatted="false">Descuentos</string>
+    <string name="s_bc12337c" formatted="false">No se pudieron cargar las conexiones</string>
+    <string name="s_bdb567d9" formatted="false">No se pudo cancelar el pedido</string>
+    <string name="s_beb6f577" formatted="false">El código no es válido o venció</string>
+    <string name="s_c03965c6" formatted="false">Úsalo para una tienda, consulta, oficina o cualquier lugar que la gente deba encontrar en el mapa. Elige su tipo y añade su dirección. Abrir una tienda en línea es una opción aparte.</string>
+    <string name="s_c2cbfa91" formatted="false">Exportar factura (PDF)</string>
+    <string name="s_c31663d5" formatted="false">Mi billetera</string>
+    <string name="s_c33c7465" formatted="false">Aún no tienes reglas</string>
+    <string name="s_c4973dca" formatted="false">No se pudo añadir el descuento</string>
+    <string name="s_c5324447" formatted="false">Completa primero todos los campos</string>
+    <string name="s_c5822564" formatted="false">Suscripción</string>
+    <string name="s_c5ffc332" formatted="false">Pedidos recibidos</string>
+    <string name="s_c758841f" formatted="false">La página no se conectó; inténtalo de nuevo</string>
+    <string name="s_c7a401f5" formatted="false">No se pudo obtener el código</string>
+    <string name="s_c89ae688" formatted="false">Importe de la cuenta</string>
+    <string name="s_c91b0e1d" formatted="false">Conectar</string>
+    <string name="s_c9cbc8b2" formatted="false">Iniciar sesión</string>
+    <string name="s_c9fbbd3c" formatted="false">Nueva regla de respuesta</string>
+    <string name="s_ca575cfb" formatted="false">No se pudo guardar el perfil</string>
+    <string name="s_ca70f840" formatted="false">Publicaciones concretas (Facebook / Instagram / YouTube)</string>
+    <string name="s_cbc18737" formatted="false">Inactivo</string>
+    <string name="s_cc6b3855" formatted="false">Correo electrónico</string>
+    <string name="s_cd1c71a4" formatted="false">Activa primero el respondedor automático (prueba o suscripción) y luego podrá conectarse.</string>
+    <string name="s_cdffc53b" formatted="false">No se pudo actualizar el estado del pedido</string>
+    <string name="s_d036d6bd" formatted="false">No se pudo cargar el estado de la conexión; prueba a actualizar.</string>
+    <string name="s_d12fa511" formatted="false">Añadir al carrito</string>
+    <string name="s_d14862b0" formatted="false">\?</string>
+    <string name="s_d1feb875" formatted="false">Confirmar el pedido</string>
+    <string name="s_d2cbe1d2" formatted="false">Volver al mapa sin cuenta</string>
+    <string name="s_d3f3e653" formatted="false">Regla eliminada</string>
+    <string name="s_d556272b" formatted="false">No se pudo conectar con el servidor; revisa tu conexión a internet</string>
+    <string name="s_d59687ba" formatted="false">Cerrado</string>
+    <string name="s_d5a3c41f" formatted="false">Escribe el nombre de la tienda y elige una categoría</string>
+    <string name="s_d685576e" formatted="false">No se pudieron cargar tus páginas</string>
+    <string name="s_d697a2b1" formatted="false">Existencias</string>
+    <string name="s_d7359b3c" formatted="false">Ignorado</string>
+    <string name="s_d766cb06" formatted="false">Catálogo</string>
+    <string name="s_d82b4deb" formatted="false">Palabras clave (separadas por comas)</string>
+    <string name="s_d9724d06" formatted="false">Confirmar el descuento</string>
+    <string name="s_d97a32ee" formatted="false">¿Ya tienes una cuenta? Inicia sesión</string>
+    <string name="s_da0717d9" formatted="false">No se pudo activar</string>
+    <string name="s_da1e9875" formatted="false">Recargar saldo</string>
+    <string name="s_daaa4ebe" formatted="false">No se pudo renovar</string>
+    <string name="s_db4175ae" formatted="false">Contraseña</string>
+    <string name="s_dc09c826" formatted="false">Sobre tu negocio (la IA lo usa al responder)</string>
+    <string name="s_dc26b57d" formatted="false">Tu carrito está vacío</string>
+    <string name="s_ddb9dbdc" formatted="false">Dirección</string>
+    <string name="s_de747706" formatted="false">Título del descuento</string>
+    <string name="s_e0501ddf" formatted="false">Déjalo vacío para aplicar la regla a todo, o elige publicaciones para que solo responda a sus comentarios.</string>
+    <string name="s_e172f208" formatted="false">✅ Horario guardado</string>
+    <string name="s_e19b16bd" formatted="false">Nombre completo</string>
+    <string name="s_e2e9f99a" formatted="false">Datos y ubicación de la tienda</string>
+    <string name="s_e470027c" formatted="false">Respuesta enviada</string>
+    <string name="s_e50b0785" formatted="false">Importe que transferiste</string>
+    <string name="s_e51fe37e" formatted="false">No se pudieron cargar los canales</string>
+    <string name="s_e644dc4b" formatted="false">Nueva operación</string>
+    <string name="s_e776b020" formatted="false">Cancelar</string>
+    <string name="s_e78265a1" formatted="false">No se pudo subir la foto</string>
+    <string name="s_e7e5f1a0" formatted="false">Aún no tienes membresía</string>
+    <string name="s_e947849f" formatted="false">No se pudo calcular la ruta</string>
+    <string name="s_ea16c0e6" formatted="false">Entregado</string>
+    <string name="s_eb92a991" formatted="false">No se pudo añadir el producto al carrito</string>
+    <string name="s_ec6d9289" formatted="false">IA</string>
+    <string name="s_ed8f478b" formatted="false">Código (6 dígitos)</string>
+    <string name="s_ee5aea07" formatted="false">Falló el envío</string>
+    <string name="s_eecf189f" formatted="false">Inicia sesión primero</string>
+    <string name="s_ef73b75f" formatted="false">Página conectada ✅</string>
+    <string name="s_ef8d4234" formatted="false">✅ Foto guardada</string>
+    <string name="s_f008af11" formatted="false">Próximamente</string>
+    <string name="s_f1b27ce2" formatted="false">Activa primero al menos un día</string>
+    <string name="s_f353c2e2" formatted="false">Escanear el código</string>
+    <string name="s_f542f592" formatted="false">Las quejas nunca se responden automáticamente; aparecen aquí para que respondas tú.</string>
+    <string name="s_f5f6d8c4" formatted="false">No se pudo conectar el canal</string>
+    <string name="s_f6b288e4" formatted="false">Descuento para miembros de Dalilacom</string>
+    <string name="s_f79140d3" formatted="false">Enviado</string>
+    <string name="s_f835f24d" formatted="false">Escribe el nombre de la tienda</string>
+    <string name="s_f85fd2a4" formatted="false">Recargar billetera</string>
+    <string name="s_f90416a9" formatted="false">Cambiar la foto</string>
+    <string name="s_f90ad780" formatted="false">Aún no has guardado ningún lugar; toca cualquier tienda del mapa.</string>
+    <string name="s_f96a754e" formatted="false">Saldo</string>
+    <string name="s_faa866bc" formatted="false">Respuesta alternativa si la IA no está disponible (opcional)</string>
+    <string name="s_fd85c447" formatted="false">Activado</string>
+    <string name="s_fd98f999" formatted="false">No se pudo editar</string>
+    <string name="s_fdc54283" formatted="false">No se pudo cargar la bandeja de entrada</string>
+    <string name="s_fe29f439" formatted="false">Movimientos recientes</string>
+    <string name="s_fe79250b" formatted="false">Verificar</string>
+    <string name="fit_auto_fd107e2a" formatted="false">Foto de certificado o logro</string>
+    <string name="fit_auto_31d9b741" formatted="false">Syriatel Cash</string>
+    <string name="fit_auto_d79941c7" formatted="false">MTN Cash</string>
+    <string name="fit_auto_098683e9" formatted="false">Sham Cash</string>
+    <string name="fit_auto_13595e7a" formatted="false">Métodos de pago disponibles</string>
+    <string name="fit_auto_5b0421bf" formatted="false">El pago se hace directamente al entrenador fuera de la app.</string>
+    <string name="fit_auto_7a73da43" formatted="false">Titular de la cuenta: %1$s</string>
+    <string name="fit_auto_27503bf2" formatted="false">Paquetes mensuales de entrenamiento</string>
+    <string name="fit_auto_4a0b14c3" formatted="false"> mes · </string>
+    <string name="fit_auto_8e0d8542" formatted="false">Tu solicitud se envió al entrenador</string>
+    <string name="fit_auto_aa2fb742" formatted="false">No se pudo enviar la solicitud</string>
+    <string name="fit_auto_0c38fd67" formatted="false">Esperando la respuesta del entrenador</string>
+    <string name="fit_auto_19837e3e" formatted="false">Aceptada</string>
+    <string name="fit_auto_58d8f68d" formatted="false">Solicitar unirse</string>
+    <string name="fit_auto_1eaa192f" formatted="false">Inicia sesión para solicitar unirte</string>
+    <string name="fit_auto_514b56ff" formatted="false">El pago no se cobra en la app; contacta con el entrenador para acordarlo.</string>
+    <string name="fit_auto_11e83767" formatted="false">Volver</string>
+    <string name="fit_auto_f7175997" formatted="false">Alumnos y sus planes</string>
+    <string name="fit_auto_cd78b295" formatted="false">Mis planes de entrenamiento y nutrición</string>
+    <string name="fit_auto_ec4ef902" formatted="false">Los planes son privados entre el entrenador y el alumno.</string>
+    <string name="fit_auto_0d1a0f67" formatted="false">Editar plan · %1$s</string>
+    <string name="fit_auto_7ce78f07" formatted="false">Correo registrado del alumno</string>
+    <string name="fit_auto_5e657e68" formatted="false">Entrenamiento</string>
+    <string name="fit_auto_2a48b04e" formatted="false">Nutrición</string>
+    <string name="fit_auto_384df087" formatted="false">Nombre del plan</string>
+    <string name="fit_auto_6a2e4995" formatted="false">Detalles, un ejercicio o comida por línea</string>
+    <string name="fit_auto_3c4208fe" formatted="false">Notas</string>
+    <string name="fit_auto_7625f9c4" formatted="false">Fecha de inicio del plan (AAAA-MM-DD, opcional)</string>
+    <string name="fit_auto_44a5a9a7" formatted="false">Fecha de fin del plan (AAAA-MM-DD, opcional)</string>
+    <string name="fit_auto_61ec5484" formatted="false">Horario semanal (opcional)</string>
+    <string name="fit_auto_70cbbabf" formatted="false">Lunes</string>
+    <string name="fit_auto_b38d7fc2" formatted="false">Martes</string>
+    <string name="fit_auto_2e5bdec0" formatted="false">Miércoles</string>
+    <string name="fit_auto_a6828d5b" formatted="false">Jueves</string>
+    <string name="fit_auto_66e535ba" formatted="false">Viernes</string>
+    <string name="fit_auto_3cf0f7a6" formatted="false">Sábado</string>
+    <string name="fit_auto_86aad79c" formatted="false">Domingo</string>
+    <string name="fit_auto_715af372" formatted="false"> · ejercicios o comidas, un elemento por línea</string>
+    <string name="fit_auto_0da9f8a8" formatted="false">Guardando…</string>
+    <string name="fit_auto_ea76b8bc" formatted="false">Guardar cambios</string>
+    <string name="fit_auto_e1b96d0a" formatted="false">Enviar plan</string>
+    <string name="fit_auto_c5f60175" formatted="false">Cancelar la edición</string>
+    <string name="fit_auto_c66cd2de" formatted="false">Alumnos (%1$d)</string>
+    <string name="fit_auto_6d08f196" formatted="false">Todos</string>
+    <string name="fit_auto_eec3db7f" formatted="false">Plan de entrenamiento</string>
+    <string name="fit_auto_ed87a68b" formatted="false">Plan de nutrición</string>
+    <string name="fit_auto_49215294" formatted="false">Empieza: %1$s</string>
+    <string name="fit_auto_bf43e2f7" formatted="false">Termina: %1$s</string>
+    <string name="fit_auto_6b100af3" formatted="false">Guardar el plan como PDF</string>
+    <string name="fit_auto_4eb10593" formatted="false">Editar el plan</string>
+    <string name="fit_auto_df38da5b" formatted="false"> kg · </string>
+    <string name="fit_auto_943bdb85" formatted="false">Peso en kilogramos</string>
+    <string name="fit_auto_1d47217e" formatted="false">Nota de progreso</string>
+    <string name="fit_auto_6a2fcb7c" formatted="false">Registrar progreso</string>
+    <string name="fit_auto_35db8764" formatted="false">Progreso del alumno</string>
+    <string name="fit_auto_d7644cdb" formatted="false">Ahora mismo no hay planes que mostrar.</string>
+    <string name="fit_auto_80861134" formatted="false">Solicitudes para unirse a paquetes</string>
+    <string name="fit_auto_458c9253" formatted="false">Mis paquetes de entrenamiento</string>
+    <string name="fit_auto_dff8acbb" formatted="false">Aún no hay solicitudes ni paquetes de entrenamiento.</string>
+    <string name="fit_auto_4f4865b2" formatted="false">Estado: </string>
+    <string name="fit_auto_ab579793" formatted="false">Rechazado</string>
+    <string name="fit_auto_f5eb0776" formatted="false">Cancelado</string>
+    <string name="fit_auto_28cbdf83" formatted="false">Terminó</string>
+    <string name="fit_auto_c5a1a374" formatted="false">Periodo: %1$s – %2$s</string>
+    <string name="fit_auto_d7e02c92" formatted="false">Aceptar</string>
+    <string name="fit_auto_b7dee974" formatted="false">Rechazar</string>
+    <string name="fit_auto_dfdf1a42" formatted="false">Terminar la suscripción</string>
+    <string name="fit_auto_e06a23ff" formatted="false">Cancelar la solicitud</string>
+    <string name="fit_auto_817bd7c2" formatted="false">Hasta 12 fotos</string>
+    <string name="fit_auto_77aa4468" formatted="false">Certificados y logros</string>
+    <string name="fit_auto_712ba737" formatted="false">Los visitantes pueden ver estas fotos. Dalilacom no ha verificado los certificados.</string>
+    <string name="fit_auto_1b963ebd" formatted="false">Añadir una foto de certificado o logro</string>
+    <string name="fit_auto_4b431162" formatted="false">Foto número</string>
+    <string name="fit_auto_3b9854e1" formatted="false">Eliminar</string>
+    <string name="fit_auto_1a8b3258" formatted="false">Métodos de pago y cobro</string>
+    <string name="fit_auto_6cbcb21f" formatted="false">Añade tus datos de pago para que los alumnos puedan pagarte. Los visitantes los verán en tu página de entrenador; el pago se hace fuera de la app.</string>
+    <string name="fit_auto_909db8ed" formatted="false">Nombre del titular de la cuenta</string>
+    <string name="fit_auto_6ff1570f" formatted="false">Número de Syriatel Cash</string>
+    <string name="fit_auto_9bb5492f" formatted="false">Número de MTN Cash</string>
+    <string name="fit_auto_04e0bcce" formatted="false">Cuenta de Sham Cash</string>
+    <string name="fit_auto_043d5776" formatted="false">Paquetes mensuales de entrenamiento</string>
+    <string name="fit_auto_b2007fb0" formatted="false">Añade un precio y una duración claros para que los visitantes vean tus paquetes.</string>
+    <string name="fit_auto_9e1fb97e" formatted="false">Eliminar el paquete</string>
+    <string name="fit_auto_650b87df" formatted="false">¿Qué incluye?</string>
+    <string name="fit_auto_ae92351c" formatted="false">Duración en meses</string>
+    <string name="fit_auto_fa59c355" formatted="false">Precio</string>
+    <string name="fit_auto_72908aa4" formatted="false">Añadir paquete</string>
+    <string name="fit_auto_c2ed8d0d" formatted="false">Planes de los alumnos</string>
+    <string name="fit_auto_d141a0e3" formatted="false">Mis planes de entrenamiento y nutrición</string>
+    <string name="fit_auto_b6b55b3a" formatted="false">Nombre del paquete</string>
+    <string name="s_89f995b3" formatted="false">No pudimos conectar con el servicio</string>
+    <string name="s_f03c2218" formatted="false">No se pudo iniciar el pago en línea</string>
+    <string name="s_f1f017e4" formatted="false">No se pudo leer la factura</string>
+    <string name="s_0a2edd30" formatted="false">No pudimos guardar el registro</string>
+    <string name="s_364be4bc" formatted="false">No se pudo publicar el anuncio</string>
+    <string name="s_37f81884" formatted="false">No se pudo comprar el plan</string>
+    <string name="s_cf802fc0" formatted="false">No se pudo guardar el número de la transferencia</string>
+    <string name="s_9338c391" formatted="false">No se pudo confirmar la transferencia</string>
+    <string name="s_9179029e" formatted="false">No se pudieron guardar los métodos de pago</string>
+    <string name="s_7b9c60b6" formatted="false">Guardado</string>
+    <string name="s_11bc7d18">Método de pago · %1$s</string>
+    <string name="s_20f44d7f" formatted="false">Bank Al Sham</string>
+    <string name="s_66c40d1d" formatted="false">Después de transferir, envía el número de la operación desde la página del pedido. El dueño de la tienda confirma la recepción tras revisar su cuenta.</string>
+    <string name="s_cc3ae185">%1$s productos al mes · %2$s</string>
+    <string name="s_6152db49" formatted="false">usados y nuevos</string>
+    <string name="s_7d192e2b" formatted="false">solo artículos usados</string>
+    <string name="s_55270d0e" formatted="false">Tu paquete de tienda gratis</string>
+    <string name="s_4a6a560a">Destinatario: %1$s</string>
+    <string name="s_2c0bca89">Número de la transferencia: %1$s</string>
+    <string name="s_16765e8a">Número de operación enviado: %1$s</string>
+    <string name="s_d701f388" formatted="false">Método de pago: </string>
+    <string name="s_6a069c95" formatted="false">Número de la operación después de transferir</string>
+    <string name="s_9c976ca3" formatted="false">Ya hice la transferencia</string>
+    <string name="s_f5c962b6" formatted="false">Esperando que el dueño de la tienda confirme que llegó la transferencia.</string>
+    <string name="s_6b666b63" formatted="false">Confirmar que llegó la transferencia</string>
+    <string name="s_e4b4c234" formatted="false">Mercado de la comunidad</string>
+    <string name="s_b179bf25" formatted="false">¿Cómo recibes el dinero de tus ventas?</string>
+    <string name="s_2ace6138" formatted="false">Elige los métodos que tienes. El cliente solo los ve después de pedirte un producto.</string>
+    <string name="s_01a85ddc" formatted="false">Nombre en la cuenta</string>
+    <string name="s_54744a3d" formatted="false">Número de cuenta o billetera</string>
+    <string name="s_4816f255" formatted="false">Métodos de pago guardados</string>
+    <string name="s_40c2c372" formatted="false">Guardar los métodos de pago</string>
+    <string name="s_29c83806" formatted="false">Foto adjunta</string>
+    <string name="s_4810cb93" formatted="false">No se pudo subir la foto</string>
+    <string name="s_fa9309cd" formatted="false">← Volver</string>
+    <string name="s_ac6aac42" formatted="false">Abre tu propia tienda</string>
+    <string name="s_d4d43912" formatted="false">Elige un nombre, añade tus productos y comparte la página de tu tienda.</string>
+    <string name="s_e72dca5d" formatted="false">Nombre de la tienda</string>
+    <string name="s_886333f5" formatted="false">Sobre la tienda (opcional)</string>
+    <string name="s_2203e3d9" formatted="false">Tu tienda está abierta</string>
+    <string name="s_01b266ff" formatted="false">No se pudo crear la tienda</string>
+    <string name="s_13adebab" formatted="false">Abrir la tienda</string>
+    <string name="s_d7e8f7da" formatted="false">Ver mi tienda</string>
+    <string name="s_0ee0b71f" formatted="false">Publicar un artículo</string>
+    <string name="s_23a79f17">Anuncios gratis que quedan este mes: %1$s / %2$s</string>
+    <string name="s_df644ae1" formatted="false">Nombre del producto</string>
+    <string name="s_b5a7adde" formatted="false">Descripción</string>
+    <string name="s_3601146c" formatted="false">Precio</string>
+    <string name="s_5e7ac625" formatted="false">Teléfono de contacto (opcional)</string>
+    <string name="s_fe3ac683" formatted="false">Foto adjunta ✓</string>
+    <string name="s_c5cd4e00" formatted="false">Añadir foto del producto</string>
+    <string name="s_019d1ca7" formatted="false">Usado</string>
+    <string name="s_03c2e7e4" formatted="false">Nuevo</string>
+    <string name="s_9cd5d5cd" formatted="false">Elige un paquete de tienda para continuar.</string>
+    <string name="s_a1272e5c" formatted="false">Paquete activado</string>
+    <string name="s_928735d6" formatted="false">saldo</string>
+    <string name="s_43b0c75a" formatted="false">Enviado a revisión</string>
+    <string name="s_0b9aa735" formatted="false">Enviar a revisión</string>
+    <string name="s_985b09fd" formatted="false">Mis anuncios</string>
+    <string name="s_92e97e03" formatted="false">Esperando revisión</string>
+    <string name="s_bae1ccce" formatted="false">Rechazado por la IA</string>
+    <string name="s_9b9d8a97" formatted="false">Publicado</string>
+    <string name="s_d85a8a38" formatted="false">Vendidos</string>
+    <string name="s_94f37dcd" formatted="false">Motivo:\u0020</string>
+    <string name="s_9a7d8a0f" formatted="false">Inicia sesión para publicar un artículo</string>
+    <string name="s_b6d4223e" formatted="false">Iniciar sesión</string>
+    <string name="s_318421e6" formatted="false">Últimos artículos</string>
+    <string name="s_72608e10" formatted="false">Tienda:\u0020</string>
+    <string name="s_698d3436" formatted="false">Contacto:\u0020</string>
+    <string name="s_1bf1c6ab" formatted="false">Aún no hay publicaciones</string>
+    <string name="s_e767f75b" formatted="false">Cargando la tienda…</string>
+    <string name="s_9aba83cd" formatted="false">Esta tienda aún no tiene artículos publicados</string>
+    <string name="sec_why" formatted="false">Lo que obtienes</string>
+    <string name="sec_how" formatted="false">Cómo funciona</string>
+    <string name="sec_about" formatted="false">ⓘ Sobre esta sección</string>
+    <string name="sec_back" formatted="false">Volver</string>
+    <string name="sec_start" formatted="false">Empezar</string>
+    <string name="sec_login" formatted="false">Inicia sesión para empezar</string>
+    <string name="sec_register" formatted="false">Crear una cuenta</string>
+    <string name="sec_acc_kicker" formatted="false">Contabilidad</string>
+    <string name="sec_acc_title" formatted="false">Las cuentas de tu tienda en un solo lugar</string>
+    <string name="sec_acc_sub" formatted="false">Registra tus ingresos y gastos, controla tus existencias y mira tu ganancia, sin saber de contabilidad.</string>
+    <string name="sec_acc_f1t" formatted="false">Ingresos y gastos</string>
+    <string name="sec_acc_f1d" formatted="false">Registra cada movimiento en segundos y mira el neto por moneda y por periodo.</string>
+    <string name="sec_acc_f2t" formatted="false">Existencias y códigos de barras</string>
+    <string name="sec_acc_f2d" formatted="false">Sigue la cantidad de cada producto, busca por código de barras y mira cuáles se están acabando.</string>
+    <string name="sec_acc_f3t" formatted="false">Lectura de facturas</string>
+    <string name="sec_acc_f3d" formatted="false">Haz una foto de la factura; la IA lee el importe y el proveedor, y tú revisas y confirmas.</string>
+    <string name="sec_acc_f4t" formatted="false">Informes y exportación</string>
+    <string name="sec_acc_f4d" formatted="false">Descarga todos tus registros en un archivo CSV o imprime un informe listo para tu contador.</string>
+    <string name="sec_acc_s1" formatted="false">Elige un plan o empieza la prueba</string>
+    <string name="sec_acc_s2" formatted="false">Añade tus productos y registros</string>
+    <string name="sec_acc_s3" formatted="false">Sigue tu ganancia y exporta informes</string>
+    <string name="sec_resp_kicker" formatted="false">Respondedor automático</string>
+    <string name="sec_resp_title" formatted="false">Responde a tus clientes incluso mientras duermes</string>
+    <string name="sec_resp_sub" formatted="false">Conecta tu bot de Telegram y el respondedor automático contesta los mensajes de tu tienda. Facebook e Instagram llegarán pronto.</string>
+    <string name="sec_resp_f1t" formatted="false">Mensajes y comentarios</string>
+    <string name="sec_resp_f1d" formatted="false">Hoy responde mensajes de Telegram. Messenger e Instagram llegarán pronto.</string>
+    <string name="sec_resp_f2t" formatted="false">Reglas con tus palabras</string>
+    <string name="sec_resp_f2d" formatted="false">Define palabras clave y respuestas listas (precios, dirección, horario) y se envían al instante.</string>
+    <string name="sec_resp_f3t" formatted="false">Inteligencia artificial</string>
+    <string name="sec_resp_f3d" formatted="false">Cuando ninguna regla encaja, escribe una respuesta adecuada usando solo la información que pusiste.</string>
+    <string name="sec_resp_f4t" formatted="false">Bandeja de entrada</string>
+    <string name="sec_resp_f4d" formatted="false">Mira todas las conversaciones, interviene cuando quieras y sigue los resúmenes semanales.</string>
+    <string name="sec_resp_s1" formatted="false">Conecta tus canales</string>
+    <string name="sec_resp_s2" formatted="false">Escribe tus reglas o activa la IA</string>
+    <string name="sec_resp_s3" formatted="false">Déjalo trabajar y sigue la bandeja</string>
+    <string name="tab_hr" formatted="false">RR. HH.</string>
+    <string name="profile_my_cart" formatted="false">Mi carrito</string>
+    <string name="sec_hr_open" formatted="false">Abrir RR. HH.</string>
+    <string name="sec_hr_kicker" formatted="false">Recursos humanos (RR. HH.)</string>
+    <string name="sec_hr_title" formatted="false">Gestiona a tu personal en un solo lugar</string>
+    <string name="sec_hr_sub" formatted="false">Asistencia, permisos, nómina y adelantos de salario para los empleados de tu empresa, de forma sencilla y con informes listos.</string>
+    <string name="sec_hr_f1t" formatted="false">Asistencia</string>
+    <string name="sec_hr_f1d" formatted="false">Los empleados marcan entrada y salida, y tú sigues el tiempo de trabajo y corriges cualquier registro.</string>
+    <string name="sec_hr_f2t" formatted="false">Permisos</string>
+    <string name="sec_hr_f2d" formatted="false">El empleado pide un permiso, pasa a su responsable y luego a RR. HH., y el saldo se calcula solo.</string>
+    <string name="sec_hr_f3t" formatted="false">Nómina</string>
+    <string name="sec_hr_f3d" formatted="false">Recibos mensuales listos, con las ausencias y las cuotas de adelantos descontadas automáticamente.</string>
+    <string name="sec_hr_f4t" formatted="false">Adelantos de salario</string>
+    <string name="sec_hr_f4d" formatted="false">Pide un adelanto, apruébalo y repártelo entre los salarios, sin papeles ni cálculos a mano.</string>
+    <string name="sec_hr_s1" formatted="false">Registra tu empresa</string>
+    <string name="sec_hr_s2" formatted="false">Añade tus departamentos y empleados</string>
+    <string name="sec_hr_s3" formatted="false">Calcula la nómina y sigue los informes</string>
+    <string name="prof_sec_buy" formatted="false">Mis compras</string>
+    <string name="prof_sec_buy_sub" formatted="false">Carrito, pedidos y favoritos</string>
+    <string name="prof_sec_wallet" formatted="false">Mi billetera</string>
+    <string name="prof_sec_wallet_sub" formatted="false">Saldo y cómo cobras</string>
+    <string name="prof_sec_business" formatted="false">Mi negocio</string>
+    <string name="prof_sec_business_sub" formatted="false">Tienda, ficha en el mapa y anuncios</string>
+    <string name="prof_sec_marketing" formatted="false">Marketing</string>
+    <string name="prof_sec_marketing_sub" formatted="false">Gana comisión por recomendar</string>
+    <string name="prof_sec_services" formatted="false">Mis servicios</string>
+    <string name="prof_sec_services_sub" formatted="false">Citas y entrenamiento</string>
+    <string name="prof_sec_privacy" formatted="false">Ubicación</string>
+    <string name="prof_sec_privacy_sub" formatted="false">Compartir mi ubicación y mi lugar en el mapa</string>
+    <string name="prof_sec_admin" formatted="false">Administración</string>
+    <string name="prof_sec_admin_sub" formatted="false">Revisar anuncios y solicitudes</string>
+    <string name="prof_sec_account" formatted="false">Mi cuenta y seguridad</string>
+    <string name="prof_sec_account_sub" formatted="false">Mis datos, notificaciones, cerrar sesión</string>
+    <string name="store_visit_shop" formatted="false">Visitar la tienda</string>
+    <string name="site_tab_home" formatted="false">Inicio</string>
+    <string name="site_why" formatted="false">Por qué usarlo</string>
+    <string name="site_faq" formatted="false">Preguntas frecuentes</string>
+    <string name="site_stepsTitle" formatted="false">Cómo funciona</string>
+    <string name="site_featuresTitle" formatted="false">Todo en un solo lugar</string>
+    <string name="site_detailsTitle" formatted="false">En detalle</string>
+    <string name="site_accounting_d1_t" formatted="false">Ingresos y gastos</string>
+    <string name="site_accounting_d1_b1" formatted="false">Registra cada movimiento con su tipo (ingreso o gasto), categoría, detalles e importe.</string>
+    <string name="site_accounting_d1_b2" formatted="false">El resumen calcula ingresos, gastos y neto por cada moneda y en cualquier periodo.</string>
+    <string name="site_accounting_d1_b3" formatted="false">Edita o elimina cualquier registro con errores.</string>
+    <string name="site_accounting_d2_t" formatted="false">Existencias y códigos de barras</string>
+    <string name="site_accounting_d2_b1" formatted="false">Añade un producto con su nombre, precio de venta, costo y la cantidad que tienes.</string>
+    <string name="site_accounting_d2_b2" formatted="false">Busca un código de barras con la cámara del teléfono (si tu dispositivo lo permite) o escríbelo.</string>
+    <string name="site_accounting_d2_b3" formatted="false">Cada venta reduce la cantidad y registra sola el ingreso y el costo de lo vendido.</string>
+    <string name="site_accounting_d3_t" formatted="false">Lectura de facturas</string>
+    <string name="site_accounting_d3_b1" formatted="false">Haz una foto clara de la factura de compra.</string>
+    <string name="site_accounting_d3_b2" formatted="false">La app lee el importe, el proveedor y la descripción, y tú revisas y editas antes de guardar.</string>
+    <string name="site_accounting_d3_b3" formatted="false">No se guarda nada hasta que lo confirmes. Hay un límite diario de fotos, y siempre puedes escribir la factura a mano.</string>
+    <string name="site_accounting_d4_t" formatted="false">Informes y vínculo con la tienda</string>
+    <string name="site_accounting_d4_b1" formatted="false">Descarga todos tus registros en un archivo CSV cuando quieras.</string>
+    <string name="site_accounting_d4_b2" formatted="false">Imprime el informe resumido y entrega a tu contador los números listos.</string>
+    <string name="site_accounting_d4_b3" formatted="false">Si tienes una tienda en Dalilacom, tus pedidos entregados se registran solos: ingreso, costo y gastos de envío.</string>
+    <string name="site_responder_d1_t" formatted="false">Mensajes</string>
+    <string name="site_responder_d1_b1" formatted="false">Pega el token de tu propio bot de Telegram y se conecta solo.</string>
+    <string name="site_responder_d1_b2" formatted="false">Responde mensajes de texto. No responde fotos ni mensajes de voz.</string>
+    <string name="site_responder_d1_b3" formatted="false">Puedes apagar todo el respondedor automático con un solo botón en tus ajustes.</string>
+    <string name="site_responder_d2_t" formatted="false">Reglas</string>
+    <string name="site_responder_d2_b1" formatted="false">Escribe palabras clave y, cuando un mensaje contenga una, se envía la respuesta que elegiste.</string>
+    <string name="site_responder_d2_b2" formatted="false">Puedes poner el nombre del cliente en la respuesta y se completa solo.</string>
+    <string name="site_responder_d2_b3" formatted="false">Un mensaje que no coincide con ninguna regla recibe una respuesta alternativa: un texto fijo, IA o ninguna.</string>
+    <string name="site_responder_d3_t" formatted="false">Inteligencia artificial</string>
+    <string name="site_responder_d3_b1" formatted="false">Escribe la respuesta a partir de la descripción de tu negocio y el tono que definas en los ajustes.</string>
+    <string name="site_responder_d3_b2" formatted="false">Tiene la instrucción de no inventar precios, disponibilidad ni políticas. Si no está segura, dice que el equipo responderá.</string>
+    <string name="site_responder_d3_b3" formatted="false">La IA forma parte de los planes que la incluyen y tiene un cupo de respuestas. Cuando se agota, siguen las reglas y respuestas fijas.</string>
+    <string name="site_responder_d4_t" formatted="false">Bandeja de entrada</string>
+    <string name="site_responder_d4_b1" formatted="false">Cada mensaje y su respuesta se guardan en la bandeja con su estado: respondido, esperándote, fallido u omitido.</string>
+    <string name="site_responder_d4_b2" formatted="false">Cuando un mensaje parece una queja, el cliente recibe una disculpa al instante y tú una notificación.</string>
+    <string name="site_responder_d4_b3" formatted="false">Puedes responder a mano cualquier mensaje que te espere o cuyo envío haya fallado.</string>
+    <string name="site_ctaTitle" formatted="false">¿Listo para empezar?</string>
+    <string name="site_ctaSub" formatted="false">Unos pocos pasos sencillos y verás la diferencia desde el primer día.</string>
+    <string name="site_open_responder" formatted="false">Abrir el respondedor automático</string>
+    <string name="site_open_accounting" formatted="false">Abrir el panel de contabilidad</string>
+    <string name="site_open_hr" formatted="false">Abrir el sistema de RR. HH.</string>
+    <string name="site_login" formatted="false">Inicia sesión para empezar</string>
+    <string name="site_register" formatted="false">Crear una cuenta</string>
+    <string name="site_plans" formatted="false">Ver los planes</string>
+    <string name="site_learn" formatted="false">Más información</string>
+    <string name="site_planNeeded" formatted="false">La contabilidad necesita un plan activo o un periodo de prueba.</string>
+    <string name="site_responder_tab_overview" formatted="false">Estado</string>
+    <string name="site_responder_tab_channels" formatted="false">Canales</string>
+    <string name="site_responder_tab_rules" formatted="false">Reglas</string>
+    <string name="site_responder_tab_inbox" formatted="false">Bandeja de entrada</string>
+    <string name="site_accounting_tab_summary" formatted="false">Resumen</string>
+    <string name="site_accounting_tab_entry" formatted="false">Añadir registro</string>
+    <string name="site_accounting_tab_invoices" formatted="false">Facturas</string>
+    <string name="site_accounting_tab_stock" formatted="false">Existencias</string>
+    <string name="site_art_chat1" formatted="false">¿Cuánto cuesta este producto?</string>
+    <string name="site_art_chat2" formatted="false">Cuesta 25 $ y el envío es gratis</string>
+    <string name="site_art_chat3" formatted="false">¿Dónde están ubicados?</string>
+    <string name="site_art_chat4" formatted="false">En Damasco, abierto de 9 a 9 ✅</string>
+    <string name="site_art_kw1" formatted="false">Precios</string>
+    <string name="site_art_kw2" formatted="false">Horas</string>
+    <string name="site_art_kw3" formatted="false">Dirección</string>
+    <string name="site_art_income" formatted="false">Ingresos</string>
+    <string name="site_art_expense" formatted="false">Gastos</string>
+    <string name="site_art_net" formatted="false">Ganancia neta</string>
+    <string name="site_art_invoice" formatted="false">Factura de compra</string>
+    <string name="site_art_total" formatted="false">Total</string>
+    <string name="site_art_low" formatted="false">Se está acabando</string>
+    <string name="site_art_item1" formatted="false">Camisa de algodón</string>
+    <string name="site_art_item2" formatted="false">Zapatillas deportivas</string>
+    <string name="site_art_item3" formatted="false">Bolso de cuero</string>
+    <string name="site_art_payslip" formatted="false">Recibo de nómina</string>
+    <string name="site_art_netpay" formatted="false">Salario neto</string>
+    <string name="site_art_leave" formatted="false">Permisos</string>
+    <string name="site_art_present" formatted="false">Presente</string>
+    <string name="site_responder_slide1_t" formatted="false">Respuesta inmediata a cada mensaje</string>
+    <string name="site_responder_slide1_d" formatted="false">¿Un cliente pregunta a las 3 de la madrugada? El respondedor automático contesta en segundos, con tu propio estilo.</string>
+    <string name="site_responder_slide2_t" formatted="false">Telegram ahora, más muy pronto</string>
+    <string name="site_responder_slide2_d" formatted="false">Conecta tu bot de Telegram una vez y todos los mensajes llegan a un solo lugar. Facebook e Instagram llegarán pronto.</string>
+    <string name="site_responder_slide3_t" formatted="false">Una IA que conoce tu tienda</string>
+    <string name="site_responder_slide3_d" formatted="false">Responde solo con lo que escribiste: precios, horario y dirección, sin inventar nada.</string>
+    <string name="site_responder_st1_n" formatted="false">24/7</string>
+    <string name="site_responder_st1_l" formatted="false">Siempre activo</string>
+    <string name="site_responder_st2_n" formatted="false">Segundos</string>
+    <string name="site_responder_st2_l" formatted="false">Tiempo para responder a un cliente</string>
+    <string name="site_responder_st3_n" formatted="false">100%</string>
+    <string name="site_responder_st3_l" formatted="false">Con tu propia información</string>
+    <string name="site_responder_s1_d" formatted="false">Pulsa «Conectar» y elige tu página: sin código y sin complicaciones.</string>
+    <string name="site_responder_s2_d" formatted="false">Escribe palabras clave y respuestas listas, o activa la IA para lo demás.</string>
+    <string name="site_responder_s3_d" formatted="false">Todas las conversaciones están en la bandeja y puedes intervenir cuando quieras.</string>
+    <string name="site_responder_faq1_q" formatted="false">¿Qué canales admite?</string>
+    <string name="site_responder_faq1_a" formatted="false">Telegram hoy. Facebook Messenger e Instagram llegarán pronto.</string>
+    <string name="site_responder_faq2_q" formatted="false">¿Inventa respuestas?</string>
+    <string name="site_responder_faq2_a" formatted="false">No. Responde solo con la información que pusiste y te pasa el chat cuando no sabe.</string>
+    <string name="site_responder_faq3_q" formatted="false">¿Puedo intervenir en una conversación?</string>
+    <string name="site_responder_faq3_a" formatted="false">Claro. Desde la bandeja ves todo y puedes responder tú en cualquier momento.</string>
+    <string name="site_responder_faq4_q" formatted="false">¿Cuánto cuesta?</string>
+    <string name="site_responder_faq4_a" formatted="false">Hay planes para cada tamaño de negocio, con periodo de prueba. Los ves dentro de la sección.</string>
+    <string name="site_accounting_slide1_t" formatted="false">Tus cuentas de un vistazo</string>
+    <string name="site_accounting_slide1_d" formatted="false">Ingresos, gastos y ganancia neta por moneda, sin hojas de cálculo.</string>
+    <string name="site_accounting_slide2_t" formatted="false">Fotografía la factura y listo</string>
+    <string name="site_accounting_slide2_d" formatted="false">La IA lee el importe y el proveedor, y tú revisas y confirmas con un toque.</string>
+    <string name="site_accounting_slide3_t" formatted="false">Tus existencias bajo control</string>
+    <string name="site_accounting_slide3_d" formatted="false">Sigue las cantidades, busca por código de barras y detecta cualquier producto que se esté acabando.</string>
+    <string name="site_accounting_st1_n" formatted="false"></string>
+    <string name="site_accounting_st1_l" formatted="false">Tu ganancia neta, en vivo</string>
+    <string name="site_accounting_st2_n" formatted="false"></string>
+    <string name="site_accounting_st2_l" formatted="false">Facturas desde una foto</string>
+    <string name="site_accounting_st3_n" formatted="false"></string>
+    <string name="site_accounting_st3_l" formatted="false">Existencias por código de barras</string>
+    <string name="site_accounting_s1_d" formatted="false">Empieza con una prueba o un plan y se abre el panel de contabilidad.</string>
+    <string name="site_accounting_s2_d" formatted="false">Registra tus movimientos y añade tus productos, o fotografía facturas.</string>
+    <string name="site_accounting_s3_d" formatted="false">Mira el neto y descarga tus informes en CSV o imprímelos.</string>
+    <string name="site_accounting_faq1_q" formatted="false">¿Necesito saber contabilidad?</string>
+    <string name="site_accounting_faq1_a" formatted="false">No. Registra tus ingresos y gastos, y el resto se calcula solo.</string>
+    <string name="site_accounting_faq2_q" formatted="false">¿Está conectada con mi tienda?</string>
+    <string name="site_accounting_faq2_a" formatted="false">Sí. Los pedidos entregados se registran solos: ingreso, costo y gastos de envío.</string>
+    <string name="site_accounting_faq3_q" formatted="false">¿Puedo exportar mis datos?</string>
+    <string name="site_accounting_faq3_a" formatted="false">Puedes descargar todos tus registros en un archivo CSV cuando quieras.</string>
+    <string name="site_accounting_faq4_q" formatted="false">¿Necesito una suscripción?</string>
+    <string name="site_accounting_faq4_a" formatted="false">La contabilidad necesita un plan activo o una prueba, y el botón muestra los planes.</string>
+    <string name="site_hr_slide1_t" formatted="false">Tu personal en un solo lugar</string>
+    <string name="site_hr_slide1_d" formatted="false">Fichas, departamentos y permisos, con los datos de cada empresa separados y protegidos.</string>
+    <string name="site_hr_slide2_t" formatted="false">La nómina con un clic</string>
+    <string name="site_hr_slide2_d" formatted="false">Recibos mensuales, con las ausencias y las cuotas de adelantos descontadas automáticamente.</string>
+    <string name="site_hr_slide3_t" formatted="false">Permisos y adelantos sin papeles</string>
+    <string name="site_hr_slide3_d" formatted="false">Solicitudes y aprobaciones en cadena (responsable y luego RR. HH.), con el saldo calculado solo.</string>
+    <string name="site_hr_st1_n" formatted="false"></string>
+    <string name="site_hr_st1_l" formatted="false">El personal marca desde su teléfono</string>
+    <string name="site_hr_st2_n" formatted="false"></string>
+    <string name="site_hr_st2_l" formatted="false">El pago se calcula solo cada mes</string>
+    <string name="site_hr_st3_n" formatted="false"></string>
+    <string name="site_hr_st3_l" formatted="false">Los datos de cada empresa están separados y protegidos</string>
+    <string name="site_hr_s1_d" formatted="false">Registra tu empresa y elige su moneda.</string>
+    <string name="site_hr_s2_d" formatted="false">Añade tus departamentos y empleados y define sus permisos.</string>
+    <string name="site_hr_s3_d" formatted="false">Calcula la nómina y sigue los informes y paneles.</string>
+    <string name="site_hr_faq1_q" formatted="false">¿Necesito otra web u otra app?</string>
+    <string name="site_hr_faq1_a" formatted="false">No. RR. HH. está dentro de DALILACOM: lo abres desde aquí, sin otra web y sin iniciar sesión otra vez.</string>
+    <string name="site_hr_faq2_q" formatted="false">¿Mis datos están seguros?</string>
+    <string name="site_hr_faq2_a" formatted="false">Los datos de cada empresa están totalmente separados de los demás, y los permisos se definen por rol.</string>
+    <string name="site_hr_faq3_q" formatted="false">¿Quién puede hacer qué?</string>
+    <string name="site_hr_faq3_a" formatted="false">Hay roles: administrador de la empresa, RR. HH., jefe de departamento y empleado, cada uno con sus permisos.</string>
+    <string name="site_hr_faq4_q" formatted="false">¿Cuánto cuesta?</string>
+    <string name="site_hr_faq4_a" formatted="false">Hay planes y un periodo de prueba, que puedes ver dentro del sistema.</string>
+
+    <!-- Human resources inside DALILACOM -->
+    <string name="site_hr_tab_people">Empleados</string>
+    <string name="site_hr_tab_leave">Permisos</string>
+    <string name="site_hr_tab_payroll">Nómina</string>
+    <string name="site_hr_tab_job">Mi trabajo</string>
+    <string name="hr_getPlan">Obtener el plan de RR. HH.</string>
+    <string name="hr_error">Algo salió mal, inténtalo de nuevo</string>
+    <string name="hr_company_create">Crea tu empresa</string>
+    <string name="hr_company_createHint">Ponle nombre a tu empresa una vez y luego añade a tu personal.</string>
+    <string name="hr_company_name">Nombre de la empresa</string>
+    <string name="hr_company_createBtn">Crear la empresa</string>
+    <string name="hr_company_done">Empresa creada</string>
+    <string name="hr_people_count">Empleados: %1$s</string>
+    <string name="hr_people_empty">Aún no hay empleados. Añade el primero abajo.</string>
+    <string name="hr_people_add">Nuevo empleado</string>
+    <string name="hr_people_addBtn">Añadir el empleado</string>
+    <string name="hr_people_added">Empleado añadido</string>
+    <string name="hr_f_first">Nombre</string>
+    <string name="hr_f_last">Apellido</string>
+    <string name="hr_f_email">Correo (para la invitación)</string>
+    <string name="hr_f_position">Puesto</string>
+    <string name="hr_f_hire">Fecha de contratación</string>
+    <string name="hr_f_salary">Salario base (%1$s)</string>
+    <string name="hr_role_HR">RR. HH.</string>
+    <string name="hr_role_MANAGER">Responsable</string>
+    <string name="hr_role_EMPLOYEE">Empleado</string>
+    <string name="hr_role_OWNER">Propietario</string>
+    <string name="hr_status_ACTIVE">Activo</string>
+    <string name="hr_status_ON_LEAVE">De permiso</string>
+    <string name="hr_status_TERMINATED">Dejó la empresa</string>
+    <string name="hr_linked">vinculado a una cuenta</string>
+    <string name="hr_invite">Invitar a su cuenta</string>
+    <string name="hr_invite_emailed">La invitación se envió por correo.</string>
+    <string name="hr_invite_code">Copia este código y envíalo al empleado. Se muestra una sola vez:</string>
+    <string name="hr_leave_pending">Solicitudes de permiso que te esperan</string>
+    <string name="hr_leave_none">Sin solicitudes de permiso</string>
+    <string name="hr_leave_types">Tipos de permiso</string>
+    <string name="hr_leave_noTypes">Aún no hay tipos de permiso. Añade uno para que los empleados puedan pedirlo.</string>
+    <string name="hr_leave_days">%1$s días</string>
+    <string name="hr_leave_typeName">Nombre del tipo</string>
+    <string name="hr_leave_typeDays">Saldo en días</string>
+    <string name="hr_leave_addType">Añadir el tipo</string>
+    <string name="hr_leave_typeAdded">Tipo de permiso añadido</string>
+    <string name="hr_approve">Aprobar</string>
+    <string name="hr_reject">Rechazar</string>
+    <string name="hr_decided">Decisión guardada</string>
+    <string name="hr_pay_runs">Cálculos de nómina</string>
+    <string name="hr_pay_note">Cuando calculas una nómina, DALILACOM registra solo un gasto de «Nómina pendiente» en tu contabilidad. Cuando la marcas como pagada, pasa a ser un gasto de «Nómina».</string>
+    <string name="hr_pay_none">Aún no hay nóminas</string>
+    <string name="hr_pay_from">Desde</string>
+    <string name="hr_pay_to">Hasta</string>
+    <string name="hr_pay_create">Nueva nómina</string>
+    <string name="hr_pay_created">Nómina creada</string>
+    <string name="hr_pay_process">Calcular la nómina</string>
+    <string name="hr_pay_processed">Nómina calculada</string>
+    <string name="hr_pay_markPaid">Marcar como pagada</string>
+    <string name="hr_pay_paidDone">Pago registrado y gasto añadido a contabilidad</string>
+    <string name="hr_pay_revert">Anular el pago</string>
+    <string name="hr_pay_revertAsk">Esto anula el pago, y el gasto de nómina en contabilidad vuelve a «Nómina pendiente». ¿Seguro?</string>
+    <string name="hr_pay_reverted">Pago anulado</string>
+    <string name="hr_run_DRAFT">Borrador</string>
+    <string name="hr_run_PROCESSED">Calculada</string>
+    <string name="hr_run_PAID">Pagada</string>
+    <string name="hr_adv_pending">Adelantos que te esperan</string>
+    <string name="hr_adv_installments">%1$s cuotas</string>
+    <string name="hr_job_invites">Invitaciones para ti</string>
+    <string name="hr_job_accept">Aceptar</string>
+    <string name="hr_job_accepted">Tu cuenta está vinculada a la empresa</string>
+    <string name="hr_job_haveCode">¿Tienes un código de invitación?</string>
+    <string name="hr_job_in">Marcaste entrada a las %1$s</string>
+    <string name="hr_job_inBtn">Marcar entrada</string>
+    <string name="hr_job_inDone">Entrada marcada</string>
+    <string name="hr_job_out">Marcar salida</string>
+    <string name="hr_job_outDone">Salida marcada</string>
+    <string name="hr_job_leave">Permisos</string>
+    <string name="hr_job_noBalances">Aún no hay saldo de permisos</string>
+    <string name="hr_job_leaveType">Tipo de permiso</string>
+    <string name="hr_job_request">Enviar la solicitud</string>
+    <string name="hr_job_requested">Solicitud de permiso enviada</string>
+    <string name="hr_job_slips">Recibos de nómina</string>
+    <string name="hr_job_noSlips">Aún no hay recibos de nómina</string>
+    <string name="hr_retry">Intentar de nuevo</string>
+    <string name="hr_ok">Aceptar</string>
+    <string name="hr_cancel">Cancelar</string>
+    <string name="hr_plan_required">La sección de RR. HH. necesita un plan activo o una prueba gratis.</string>
+    <string name="hr_pay_paidNoExpense">Pago registrado. No se añadió ningún gasto a contabilidad porque el total de la nómina es cero.</string>
+    <string name="hr_pay_attNote">Los días sin registro de entrada se descuentan del salario. Si nadie en la empresa registra asistencia, los salarios se pagan completos.</string>
+    <string name="hr_pay_paidNoAccounting">Pago registrado. El gasto se conserva y aparecerá en contabilidad cuando te suscribas a ella.</string>
+    <string name="hr_pay_gross">Salario bruto</string>
+    <string name="hr_pay_deductions">Descuentos</string>
+    <string name="hr_pay_net">Neto para los empleados</string>
+    <string name="hr_pay_cost">Costo de la nómina</string>
+    <string name="hr_pay_paidTotal">Costo total de nóminas pagadas: %1$s</string>
+    <string name="accounting_payrollShare">de los cuales nómina: %1$s</string>
+    <string name="site_offerTitle">Un plan gratis que no termina</string>
+    <string name="site_offerSub">Empieza sin pagar y sin tarjeta, y pasa a un plan de pago cuando necesites más.</string>
+    <string name="hr_notLinked">sin vincular a una cuenta</string>
+    <string name="hr_details">Detalles</string>
+    <string name="hr_leave_waitHr">Esperando a RR. HH.</string>
+    <string name="hr_leave_waitManager">Esperando al responsable</string>
+    <string name="hr_pay_paidTotalLabel">Costo total de nóminas pagadas</string>
+    <string name="accounting_payrollLabel">Nómina</string>
+    <string name="accounting_payrollDueLabel">Nómina pendiente</string>
+    <string name="unified_title">Resumen de contabilidad y RR. HH.</string>
+    <string name="unified_note">Este mes, cifras finales</string>
+    <string name="unified_employees">Empleados</string>
+    <string name="unified_salariesPaid">Salarios pagados</string>
+    <string name="unified_salariesDue">Salarios pendientes de pago</string>
+    <string name="unified_net">Neto final después de salarios</string>
+    <string name="accounting_incomeLabel">Ingresos</string>
+    <string name="accounting_expensesLabel">Gastos</string>
+    <string name="accounting_netLabel">Neto</string>
+    <string name="hr_dept_title">Departamentos</string>
+    <string name="hr_dept_empty">Aún no hay departamentos. Añade el primero.</string>
+    <string name="hr_dept_name">Nombre del departamento</string>
+    <string name="hr_dept_add">Añadir departamento</string>
+    <string name="hr_dept_added">Departamento añadido</string>
+    <string name="hr_dept_renamed">Nombre guardado</string>
+    <string name="hr_dept_deleted">Departamento eliminado</string>
+    <string name="hr_dept_confirmDelete">¿Eliminar este departamento?</string>
+    <string name="hr_dept_rename">Cambiar nombre</string>
+    <string name="hr_dept_count">Empleados: %1$s</string>
+    <string name="hr_f_dept">Departamento</string>
+    <string name="hr_dept_none">Sin departamento</string>
+    <string name="hr_sal_open">Estructura del salario</string>
+    <string name="hr_sal_title">Estructura del salario</string>
+    <string name="hr_sal_base">Salario base (%1$s)</string>
+    <string name="hr_sal_saveBase">Guardar salario base</string>
+    <string name="hr_sal_saved">Salario guardado</string>
+    <string name="hr_sal_items">Conceptos del salario</string>
+    <string name="hr_sal_empty">Este empleado no tiene conceptos de salario.</string>
+    <string name="hr_sal_earning">Suma al salario</string>
+    <string name="hr_sal_deduction">Descuento del salario</string>
+    <string name="hr_sal_fixed">Importe fijo</string>
+    <string name="hr_sal_percent">Porcentaje del salario base</string>
+    <string name="hr_sal_comp">Concepto</string>
+    <string name="hr_sal_amount">Importe o porcentaje</string>
+    <string name="hr_sal_addItem">Añadir el concepto al empleado</string>
+    <string name="hr_sal_itemAdded">Concepto añadido</string>
+    <string name="hr_sal_newComp">Nuevo concepto</string>
+    <string name="hr_sal_compName">Nombre del concepto</string>
+    <string name="hr_sal_createComp">Crear el concepto</string>
+    <string name="hr_sal_compCreated">Concepto creado</string>
+    <string name="hr_sal_remove">Quitar</string>
+    <string name="hr_sal_removed">Concepto quitado</string>
+    <string name="hr_sal_close">Cerrar</string>
+    <string name="hr_sal_pickComp">Elige un concepto</string>
+    <string name="accounting_pay">Método de pago</string>
+    <string name="accounting_pay_CASH">Efectivo</string>
+    <string name="accounting_pay_BANK">Banco</string>
+    <string name="accounting_pay_WALLET">Billetera</string>
+    <string name="accounting_sell_pay">¿Cómo se pagó?</string>
+    <string name="accounting_cash_title">Caja del día</string>
+    <string name="accounting_cash_help">La caja cuenta solo los movimientos en efectivo. Los de banco y billetera aparecen aparte abajo.</string>
+    <string name="accounting_cash_opening">Importe inicial</string>
+    <string name="accounting_cash_in">Efectivo recibido</string>
+    <string name="accounting_cash_out">Efectivo pagado</string>
+    <string name="accounting_cash_expected">Esperado en la caja</string>
+    <string name="accounting_cash_withdist">Con los distribuidores (aún no está en la caja)</string>
+    <string name="accounting_cash_handedtoday">Recibido de ellos hoy</string>
+    <string name="accounting_cash_counted">Importe contado realmente</string>
+    <string name="accounting_cash_close">Cerrar el día</string>
+    <string name="accounting_cash_closed">Este día está cerrado</string>
+    <string name="accounting_cash_reopen">Abrir el día otra vez</string>
+    <string name="accounting_cash_diff">Diferencia</string>
+    <string name="accounting_cash_diff_ok">La caja cuadra</string>
+    <string name="accounting_cash_set_opening">Cambiar el importe inicial</string>
+    <string name="accounting_cash_opening_prev">Del cierre del día anterior</string>
+    <string name="accounting_cash_other">Banco y billetera (no están en la caja)</string>
+    <string name="accounting_cash_unspecified">Movimientos sin método de pago (antiguos o automáticos), no contados en la caja</string>
+    <string name="accounting_sale_title">Nueva factura de venta</string>
+    <string name="accounting_sale_pick">Elige un producto</string>
+    <string name="accounting_sale_qty">Cantidad</string>
+    <string name="accounting_sale_add">Añadir a la factura</string>
+    <string name="accounting_sale_empty">Aún no hay artículos en la factura.</string>
+    <string name="accounting_sale_subtotal">Subtotal</string>
+    <string name="accounting_sale_discount">Descuento</string>
+    <string name="accounting_sale_discount_amount">En importe</string>
+    <string name="accounting_sale_discount_percent">En porcentaje %</string>
+    <string name="accounting_sale_customer">Nombre del cliente (opcional)</string>
+    <string name="accounting_sale_total">Total después del descuento</string>
+    <string name="accounting_sale_save">Guardar la factura</string>
+    <string name="accounting_sale_saved">Factura número %1$d guardada</string>
+    <string name="accounting_sale_share">Compartir la factura</string>
+    <string name="accounting_sale_recent">Facturas recientes</string>
+    <string name="accounting_sale_number">Factura de venta número %1$d</string>
+    <string name="accounting_sale_remove">Quitar</string>
+    <string name="accounting_sale_close">Listo</string>
+    <string name="accounting_sale_stock">En existencia</string>
+    <string name="accounting_sale_item">Concepto</string>
+    <string name="accounting_low_title">Avisos de existencias</string>
+    <string name="accounting_low_none">No se está acabando nada. Todo bien.</string>
+    <string name="accounting_low_out">Salida</string>
+    <string name="accounting_low_low">Se está acabando</string>
+    <string name="accounting_low_left">En existencia: %1$d</string>
+    <string name="accounting_low_min">Nivel de aviso</string>
+    <string name="accounting_low_min_prompt">Avisarme cuando la cantidad baje a (0 = sin aviso)</string>
+    <string name="accounting_moves">Movimientos</string>
+    <string name="accounting_moves_none">Este producto aún no tiene movimientos.</string>
+    <string name="accounting_move_STOCK_IN">Entrada</string>
+    <string name="accounting_move_STOCK_OUT">Salida</string>
+    <string name="accounting_move_ADJUSTMENT">Ajustado por recuento</string>
+    <string name="accounting_count_start">Recuento físico</string>
+    <string name="accounting_count_help">Escribe la cantidad que contaste en el estante para cada producto. Cualquier diferencia queda en los movimientos.</string>
+    <string name="accounting_count_apply">Aplicar el recuento</string>
+    <string name="accounting_count_cancel">Cancelar el recuento</string>
+    <string name="accounting_count_book">En los libros</string>
+    <string name="accounting_count_counted">Contado</string>
+    <string name="accounting_count_done">Recuento hecho: %1$d productos cambiados</string>
+    <string name="accounting_count_same">Sin diferencias; los libros cuadran</string>
+    <string name="accounting_rep_title">Informe de ganancias</string>
+    <string name="accounting_rep_today">Hoy</string>
+    <string name="accounting_rep_week">7 días</string>
+    <string name="accounting_rep_month">Este mes</string>
+    <string name="accounting_rep_last30">30 días</string>
+    <string name="accounting_rep_sales">Ventas</string>
+    <string name="accounting_rep_cogs">Costo de lo vendido</string>
+    <string name="accounting_rep_gross">Ganancia bruta</string>
+    <string name="accounting_rep_series">Neto por periodo</string>
+    <string name="accounting_rep_by_product">Ganancia por producto</string>
+    <string name="accounting_rep_qty">Cantidad</string>
+    <string name="accounting_rep_profit">Ganancia</string>
+    <string name="accounting_rep_empty">No hay registros en este periodo.</string>
+    <string name="accounting_party_title">Clientes y proveedores</string>
+    <string name="accounting_party_customers">Clientes</string>
+    <string name="accounting_party_suppliers">Proveedores</string>
+    <string name="accounting_party_receivable">Nos deben los clientes</string>
+    <string name="accounting_party_payable">Debemos a los proveedores</string>
+    <string name="accounting_party_name">Nombre</string>
+    <string name="accounting_party_add">Añadir</string>
+    <string name="accounting_party_empty">Aún no hay nada registrado.</string>
+    <string name="accounting_party_balance">Saldo</string>
+    <string name="accounting_party_settled">Saldado</string>
+    <string name="accounting_party_statement">Estado de cuenta</string>
+    <string name="accounting_party_pay">Registrar un pago</string>
+    <string name="accounting_party_charge">Una deuda o un saldo anterior</string>
+    <string name="accounting_party_amount">Importe</string>
+    <string name="accounting_party_book">Registrarlo como movimiento en las cuentas</string>
+    <string name="accounting_party_payment_row">Pago</string>
+    <string name="accounting_party_charge_row">Deuda</string>
+    <string name="accounting_party_after">Saldo después</string>
+    <string name="accounting_party_close">Cerrar</string>
+    <string name="accounting_sale_party">Cliente (para venta a crédito)</string>
+    <string name="accounting_sale_no_party">Sin cliente registrado</string>
+    <string name="accounting_sale_paid_now">Importe pagado ahora (vacío = completo)</string>
+    <string name="accounting_buy_title">Nueva factura de compra</string>
+    <string name="accounting_buy_help">La mercancía entra en las existencias y el costo del producto se actualiza con un promedio ponderado. El dinero pagado sale de la caja y no se registra como gasto.</string>
+    <string name="accounting_buy_cost">Costo por unidad</string>
+    <string name="accounting_buy_supplier">Proveedor (para compra a crédito)</string>
+    <string name="accounting_buy_no_supplier">Sin proveedor registrado</string>
+    <string name="accounting_buy_paid_now">Importe pagado ahora (vacío = completo)</string>
+    <string name="accounting_buy_total">Total de la factura</string>
+    <string name="accounting_buy_save">Guardar la factura de compra</string>
+    <string name="accounting_buy_saved">Factura de compra número %1$d guardada</string>
+    <string name="accounting_buy_recent">Facturas de compra recientes</string>
+    <string name="accounting_buy_empty">Aún no hay artículos en la factura.</string>
+    <string name="accounting_ret_btn">Devolver</string>
+    <string name="accounting_ret_title">Registrar una devolución</string>
+    <string name="accounting_ret_max">Hasta %1$d</string>
+    <string name="accounting_ret_method">¿Cómo se devuelve el dinero?</string>
+    <string name="accounting_ret_save">Registrar la devolución</string>
+    <string name="accounting_ret_done">Devolución registrada</string>
+    <string name="accounting_ret_none">Escribe una cantidad en al menos una línea</string>
+    <string name="accounting_ret_all">Ya se devolvió todo</string>
+    <string name="accounting_rec_title">Gastos e ingresos recurrentes</string>
+    <string name="accounting_rec_help">Alquiler, luz, suscripciones: se registran solos en su día. Puedes pausarlos o cambiar el importe.</string>
+    <string name="accounting_rec_empty">Aún no hay movimientos recurrentes.</string>
+    <string name="accounting_rec_next">El próximo</string>
+    <string name="accounting_rec_paused">En pausa</string>
+    <string name="accounting_rec_WEEKLY">Cada semana</string>
+    <string name="accounting_rec_MONTHLY">Cada mes</string>
+    <string name="accounting_rec_YEARLY">Cada año</string>
+    <string name="accounting_rec_add">Añadir un movimiento recurrente</string>
+    <string name="accounting_rec_pause">Pausar</string>
+    <string name="accounting_rec_resume">Reanudar</string>
+    <string name="accounting_rec_delete">Eliminar</string>
+    <string name="accounting_rec_amount">Cambiar el importe</string>
+    <string name="accounting_rec_start">Fecha de inicio (AAAA-MM-DD)</string>
+    <string name="accounting_rec_backfill">Registrar también los que faltan desde la fecha de inicio</string>
+    <string name="accounting_tax_title">Impuestos (experimental)</string>
+    <string name="accounting_tax_warn">Una función experimental: los números son para tu propio control. Revísalos con tu contador antes de usarlos en una declaración de impuestos.</string>
+    <string name="accounting_tax_incl">El precio ya incluye el impuesto</string>
+    <string name="accounting_tax_excl">El impuesto se suma al precio</string>
+    <string name="accounting_tax_default">Tasa predeterminada</string>
+    <string name="accounting_tax_none">Sin impuesto</string>
+    <string name="accounting_tax_rates">Tasas de impuestos</string>
+    <string name="accounting_tax_rate_name">Nombre de la tasa</string>
+    <string name="accounting_tax_rate_pct">Tasa %</string>
+    <string name="accounting_tax_add_rate">Añadir una tasa</string>
+    <string name="accounting_tax_off">Apagar</string>
+    <string name="accounting_tax_on">Encender</string>
+    <string name="accounting_tax_no_rates">No hay tasas de impuestos. Sin tasas, las facturas no llevan impuesto.</string>
+    <string name="accounting_tax_output">Impuesto cobrado en ventas</string>
+    <string name="accounting_tax_input">Impuesto pagado en compras</string>
+    <string name="accounting_tax_payable">A pagar a Hacienda</string>
+    <string name="accounting_tax_claim">A recuperar</string>
+    <string name="accounting_tax_product">Impuestos</string>
+    <string name="accounting_tax_in_invoice">del cual impuesto</string>
+    <string name="accounting_tax_on_top">Impuesto añadido</string>
+    <string name="accounting_tax_report">Informe de impuestos de este mes</string>
+    <string name="accounting_stm_title">Estados financieros (experimental)</string>
+    <string name="accounting_stm_warn">Una función experimental: estados simplificados a partir de lo que registraste, no un balance aprobado. Revísalos con tu contador antes de usarlos en una declaración, un préstamo o cualquier informe oficial.</string>
+    <string name="accounting_stm_income">Cuenta de resultados de este mes</string>
+    <string name="accounting_stm_position">Situación financiera simplificada (a día de hoy)</string>
+    <string name="accounting_stm_sales">Ventas</string>
+    <string name="accounting_stm_returns">Menos: devoluciones</string>
+    <string name="accounting_stm_revenue">Total de ingresos</string>
+    <string name="accounting_stm_cogs">Menos: costo de lo vendido</string>
+    <string name="accounting_stm_gross">Ganancia bruta</string>
+    <string name="accounting_stm_opex">Total de gastos</string>
+    <string name="accounting_stm_net">Ganancia neta</string>
+    <string name="accounting_stm_cash">Efectivo, banco y billeteras</string>
+    <string name="accounting_stm_receivables">Los clientes nos deben</string>
+    <string name="accounting_stm_inventory">Existencias al costo</string>
+    <string name="accounting_stm_total_assets">Total de activos</string>
+    <string name="accounting_stm_payables">Debemos a los proveedores</string>
+    <string name="accounting_stm_tax_payable">Impuesto cobrado y por pagar</string>
+    <string name="accounting_stm_total_liabilities">Total de pasivos</string>
+    <string name="accounting_stm_equity">Patrimonio del propietario</string>
+    <string name="accounting_stm_balancing">Capital, retiros y existencias iniciales (la diferencia)</string>
+    <string name="barcode_scan_camera">Escanear códigos de barras con la cámara</string>
+    <string name="barcode_reader_field">O usa un lector de códigos de barras, o escribe el número</string>
+    <string name="barcode_camera_hint">Pasa los productos delante de la cámara uno tras otro. Para una segunda pieza del mismo producto, apártalo un momento y muéstralo de nuevo.</string>
+    <string name="barcode_camera_denied">Permite que la app use la cámara para escanear códigos de barras.</string>
+    <string name="barcode_done">Listo</string>
+    <string name="barcode_added">Añadido: %1$s — cantidad: %2$d</string>
+    <string name="barcode_unknown">No hay ningún producto con este código de barras</string>
+    <string name="barcode_cannot_sell">No se puede vender; faltan existencias o precio de venta: %1$s</string>
+    <string name="barcode_new_product">Producto nuevo. Su número espera en la sección de añadir producto.</string>
+    <string name="barcode_store_product">Este es un producto de la tienda y no puede ir en una factura de compra: %1$s</string>
+    <string name="barcode_need_cost">Escribe el costo por unidad y pulsa Añadir: %1$s</string>
+    <string name="barcode_exists">Este código de barras ya pertenece a: %1$s</string>
+    <string name="barcode_counted">%1$s — contado: %2$d</string>
+    <string name="barcode_chosen">%1$s — cantidad elegida: %2$d</string>
+    <string name="barcode_edit_hint">Escanea el código o escríbelo. Déjalo vacío para quitarlo.</string>
+    <string name="site_offerDays">Oferta de lanzamiento: %1$s</string>
+    <string name="site_tab_prices">Precios</string>
+    <string name="prices_title">Elige el plan que te conviene</string>
+    <string name="prices_sub">Precios claros en dólares estadounidenses, sin costos ocultos.</string>
+    <string name="prices_sub_trial">Empieza con una prueba gratis de %1$d días y luego elige el plan que te convenga.</string>
+    <string name="prices_monthly">Mensual</string>
+    <string name="prices_yearly">Anual</string>
+    <string name="prices_save">Ahorra %1$d%%</string>
+    <string name="prices_year_saves">El plan anual te ahorra un %1$d%%</string>
+    <string name="prices_popular">Más popular</string>
+    <string name="prices_best_value">Mejor precio</string>
+    <string name="prices_per_month">Son %1$s al mes</string>
+    <string name="prices_choose">Elegir este plan</string>
+    <string name="prices_start_trial">Empezar la prueba gratis</string>
+    <string name="prices_start_now">Crea tu cuenta</string>
+    <string name="prices_foot">Los precios están en dólares estadounidenses. Una suscripción pagada desde tu billetera o con tarjeta se renueva automáticamente, y puedes detener la renovación en cualquier momento.</string>
+    <string name="prices_free_acc_desc">Usa la contabilidad sin pagar. Es tuya sin fecha de fin.</string>
+    <string name="prices_free_ops">%1$d operaciones al mes</string>
+    <string name="prices_free_ops_any">Operaciones ilimitadas</string>
+    <string name="prices_free_acc_basics">Ingresos, gastos, existencias e informes</string>
+    <string name="prices_free_no_scan">Lectura de facturas desde fotos</string>
+    <string name="prices_free_no_export">Exportar</string>
+    <string name="prices_free_no_staff">Personal del negocio</string>
+    <string name="prices_free_hr_desc">Organiza a tu personal sin pagar. Es tuyo sin fecha de fin.</string>
+    <string name="prices_free_employees">Hasta %1$d empleados</string>
+    <string name="prices_free_employees_any">Empleados ilimitados</string>
+    <string name="prices_free_hr_basics">Asistencia, permisos y recibos de nómina</string>
+    <string name="prices_free_name">Gratis</string>
+    <string name="prices_free_desc">Prueba el respondedor automático sin pagar. Es tuyo sin fecha de fin.</string>
+    <string name="prices_free_forever">siempre</string>
+    <string name="prices_free_start">Empieza gratis</string>
+    <string name="prices_free_one_connection">Una página o cuenta</string>
+    <string name="prices_free_connections">%1$d páginas o cuentas</string>
+    <string name="prices_free_any_connections">Páginas y cuentas ilimitadas</string>
+    <string name="prices_free_replies">%1$d respuestas automáticas al mes</string>
+    <string name="prices_free_replies_any">Respuestas automáticas ilimitadas</string>
+    <string name="prices_free_rules">%1$d reglas de respuesta fija</string>
+    <string name="prices_free_rules_any">Reglas de respuesta ilimitadas</string>
+    <string name="prices_free_no_end">No termina nunca y no necesita tarjeta</string>
+    <string name="prices_free_no_ai">Respuestas inteligentes con IA</string>
+    <string name="prices_free_no_broadcasts">Mensajes masivos</string>
+    <string name="prices_free_no_flows">Conversaciones de varios pasos</string>
+    <string name="prices_see">Precios</string>
+    <string name="site_hr_tab">Gestionar</string>
+    <string name="hr_kpi_people">Empleados</string>
+    <string name="hr_kpi_present">Presentes hoy</string>
+    <string name="hr_kpi_leave">De permiso</string>
+    <string name="hr_kpi_payroll">Salarios mensuales</string>
+    <string name="hr_today_title">Hoy</string>
+    <string name="hr_today_in">Dentro desde las %1$s</string>
+    <string name="hr_today_out">Salió a las %1$s</string>
+    <string name="hr_today_absent">Aún no ha llegado</string>
+    <string name="hr_att_colName">Empleado</string>
+    <string name="hr_att_colIn">Entrada</string>
+    <string name="hr_att_colOut">Salida</string>
+    <string name="hr_att_colHours">Horas</string>
+    <string name="hr_att_settings">Ajustes de asistencia y dispositivos</string>
+    <string name="hr_people_search">Buscar por nombre, puesto o departamento</string>
+    <string name="hr_dept_all">Todos</string>
+    <string name="hr_f_account">Cuenta</string>
+    <string name="pay_wallet">Desde tu billetera</string>
+    <string name="pay_wallet_hint">Precio %1$s, tu saldo %2$s. El plan empieza al instante.</string>
+    <string name="pay_wallet_short">Precio %1$s, tu saldo %2$s. Recarga tu billetera y paga desde ella.</string>
+    <string name="pay_wallet_confirm">Se descontarán %1$s de tu billetera por «%2$s» y se renovará hasta que lo detengas. ¿Continuar?</string>
+    <string name="pay_wallet_yes">Pagar</string>
+    <string name="pay_wallet_done">Pagado; tu plan ha empezado.</string>
+    <string name="pay_renew_note">El pago desde la billetera o con tarjeta se renueva automáticamente. Puedes detener la renovación en cualquier momento en «Mis suscripciones».</string>
+    <string name="wallet_amount_usd">Importe en dólares estadounidenses</string>
+    <string name="wallet_by_card">Pagar con tarjeta</string>
+    <string name="wallet_by_paypal">Pagar con PayPal</string>
+    <string name="wallet_online_hint">El saldo se añade en cuanto se confirma el pago.</string>
+    <string name="wallet_amount_range">Escribe un importe entre %1$d y %2$d dólares estadounidenses</string>
+    <string name="wallet_transfer_title">O transfiere el dinero y envía el número de la operación</string>
+    <string name="paym_iban">Transferencia bancaria</string>
+    <string name="paym_paypal">PayPal</string>
+    <string name="paym_card_link">Tarjeta bancaria</string>
+    <string name="paym_account_iban">Tu IBAN</string>
+    <string name="paym_account_paypal">Correo de PayPal o enlace paypal.me</string>
+    <string name="paym_account_card_link">Tu enlace de pago de Stripe</string>
+    <string name="paym_pay_now">Abrir la página de pago</string>
+    <string name="paym_direct">El pago va directo a la cuenta de la tienda. Dalilacom no retiene el dinero.</string>
+</resources>

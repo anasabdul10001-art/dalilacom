@@ -25,13 +25,32 @@ describe("Names in the languages beyond Arabic and English", () => {
 
   it("names every store section and product category in German, Russian and Ukrainian", () => {
     for (const section of STORE_SECTIONS) {
-      for (const lang of ["de", "ru", "uk", "tr", "hi", "ur"]) expect(STORE_SECTION_TR[section.id]?.[lang], `${section.id} ${lang}`).toBeTruthy();
+      for (const lang of ["de", "ru", "uk", "tr", "hi", "ur", "es"]) expect(STORE_SECTION_TR[section.id]?.[lang], `${section.id} ${lang}`).toBeTruthy();
     }
     expect(localizeSection(STORE_SECTIONS[0], "ru").nameEn).toMatch(CYRILLIC);
     expect(localizeSection(STORE_SECTIONS[0], "en").nameEn).toBe(STORE_SECTIONS[0].nameEn);
     for (const [slug, names] of Object.entries(PRODUCT_CATEGORY_TR)) {
-      for (const lang of ["de", "ru", "uk", "tr", "hi", "ur"]) expect(names[lang]?.trim(), `${slug} ${lang}`).toBeTruthy();
+      for (const lang of ["de", "ru", "uk", "tr", "hi", "ur", "es"]) expect(names[lang]?.trim(), `${slug} ${lang}`).toBeTruthy();
     }
     expect(Object.values(PRODUCT_CATEGORY_TR).every((n) => CYRILLIC.test(n.ru) && CYRILLIC.test(n.uk))).toBe(true);
+  });
+});
+
+describe("Spanish search words", () => {
+  it("finds a profession typed without its accents", async () => {
+    const { withoutAccents, normalizeText } = await import("../src/services/category.service");
+    expect(withoutAccents(normalizeText("Médicos"))).toBe("medicos");
+    expect(withoutAccents("يأتي")).toBe("يأتي");
+    expect(withoutAccents("हिन्दी")).toBe("हिन्दी");
+  });
+
+  it("reads orders, bookings, cancelling and leaving in Spanish", async () => {
+    const { intentOf } = await import("../src/lib/orderIntent");
+    const { isStopRequest, isCancelRequest } = await import("../src/lib/stopWords");
+    expect(intentOf("Quiero comprar dos")).toEqual({ book: false, order: true });
+    expect(intentOf("¿Puedo reservar una cita?")).toEqual({ book: true, order: false });
+    expect(intentOf("¿Dónde está mi pedido?")).toEqual({ book: false, order: false });
+    expect(isStopRequest("Parar")).toBe(true);
+    expect(isCancelRequest("cancelar")).toBe(true);
   });
 });

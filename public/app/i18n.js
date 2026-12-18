@@ -37,6 +37,8 @@ function initLanguage() {
 function applyLang() {
   document.documentElement.lang = LANG;
   document.documentElement.dir = LANGS[LANG].dir;
+  if (!applyLang.title) applyLang.title = document.title; // the Arabic one, as the page was written
+  document.title = tr(applyLang.title);
 }
 
 /* ---------------- translating what the screens render (gettext-style) ----------------

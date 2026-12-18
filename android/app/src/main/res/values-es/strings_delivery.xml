@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ship_kind_delivery">Entrega a cargo de la tienda</string>
+    <string name="ship_kind_pickup">Recogida en la tienda</string>
+    <string name="ship_kind_courier">Empresa de mensajería externa</string>
+    <string name="ship_courier">Envío con empresa de mensajería</string>
+    <string name="addr_title">Dirección de entrega</string>
+    <string name="addr_ph">Ciudad, zona, calle, número</string>
+    <string name="addr_phone">Un número de teléfono para contactarte</string>
+    <string name="addr_need_order">Escribe la dirección de entrega y tu número de teléfono</string>
+    <string name="ord_addr">Dirección</string>
+    <string name="ord_phone">Teléfono</string>
+    <string name="ord_courier">Empresa de mensajería</string>
+    <string name="ord_tracking">Número de seguimiento</string>
+    <string name="ord_ask_courier">¿Cómo se llama la empresa de mensajería?</string>
+    <string name="ord_ask_tracking">¿Cuál es el número de seguimiento?</string>
+</resources>

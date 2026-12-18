@@ -45,8 +45,8 @@ export function needsTranslation(text: string, lang: string): boolean {
   if (hindi / all >= 0.3) return lang !== "hi";
   if (ar / all >= 0.3) return lang === "ar" ? detectCustomerLanguage(t) === "ur" : lang !== "ur" || detectCustomerLanguage(t) !== "ur";
   if (lang === "ar") return true;
-  const written = detectCustomerLanguage(t); // English is also its answer for "some other Latin language", so only Turkish and German count
-  return (written === "tr" || written === "de") && written !== lang;
+  const written = detectCustomerLanguage(t); // English is also its answer for "some other Latin language", so only Turkish, German and Spanish count
+  return (written === "tr" || written === "de" || written === "es") && written !== lang;
 }
 
 function targetName(lang: string): string {

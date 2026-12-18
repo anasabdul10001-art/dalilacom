@@ -321,24 +321,39 @@ export async function checkLanguages(root: string): Promise<CheckReport> {
 
   // Arabic text in the code that nobody translated (what a developer adds next week and forgets)
   const uncovered = { web: [] as string[], android: [] as string[], server: [] as string[] };
-  const translatedByEn = (text: string) => {
-    const trimmed = text.trim();
-    if (trimmed in (enWeb?.phrases ?? {}) || trimmed in enPack.phrases) return true;
-    return [...(enWeb?.patterns ?? []), ...enPack.patterns].some(([re]) => re.test(trimmed));
-  };
 
   // what the server sends is translated by the server's own pack: a translation that only the website has does not help the app
   // Judged by the result: a pattern that translates only half of a sentence leaves Arabic in it, and that is not a translation.
   const { translateText } = (await import(pathToFileURL(path.join(root, "src/i18n/index.ts")).href)) as { translateText: (text: string, lang: string) => string };
   const translatedByServer = (text: string) => text.trim() in enPack.phrases || !hasArabic(translateText(text.trim(), "en"));
 
+  // Read from the syntax tree, so templates over many lines are seen whole, and judged the way the page does it (tr() in i18n.js: text
+  // node by text node). That the same Arabic is the value of a t() key does not help: the page only looks in PHRASES and PATTERNS.
+  const onPage = (text: string): boolean => {
+    let result = enWeb?.phrases[text];
+    if (result === undefined) {
+      const hit = (enWeb?.patterns ?? []).find(([re]) => re.test(text));
+      result = hit ? (typeof hit[1] === "function" ? hit[1](text.match(hit[0])!) : text.replace(hit[0], hit[1])) : text;
+    }
+    for (const [word, translation] of Object.entries(enWeb?.words ?? {})) result = result.split(word).join(translation);
+    if (!hasArabic(result)) return true;
+    const afterSign = text.replace(/^[^\s\p{L}\p{N}]{1,4} /u, ""); // "💳 text", "· text": the page translates what follows the sign by itself
+    return afterSign !== text && onPage(afterSign);
+  };
   const appJs = path.join(root, "public/app/app.js");
   if (fs.existsSync(appJs)) {
-    for (const { text, line } of arabicLiterals(read(appJs).text)) {
-      // pieces of HTML templates: judge each text between tags (and attribute values) separately
-      // text between tags; a ${value} inside it is replaced by "0" so the number/name patterns can be tried on it
-      const pieces = text.split(/<[^>]*>/).map((p) => p.replace(/\$\{[^}]*\}/g, "0").trim()).filter((p) => hasArabic(p));
-      for (const piece of pieces) if (!translatedByEn(piece) && !Object.values(arWeb?.dict ?? {}).includes(piece) && !isOnlyPunctuation(piece)) uncovered.web.push(`app.js:${line}  ${piece}`);
+    const seen = new Set<string>();
+    for (const { texts, line } of serverLiterals(appJs, read(appJs).text)) {
+      const pieces = texts.map((text) => [
+        ...text.split(/<[^>]*>/),
+        ...[...text.matchAll(/\b(?:placeholder|title|aria-label|alt)="([^"]*)"/g)].map((m) => m[1]),
+      ].map((p) => p.replace(/\s+/g, " ").trim()));
+      pieces[0].forEach((piece, i) => {
+        if (!hasArabic(piece) || isOnlyPunctuation(piece) || seen.has(piece)) return;
+        if (pieces.some((variant) => onPage(variant[i] ?? piece))) return;
+        seen.add(piece);
+        uncovered.web.push(`app.js:${line}  ${piece}`);
+      });
     }
   }
   for (const file of walk(path.join(root, "android/app/src/main/kotlin"), [".kt"], (f) => f.endsWith("AppLanguages.kt"))) {
