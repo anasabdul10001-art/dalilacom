@@ -4921,7 +4921,12 @@ function storePickCity(id) {
   storeReload();
 }
 
-/** "Where": one slim line (the place being shown) that opens into the whole country / a city / around me. */
+/** One slim line above the slides: where (the whole country / a city / around me) and the filter; each opens its choices under the line. */
+function storeTools(st) {
+  const where = storeScopeBar(st), filter = storeFilterPanel(st);
+  return `<div class="store-tools"><div class="store-tools-row">${where.pill}${filter.pill}</div>${where.panel}${filter.panel}</div>`;
+}
+
 function storeScopeBar(st) {
   const g = st.geo;
   const unit = (x) => (LANG === "ar" ? x.nameArabic || x.name : x.nameEnglish || x.name);
@@ -4940,14 +4945,13 @@ function storeScopeBar(st) {
     more = [5, 10, 25, 50, 100].map((km) => `<button class="${st.radiusKm === km ? "on" : ""}" onclick="storeSetRadius(${km})">${km} ${esc(t("unit.km"))}</button>`).join("")
       + (st.locError ? `<span class="error-text">${esc(st.locError)}</span>` : "");
   }
-  return `
-    <div class="store-where">
-      <button class="store-where-pill" onclick="storeToggleScope()">${esc(where)} <span class="dd-chev-wrap${st.scopeOpen ? " up" : ""}"><svg class="dd-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
-      ${st.scopeOpen ? `<div class="store-where-panel">
+  return {
+    pill: `<button class="store-where-pill" aria-expanded="${!!st.scopeOpen}" onclick="storeToggleScope()"><b>${esc(where)}</b><span class="dd-chev-wrap${st.scopeOpen ? " up" : ""}"><svg class="dd-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>`,
+    panel: st.scopeOpen ? `<div class="store-where"><div class="store-where-panel">
         <div class="store-where-opts">${opt("country", "🌍 " + esc(countryLabel || t("store.country")))}${opt("city", "🏙️ " + esc(t("store.cityScope")))}${opt("radius", "📡 " + esc(t("store.aroundMe")))}</div>
         ${more ? `<div class="store-where-more">${more}</div>` : ""}
-      </div>` : ""}
-    </div>`;
+      </div></div>` : "",
+  };
 }
 
 async function loadStoreHome() {
@@ -5060,17 +5064,22 @@ function storeAdvOn(st) { return !!(st.mName || st.from || st.to || st.minSold);
 
 function storeFilterPanel(st) {
   const on = storeAdvOn(st);
-  return `
-    <div class="store-adv">
-      <button class="store-adv-btn${on ? " on" : ""}" onclick="S._store.advOpen=!S._store.advOpen;render()">${esc(t("store.fOpen"))}${on ? " •" : ""}</button>
-      ${st.advOpen ? `<div class="store-adv-panel">
+  return {
+    pill: `<button class="store-where-pill store-adv-btn${on ? " on" : ""}" aria-expanded="${!!st.advOpen}" onclick="storeToggleFilter()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>${esc(t("store.fOpen"))}${on ? " •" : ""}</button>`,
+    panel: st.advOpen ? `<div class="store-adv-panel">
         <label>${esc(t("store.fMerchant"))}<input type="search" maxlength="80" value="${esc(st.mName || "")}" oninput="S._store.mName=this.value.trim()" onkeydown="if(event.key==='Enter')storeApplyAdv()"></label>
         <label>${esc(t("store.fFrom"))}<input type="date" value="${esc(st.from || "")}" onchange="S._store.from=this.value"></label>
         <label>${esc(t("store.fTo"))}<input type="date" value="${esc(st.to || "")}" onchange="S._store.to=this.value"></label>
         <label>${esc(t("store.fMinSold"))}<input type="number" inputmode="numeric" min="0" value="${st.minSold || ""}" oninput="S._store.minSold=Math.max(0,parseInt(latinDigits(this.value),10)||0)"></label>
         <div class="store-adv-actions"><button class="btn" onclick="storeApplyAdv()">${esc(t("store.fApply"))}</button>${on ? `<button class="btn outline" onclick="storeClearAdv()">${esc(t("store.fClear"))}</button>` : ""}</div>
-      </div>` : ""}
-    </div>`;
+      </div>` : "",
+  };
+}
+
+function storeToggleFilter() {
+  S._store.advOpen = !S._store.advOpen;
+  S._store.scopeOpen = false;
+  render();
 }
 
 function storeApplyAdv() {
@@ -5107,6 +5116,7 @@ function storeSeeAll(kind) {
 
 function storeToggleScope() {
   S._store.scopeOpen = !S._store.scopeOpen;
+  S._store.advOpen = false;
   render();
 }
 
@@ -6358,8 +6368,7 @@ function screenStore() {
         <button class="${st.auctions ? "on" : ""}" onclick="storePickAuctions()">🔨 ${esc(t("auc.filter"))}</button>
         ${sections.map((x) => `<button class="${st.section === x.id ? "on" : ""}" onclick="storePickSection('${x.id}')">${esc(storeSecName(x))}</button>`).join("")}
       </div>
-      ${storeScopeBar(st)}
-      ${storeFilterPanel(st)}
+      ${storeTools(st)}
       ${errorBanner()}
       ${body}
     </div>`;

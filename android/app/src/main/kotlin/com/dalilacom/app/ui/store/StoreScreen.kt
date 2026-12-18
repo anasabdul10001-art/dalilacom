@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -59,6 +60,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -294,8 +296,8 @@ fun StoreScreen(
 
     Column(Modifier.fillMaxSize().background(storePage())) {
         // the black top: back, name, a white search pill, the bag
-        Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).padding(horizontal = 4.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (showBack) IconButton(onClick = { goBack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface) } else Spacer(Modifier.width(12.dp))
+        Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (showBack) IconButton(onClick = { goBack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface) } else Spacer(Modifier.width(6.dp))
             Text(stringResource(R.string.tab_store), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Black, fontSize = 19.sp)
             Spacer(Modifier.width(10.dp))
             Row(
@@ -325,14 +327,14 @@ fun StoreScreen(
             }
         }
         // the departments as a black strip with an underline on the chosen one
-        LazyRow(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+        LazyRow(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant), contentPadding = PaddingValues(horizontal = 10.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             item { StoreTab(stringResource(R.string.store_all), ui.section.isBlank() && !ui.dealsOnly && !ui.auctionsOnly) { vm.pickSection("") } }
             item { StoreTab(stringResource(R.string.auc_filter), ui.auctionsOnly) { vm.pickAuctions() } }
             items(ui.sections, key = { it.id }) { s -> StoreTab(s.label(), ui.section == s.id) { vm.pickSection(s.id) } }
         }
 
-        LazyColumn(contentPadding = PaddingValues(top = 10.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxSize()) {
-            // where: the whole country, one city, or around me
+        LazyColumn(contentPadding = PaddingValues(top = 2.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxSize()) {
+            // one slim line: where (the whole country, one city, or around me) and the filter beside it; each opens its choices under the line
             item {
                 val where = when (ui.scope) {
                     "city" -> (ui.countryName.ifBlank { stringResource(R.string.store_country) }) + " · " + (ui.cities.firstOrNull { it.id == ui.cityId }?.title() ?: ui.regions.firstOrNull { it.id == ui.regionId }?.title() ?: stringResource(R.string.store_city_scope))
@@ -340,13 +342,17 @@ fun StoreScreen(
                     else -> ui.countryName.ifBlank { stringResource(R.string.store_country) }
                 }
                 Column(Modifier.padding(horizontal = 10.dp)) {
-                    Surface(onClick = { whereOpen = !whereOpen }, shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), color = MaterialTheme.colorScheme.surface) {
-                        Row(Modifier.padding(start = 12.dp, end = 8.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(where, fontSize = 12.5.sp)
-                            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.KeyboardArrowDown, contentDescription = null, modifier = Modifier.size(18.dp).rotate(if (whereOpen) 180f else 0f))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        StoreToolPill(onClick = { whereOpen = !whereOpen; advOpen = false }, active = false, modifier = Modifier.weight(1f, fill = false)) {
+                            Text(where, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                            Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = null, modifier = Modifier.size(18.dp).rotate(if (whereOpen) 180f else 0f))
+                        }
+                        StoreToolPill(onClick = { advOpen = !advOpen; whereOpen = false }, active = ui.advancedOn) {
+                            Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Text(stringResource(R.string.store_f_open) + if (ui.advancedOn) " •" else "", fontSize = 13.sp, maxLines = 1)
                         }
                     }
-                    if (whereOpen) Surface(Modifier.padding(top = 8.dp).fillMaxWidth(), shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surface) {
+                    if (whereOpen) Surface(Modifier.padding(top = 4.dp).fillMaxWidth(), shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surface) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 item { FilterChip(selected = ui.scope == "country", onClick = { vm.setScope("country") }, label = { Text(ui.countryName.ifBlank { stringResource(R.string.store_country) }) }) }
@@ -365,16 +371,8 @@ fun StoreScreen(
                             }
                         }
                     }
-                }
-            }
-
-            // the shop name, listing dates and sales filter
-            item {
-                Column(Modifier.padding(horizontal = 10.dp)) {
-                    Surface(onClick = { advOpen = !advOpen }, shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, if (ui.advancedOn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant), color = MaterialTheme.colorScheme.surface) {
-                        Text(stringResource(R.string.store_f_open) + if (ui.advancedOn) " •" else "", fontSize = 12.5.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
-                    }
-                    if (advOpen) Surface(Modifier.padding(top = 8.dp).fillMaxWidth(), shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surface) {
+                    // the shop name, listing dates and sales filter
+                    if (advOpen) Surface(Modifier.padding(top = 4.dp).fillMaxWidth(), shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surface) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             androidx.compose.material3.OutlinedTextField(value = advShop, onValueChange = { advShop = it.take(80) }, label = { Text(stringResource(R.string.store_f_merchant)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -544,11 +542,22 @@ private fun HomeSection(title: String, kind: String, items: List<StoreProductDto
     }
 }
 
+/** One of the small buttons above the slides: all the same height and shape, with the full touch area around them. */
+@Composable
+private fun StoreToolPill(onClick: () -> Unit, active: Boolean, modifier: Modifier = Modifier, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    Surface(
+        onClick = onClick, modifier = modifier, shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Row(Modifier.heightIn(min = 36.dp).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically, content = content)
+    }
+}
+
 @Composable
 private fun StoreTab(label: String, selected: Boolean, onClick: () -> Unit) {
-    Column(Modifier.clickable(onClick = onClick).padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.clickable(onClick = onClick).padding(top = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(label, color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1)
-        Spacer(Modifier.height(9.dp))
+        Spacer(Modifier.height(7.dp))
         Box(Modifier.height(2.dp).fillMaxWidth().background(if (selected) MaterialTheme.colorScheme.primary else Color.Transparent))
     }
 }
