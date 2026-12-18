@@ -6,6 +6,16 @@ import type { LanguagePack } from "./index";
  */
 export const pack: LanguagePack = {
   phrases: {
+    "شهري": "Aylık",
+    "الأساسية": "Temel",
+    "الذكية": "Akıllı",
+    "الأعمال": "İşletme",
+    "بطاقة دليلكم الشهرية: حسومات حصرية عند محلات مدينتك، اعرض كود بطاقتك في التطبيق ووفّر بكل عملية شراء.": "Aylık Dalilacom kartı: şehrinizdeki mağazalarda özel indirimler. Uygulamada kartınızın kodunu gösterin, her alışverişte tasarruf edin.",
+    "ردود ثابتة بلا حد، تعليقات ورسائل، بلا سطر دليلكم": "Sınırsız sabit yanıt, yorumlar ve mesajlar, Dalilacom satırı olmadan",
+    "بدون سطر دليلكم": "Dalilacom satırı olmadan",
+    "بطاقة عضوية رقمية بالتطبيق والموقع (رمز QR وكود يتغيّر كل 45 ثانية)": "Uygulamada ve web sitesinde dijital üyelik kartı (QR kod ve 45 saniyede bir değişen kod)",
+    "عروض خاصة بالأعضاء بالمتجر الإلكتروني": "Çevrimiçi mağazada üyelere özel kampanyalar",
+    "إشعارات بالعروض القريبة منك (بتقدر توقفها)": "Yakınınızdaki kampanyalarla ilgili bildirimler (kapatabilirsiniz)",
     "استهلكت 80٪ من ردود الذكاء الاصطناعي": "Yapay zekâ yanıtlarınızın %80'ini kullandınız",
     "اكتملت حصة الذكاء الاصطناعي": "Yapay zekâ yanıt hakkınız doldu",
     "المجيب الآلي يحتاج خطة فعّالة": "Otomatik yanıtlayıcı için etkin bir paket gerekiyor",

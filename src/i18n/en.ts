@@ -9,6 +9,16 @@ import type { LanguagePack } from "./index";
  */
 export const en: LanguagePack = {
   phrases: {
+    "شهري": "Monthly",
+    "الأساسية": "Basic",
+    "الذكية": "Smart",
+    "الأعمال": "Business",
+    "بطاقة دليلكم الشهرية: حسومات حصرية عند محلات مدينتك، اعرض كود بطاقتك في التطبيق ووفّر بكل عملية شراء.": "The monthly Dalilacom card: exclusive discounts at the shops of your city. Show your card's code in the app and save on every purchase.",
+    "ردود ثابتة بلا حد، تعليقات ورسائل، بلا سطر دليلكم": "Unlimited fixed replies, comments and messages, without the Dalilacom line",
+    "بدون سطر دليلكم": "Without the Dalilacom line",
+    "بطاقة عضوية رقمية بالتطبيق والموقع (رمز QR وكود يتغيّر كل 45 ثانية)": "Digital membership card in the app and on the website (QR code and a code that changes every 45 seconds)",
+    "عروض خاصة بالأعضاء بالمتجر الإلكتروني": "Member-only offers in the online store",
+    "إشعارات بالعروض القريبة منك (بتقدر توقفها)": "Notifications about offers near you (you can turn them off)",
     "استهلكت 80٪ من ردود الذكاء الاصطناعي": "You used 80% of your AI replies",
     "اكتملت حصة الذكاء الاصطناعي": "Your AI replies are used up",
     "المجيب الآلي يحتاج خطة فعّالة": "The auto-responder needs an active plan",

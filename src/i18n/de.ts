@@ -3,6 +3,16 @@ import type { LanguagePack } from "./index";
 /** Deutsch — translation pack of the server texts. Keys are the Arabic source texts. */
 export const pack: LanguagePack = {
   phrases: {
+    "شهري": "Monatlich",
+    "الأساسية": "Basis",
+    "الذكية": "Smart",
+    "الأعمال": "Business",
+    "بطاقة دليلكم الشهرية: حسومات حصرية عند محلات مدينتك، اعرض كود بطاقتك في التطبيق ووفّر بكل عملية شراء.": "Die Dalilacom-Monatskarte: exklusive Rabatte in den Shops Ihrer Stadt. Zeigen Sie den Code Ihrer Karte in der App und sparen Sie bei jedem Einkauf.",
+    "ردود ثابتة بلا حد، تعليقات ورسائل، بلا سطر دليلكم": "Unbegrenzte feste Antworten, Kommentare und Nachrichten, ohne Dalilacom-Zeile",
+    "بدون سطر دليلكم": "Ohne Dalilacom-Zeile",
+    "بطاقة عضوية رقمية بالتطبيق والموقع (رمز QR وكود يتغيّر كل 45 ثانية)": "Digitale Mitgliedskarte in der App und auf der Website (QR-Code und ein Code, der sich alle 45 Sekunden ändert)",
+    "عروض خاصة بالأعضاء بالمتجر الإلكتروني": "Angebote nur für Mitglieder im Online-Shop",
+    "إشعارات بالعروض القريبة منك (بتقدر توقفها)": "Benachrichtigungen über Angebote in Ihrer Nähe (Sie können sie ausschalten)",
     "استهلكت 80٪ من ردود الذكاء الاصطناعي": "80 % Ihrer KI-Antworten sind verbraucht",
     "اكتملت حصة الذكاء الاصطناعي": "Ihre KI-Antworten sind aufgebraucht",
     "المجيب الآلي يحتاج خطة فعّالة": "Der Auto-Responder braucht einen aktiven Tarif",

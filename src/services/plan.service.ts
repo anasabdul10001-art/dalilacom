@@ -132,7 +132,8 @@ export async function getCatalog(countryCode: string | null, lang: string = DEFA
   });
 
   // What the admin wrote is Arabic; "Arabic | English" on a line gives the English words directly, anything else goes through the phrase list.
-  const say = (text: string): string => {
+  const say = (written: string): string => {
+    const text = written === "Monthly" ? "شهري" : written; // the first plan was created with an English name
     const parts = text.split(" | ");
     if (parts.length === 2) return lang === DEFAULT_LANGUAGE ? parts[0].trim() : (lang === "en" ? parts[1].trim() : translateText(parts[0].trim(), lang));
     return translateText(text, lang);
