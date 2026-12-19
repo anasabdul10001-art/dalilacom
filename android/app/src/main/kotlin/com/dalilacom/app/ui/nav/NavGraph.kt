@@ -15,6 +15,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -63,6 +65,7 @@ import com.dalilacom.app.ui.profile.ProfileEditScreen
 import com.dalilacom.app.ui.responder.ResponderScreen
 import com.dalilacom.app.ui.responder.WalletScreen
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun DalilacomNavGraph(
     container: AppContainer,
@@ -73,6 +76,7 @@ fun DalilacomNavGraph(
     onSocialReturnConsumed: () -> Unit = {},
 ) {
     val navController = rememberNavController()
+    val tabs = androidx.compose.runtime.saveable.rememberSaveable(saver = MainTabs.Saver) { MainTabs() } // the page of the home shell, shared with the bar on every screen
     val factory = remember { ViewModelFactory(container) }
     fun finishAuthentication(registeringAsMerchant: Boolean = false) {
         val bookingDoctorId = container.pendingDoctorBooking.value
@@ -119,6 +123,13 @@ fun DalilacomNavGraph(
         }
     }
 
+    // a tab of the home shell, opened from any screen: what was open above the home page is closed, like on the website
+    fun openTab(tab: HomeTab) {
+        if (tab == HomeTab.Discover) tabs.dealsOnMap = false
+        if (navController.popBackStack("home", inclusive = false)) tabs.current = tab
+        else { tabs.openWhenHome(tab); navController.navigate("home") { popUpTo(0) } }
+    }
+
     val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
     val isMerchant = container.sessionStore.roleFlow.collectAsState(initial = null).value == "MERCHANT"
     // Android 15+ draws edge to edge and ignores "adjustResize": the whole app lifts above the keyboard here, so the field being typed in is always in sight
@@ -129,7 +140,9 @@ fun DalilacomNavGraph(
             com.dalilacom.app.ui.common.BrandMark(Modifier.height(28.dp).align(Alignment.CenterStart))
         }
     }
-    Box(Modifier.weight(1f).fillMaxWidth().then(if (currentRoute != null && listOf("splash", "login", "register", "socialReturn").none { currentRoute.startsWith(it) }) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier)) {
+    // the main bar is on every screen (the shop's dashboard has its own); while the person types, the keyboard takes its place
+    val mainBar = showMainBar(currentRoute) && !WindowInsets.isImeVisible
+    Box(Modifier.weight(1f).fillMaxWidth().then(if (mainBar) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier).then(if (currentRoute != null && listOf("splash", "login", "register", "socialReturn").none { currentRoute.startsWith(it) }) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier)) {
     // paid plan buttons anywhere in the app ask for the payment page here
     androidx.compose.runtime.LaunchedEffect(navController) {
         com.dalilacom.app.ui.common.PayPage.isPaid = { (container.accountingRepository.payOptions(it).getOrNull()?.amountCents ?: 0) > 0 }
@@ -182,7 +195,7 @@ fun DalilacomNavGraph(
             CardRoute(rootNavController = navController, container = container)
         }
         composable("home") {
-            HomeShell(rootNavController = navController, container = container)
+            HomeShell(rootNavController = navController, container = container, tabs = tabs)
         }
         composable("merchant/{merchantId}") { backStackEntry ->
             val merchantId = backStackEntry.arguments?.getString("merchantId").orEmpty()
@@ -251,10 +264,11 @@ fun DalilacomNavGraph(
                 container = container,
                 productId = productId,
                 onBack = { navController.popBackStack() },
-                onGoToCart = { navController.popBackStack("home", inclusive = false) },
+                onGoToCart = { openTab(HomeTab.Cart) },
                 onOpenProduct = { id -> navController.navigate("product/$id") },
                 onOpenMerchant = { id -> navController.navigate("merchant/$id") },
                 onLogin = { navController.navigate("login") },
+                onBrowse = { openTab(HomeTab.Store) },
             )
         }
         composable("aiPlans") {
@@ -299,7 +313,7 @@ fun DalilacomNavGraph(
                 container = container,
                 onBack = { navController.popBackStack() },
                 onOpenProduct = { id -> navController.navigate("product/$id") },
-                onOpenCart = { navController.popBackStack("home", inclusive = false) },
+                onOpenCart = { openTab(HomeTab.Cart) },
                 onLogin = { navController.navigate("login") },
                 onOpenMerchant = { id -> navController.navigate("merchant/$id") },
                 onBookAd = { kind -> navController.navigate("adBook?kind=$kind") },
@@ -510,6 +524,16 @@ fun DalilacomNavGraph(
         onAddDiscount = { navController.navigate("discounts") },
         onGiveDiscount = { navController.navigate("merchantMode/redeem") }, // opens on the tab where a member's code is scanned
     )
+    }
+    if (mainBar) {
+        val soonResponder = androidx.compose.ui.res.stringResource(com.dalilacom.app.R.string.soon_responder)
+        MainBar(selected = mainBarTab(currentRoute, tabs.current)) { tab ->
+            when {
+                tab != HomeTab.Responder -> openTab(tab)
+                com.dalilacom.app.ui.common.ComingSoon.RESPONDER -> com.dalilacom.app.ui.common.ComingSoon.say(expiredContext, soonResponder)
+                currentRoute != "responder" -> { navController.popBackStack("home", inclusive = false); navController.navigate("responder") { launchSingleTop = true } }
+            }
+        }
     }
     }
 }

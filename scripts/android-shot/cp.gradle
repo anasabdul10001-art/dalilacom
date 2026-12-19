@@ -1,0 +1,11 @@
+allprojects { afterEvaluate { p ->
+  if (p.name == 'app') p.tasks.register('printShotCp') {
+    dependsOn 'compileDebugKotlin','processDebugResources'
+    doLast {
+      def v = p.configurations.getByName('debugRuntimeClasspath').incoming.artifactView { it.attributes { a -> a.attribute(org.gradle.api.attributes.Attribute.of('artifactType', String), 'android-classes-jar') } }
+      def r = p.configurations.getByName('debugRuntimeClasspath').incoming.artifactView { it.attributes { a -> a.attribute(org.gradle.api.attributes.Attribute.of('artifactType', String), 'android-res') } }
+      new File(System.getenv('SHOT_OUT'),'cp.txt').text = v.files.files.join('\n')
+      new File(System.getenv('SHOT_OUT'),'res.txt').text = r.files.files.join('\n')
+    }
+  }
+} }

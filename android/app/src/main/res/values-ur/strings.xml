@@ -540,6 +540,7 @@
     <string name="store_km">%1$d کلومیٹر</string>
     <string name="store_back">واپس</string>
     <string name="store_not_found">یہ پروڈکٹ دستیاب نہیں</string>
+    <string name="store_not_found_hint">ہو سکتا ہے یہ پروڈکٹ بک چکی ہو یا بیچنے والے نے ہٹا دی ہو۔</string>
     <string name="store_unavailable">اس وقت دستیاب نہیں</string>
     <string name="store_off_label">%1$d%% رعایت</string>
     <string name="store_hero_big">شاندار ڈیلز</string>

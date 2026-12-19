@@ -540,6 +540,7 @@
     <string name="store_km">%1$d km</string>
     <string name="store_back">Volver</string>
     <string name="store_not_found">Este producto no está disponible</string>
+    <string name="store_not_found_hint">Puede que este producto se haya agotado o que el vendedor lo haya retirado.</string>
     <string name="store_unavailable">No disponible por ahora</string>
     <string name="store_off_label">%1$d%% de descuento</string>
     <string name="store_hero_big">Grandes ofertas</string>

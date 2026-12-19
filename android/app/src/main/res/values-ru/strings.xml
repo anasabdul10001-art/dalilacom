@@ -540,6 +540,7 @@
     <string name="store_km">%1$d км</string>
     <string name="store_back">Назад</string>
     <string name="store_not_found">Этот товар недоступен</string>
+    <string name="store_not_found_hint">Возможно, товар распродан или удалён продавцом.</string>
     <string name="store_unavailable">Сейчас недоступно</string>
     <string name="store_off_label">Скидка %1$d%%</string>
     <string name="store_hero_big">Выгодные предложения</string>

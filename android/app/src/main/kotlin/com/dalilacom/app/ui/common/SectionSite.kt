@@ -145,6 +145,8 @@ fun SectionSite(
     loadCatalog: suspend () -> com.dalilacom.app.data.network.CatalogDto? = { null },
     /** A signed-in person picked a plan; null = open the section's own tool, where its plans are bought. */
     onPickPlan: ((com.dalilacom.app.data.network.CatalogPlanDto) -> Unit)? = null,
+    /** Something of the section's own at the end of its home page (the invitation-code box of the accounting section); it is given the way to open the tool. */
+    homeEnd: (@Composable (openApp: () -> Unit) -> Unit)? = null,
     appContent: (@Composable () -> Unit)? = null,
 ) {
     // tabs: 0 the home page, 1 the prices (always there, for guests too), 2 the tool when the person is signed in
@@ -172,7 +174,7 @@ fun SectionSite(
                         hasApp -> tab = 2
                     }
                 }
-                tab == 0 || !hasApp -> SiteHome(kind, signedIn, onLogin, onRegister, onOpenExternal, openPrices = { tab = 1 }) { tab = 2 }
+                tab == 0 || !hasApp -> SiteHome(kind, signedIn, onLogin, onRegister, onOpenExternal, openPrices = { tab = 1 }, homeEnd = homeEnd) { tab = 2 }
                 else -> appContent?.invoke()
             }
         }
@@ -180,7 +182,7 @@ fun SectionSite(
 }
 
 @Composable
-private fun SiteHome(kind: SiteKind, signedIn: Boolean, onLogin: () -> Unit, onRegister: () -> Unit, onOpenExternal: (() -> Unit)?, openPrices: () -> Unit, openApp: () -> Unit) {
+private fun SiteHome(kind: SiteKind, signedIn: Boolean, onLogin: () -> Unit, onRegister: () -> Unit, onOpenExternal: (() -> Unit)?, openPrices: () -> Unit, homeEnd: (@Composable (openApp: () -> Unit) -> Unit)?, openApp: () -> Unit) {
     val primaryLabel = when {
         onOpenExternal != null -> stringResource(R.string.sec_hr_open)
         !signedIn -> stringResource(R.string.site_login)
@@ -276,6 +278,7 @@ private fun SiteHome(kind: SiteKind, signedIn: Boolean, onLogin: () -> Unit, onR
             Text(stringResource(R.string.site_ctaSub), color = Color.White.copy(alpha = 0.92f), textAlign = TextAlign.Center)
             AppButton(onClick = primary, shape = RoundedCornerShape(999.dp), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Ink)) { Text(primaryLabel, fontWeight = FontWeight.Bold) }
         }
+        homeEnd?.invoke(openApp)
         Spacer(Modifier.height(10.dp))
     }
 }

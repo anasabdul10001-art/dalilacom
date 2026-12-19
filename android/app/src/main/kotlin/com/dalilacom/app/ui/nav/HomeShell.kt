@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -31,14 +30,11 @@ import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedButton
 import com.dalilacom.app.ui.common.SocialDock
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.dalilacom.app.R
@@ -74,33 +70,16 @@ import androidx.compose.foundation.clickable
 import com.dalilacom.app.ui.orders.OrdersScreen
 import com.dalilacom.app.ui.accounting.AccountingScreen
 import com.dalilacom.app.ui.profile.ProfileScreen
-import com.dalilacom.app.ui.theme.BrandOrangeDeep
 import com.dalilacom.app.ui.theme.BrandOrange
-import androidx.compose.material.icons.filled.SmartToy
-
-private enum class HomeTab(@StringRes val labelRes: Int, val icon: ImageVector) {
-    /** The online store (open to guests too). */
-    Store(R.string.tab_store, Icons.Filled.Storefront),
-    Discover(R.string.tab_map, Icons.Filled.Map),
-    /** The discount map; the membership card lives behind a button on it. */
-    Deals(R.string.tab_deals, Icons.Filled.LocalOffer),
-    /** Not a page of this shell: the middle button opens the auto-responder screen. */
-    Responder(R.string.tab_responder, Icons.Filled.SmartToy),
-    /** Not in the bar any more: the cart is opened from the account page (and from the store's bag). */
-    Cart(R.string.tab_cart, Icons.Filled.ShoppingCart),
-    /** Human resources lives inside DALILACOM: the home page is always there, the tools are the tabs the account's own records allow. */
-    Hr(R.string.tab_hr, Icons.Filled.Groups),
-    Accounting(R.string.tab_accounting, Icons.Filled.CreditCard),
-    Profile(R.string.tab_account, Icons.Filled.Person),
-}
-
+import com.dalilacom.app.ui.theme.BrandOrangeDeep
 
 @Composable
-fun HomeShell(rootNavController: NavHostController, container: AppContainer) {
+internal fun HomeShell(rootNavController: NavHostController, container: AppContainer, tabs: MainTabs) {
     // The app opens on the map; an account with an active subscription opens on that service instead (decided once, kept across a language change)
-    var selectedTab by rememberSaveable { mutableStateOf(HomeTab.Discover) }
-    var landingChosen by rememberSaveable { mutableStateOf(false) }
-    var showDealsOnMap by rememberSaveable { mutableStateOf(false) }
+    // (the open tab itself is kept by the navigation, because the bar is on every screen; a tab asked for by hand counts as decided)
+    var landingChosen by rememberSaveable { mutableStateOf(tabs.start()) }
+    var selectedTab by tabs::current
+    var showDealsOnMap by tabs::dealsOnMap
     val isMerchant = container.sessionStore.roleFlow.collectAsState(initial = null).value == "MERCHANT"
     val factory = remember { ViewModelFactory(container) }
     com.dalilacom.app.ui.common.UpdatePrompt(container.storeRepository)
@@ -164,41 +143,8 @@ fun HomeShell(rootNavController: NavHostController, container: AppContainer) {
 
 
     val soonResponder = stringResource(R.string.soon_responder)
-    Scaffold(
-        bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 8.dp) {
-                HomeTab.values().filter { it != HomeTab.Cart }.forEach { tab ->
-                    if (tab == HomeTab.Responder) {
-                        // The one button that stands out: a red disc, opening the auto-responder (guests sign in first).
-                        NavigationBarItem(
-                            selected = false,
-                            onClick = { if (com.dalilacom.app.ui.common.ComingSoon.RESPONDER) com.dalilacom.app.ui.common.ComingSoon.say(context, soonResponder) else rootNavController.navigate("responder") }, // guests see the section's intro page first, with a sign-in button
-                            icon = {
-                                Box(
-                                    modifier = Modifier.size(44.dp).clip(CircleShape).background(BrandOrangeDeep),
-                                    contentAlignment = Alignment.Center,
-                                ) { Icon(tab.icon, contentDescription = stringResource(tab.labelRes), tint = Color.White) }
-                            },
-                            // two words may take two lines, but a single word (English "Responder") must never be cut in the middle
-                            label = { val text = stringResource(tab.labelRes); Text(text, style = MaterialTheme.typography.labelSmall, color = BrandOrange, fontSize = 10.sp, lineHeight = 12.sp, maxLines = 2, softWrap = text.contains(' '), textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.wrapContentWidth(unbounded = true)) },
-                        )
-                    } else {
-                        NavigationBarItem(
-                            selected = selectedTab == tab || (tab == HomeTab.Profile && selectedTab == HomeTab.Cart),
-                            onClick = {
-                                if (tab == HomeTab.Discover) showDealsOnMap = false
-                                selectedTab = tab
-                            },
-                            icon = { Icon(tab.icon, contentDescription = stringResource(tab.labelRes)) },
-                            // one word per button on one line, even if it is wider than its slot (the middle button's two words may take two lines)
-                            label = { Text(stringResource(tab.labelRes), style = MaterialTheme.typography.labelSmall, fontSize = 10.sp, lineHeight = 12.sp, maxLines = 1, softWrap = false, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.wrapContentWidth(unbounded = true)) },
-                        )
-                    }
-                }
-            }
-        },
-    ) { padding ->
-        Box(Modifier.padding(padding).fillMaxSize()) {
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             when (selectedTab) {
                 HomeTab.Discover -> DiscoverScreen(
@@ -268,6 +214,8 @@ fun HomeShell(rootNavController: NavHostController, container: AppContainer) {
                     onRegister = { goRegister() },
                     loadCatalog = { container.membershipRepository.getCatalog() },
                     onPickPlan = { rootNavController.navigate("accountingPlans") },
+                    // whoever was invited to work in a shop types the code here, on the section's home page (the same as on the website)
+                    homeEnd = if (isGuest) null else ({ openApp -> com.dalilacom.app.ui.accounting.StaffJoinCard(container) { id -> com.dalilacom.app.data.network.ActingBusiness.set(id); openApp() } }),
                     appContent = { AccountingScreen(container) { rootNavController.navigate("accountingPlans") } },
                 )
                 HomeTab.Profile ->

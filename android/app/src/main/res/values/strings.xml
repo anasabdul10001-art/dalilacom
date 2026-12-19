@@ -544,6 +544,7 @@
     <string name="store_km">%1$d كم</string>
     <string name="store_back">رجوع</string>
     <string name="store_not_found">هذا المنتج غير متوفر</string>
+    <string name="store_not_found_hint">ربما بيع هذا المنتج أو حذفه صاحب النشاط.</string>
     <string name="store_unavailable">غير متوفر حاليًا</string>
     <string name="store_off_label">حسم %1$d%%</string>
     <string name="store_hero_big">تخفيضات رائعة</string>

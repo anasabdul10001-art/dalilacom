@@ -541,6 +541,7 @@
     <string name="store_km">%1$d km</string>
     <string name="store_back">Geri</string>
     <string name="store_not_found">Bu ürün mevcut değil</string>
+    <string name="store_not_found_hint">Bu ürün tükenmiş veya satıcı tarafından kaldırılmış olabilir.</string>
     <string name="store_unavailable">Şu anda mevcut değil</string>
     <string name="store_off_label">%%%1$d indirim</string>
     <string name="store_hero_big">Harika fırsatlar</string>

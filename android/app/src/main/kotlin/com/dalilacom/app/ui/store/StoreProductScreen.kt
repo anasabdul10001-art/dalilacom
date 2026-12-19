@@ -237,6 +237,8 @@ fun StoreProductScreen(
     onOpenProduct: (String) -> Unit,
     onOpenMerchant: (String) -> Unit,
     onLogin: () -> Unit,
+    /** Out of a product that is no longer there: to the store. */
+    onBrowse: () -> Unit = onBack,
 ) {
     val vm: StoreProductViewModel = viewModel(
         key = "store-product-$productId",
@@ -254,7 +256,13 @@ fun StoreProductScreen(
         val product = ui.product
         when {
             ui.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-            product == null -> Text(stringResource(R.string.store_not_found), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp))
+            // a product that is not there: a calm message with the way out, the same as on the website
+            product == null -> Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                com.dalilacom.app.ui.common.EmptyHint("🛍️", stringResource(R.string.store_not_found))
+                Text(stringResource(R.string.store_not_found_hint), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Spacer(Modifier.height(14.dp))
+                com.dalilacom.app.ui.common.AppButton(onClick = onBrowse) { Text(stringResource(R.string.cart_browse)) }
+            }
             else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 StoreGallery(product)
                 Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

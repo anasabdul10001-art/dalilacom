@@ -1192,11 +1192,11 @@ function screenHomeShell() {
 
 /** The main bar (Store, Map, Deals, Responder, HR, Accounting, Account): drawn by render() on EVERY screen, in every language, so it never disappears. The shop's own dashboard has its own bar in the same place. */
 function mainNavActiveTab() {
-  if (S.screen === "home") return S.homeTab === "cart" ? "profile" : S.homeTab;
+  if (S.screen === "home") return ["cart", "orders"].includes(S.homeTab) ? "profile" : S.homeTab;
   if (S.screen === "responder") return "responder";
   if (S.screen === "accounting") return "accounting";
   if (["store", "marketplace", "marketplaceStore", "productDetail", "merchantDetail"].includes(S.screen)) return "store";
-  if (["account", "profileEdit", "wallet", "favorites", "orderDetail"].includes(S.screen)) return "profile";
+  if (["account", "profileEdit", "wallet", "favorites", "orderDetail", "allPlans"].includes(S.screen)) return "profile";
   return "";
 }
 function mainNavHtml() {
@@ -4641,7 +4641,7 @@ function screenMerchantDetail() {
     body = `
       <div class="store-bar"><h2>${esc(t("shop.allProducts"))} <small>${sorted.length}</small></h2>
         <select class="store-sort" onchange="S._merchantDetail.sort=this.value;render()">
-          ${[["popular", "الأكثر مبيعًا"], ["rating", "الأعلى تقييمًا"], ["price_asc", "السعر: من الأقل"], ["price_desc", "السعر: من الأعلى"], ...(st.auctions ? [["ending", t("auc.sortEnding")]] : [])].map(([v, l]) => `<option value="${v}" ${m.sort === v ? "selected" : ""}>${esc(l)}</option>`).join("")}
+          ${[["popular", "الأكثر مبيعًا"], ["rating", "الأعلى تقييمًا"], ["price_asc", "السعر: من الأقل"], ["price_desc", "السعر: من الأعلى"]].map(([v, l]) => `<option value="${v}" ${m.sort === v ? "selected" : ""}>${esc(l)}</option>`).join("")}
         </select></div>
       ${sorted.length ? `<div class="store-grid">${sorted.map(storeCard).join("")}</div>` : `<div class="empty">${esc(t("place.noProducts"))}</div>`}`;
   } else {
@@ -5213,7 +5213,7 @@ function storeSlider(st, home) {
   st.slides = list;
   const idx = Math.min(st.slideIdx || 0, list.length - 1);
   return `
-    <div class="store-slider" id="store-slider">
+    <div class="store-slider" id="store-slider" ontouchstart="storeSwipeStart(event)" ontouchend="storeSwipeEnd(event)">
       ${list.map((b, i) => b.invite ? `
         <button class="store-slide invite-slide photo-slide ${i === idx ? "on" : ""}" onclick="storeBannerGo(${i})">
           <img class="sl-photo" src="/app/img/promo_invite.jpg" alt="" loading="lazy" decoding="async">
@@ -5254,6 +5254,20 @@ function storeBannerShow(i) {
   document.querySelectorAll("#store-slider .store-slide").forEach((el, k) => el.classList.toggle("on", k === st.slideIdx));
   document.querySelectorAll("#store-slider .store-dots i").forEach((el, k) => el.classList.toggle("on", k === st.slideIdx));
   storeSliderRestart();
+}
+
+/** On a phone the slides turn with the finger (the arrows are only for a mouse). A swipe is not a tap: it opens nothing. */
+function storeSwipeStart(e) { const p = e.changedTouches[0]; S._swipe = { x: p.clientX, y: p.clientY }; }
+function storeSwipeEnd(e) {
+  const from = S._swipe;
+  S._swipe = null;
+  if (!from) return;
+  const p = e.changedTouches[0];
+  const dx = p.clientX - from.x;
+  if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(p.clientY - from.y)) return;
+  e.preventDefault();
+  const forward = document.documentElement.dir === "rtl" ? dx > 0 : dx < 0;
+  storeBannerStep(forward ? 1 : -1);
 }
 
 function storeBannerStep(d) { storeBannerShow(((S._store && S._store.slideIdx) || 0) + d); }
@@ -6341,7 +6355,7 @@ function screenStore() {
       ${st.byPhoto ? `<div class="photo-seen">${st.byPhoto.preview ? `<img src="${esc(st.byPhoto.preview)}" alt="">` : ""}<span>${esc(t("photo.seen"))}: <b>${esc(st.byPhoto.title || "")}</b></span></div>` : ""}
       <div class="store-bar"><h2>${esc(title)} <small>${st.total ? st.total : ""}</small></h2>
         ${st.byPhoto ? "" : `<select class="store-sort" onchange="storeSetSort(this.value)">
-          ${[["popular", "الأكثر مبيعًا"], ["new", "الأحدث"], ["rating", "الأعلى تقييمًا"], ["price_asc", "السعر: من الأقل"], ["price_desc", "السعر: من الأعلى"]].map(([v, l]) => `<option value="${v}" ${st.sort === v ? "selected" : ""}>${esc(l)}</option>`).join("")}
+          ${[["popular", "الأكثر مبيعًا"], ["new", "الأحدث"], ["rating", "الأعلى تقييمًا"], ["price_asc", "السعر: من الأقل"], ["price_desc", "السعر: من الأعلى"], ...(st.auctions ? [["ending", t("auc.sortEnding")]] : [])].map(([v, l]) => `<option value="${v}" ${st.sort === v ? "selected" : ""}>${esc(l)}</option>`).join("")}
         </select>`}</div>
       ${st.busy && !st.items.length ? spinner() : st.items.length
         ? `<div class="store-grid">${st.items.map(storeCard).join("")}</div>
