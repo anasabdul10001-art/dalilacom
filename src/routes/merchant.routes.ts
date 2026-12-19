@@ -13,6 +13,7 @@ import { MerchantApprovalStatus, Prisma, Role } from "@prisma/client";
 import { prisma } from "../prisma";
 import { sendError, sendValidationError } from "../lib/apiError";
 import { ownerProfileSelect, withOwnerProfile } from "../lib/profile";
+import { SHOP_LINK_REFUSED, SHOP_SOCIAL_PLATFORMS, ShopSocialLinkError, mergeShopLinks, type ShopSocialLinks, type ShopSocialPlatform } from "../lib/shopSocialLinks";
 import { resolveLanguage } from "../lib/languages";
 import { categoryAndDescendantIds, categoryNameLocalizer, searchCategories } from "../services/category.service";
 import { requireAuth, requireRole } from "../middleware/auth";
@@ -172,6 +173,7 @@ const updateMerchantSchema = z
     longitude: z.number().min(-180).max(180).nullable().optional(),
     phone: z.string().max(40).nullable().optional(),
     whatsapp: z.string().max(40).nullable().optional(),
+    socialLinks: z.object(Object.fromEntries(SHOP_SOCIAL_PLATFORMS.map((p) => [p, z.string().max(1000).nullable().optional()])) as Record<ShopSocialPlatform, z.ZodOptional<z.ZodNullable<z.ZodString>>>).optional(),
   })
   .refine(bothOrNeitherCoordinate, { message: "latitude and longitude must be provided together" });
 
@@ -185,7 +187,14 @@ merchantRouter.patch("/me", requireAuth, requireRole(Role.MERCHANT), route(async
   if (parsed.data.categoryId && !(await prisma.category.findUnique({ where: { id: parsed.data.categoryId } }))) {
     return sendError(res, 404, "NOT_FOUND", "Category not found");
   }
-  const data = parsed.data;
+  const { socialLinks: sentLinks, ...data } = parsed.data;
+  let socialLinks: ShopSocialLinks | undefined;
+  try {
+    if (sentLinks) socialLinks = mergeShopLinks(existing.socialLinks, sentLinks);
+  } catch (err) {
+    if (err instanceof ShopSocialLinkError) return sendError(res, 400, "INVALID_SOCIAL_LINK", SHOP_LINK_REFUSED[err.platform], { platform: err.platform });
+    throw err;
+  }
   if (data.address !== undefined || data.latitude !== undefined || data.categoryId) {
     const category = await prisma.category.findUnique({ where: { id: data.categoryId ?? existing.categoryId }, select: { isOnline: true } });
     const pinned = (data.latitude !== undefined ? data.latitude : existing.latitude) != null;
@@ -193,7 +202,7 @@ merchantRouter.patch("/me", requireAuth, requireRole(Role.MERCHANT), route(async
     if (!category?.isOnline && !pinned && !written) return sendError(res, 400, "BAD_REQUEST", ADDRESS_NEEDED);
   }
   const updated = await prisma.$transaction(async (tx) => {
-    const profile = await tx.merchantProfile.update({ where: { id: existing.id }, data });
+    const profile = await tx.merchantProfile.update({ where: { id: existing.id }, data: { ...data, ...(socialLinks ? { socialLinks } : {}) } });
     await tx.business.updateMany({
       where: { legacyMerchantProfileId: existing.id },
       data: {

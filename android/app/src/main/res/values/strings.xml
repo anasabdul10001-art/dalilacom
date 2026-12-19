@@ -931,6 +931,14 @@
     <string name="mp_sec_profession">المهنة</string>
     <string name="mp_sec_contact">العنوان والتواصل</string>
     <string name="mp_sec_map">موقع النشاط على الخريطة</string>
+    <string name="mp_sec_social">صفحات التواصل والموقع الإلكتروني</string>
+    <string name="mp_social_hint">اختيارية. اكتب اسم المستخدم أو الصق الرابط. لا يظهر للزبائن إلا ما تضيفه.</string>
+    <string name="shop_social_facebook">فيسبوك</string>
+    <string name="shop_social_instagram">إنستغرام</string>
+    <string name="shop_social_tiktok">تيك توك</string>
+    <string name="shop_social_youtube">يوتيوب</string>
+    <string name="shop_social_telegram">تيليغرام</string>
+    <string name="shop_social_website">الموقع الإلكتروني</string>
     <string name="mp_address_ph">اكتب العنوان، أو حدّد عنوانك من الخريطة أدناه</string>
     <string name="fab_discount">حسم</string>
     <string name="fab_add_discount">إضافة حسم</string>

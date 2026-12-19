@@ -927,6 +927,14 @@
     <string name="mp_sec_profession">Професія</string>
     <string name="mp_sec_contact">Адреса та контакти</string>
     <string name="mp_sec_map">Місцезнаходження бізнесу на мапі</string>
+    <string name="mp_sec_social">Соцмережі та сайт</string>
+    <string name="mp_social_hint">Необов’язково. Введіть ім’я користувача або вставте посилання. Клієнти бачать лише те, що ви додали.</string>
+    <string name="shop_social_facebook">Facebook</string>
+    <string name="shop_social_instagram">Instagram</string>
+    <string name="shop_social_tiktok">TikTok</string>
+    <string name="shop_social_youtube">YouTube</string>
+    <string name="shop_social_telegram">Telegram</string>
+    <string name="shop_social_website">Сайт</string>
     <string name="mp_address_ph">Напишіть адресу або оберіть своє місцезнаходження на мапі нижче</string>
     <string name="fab_discount">Знижка</string>
     <string name="fab_add_discount">Додати знижку</string>

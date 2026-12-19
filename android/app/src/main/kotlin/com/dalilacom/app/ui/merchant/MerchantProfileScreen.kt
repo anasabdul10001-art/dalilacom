@@ -24,6 +24,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,6 +34,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -61,6 +65,7 @@ data class MerchantProfileUiState(
     val address: String = "",
     val phone: String = "",
     val whatsapp: String = "",
+    val social: Map<String, String> = emptyMap(),
     val location: Pair<Double, Double>? = null,
     val suggestion: String = "",
     val categorySuggestion: CategorySuggestionDto? = null,
@@ -87,6 +92,7 @@ class MerchantProfileViewModel(
                 address = me?.address.orEmpty(),
                 phone = me?.phone.orEmpty(),
                 whatsapp = me?.whatsapp.orEmpty(),
+                social = me?.socialLinks.orEmpty(),
                 location = if (me?.latitude != null && me.longitude != null) me.latitude to me.longitude else null,
                 categorySuggestion = me?.categorySuggestion,
             )
@@ -118,6 +124,7 @@ class MerchantProfileViewModel(
     fun onAddress(value: String) = _uiState.update { it.copy(address = value, message = null) }
     fun onPhone(value: String) = _uiState.update { it.copy(phone = value, message = null) }
     fun onWhatsapp(value: String) = _uiState.update { it.copy(whatsapp = value, message = null) }
+    fun onSocial(platform: String, value: String) = _uiState.update { it.copy(social = it.social + (platform to value), message = null) }
     private var autoAddress = ""
     fun onLocation(value: Pair<Double, Double>) {
         _uiState.update { it.copy(location = value, message = null) }
@@ -147,6 +154,7 @@ class MerchantProfileViewModel(
                     address = s.address.trim(),
                     phone = s.phone.trim(),
                     whatsapp = s.whatsapp.filter { it.isDigit() },
+                    socialLinks = SHOP_SOCIAL.associate { it.key to s.social[it.key].orEmpty().trim() },
                     latitude = if (isOnlineCategory(s.categories, s.categoryId)) null else s.location?.first,
                     longitude = if (isOnlineCategory(s.categories, s.categoryId)) null else s.location?.second,
                 ),
@@ -156,6 +164,8 @@ class MerchantProfileViewModel(
                     isSaving = false,
                     isError = result.isFailure,
                     message = result.exceptionOrNull()?.message ?: AppStrings.get(R.string.s_997f9752),
+                    // a user name comes back as the whole link
+                    social = result.getOrNull()?.let { me -> me.socialLinks.orEmpty() } ?: it.social,
                 )
             }
         }
@@ -225,6 +235,22 @@ fun MerchantProfileScreen(factory: ViewModelFactory, onBack: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
             placeholder = { Hint(stringResource(R.string.ph_whatsapp)) },
         )
+            Spacer(Modifier.height(16.dp))
+            Text(stringResource(R.string.mp_sec_social), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(R.string.mp_social_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            SHOP_SOCIAL.forEach { platform ->
+                Spacer(Modifier.height(10.dp))
+                OutlinedTextField(
+                    value = state.social[platform.key].orEmpty(),
+                    onValueChange = { viewModel.onSocial(platform.key, it.take(300)) },
+                    label = { Text(stringResource(platform.label)) },
+                    placeholder = { Hint(platform.example) },
+                    singleLine = true,
+                    textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrect = false),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
             Spacer(Modifier.height(16.dp))
             AppButton(onClick = viewModel::save, enabled = !state.isSaving, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                 Text(AppStrings.get(R.string.s_56ee6e0d))

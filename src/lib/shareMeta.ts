@@ -1,4 +1,5 @@
 import { liveDiscountWhere } from "./discounts";
+import { readShopLinks } from "./shopSocialLinks";
 import fs from "fs";
 import path from "path";
 import { prisma } from "../prisma";
@@ -104,10 +105,11 @@ export async function renderSharePage(merchantId?: unknown): Promise<string> {
   if (typeof merchantId === "string" && /^[0-9a-f-]{36}$/i.test(merchantId)) {
     const shop = await prisma.merchantProfile.findFirst({
       where: { id: merchantId, approvalStatus: "APPROVED" },
-      select: { id: true, businessName: true, address: true, phone: true, latitude: true, longitude: true, category: { select: { name: true } }, discounts: { where: liveDiscountWhere(), select: { title: true, percent: true }, orderBy: { percent: "desc" }, take: 3 } },
+      select: { id: true, businessName: true, address: true, phone: true, socialLinks: true, latitude: true, longitude: true, category: { select: { name: true } }, discounts: { where: liveDiscountWhere(), select: { title: true, percent: true }, orderBy: { percent: "desc" }, take: 3 } },
     });
     if (shop) {
       const best = shop.discounts[0]?.percent;
+      const ownPages = Object.values(readShopLinks(shop.socialLinks));
       const where = [shop.category?.name, shop.address].filter(Boolean).join(" · ");
       const offer = best ? `خصم ${best}% لأعضاء دليلكم. ` : "";
       card = {
@@ -124,6 +126,7 @@ export async function renderSharePage(merchantId?: unknown): Promise<string> {
           ...(shop.category?.name ? { description: `${shop.category.name}${shop.address ? " — " + shop.address : ""}` } : {}),
           ...(shop.address ? { address: { "@type": "PostalAddress", streetAddress: shop.address } } : {}),
           ...(shop.phone ? { telephone: shop.phone } : {}),
+          ...(ownPages.length ? { sameAs: ownPages } : {}),
           ...(shop.latitude != null && shop.longitude != null ? { geo: { "@type": "GeoCoordinates", latitude: shop.latitude, longitude: shop.longitude } } : {}),
           isPartOf: { "@id": `${base}/#website` },
         },

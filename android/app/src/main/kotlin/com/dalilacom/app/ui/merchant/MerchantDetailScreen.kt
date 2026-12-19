@@ -209,6 +209,7 @@ fun MerchantDetailScreen(
                         }
                     }
                     item { Box(Modifier.padding(horizontal = 10.dp)) { ActionRow(context, merchant, onDirections) } }
+                    if (shownSocial(merchant.socialLinks).isNotEmpty()) item { ShopSocialRow(merchant.socialLinks, Modifier.padding(horizontal = 10.dp)) }
                     if (merchant.appointmentBookingEnabled) item {
                         AppButton(onClick = { onBookAppointment(merchant.id) }, modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
                             Text(stringResource(R.string.appointment_book))

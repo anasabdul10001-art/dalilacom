@@ -470,6 +470,16 @@ const SOCIAL_GLYPH = {
   googleplay: '<polygon fill="#00A0FF" points="5,2.5 5,21.5 13,12"/><polygon fill="#00E676" points="5,2.5 13,12 16.8,9.97"/><polygon fill="#FFC800" points="13,12 16.8,9.97 20,12 16.8,14.03"/><polygon fill="#FF3A44" points="5,21.5 13,12 16.8,14.03"/>',
   tiktok: '<path d="M13.3 4.6v10.1a2.9 2.9 0 1 1-2.9-2.9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.3 4.6c.3 2.1 1.7 3.6 4 3.8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
 };
+SOCIAL_GLYPH.telegram = '<path fill="#fff" fill-rule="evenodd" d="M19.9 5.1 4.2 11.2c-.8.3-.8 1.1 0 1.4l3.9 1.2 1.5 4.6c.2.6.9.7 1.3.3l2.2-2 4 2.9c.5.4 1.2.1 1.3-.5l2.6-13c.1-.8-.4-1.3-1.1-1zM9.5 13.5l7.3-4.9-5.8 5.9-.3 2.5z"/>';
+SOCIAL_GLYPH.website = '<g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="7.6"/><path d="M4.4 12h15.2M12 4.4c2.2 2.1 3.3 4.6 3.3 7.6s-1.1 5.5-3.3 7.6c-2.2-2.1-3.3-4.6-3.3-7.6s1.1-5.5 3.3-7.6z"/></g>';
+// A shop's own pages (it fills them in, all optional), in the order they are shown; the example is what the empty field shows.
+const SHOP_SOCIAL = [["facebook", "facebook.com/myshop"], ["instagram", "instagram.com/myshop"], ["tiktok", "tiktok.com/@myshop"], ["youtube", "youtube.com/@myshop"], ["telegram", "t.me/myshop"], ["website", "myshop.com"]];
+/** Round icons to the pages the shop filled in; nothing at all when it filled in none. */
+function shopSocialHtml(links) {
+  const shown = SHOP_SOCIAL.filter(([p]) => /^https?:\/\//.test((links || {})[p] || ""));
+  if (!shown.length) return "";
+  return `<nav class="shop-social" aria-label="${esc(t("mp.secSocial"))}">${shown.map(([p]) => `<a class="follow-icon" href="${esc(links[p])}" target="_blank" rel="noopener nofollow ugc" aria-label="${esc(t("shopSocial." + p))}" title="${esc(t("shopSocial." + p))}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">${SOCIAL_GLYPH[p]}</svg></a>`).join("")}</nav>`;
+}
 let APP_DOWNLOAD = false; // the owner switched the direct download of the Android app on (admin panel)
 async function loadAppDownloadLink() {
   try {
@@ -4678,6 +4688,7 @@ function screenMerchantDetail() {
         ${x.appointmentBookingEnabled ? `<button onclick="openDoctorAppointments('${esc(x.id)}')"><span>📅</span>${esc(t("appointment.book"))}</button>` : ""}
         <button onclick="shareMerchant()"><span>📤</span>${esc(t("place.share"))}</button>
       </div>
+      ${shopSocialHtml(x.socialLinks)}
       ${x.isFitnessProvider && x.fitnessProfile ? `<section class="card" style="padding:16px;margin:14px 0"><h2>${esc(x.fitnessProfile.displayName || x.businessName)}</h2>${x.fitnessProfile.headline ? `<p>${esc(x.fitnessProfile.headline)}</p>` : ""}${x.fitnessProfile.yearsExperience != null ? `<p class="muted">${esc(t("fitness.yearsValue", { n: x.fitnessProfile.yearsExperience }))}</p>` : ""}${(x.fitnessProfile.specialties || []).length ? `<h3>${esc(t("fitness.specialties"))}</h3><div>${x.fitnessProfile.specialties.map(s => `<span class="chip">${esc(s)}</span>`).join(" ")}</div>` : ""}${(x.fitnessProfile.achievements || []).length ? `<h3>${esc(t("fitness.achievements"))}</h3><ul>${x.fitnessProfile.achievements.map(a => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}${(x.fitnessProfile.certifications || []).length ? `<h3>${esc(t("fitness.certifications"))}</h3><ul>${x.fitnessProfile.certifications.map(c => `<li>${esc(c)}</li>`).join("")}</ul><small class="muted">${esc(t("fitness.certificationPublicNote"))}</small>` : ""}${(x.discounts || []).length ? `<h3>${esc(t("fitness.currentOffers"))}</h3>${x.discounts.map(d => `<div class="card" style="padding:10px;margin:6px 0"><b>${esc(d.percent)}% · ${esc(d.title)}</b>${d.description ? `<div>${esc(d.description)}</div>` : ""}${d.endDate ? `<small class="muted">${esc(t("fitness.offerEnds"))} ${esc(new Date(d.endDate).toLocaleDateString())}</small>` : ""}</div>`).join("")}` : ""}</section>` : ""}
       ${x.isFitnessProvider && x.fitnessProfile ? ('<section class="card" style="padding:16px;margin:12px 0"><h3>' + esc(t("fitness.certificatePhotos")) + '</h3><small class="muted">' + esc(t("fitness.certificationPublicNote")) + '</small>' + (x.fitnessProfile.certificationPhotoIds || []).map(function(id){return '<img src="/store/photos/' + encodeURIComponent(id) + '" alt="" style="width:120px;height:120px;object-fit:cover;border-radius:8px;margin:4px">';}).join("") + '<h3>' + esc(t("fitness.monthlyOffers")) + '</h3>' + (x.fitnessOffers || []).map(function(o){return '<div class="card" style="padding:12px;margin:8px 0"><b>' + esc(o.title) + '</b><div>' + esc(o.durationMonths) + ' ' + esc(t("fitness.months")) + ' · ' + esc((o.priceCents/100).toLocaleString()) + ' ' + esc(o.currency) + '</div>' + (o.description ? '<p>' + esc(o.description) + '</p>' : '') + (S.role === "CUSTOMER" ? '<button class="btn" ' + ((S._fitnessRequestedOfferIds || {})[o.id] ? 'disabled' : '') + ' onclick="requestFitnessOffer(\'' + esc(o.id) + '\')">' + esc(({ REQUESTED: t("fitness.statusRequested"), ACCEPTED: t("fitness.statusAccepted") })[(S._fitnessRequestedOfferIds || {})[o.id]] || t("fitness.requestJoin")) + '</button>' : (!S.token ? '<button class="btn outline" onclick="go(\'login\')">' + esc(t("fitness.requestJoin")) + '</button>' : '')) + '</div>';}).join("") + fitnessPaymentHtml(x.fitnessProfile) + '</section>') : ''}
       <div class="store-tabs">
@@ -6975,6 +6986,11 @@ function screenMerchantProfile() {
       <div class="field"><label>الهاتف</label><input id="mp-phone" placeholder="+963 9xx xxx xxx" value="${esc(m.phone || "")}" /></div>
       <div class="field"><label>واتساب (مع رمز الدولة)</label><input id="mp-whatsapp" placeholder="مثال: 963912345678" value="${esc(m.whatsapp || "")}" /></div>
     </div>
+    <div class="section-title">${esc(t("mp.secSocial"))}</div>
+    <p class="muted" style="margin:0 0 10px">${esc(t("mp.socialHint"))}</p>
+    <div class="social-fields">
+      ${SHOP_SOCIAL.map(([p, example]) => `<div class="field"><label for="mp-so-${p}">${esc(t("shopSocial." + p))}</label><input id="mp-so-${p}" dir="ltr" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="300" placeholder="${example}" value="${esc((m.social || {})[p] || "")}" /></div>`).join("")}
+    </div>
     ${errorBanner()}
     <button class="btn" onclick="saveMerchantProfile()">حفظ</button>
     ${m.msg ? `<p class="muted" style="text-align:center;margin-top:8px">${esc(m.msg)}</p>` : ""}
@@ -6984,7 +7000,7 @@ function screenMerchantProfile() {
 async function loadMerchantProfile() {
   const [me, cats] = await Promise.all([api("GET", "/merchant/me"), api("GET", "/categories?lang=" + LANG)]);
   const d = me.ok ? me.data : {};
-  S._mprof = { loading: false, suggestion: d.categorySuggestion || null, name: d.businessName, categoryId: d.categoryId, address: d.address, phone: d.phone, whatsapp: d.whatsapp, categories: cats.ok ? cats.data : [], msg: "" };
+  S._mprof = { loading: false, suggestion: d.categorySuggestion || null, name: d.businessName, categoryId: d.categoryId, address: d.address, phone: d.phone, whatsapp: d.whatsapp, social: { ...(d.socialLinks || {}) }, categories: cats.ok ? cats.data : [], msg: "" };
   pickReset(d.latitude != null ? d.latitude : null, d.longitude != null ? d.longitude : null);
   render();
 }
@@ -6992,6 +7008,7 @@ async function loadMerchantProfile() {
 function snapshotMprof() {
   const m = S._mprof;
   [["name", "mp-name"], ["address", "mp-address"], ["phone", "mp-phone"], ["whatsapp", "mp-whatsapp"]].forEach(([k, id]) => { if (qs(id)) m[k] = qs(id).value; });
+  SHOP_SOCIAL.forEach(([p]) => { if (qs("mp-so-" + p)) m.social = { ...m.social, [p]: qs("mp-so-" + p).value }; });
 }
 async function sendCategorySuggestion() {
   const name = (S._catSug || "").trim();
@@ -7007,12 +7024,13 @@ function mprofCategory(id) { snapshotMprof(); S._mprof.categoryId = id; render()
 async function saveMerchantProfile() {
   snapshotMprof();
   const m = S._mprof;
-  const body = { businessName: (m.name || "").trim(), ...(m.categoryId ? { categoryId: m.categoryId } : {}), address: (m.address || "").trim() || null, phone: (m.phone || "").trim() || null, whatsapp: (m.whatsapp || "").replace(/\D/g, "") || null };
+  const body = { businessName: (m.name || "").trim(), ...(m.categoryId ? { categoryId: m.categoryId } : {}), address: (m.address || "").trim() || null, phone: (m.phone || "").trim() || null, whatsapp: (m.whatsapp || "").replace(/\D/g, "") || null, socialLinks: Object.fromEntries(SHOP_SOCIAL.map(([p]) => [p, ((m.social || {})[p] || "").trim()])) };
   if (S._pick && S._pick.lat != null && !catIsOnline(m.categories || [], m.categoryId)) { body.latitude = S._pick.lat; body.longitude = S._pick.lng; }
   if (!catIsOnline(m.categories || [], m.categoryId) && body.latitude == null && !body.address) { S.error = t("addr.need"); return render(); }
   S.error = null;
   const { ok, data } = await api("PATCH", "/merchant/me", body);
   m.msg = ok ? "✅ تم حفظ بيانات المحل" : "";
+  if (ok) m.social = { ...(data.socialLinks || {}) }; // a user name comes back as the whole link
   if (!ok) S.error = errMsg(data, "تعذّر الحفظ");
   S._onboarding = null;
   render();

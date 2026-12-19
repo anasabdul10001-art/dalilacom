@@ -927,6 +927,14 @@
     <string name="mp_sec_profession">Métier</string>
     <string name="mp_sec_contact">Adresse et contact</string>
     <string name="mp_sec_map">Position de l\'activité sur la carte</string>
+    <string name="mp_sec_social">Réseaux sociaux et site web</string>
+    <string name="mp_social_hint">Facultatif. Écrivez le nom d\'utilisateur ou collez le lien. Les clients ne voient que ce que vous ajoutez.</string>
+    <string name="shop_social_facebook">Facebook</string>
+    <string name="shop_social_instagram">Instagram</string>
+    <string name="shop_social_tiktok">TikTok</string>
+    <string name="shop_social_youtube">YouTube</string>
+    <string name="shop_social_telegram">Telegram</string>
+    <string name="shop_social_website">Site web</string>
     <string name="mp_address_ph">Écrivez l\'adresse ou choisissez votre position sur la carte ci-dessous</string>
     <string name="fab_discount">Remise</string>
     <string name="fab_add_discount">Ajouter une remise</string>

@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
+import { Prisma } from "@prisma/client";
 import { prisma } from "../prisma";
 import { youtubeRelease } from "./youtubeOAuth.service";
 
@@ -43,7 +44,7 @@ export async function anonymizeAccount(userId: string): Promise<void> {
     ]);
     await tx.merchantProfile.updateMany({
       where: { userId },
-      data: { approvalStatus: "REJECTED", rejectionReason: "account deleted", address: null, phone: null, whatsapp: null, latitude: null, longitude: null },
+      data: { approvalStatus: "REJECTED", rejectionReason: "account deleted", address: null, phone: null, whatsapp: null, socialLinks: Prisma.DbNull, latitude: null, longitude: null },
     });
     await tx.user.update({
       where: { id: userId },

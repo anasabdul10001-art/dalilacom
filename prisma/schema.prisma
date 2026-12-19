@@ -585,6 +585,7 @@ model MerchantProfile {
   longitude          Float?
   phone              String?
   whatsapp           String?
+  socialLinks        Json? // the shop's own pages, {"instagram":"https://…"}: see src/lib/shopSocialLinks.ts
   approvalStatus     MerchantApprovalStatus @default(PENDING) // manual admin approval (section 63)
   // The merchant plan the super admin assigned to this shop: its monthlyBroadcastLimit is how many announcements the shop
   // may send per month. No plan = the platform default (settings.broadcasts.merchantDefaultMonthly).

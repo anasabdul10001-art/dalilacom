@@ -927,6 +927,14 @@
     <string name="mp_sec_profession">पेशा</string>
     <string name="mp_sec_contact">पता और संपर्क</string>
     <string name="mp_sec_map">नक्शे पर कारोबार की जगह</string>
+    <string name="mp_sec_social">सोशल मीडिया और वेबसाइट</string>
+    <string name="mp_social_hint">वैकल्पिक। यूज़रनेम लिखें या लिंक पेस्ट करें। ग्राहकों को वही दिखता है जो आप जोड़ते हैं।</string>
+    <string name="shop_social_facebook">Facebook</string>
+    <string name="shop_social_instagram">Instagram</string>
+    <string name="shop_social_tiktok">TikTok</string>
+    <string name="shop_social_youtube">YouTube</string>
+    <string name="shop_social_telegram">Telegram</string>
+    <string name="shop_social_website">वेबसाइट</string>
     <string name="mp_address_ph">पता लिखें, या नीचे नक्शे पर अपनी जगह चुनें</string>
     <string name="fab_discount">छूट</string>
     <string name="fab_add_discount">छूट जोड़ें</string>

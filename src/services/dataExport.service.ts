@@ -30,7 +30,7 @@ export async function exportPersonalData(userId: string) {
     prisma.notification.findMany({ where: { userId }, select: { type: true, title: true, body: true, readAt: true, createdAt: true } }),
     prisma.favoriteMerchant.findMany({ where: { userId } }),
     prisma.securityEvent.findMany({ where: { userId }, select: { type: true, ip: true, userAgent: true, createdAt: true } }),
-    prisma.merchantProfile.findUnique({ where: { userId }, select: { businessName: true, address: true, phone: true, whatsapp: true, latitude: true, longitude: true, approvalStatus: true, createdAt: true, fitnessProfile: true, fitnessOffers: true } }),
+    prisma.merchantProfile.findUnique({ where: { userId }, select: { businessName: true, address: true, phone: true, whatsapp: true, socialLinks: true, latitude: true, longitude: true, approvalStatus: true, createdAt: true, fitnessProfile: true, fitnessOffers: true } }),
     prisma.sellerPaymentMethod.findMany({ where: { userId }, select: { provider: true, recipientName: true, accountNumber: true, isEnabled: true, createdAt: true, updatedAt: true } }),
     prisma.doctorPatientConnection.findMany({ where: { patientUserId: userId }, select: { status: true, requestedAt: true, consentedAt: true, revokedAt: true, doctor: { select: { businessName: true } }, records: { select: { kind: true, contentEnc: true, createdAt: true }, orderBy: { createdAt: "asc" } } }, orderBy: { requestedAt: "asc" } }),
     prisma.doctorAppointment.findMany({ where: { patientUserId: userId }, select: { startsAt: true, endsAt: true, kind: true, complaintEnc: true, status: true, createdAt: true, doctor: { select: { businessName: true, address: true, phone: true } } }, orderBy: { startsAt: "asc" } }),

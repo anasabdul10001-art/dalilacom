@@ -927,6 +927,14 @@
     <string name="mp_sec_profession">پیشہ</string>
     <string name="mp_sec_contact">پتا اور رابطہ</string>
     <string name="mp_sec_map">نقشے پر کاروبار کا مقام</string>
+    <string name="mp_sec_social">سوشل میڈیا اور ویب سائٹ</string>
+    <string name="mp_social_hint">اختیاری۔ صارف نام لکھیں یا لنک پیسٹ کریں۔ گاہکوں کو صرف وہی نظر آتا ہے جو آپ شامل کرتے ہیں۔</string>
+    <string name="shop_social_facebook">فیس بک</string>
+    <string name="shop_social_instagram">انسٹاگرام</string>
+    <string name="shop_social_tiktok">ٹک ٹاک</string>
+    <string name="shop_social_youtube">یوٹیوب</string>
+    <string name="shop_social_telegram">ٹیلیگرام</string>
+    <string name="shop_social_website">ویب سائٹ</string>
     <string name="mp_address_ph">پتا لکھیں، یا نیچے نقشے پر اپنا مقام منتخب کریں</string>
     <string name="fab_discount">رعایت</string>
     <string name="fab_add_discount">رعایت شامل کریں</string>

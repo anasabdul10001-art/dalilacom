@@ -1350,12 +1350,17 @@ html[dir="rtl"] .store-slide.has-img::before { background: linear-gradient(270de
 .shop-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 12px; }
 .shop-actions a, .shop-actions button { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1px solid var(--line, var(--border)); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: 13px; text-decoration: none; cursor: pointer; }
 .shop-actions a:hover, .shop-actions button:hover { border-color: var(--text); }
+.shop-social { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 12px 12px; }
+.shop-social .follow-icon { width: 44px; height: 44px; }
+.shop-social .follow-icon:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+.social-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); column-gap: 12px; }
+.social-fields input[dir="ltr"] { text-align: left; }
 .shop-page .store-sec { margin-top: 0; }
 @media (min-width: 900px) {
   .shop-cover { margin-inline: 28px; padding: 32px 36px; }
   .shop-id .avatar, .shop-id .avatar.big { width: 96px; height: 96px; }
   .shop-id-text h1 { font-size: 30px; }
-  .shop-actions { padding-inline: 28px; }
+  .shop-actions, .shop-social { padding-inline: 28px; }
 }
 
 /* ---- search by photo, and the "product from a photo" steps ---- */

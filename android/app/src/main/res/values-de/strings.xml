@@ -843,6 +843,14 @@
     <string name="mp_sec_profession">Beruf</string>
     <string name="mp_sec_contact">Adresse und Kontakt</string>
     <string name="mp_sec_map">Standort des Betriebs auf der Karte</string>
+    <string name="mp_sec_social">Soziale Medien und Website</string>
+    <string name="mp_social_hint">Freiwillig. Gib den Benutzernamen ein oder füge den Link ein. Kunden sehen nur, was du hinzufügst.</string>
+    <string name="shop_social_facebook">Facebook</string>
+    <string name="shop_social_instagram">Instagram</string>
+    <string name="shop_social_tiktok">TikTok</string>
+    <string name="shop_social_youtube">YouTube</string>
+    <string name="shop_social_telegram">Telegram</string>
+    <string name="shop_social_website">Website</string>
     <string name="mp_address_ph">Schreiben Sie die Adresse oder wählen Sie Ihren Standort unten auf der Karte</string>
     <string name="fab_discount">Rabatt</string>
     <string name="fab_add_discount">Rabatt hinzufügen</string>

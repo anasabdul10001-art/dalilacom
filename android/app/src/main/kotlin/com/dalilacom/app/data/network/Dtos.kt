@@ -369,6 +369,7 @@ data class MerchantDto(
     val distanceKm: Double? = null,
     val phone: String? = null,
     val whatsapp: String? = null,
+    val socialLinks: Map<String, String>? = null,
     val openingHours: Map<String, List<HourRangeDto>>? = null,
     val isDoctor: Boolean = false,
     val appointmentBookingEnabled: Boolean = false,
@@ -717,6 +718,7 @@ data class MerchantMeDto(
     val address: String? = null,
     val phone: String? = null,
     val whatsapp: String? = null,
+    val socialLinks: Map<String, String>? = null,
     val latitude: Double? = null,
     val longitude: Double? = null,
     val discounts: List<DiscountDto> = emptyList(),
@@ -810,6 +812,8 @@ data class UpdateMerchantRequest(
     val address: String? = null,
     val phone: String? = null,
     val whatsapp: String? = null,
+    /** Platform -> user name or link; "" takes it away. */
+    val socialLinks: Map<String, String>? = null,
     val latitude: Double? = null,
     val longitude: Double? = null,
 )
