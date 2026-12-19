@@ -400,7 +400,7 @@ fun DiscoverScreen(
                         ) {
                             Text(
                                 stringResource(R.string.login_pill),
-                                color = Color.White,
+                                color = MaterialTheme.colorScheme.onPrimary,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
                             )
@@ -709,7 +709,7 @@ private fun MapChip(label: String, selected: Boolean, symbol: String? = null, on
         shape = RoundedCornerShape(20.dp),
         shadowElevation = 2.dp,
         color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
-        contentColor = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
+        contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
     ) {
         // a section's old emoji is drawn as a line icon; an emoji with no icon stays in front of the name as before
         val vector = com.dalilacom.app.ui.common.symbolVector(symbol)
@@ -958,10 +958,10 @@ private fun NavBanner(route: RouteUi, nav: NavUi, onFinish: () -> Unit, modifier
         shape = RoundedCornerShape(18.dp),
         shadowElevation = 8.dp,
         color = if (nav.arrived) Color(0xFF2E7D32) else MaterialTheme.colorScheme.primary,
-        contentColor = Color.White,
+        contentColor = if (nav.arrived) Color.White else MaterialTheme.colorScheme.onPrimary,
     ) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Surface(shape = RoundedCornerShape(14.dp), color = Color.White.copy(alpha = 0.16f), contentColor = Color.White) {
+            Surface(shape = RoundedCornerShape(14.dp), color = Color.White.copy(alpha = 0.16f), contentColor = if (nav.arrived) Color.White else MaterialTheme.colorScheme.onPrimary) {
                 Box(Modifier.size(54.dp), contentAlignment = Alignment.Center) { Text(if (nav.arrived) "📍" else NavText.arrow(step), style = MaterialTheme.typography.headlineMedium) }
             }
             Column(Modifier.weight(1f)) {
@@ -1000,14 +1000,14 @@ private fun NavBottomBar(nav: NavUi, onRecenter: () -> Unit, onVoice: () -> Unit
     Surface(modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), shadowElevation = 10.dp, color = MaterialTheme.colorScheme.surface) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.nav_eta, eta), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
+                Text(stringResource(R.string.nav_eta, eta), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = com.dalilacom.app.ui.theme.Tone.success)
                 Text("${formatDuration(nav.remainingSeconds)} · ${formatDistance(nav.remainingMeters)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (!nav.follow) MapChip("◎", false, onClick = onRecenter)
             Spacer(Modifier.width(8.dp))
             MapChip(if (nav.voice) "))" else "×", false, onClick = onVoice)
             Spacer(Modifier.width(8.dp))
-            Surface(onClick = onEnd, shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.error, contentColor = Color.White) {
+            Surface(onClick = onEnd, shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError) {
                 Text(stringResource(R.string.nav_end), fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
             }
         }

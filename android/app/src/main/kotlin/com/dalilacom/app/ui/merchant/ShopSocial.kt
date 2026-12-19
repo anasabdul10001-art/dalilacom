@@ -49,7 +49,7 @@ fun ShopSocialRow(links: Map<String, String>?, modifier: Modifier = Modifier) {
     FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         shown.forEach { (platform, url) ->
             Box(
-                Modifier.size(48.dp).clip(CircleShape).background(Color(0xFFF48050)).clickable {
+                Modifier.size(48.dp).clip(CircleShape).background(Color(0xFFC4552B)).clickable {
                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
                         .onFailure { Toast.makeText(context, url, Toast.LENGTH_LONG).show() }
                 },

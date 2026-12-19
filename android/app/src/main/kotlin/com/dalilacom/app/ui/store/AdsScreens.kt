@@ -194,7 +194,7 @@ fun AdBookScreen(container: AppContainer, kind: String = "space", onBack: () -> 
             if (!ui.done && !ui.bannerDone) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("space" to R.string.ads_kind_space, "banner" to R.string.ads_kind_banner).forEach { (k, label) ->
                     val on = ui.kind == k
-                    Surface(onClick = { vm.setKind(k) }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp), border = BorderStroke(2.dp, if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant), color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface, contentColor = if (on) androidx.compose.ui.graphics.Color.White else MaterialTheme.colorScheme.onSurface) {
+                    Surface(onClick = { vm.setKind(k) }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp), border = BorderStroke(2.dp, if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant), color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface, contentColor = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface) {
                         Box(Modifier.padding(vertical = 12.dp), contentAlignment = Alignment.Center) { Text(stringResource(label), fontWeight = FontWeight.ExtraBold) }
                     }
                 }
@@ -404,7 +404,7 @@ fun MyAdsScreen(container: AppContainer, onBack: () -> Unit, onBook: () -> Unit)
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(stringResource(R.string.ads_days_n, b.days), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                            Text(stringResource(when (b.status) { "CONTACTED" -> R.string.ads_bb_contacted; "SCHEDULED" -> R.string.ads_bb_scheduled; "REJECTED" -> R.string.ads_state_rejected; "CANCELLED" -> R.string.ads_state_cancelled; else -> R.string.ads_bb_pending }), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (b.status == "SCHEDULED") androidx.compose.ui.graphics.Color(0xFF1E8A3A) else MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(stringResource(when (b.status) { "CONTACTED" -> R.string.ads_bb_contacted; "SCHEDULED" -> R.string.ads_bb_scheduled; "REJECTED" -> R.string.ads_state_rejected; "CANCELLED" -> R.string.ads_state_cancelled; else -> R.string.ads_bb_pending }), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (b.status == "SCHEDULED") com.dalilacom.app.ui.theme.Tone.success else MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Text(b.requestedStart.take(10) + " · ${com.dalilacom.app.data.network.Usd.text(b.credits)} · ${b.phone}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         b.rejectionReason?.let { Text(it, fontSize = 12.sp) }
@@ -423,7 +423,7 @@ fun MyAdsScreen(container: AppContainer, onBack: () -> Unit, onBook: () -> Unit)
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(ad.product.name, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(adStateLabel(ad.state), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (ad.state == "LIVE") androidx.compose.ui.graphics.Color(0xFF1E8A3A) else MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(adStateLabel(ad.state), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (ad.state == "LIVE") com.dalilacom.app.ui.theme.Tone.success else MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Text(stringResource(R.string.ads_days_n, ad.days) + " · " + ad.startsAt.take(10) + " → " + ad.endsAt.take(10) + " · ${com.dalilacom.app.data.network.Usd.text(ad.credits)}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text("${ad.impressions}   👆 ${ad.clicks}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -471,14 +471,14 @@ private fun AdCalendar(days: List<com.dalilacom.app.data.network.AdDayDto>, sele
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 week.forEach { d ->
                     if (d == null) { Spacer(Modifier.weight(1f)) } else {
-                        val color = when { !d.canStart -> Color(0xFFC9C9C9); d.free == 0 -> Color(0xFFC8283A); d.free <= 2 -> Color(0xFFE0A21C); else -> Color(0xFF2E9B57) }
+                        val color = when { !d.canStart -> Color(0xFFC9C9C9); d.free == 0 -> Color(0xFFC8283A); d.free <= 2 -> Color(0xFFE0A21C); else -> Color(0xFF1F7A43) }
                         val date = LocalDate.parse(d.date)
                         Surface(
                             onClick = { onPick(if (d.date == days.first().date) null else d.date) },
                             enabled = d.canStart,
                             shape = RoundedCornerShape(10.dp),
                             color = color,
-                            contentColor = if (d.canStart) Color.White else Color(0xFF666666),
+                            contentColor = when { !d.canStart -> Color(0xFF3A3A3F); d.free in 1..2 -> Color(0xFF1C1C20); else -> Color.White },
                             border = if (sel == d.date) BorderStroke(3.dp, MaterialTheme.colorScheme.onSurface) else null,
                             modifier = Modifier.weight(1f).aspectRatio(1f),
                         ) {
@@ -493,7 +493,7 @@ private fun AdCalendar(days: List<com.dalilacom.app.data.network.AdDayDto>, sele
             }
         }
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            listOf(Color(0xFF2E9B57) to R.string.ads_cal_ok, Color(0xFFE0A21C) to R.string.ads_cal_few, Color(0xFFC8283A) to R.string.ads_cal_full, Color(0xFFC9C9C9) to R.string.ads_cal_blocked).forEach { (c, label) ->
+            listOf(Color(0xFF1F7A43) to R.string.ads_cal_ok, Color(0xFFE0A21C) to R.string.ads_cal_few, Color(0xFFC8283A) to R.string.ads_cal_full, Color(0xFFC9C9C9) to R.string.ads_cal_blocked).forEach { (c, label) ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(12.dp).clip(RoundedCornerShape(3.dp)).background(c))
                     Spacer(Modifier.width(4.dp))

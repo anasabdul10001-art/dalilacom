@@ -30,12 +30,13 @@ fun orderStatusLabel(status: String): String = when (status) {
     else -> status
 }
 
+@androidx.compose.runtime.Composable
 fun orderStatusColor(status: String): Color = when (status) {
-    "DELIVERED" -> Color(0xFF2E7D32)
-    "CANCELLED" -> Color(0xFFB00020)
-    "SHIPPED" -> Color(0xFF1565C0)
-    "PREPARING" -> Color(0xFFEF6C00)
-    else -> Color(0xFF9E7B00)
+    "DELIVERED" -> com.dalilacom.app.ui.theme.Tone.success
+    "CANCELLED" -> com.dalilacom.app.ui.theme.Tone.danger
+    "SHIPPED" -> com.dalilacom.app.ui.theme.Tone.info
+    "PREPARING" -> com.dalilacom.app.ui.theme.Tone.accent
+    else -> com.dalilacom.app.ui.theme.Tone.warning
 }
 
 /** Mirrors the server's ALLOWED_TRANSITIONS in order.routes.ts — the server enforces this for

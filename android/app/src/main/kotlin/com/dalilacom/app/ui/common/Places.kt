@@ -73,18 +73,14 @@ fun openStatusText(status: OpenStatusDto?): Pair<String, Boolean>? {
     return (if (status.opensAt != null) AppStrings.get(R.string.hours_opens_at, day, formatClock(status.opensAt)) else AppStrings.get(R.string.hours_closed)) to false
 }
 
-private val OpenGreen = Color(0xFF1E7E34)
-private val OpenGreenBg = Color(0xFFE6F4EA)
-private val ClosedBg = Color(0xFFFDECEA)
-
 @Composable
 fun OpenBadge(status: OpenStatusDto?, modifier: Modifier = Modifier) {
     val (text, open) = openStatusText(status) ?: return
-    Surface(shape = RoundedCornerShape(10.dp), color = if (open) OpenGreenBg else ClosedBg, modifier = modifier) {
+    Surface(shape = RoundedCornerShape(10.dp), color = if (open) com.dalilacom.app.ui.theme.Tone.successBg else com.dalilacom.app.ui.theme.Tone.dangerBg, modifier = modifier) {
         Text(
             text,
             style = MaterialTheme.typography.labelMedium,
-            color = if (open) OpenGreen else Color(0xFFB71C1C),
+            color = if (open) com.dalilacom.app.ui.theme.Tone.success else com.dalilacom.app.ui.theme.Tone.danger,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
         )
     }

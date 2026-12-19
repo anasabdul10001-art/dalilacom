@@ -139,7 +139,7 @@ fun CatalogScreen(
                     Column(Modifier.padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         // the icon sits in the same soft tile as every other empty state
                         Box(Modifier.size(52.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f), RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
-                            com.dalilacom.app.ui.common.SymbolIcon("🛍️", 26.dp, tint = androidx.compose.ui.graphics.Color(0xFFC4552B))
+                            com.dalilacom.app.ui.common.SymbolIcon("🛍️", 26.dp, tint = com.dalilacom.app.ui.theme.Tone.accent)
                         }
                         Text(stringResource(R.string.merchant_manage_empty_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Text(stringResource(R.string.merchant_manage_empty_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -207,7 +207,7 @@ private fun ActionTile(emoji: String, title: String, subtitle: String, modifier:
             ) { com.dalilacom.app.ui.common.SymbolIcon(emoji, 22.dp, tint = if (prominent) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary) }
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = if (prominent) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(subtitle, style = MaterialTheme.typography.labelSmall, color = if (prominent) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.82f) else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(subtitle, style = MaterialTheme.typography.labelSmall, color = if (prominent) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.92f) else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
     }

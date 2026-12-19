@@ -405,7 +405,7 @@ private fun FormStep(ui: WizardUi, vm: ProductWizardViewModel, listen: (String) 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("NEW" to R.string.wiz_cond_new, "USED" to R.string.wiz_cond_used).forEach { (id, label) ->
                 val on = ui.condition == id
-                Surface(onClick = { vm.setCondition(id) }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp), border = BorderStroke(2.dp, if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant), color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface, contentColor = if (on) Color.White else MaterialTheme.colorScheme.onSurface) {
+                Surface(onClick = { vm.setCondition(id) }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp), border = BorderStroke(2.dp, if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant), color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface, contentColor = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface) {
                     Box(Modifier.padding(vertical = 13.dp), contentAlignment = Alignment.Center) { Text(stringResource(label), fontWeight = FontWeight.ExtraBold) }
                 }
             }
@@ -432,7 +432,7 @@ private fun FormStep(ui: WizardUi, vm: ProductWizardViewModel, listen: (String) 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(0 to stringResource(R.string.auc_fixed), 72 to stringResource(R.string.auc_auction)).forEach { (hours, label) ->
                 val on = (ui.auctionHours > 0) == (hours > 0)
-                Surface(onClick = { vm.setAuction(if (hours == 0) 0 else if (ui.auctionHours > 0) ui.auctionHours else 72) }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp), border = BorderStroke(2.dp, if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant), color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface, contentColor = if (on) Color.White else MaterialTheme.colorScheme.onSurface) {
+                Surface(onClick = { vm.setAuction(if (hours == 0) 0 else if (ui.auctionHours > 0) ui.auctionHours else 72) }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp), border = BorderStroke(2.dp, if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant), color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface, contentColor = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface) {
                     Box(Modifier.padding(vertical = 13.dp), contentAlignment = Alignment.Center) { Text(label, fontWeight = FontWeight.ExtraBold) }
                 }
             }
@@ -443,7 +443,7 @@ private fun FormStep(ui: WizardUi, vm: ProductWizardViewModel, listen: (String) 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(24 to R.string.auc_d24, 72 to R.string.auc_d72, 168 to R.string.auc_d168).forEach { (hours, label) ->
                     val on = ui.auctionHours == hours
-                    Surface(onClick = { vm.setAuction(hours) }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp), border = BorderStroke(2.dp, if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant), color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface, contentColor = if (on) Color.White else MaterialTheme.colorScheme.onSurface) {
+                    Surface(onClick = { vm.setAuction(hours) }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp), border = BorderStroke(2.dp, if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant), color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface, contentColor = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface) {
                         Box(Modifier.padding(vertical = 11.dp), contentAlignment = Alignment.Center) { Text(stringResource(label), fontWeight = FontWeight.ExtraBold, fontSize = 13.sp) }
                     }
                 }
@@ -473,5 +473,5 @@ private fun FieldLabel(text: String) = Text(text, fontWeight = FontWeight.Bold, 
 
 @Composable
 private fun MicButton(onClick: () -> Unit) {
-    IconButton(onClick = onClick, modifier = Modifier.size(52.dp).background(MaterialTheme.colorScheme.primary, CircleShape)) { Icon(Icons.Filled.Mic, contentDescription = null, tint = Color.White) }
+    IconButton(onClick = onClick, modifier = Modifier.size(52.dp).background(MaterialTheme.colorScheme.primary, CircleShape)) { Icon(Icons.Filled.Mic, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary) }
 }

@@ -290,13 +290,13 @@ fun AccountSettingsScreen(factory: ViewModelFactory, onBack: () -> Unit, isDark:
                     Text(profile.email, style = MaterialTheme.typography.bodyLarge)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (profile.emailVerified) {
-                            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.CheckCircle, contentDescription = null, tint = androidx.compose.ui.graphics.Color(0xFF2E7D32), modifier = Modifier.size(16.dp))
+                            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.CheckCircle, contentDescription = null, tint = com.dalilacom.app.ui.theme.Tone.success, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
                         }
                         Text(
                             AppStrings.get(if (profile.emailVerified) R.string.account_email_verified else R.string.account_email_unverified),
                             style = MaterialTheme.typography.bodySmall,
-                            color = if (profile.emailVerified) androidx.compose.ui.graphics.Color(0xFF2E7D32) else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (profile.emailVerified) com.dalilacom.app.ui.theme.Tone.success else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     if (state.emailDelivery) {

@@ -125,7 +125,6 @@ enum class SiteKind(
 }
 
 private val Ink = Color(0xFF1C1C20)
-private val Muted = Color(0xFF55555B)
 
 /**
  * A section as a small site: a title, a tab bar (Home, and the tool when there is one and the person is signed in), and the home page
@@ -156,7 +155,7 @@ fun SectionSite(
     Column(Modifier.fillMaxSize()) {
         if (onBack != null) AppTextButton(onClick = onBack) { Text("‹ " + stringResource(R.string.sec_back)) }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.size(40.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) { SymbolIcon(kind.icon, 22.dp, tint = Color.White) }
+            Box(Modifier.size(40.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) { SymbolIcon(kind.icon, 22.dp, tint = MaterialTheme.colorScheme.onPrimary) }
             Text(stringResource(kind.kicker), fontWeight = FontWeight.ExtraBold, fontSize = 19.sp)
         }
         // the tabs share the full width, so the line under them runs edge to edge
@@ -205,7 +204,7 @@ private fun SiteHome(kind: SiteKind, signedIn: Boolean, onLogin: () -> Unit, onR
                 )
                 Text(stringResource(R.string.site_offerSub), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.5.sp, lineHeight = 19.sp)
             }
-            Text(stringResource(R.string.prices_see) + " ‹", color = Color(0xFFC4552B), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, maxLines = 1, softWrap = false)
+            Text(stringResource(R.string.prices_see) + " ‹", color = com.dalilacom.app.ui.theme.Tone.accent, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, maxLines = 1, softWrap = false)
         }
         // the three figures are one height, whichever of their labels wraps to two lines
         Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -301,15 +300,15 @@ private fun SiteSlider(kind: SiteKind, primaryLabel: String, onPrimary: () -> Un
         Crossfade(targetState = page, animationSpec = tween(500), label = "slide") { i ->
             Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 52.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(Modifier.fillMaxWidth().height(220.dp), contentAlignment = Alignment.Center) { SiteArt(kind.art[i]) }
-                Text(stringResource(kind.slideT[i]), fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, lineHeight = 30.sp, textAlign = TextAlign.Center, color = Ink)
-                Text(stringResource(kind.slideD[i]), color = Muted, textAlign = TextAlign.Center, lineHeight = 22.sp)
+                Text(stringResource(kind.slideT[i]), fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, lineHeight = 30.sp, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface)
+                Text(stringResource(kind.slideD[i]), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, lineHeight = 22.sp)
                 Spacer(Modifier.height(2.dp))
                 AppButton(onClick = onPrimary, shape = RoundedCornerShape(999.dp), modifier = Modifier.fillMaxWidth()) { Text(primaryLabel, fontWeight = FontWeight.Bold) }
                 if (secondaryLabel != null) AppOutlinedButton(onClick = onSecondary, shape = RoundedCornerShape(999.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary), modifier = Modifier.fillMaxWidth()) { Text(secondaryLabel, color = MaterialTheme.colorScheme.secondary) }
             }
         }
         Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (i in 0..2) Box(Modifier.height(9.dp).width(if (i == page) 28.dp else 9.dp).clip(CircleShape).background(if (i == page) MaterialTheme.colorScheme.secondary else Ink.copy(alpha = 0.25f)).clickable { page = i })
+            for (i in 0..2) Box(Modifier.height(9.dp).width(if (i == page) 28.dp else 9.dp).clip(CircleShape).background(if (i == page) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)).clickable { page = i })
         }
     }
 }
@@ -340,7 +339,7 @@ private fun SiteArt(name: String) {
             Column(Modifier.align(Alignment.TopStart).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.site_art_chat1), fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, color = Ink, modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(Color.White).padding(horizontal = 14.dp, vertical = 6.dp))
             }
-            Box(Modifier.align(Alignment.BottomEnd).padding(12.dp)) { Text(stringResource(R.string.site_art_chat2), fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, color = Color.White, modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(MaterialTheme.colorScheme.primary).padding(horizontal = 14.dp, vertical = 6.dp)) }
+            Box(Modifier.align(Alignment.BottomEnd).padding(12.dp)) { Text(stringResource(R.string.site_art_chat2), fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, color = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(MaterialTheme.colorScheme.primary).padding(horizontal = 14.dp, vertical = 6.dp)) }
         }
         "orbit" -> Box(Modifier.width(310.dp), contentAlignment = Alignment.BottomCenter) {
             val a = appear(150)

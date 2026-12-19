@@ -155,10 +155,10 @@ private fun MembershipCardContent(state: CardUiState, onRenew: () -> Unit) {
             ) {
                 Text("DALILACOM MEMBER", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(20.dp))
-                Text("Member ID", color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp)
+                Text("Member ID", color = Color.White, fontSize = 11.sp)
                 Text(state.memberNumber.orEmpty(), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(12.dp))
-                Text("Valid Until", color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp)
+                Text("Valid Until", color = Color.White, fontSize = 11.sp)
                 Text(state.validUntil?.take(10).orEmpty(), color = Color.White, fontSize = 14.sp)
             }
         }

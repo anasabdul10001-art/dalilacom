@@ -183,12 +183,12 @@ fun MerchantDetailScreen(
                                             Box(Modifier.size(18.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) { Text("✓", color = Color(0xFFC4552B), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold) }
                                         }
                                         val sub = listOfNotNull(merchant.category?.name, merchant.distanceKm?.let { "%.1f ".format(java.util.Locale.US, it) + AppStrings.get(R.string.unit_km_short) }).joinToString(" · ")
-                                        if (sub.isNotBlank()) Text(sub, color = Color.White.copy(alpha = 0.9f), fontSize = 13.sp)
+                                        if (sub.isNotBlank()) Text(sub, color = Color.White, fontSize = 13.sp)
                                     }
                                 }
                                 Spacer(Modifier.height(10.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                                    if (avg > 0) Text("★ %.1f (%d)".format(java.util.Locale.US, avg, votes), color = Color(0xFFFFD04A), fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
+                                    if (avg > 0) Text("★ %.1f (%d)".format(java.util.Locale.US, avg, votes), color = Color(0xFFFFF3CF), fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
                                     if (state.followers > 0) Text("${state.followers} " + stringResource(R.string.shop_followers), color = Color.White, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
                                     Text("${products.size} " + stringResource(R.string.shop_products), color = Color.White, fontSize = 12.5.sp)
                                     if (sold > 0) Text(stringResource(R.string.store_sold_short, if (sold >= 1000) "%.1fk+".format(java.util.Locale.US, sold / 1000.0) else sold.toString()), color = Color.White, fontSize = 12.5.sp)
@@ -437,7 +437,7 @@ private fun PlaceAction(icon: ImageVector, label: String, modifier: Modifier, hi
         modifier = modifier,
         shape = RoundedCornerShape(14.dp),
         color = if (highlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
-        contentColor = if (highlighted) Color.White else MaterialTheme.colorScheme.primary,
+        contentColor = if (highlighted) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(Modifier.padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {

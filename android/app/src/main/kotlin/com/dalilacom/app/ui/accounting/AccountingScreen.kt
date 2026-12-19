@@ -565,7 +565,7 @@ fun AccountingScreen(container: AppContainer, onOpenPlans: () -> Unit = {}) {
                                     Text(r.description, style = MaterialTheme.typography.titleSmall)
                                     Text(r.category + " · " + stringResource(when (r.frequency) { "WEEKLY" -> R.string.accounting_rec_WEEKLY; "YEARLY" -> R.string.accounting_rec_YEARLY; else -> R.string.accounting_rec_MONTHLY }) + " · " + (if (r.active) stringResource(R.string.accounting_rec_next) + ": " + r.nextDue else stringResource(R.string.accounting_rec_paused)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
-                                Text((if (r.type == "EXPENSE") "−" else "+") + money(r.amountCents.toInt()) + " " + r.currency, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, color = if (r.type == "EXPENSE") androidx.compose.ui.graphics.Color(0xFFC62828) else androidx.compose.ui.graphics.Color(0xFF2E7D32))
+                                Text((if (r.type == "EXPENSE") "−" else "+") + money(r.amountCents.toInt()) + " " + r.currency, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, color = if (r.type == "EXPENSE") com.dalilacom.app.ui.theme.Tone.danger else com.dalilacom.app.ui.theme.Tone.success)
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                 AppTextButton(onClick = { recAmountTarget = r; recAmountValue = money(r.amountCents.toInt()) }) { Text(stringResource(R.string.accounting_rec_amount)) }
@@ -600,7 +600,7 @@ fun AccountingScreen(container: AppContainer, onOpenPlans: () -> Unit = {}) {
         if (can("admin")) item {
             CollapsibleCard(stringResource(R.string.accounting_tax_title)) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.accounting_tax_warn), style = MaterialTheme.typography.bodySmall, color = androidx.compose.ui.graphics.Color(0xFF8A6D00))
+                    Text(stringResource(R.string.accounting_tax_warn), style = MaterialTheme.typography.bodySmall, color = com.dalilacom.app.ui.theme.Tone.warning)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         if (taxSettings.pricesIncludeTax) AppButton(onClick = {}) { Text(stringResource(R.string.accounting_tax_incl), fontSize = 12.sp) } else AppOutlinedButton(onClick = { scope.launch { container.accountingRepository.saveSettings(taxSettings.copy(pricesIncludeTax = true)); reload() } }) { Text(stringResource(R.string.accounting_tax_incl), fontSize = 12.sp) }
                         if (!taxSettings.pricesIncludeTax) AppButton(onClick = {}) { Text(stringResource(R.string.accounting_tax_excl), fontSize = 12.sp) } else AppOutlinedButton(onClick = { scope.launch { container.accountingRepository.saveSettings(taxSettings.copy(pricesIncludeTax = false)); reload() } }) { Text(stringResource(R.string.accounting_tax_excl), fontSize = 12.sp) }
@@ -651,7 +651,7 @@ fun AccountingScreen(container: AppContainer, onOpenPlans: () -> Unit = {}) {
                             }
                         }
                         Text(stringResource(R.string.accounting_stm_title), style = MaterialTheme.typography.titleMedium)
-                        Text(stringResource(R.string.accounting_stm_warn), style = MaterialTheme.typography.bodySmall, color = androidx.compose.ui.graphics.Color(0xFF8A6D00))
+                        Text(stringResource(R.string.accounting_stm_warn), style = MaterialTheme.typography.bodySmall, color = com.dalilacom.app.ui.theme.Tone.warning)
                         val i = st.incomeStatement
                         Text(stringResource(R.string.accounting_stm_income), style = MaterialTheme.typography.titleSmall)
                         line(stringResource(R.string.accounting_stm_sales), i.salesCents)
@@ -737,7 +737,7 @@ fun AccountingScreen(container: AppContainer, onOpenPlans: () -> Unit = {}) {
                             rp.series.takeLast(10).forEach { pr ->
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                     Text(pr.period, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Text((if (pr.netCents < 0) "−" else "+") + money(kotlin.math.abs(pr.netCents).toInt()), color = if (pr.netCents < 0) androidx.compose.ui.graphics.Color(0xFFC62828) else androidx.compose.ui.graphics.Color(0xFF2E7D32), fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
+                                    Text((if (pr.netCents < 0) "−" else "+") + money(kotlin.math.abs(pr.netCents).toInt()), color = if (pr.netCents < 0) com.dalilacom.app.ui.theme.Tone.danger else com.dalilacom.app.ui.theme.Tone.success, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
                                 }
                             }
                         }
@@ -746,7 +746,7 @@ fun AccountingScreen(container: AppContainer, onOpenPlans: () -> Unit = {}) {
                             rp.byProduct.take(8).forEach { bp ->
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                     Text(bp.name + " × " + bp.quantity, modifier = Modifier.weight(1f))
-                                    Text(money(bp.profitCents.toInt()), fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, color = if (bp.profitCents < 0) androidx.compose.ui.graphics.Color(0xFFC62828) else androidx.compose.ui.graphics.Color(0xFF2E7D32))
+                                    Text(money(bp.profitCents.toInt()), fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, color = if (bp.profitCents < 0) com.dalilacom.app.ui.theme.Tone.danger else com.dalilacom.app.ui.theme.Tone.success)
                                 }
                             }
                         }
@@ -908,7 +908,7 @@ fun AccountingScreen(container: AppContainer, onOpenPlans: () -> Unit = {}) {
                     }
                     Text(
                         (if ((e.type == "EXPENSE" || e.type == "PAYOUT") != (e.amountCents < 0)) "−" else "+") + money(kotlin.math.abs(e.amountCents)) + " " + e.currency,
-                        color = if (e.type == "EXPENSE") androidx.compose.ui.graphics.Color(0xFFC62828) else androidx.compose.ui.graphics.Color(0xFF2E7D32),
+                        color = if (e.type == "EXPENSE") com.dalilacom.app.ui.theme.Tone.danger else com.dalilacom.app.ui.theme.Tone.success,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
                     )
                     // entries the store writes by itself (orders, commissions, delivery) follow the order and cannot be removed here

@@ -325,9 +325,9 @@ private fun SetupStep(number: Int, done: Boolean, @androidx.annotation.StringRes
         modifier = Modifier.fillMaxWidth().let { if (clickable) it.clickable(onClick = onClick!!) else it },
     ) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
-            Surface(shape = androidx.compose.foundation.shape.CircleShape, color = if (done) Color(0xFF1E8E3E).copy(alpha = 0.14f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), modifier = Modifier.size(30.dp)) {
+            Surface(shape = androidx.compose.foundation.shape.CircleShape, color = if (done) com.dalilacom.app.ui.theme.Tone.success.copy(alpha = 0.14f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), modifier = Modifier.size(30.dp)) {
                 Box(contentAlignment = Alignment.Center) {
-                    Text(if (done) "✓" else "$number", color = if (done) Color(0xFF1E8E3E) else MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                    Text(if (done) "✓" else "$number", color = if (done) com.dalilacom.app.ui.theme.Tone.success else MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
                 }
             }
             Spacer(Modifier.padding(horizontal = 6.dp))

@@ -122,7 +122,7 @@ fun PhotoEditDialog(editor: PhotoEditor, onOpenPlans: () -> Unit = {}) {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
                     AsyncImage(model = if (url.startsWith("/")) absoluteUrl(url) else url, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
-                    if (s.busy) Box(Modifier.fillMaxSize().background(Color(0xC7FFFFFF)), contentAlignment = Alignment.Center) {
+                    if (s.busy) Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface.copy(alpha = 0.82f)), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) { CircularProgressIndicator(); Text(stringResource(R.string.ai_working)) }
                     }
                 }

@@ -64,12 +64,13 @@ fun SkeletonList(count: Int = 3, tiles: Boolean = false) {
     }
 }
 
+@Composable
 private fun tone(name: String): Color = when (name) {
-    "income", "ok" -> Color(0xFF2E7D32)
-    "expense", "bad" -> Color(0xFFC62828)
-    "payroll", "warn" -> Color(0xFFC58A00)
-    "info" -> Color(0xFF1565C0)
-    else -> Color(0xFFC4552B)
+    "income", "ok" -> com.dalilacom.app.ui.theme.Tone.success
+    "expense", "bad" -> com.dalilacom.app.ui.theme.Tone.danger
+    "payroll", "warn" -> com.dalilacom.app.ui.theme.Tone.warning
+    "info" -> com.dalilacom.app.ui.theme.Tone.info
+    else -> com.dalilacom.app.ui.theme.Tone.accent
 }
 
 /** Round initials in a colour taken from the name, so each person keeps the same one. */
@@ -78,7 +79,7 @@ fun PersonAvatar(name: String, size: Int = 44) {
     var h = 0
     name.forEach { h = (h * 31 + it.code) % 360 }
     val initials = name.trim().split(Regex("\\s+")).take(2).mapNotNull { it.firstOrNull()?.uppercaseChar() }.joinToString("").ifEmpty { "?" }
-    Box(Modifier.size(size.dp).clip(CircleShape).background(Color.hsv(h.toFloat(), 0.55f, 0.72f)), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(size.dp).clip(CircleShape).background(Color.hsl(h.toFloat(), 0.50f, 0.31f)), contentAlignment = Alignment.Center) {
         Text(initials, color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = (size / 2.6).sp)
     }
 }
@@ -147,7 +148,7 @@ fun EmptyHint(icon: String, text: String) {
     Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         // the same calm look as the website: the icon sits in a soft tinted tile
         Box(Modifier.size(52.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f), RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
-            SymbolIcon(icon, 26.dp, tint = Color(0xFFC4552B))
+            SymbolIcon(icon, 26.dp, tint = com.dalilacom.app.ui.theme.Tone.accent)
         }
         Spacer(Modifier.height(6.dp))
         Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
@@ -159,7 +160,7 @@ fun EmptyHint(icon: String, text: String) {
 fun BusyButton(text: String, busy: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, outlined: Boolean = false, enabled: Boolean = true) {
     val shape = RoundedCornerShape(14.dp)
     val content: @Composable () -> Unit = {
-        if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.5.dp, color = if (outlined) MaterialTheme.colorScheme.primary else Color.White)
+        if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.5.dp, color = if (outlined) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onPrimary)
         else Text(text, fontWeight = FontWeight.ExtraBold)
     }
     if (outlined) AppOutlinedButton(onClick = onClick, enabled = enabled && !busy, shape = shape, modifier = modifier, content = { content() })

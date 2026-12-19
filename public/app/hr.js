@@ -335,8 +335,8 @@ let hrCodeTimer = null;
 async function hrCodeScreen() {
   const box = document.createElement("div");
   box.className = "ui-ask";
-  box.style.cssText = "background:#fff;flex-direction:column;gap:18px;text-align:center";
-  box.innerHTML = `<div style="font-weight:800;font-size:22px">${esc(t("hr.code.screenTitle"))}</div><div id="hr-code-qr" style="display:flex;justify-content:center"></div>
+  box.style.cssText = "background:var(--bg);color:var(--text);flex-direction:column;gap:18px;text-align:center";
+  box.innerHTML = `<div style="font-weight:800;font-size:22px">${esc(t("hr.code.screenTitle"))}</div><div id="hr-code-qr" style="display:flex;justify-content:center;background:#fff;padding:14px;border-radius:16px"></div>
     <div id="hr-code-num" dir="ltr" style="font-size:64px;font-weight:900;letter-spacing:10px">······</div><div id="hr-code-left" class="muted"></div>
     <button class="btn small outline" id="hr-code-close">${esc(t("adr.cancel"))}</button>`;
   document.body.appendChild(box);

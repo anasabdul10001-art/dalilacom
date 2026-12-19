@@ -8,6 +8,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.Font
@@ -129,6 +130,26 @@ private const val MAX_FONT_SCALE = 1.2f
 
 /** Whether the app is showing its dark look right now (screens that paint their own page colour read it, not the phone's setting). */
 val LocalDarkTheme = staticCompositionLocalOf { false }
+
+/**
+ * The meaning colours (success, warning, danger, info) and the coral used as words, each in a light and a dark shade
+ * that can be read on that look's cards. Use these and never a fixed colour for words: a fixed dark green or ink
+ * disappears on the dark cards. The same values are the website's tokens in styles.css.
+ */
+object Tone {
+    val success: Color @Composable @ReadOnlyComposable get() = pick(0xFF1E7E34, 0xFF4CAF6D)
+    val successBg: Color @Composable @ReadOnlyComposable get() = pick(0xFFE6F4EA, 0xFF16281C)
+    val warning: Color @Composable @ReadOnlyComposable get() = pick(0xFF8A6300, 0xFFE0B23D)
+    val warningBg: Color @Composable @ReadOnlyComposable get() = pick(0xFFFFF3CD, 0xFF2C2410)
+    val danger: Color @Composable @ReadOnlyComposable get() = pick(0xFFB71C1C, 0xFFFF6B78)
+    val dangerBg: Color @Composable @ReadOnlyComposable get() = pick(0xFFFDECEA, 0xFF2A1417)
+    val info: Color @Composable @ReadOnlyComposable get() = pick(0xFF1565C0, 0xFF6FA8E0)
+    /** The brand coral as words or a small sign. */
+    val accent: Color @Composable @ReadOnlyComposable get() = pick(0xFFB84C24, 0xFFF48050)
+
+    @Composable @ReadOnlyComposable
+    private fun pick(light: Long, dark: Long) = Color(if (LocalDarkTheme.current) dark else light)
+}
 
 @Composable
 fun DalilacomTheme(

@@ -80,7 +80,7 @@ fun ReviewListView(items: List<ReviewEntryDto>, byShop: Boolean = false) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(starsText(r.stars.toDouble()), color = Gold, fontSize = 13.sp)
                     Text(if (byShop) r.shop else r.name, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                    if (r.verified) Text("✓ " + stringResource(R.string.rv_verified), color = Color(0xFF1E8A3A), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    if (r.verified) Text("✓ " + stringResource(R.string.rv_verified), color = com.dalilacom.app.ui.theme.Tone.success, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     Text(r.createdAt.take(10), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 }
                 r.comment?.takeIf { it.isNotBlank() }?.let { Text(it, modifier = Modifier.padding(top = 4.dp), fontSize = 14.sp, lineHeight = 21.sp) }
@@ -112,7 +112,7 @@ fun ReviewDialog(target: ReviewTarget, busy: Boolean, error: String?, onSend: (I
         text = {
             Column {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                    for (n in 1..5) Text("★", fontSize = 42.sp, color = if (n <= stars) Gold else MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.clickable { stars = n }.padding(horizontal = 3.dp))
+                    for (n in 1..5) Text("★", fontSize = 42.sp, color = if (n <= stars) Gold else MaterialTheme.colorScheme.outline, modifier = Modifier.clickable { stars = n }.padding(horizontal = 3.dp))
                 }
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(value = comment, onValueChange = { comment = it.take(1000) }, placeholder = { Hint(stringResource(R.string.rv_placeholder)) }, minLines = 3, modifier = Modifier.fillMaxWidth())

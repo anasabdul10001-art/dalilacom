@@ -238,9 +238,9 @@ private fun todayState(e: JsonObject, recs: List<JsonObject>): Triple<String, St
     else Triple("out", "info", stringResource(R.string.hr_today_out, hhmm(rec.s("checkOut"))))
 }
 
-private val HrGreen = androidx.compose.ui.graphics.Color(0xFF1E7E34)
-private val HrAmber = androidx.compose.ui.graphics.Color(0xFF8A6300)
-private val HrBlue = androidx.compose.ui.graphics.Color(0xFF1565C0)
+private val HrGreen @Composable get() = com.dalilacom.app.ui.theme.Tone.success
+private val HrAmber @Composable get() = com.dalilacom.app.ui.theme.Tone.warning
+private val HrBlue @Composable get() = com.dalilacom.app.ui.theme.Tone.info
 
 /** A coloured dot and a few words: a state, never a box that looks like a button. */
 @Composable

@@ -315,7 +315,7 @@ fun StoreProductScreen(
                     else {
                         Text(
                             "✓ " + stringResource(R.string.store_stock_count, product.stock),
-                            color = if (product.stock <= 5) MaterialTheme.colorScheme.error else androidx.compose.ui.graphics.Color(0xFF2E7D32),
+                            color = if (product.stock <= 5) MaterialTheme.colorScheme.error else com.dalilacom.app.ui.theme.Tone.success,
                             fontWeight = FontWeight.Bold,
                         )
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -354,7 +354,7 @@ private fun AuctionPanel(ui: StoreProductUi, product: StoreProductDto, vm: Store
         when {
             open -> {
                 Text("⏳ " + stringResource(R.string.auc_ends_in) + " " + (com.dalilacom.app.ui.common.countdownText(a.endsAt) ?: ""), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
-                if (a.youLead) Text("✓ " + stringResource(R.string.auc_you_lead), color = androidx.compose.ui.graphics.Color(0xFF2E7D32), fontWeight = FontWeight.Bold)
+                if (a.youLead) Text("✓ " + stringResource(R.string.auc_you_lead), color = com.dalilacom.app.ui.theme.Tone.success, fontWeight = FontWeight.Bold)
                 androidx.compose.material3.OutlinedTextField(
                     value = ui.bidText, onValueChange = vm::setBid, singleLine = true,
                     label = { Text(stringResource(R.string.auc_your_bid) + " · " + stringResource(R.string.auc_min, formatCents(a.minNextBidCents))) },
@@ -366,7 +366,7 @@ private fun AuctionPanel(ui: StoreProductUi, product: StoreProductDto, vm: Store
                 Text(stringResource(R.string.auc_rule), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
             }
             a.youWon && a.status == "WON" && !ui.purchased -> {
-                Text(stringResource(R.string.auc_won), fontWeight = FontWeight.ExtraBold, color = androidx.compose.ui.graphics.Color(0xFF2E7D32))
+                Text(stringResource(R.string.auc_won), fontWeight = FontWeight.ExtraBold, color = com.dalilacom.app.ui.theme.Tone.success)
                 a.claimDeadline?.let { d -> Text(stringResource(R.string.auc_won_sub, runCatching { java.time.Instant.parse(d).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString() }.getOrDefault("")), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp) }
                 if (product.shipping.isNotEmpty()) {
                     Text(stringResource(R.string.auc_shipping), fontWeight = FontWeight.Bold)
@@ -390,7 +390,7 @@ private fun AuctionPanel(ui: StoreProductUi, product: StoreProductDto, vm: Store
                 androidx.compose.material3.OutlinedTextField(value = ui.phone, onValueChange = vm::setPhone, label = { Text(stringResource(R.string.addr_phone)) }, singleLine = true, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Phone), modifier = Modifier.fillMaxWidth())
                 AppButton(onClick = vm::buyAuction, enabled = !ui.buying, shape = RoundedCornerShape(4.dp), modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.auc_buy, formatCents(a.currentBidCents))) }
             }
-            a.youWon -> Text("✓ " + stringResource(R.string.auc_paid), color = androidx.compose.ui.graphics.Color(0xFF2E7D32), fontWeight = FontWeight.Bold)
+            a.youWon -> Text("✓ " + stringResource(R.string.auc_paid), color = com.dalilacom.app.ui.theme.Tone.success, fontWeight = FontWeight.Bold)
             else -> Text(stringResource(if (a.bidCount > 0) R.string.auc_ended_sold else R.string.auc_ended_no_bids), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (a.bids.isNotEmpty()) {

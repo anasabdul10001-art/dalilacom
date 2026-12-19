@@ -122,7 +122,7 @@ fun StorePic(product: StoreProductDto, modifier: Modifier = Modifier, emojiSize:
             modifier = Modifier.fillMaxSize(),
         ) else Icon( // a quiet outline (its section's icon, or a bag), the same as on the website
             com.dalilacom.app.ui.common.symbolVector(product.icon) ?: Icons.Outlined.ShoppingBag, contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.30f), modifier = Modifier.size((emojiSize.value * 0.85f).dp),
+            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f), modifier = Modifier.size((emojiSize.value * 0.85f).dp),
         )
     }
 }
@@ -300,22 +300,23 @@ fun StoreScreen(
             Text(stringResource(R.string.tab_store), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Black, fontSize = 19.sp)
             Spacer(Modifier.width(10.dp))
             Row(
-                Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(20.dp)).background(Color.White).padding(start = 16.dp, end = 4.dp),
+                Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surface).padding(start = 16.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.weight(1f)) {
-                    if (query.isEmpty()) Text(stringResource(R.string.store_search), color = Color(0xFF8A8A8A), fontSize = 14.sp, maxLines = 1)
+                    if (query.isEmpty()) Text(stringResource(R.string.store_search), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp, maxLines = 1)
                     BasicTextField(
                         value = query,
                         onValueChange = { query = it },
                         singleLine = true,
-                        textStyle = TextStyle(color = Color(0xFF111111), fontSize = 14.sp),
+                        textStyle = TextStyle(color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp),
+                        cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(onSearch = { vm.search(query) }),
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                IconButton(onClick = { vm.search(query) }, modifier = Modifier.size(36.dp)) { Icon(Icons.Filled.Search, contentDescription = null, tint = Color(0xFF111111), modifier = Modifier.size(20.dp)) }
+                IconButton(onClick = { vm.search(query) }, modifier = Modifier.size(36.dp)) { Icon(Icons.Filled.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp)) }
             }
             Box {
                 IconButton(onClick = onOpenCart) { Icon(Icons.Outlined.ShoppingBag, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface) }
@@ -679,8 +680,9 @@ private fun BannerSlide(b: com.dalilacom.app.data.network.StoreBannerDto, onClic
 }
 
 /** The frosted panel of a slide's words, at the side the reading starts. */
+@Composable
 private fun com.dalilacom.app.ui.common.GlassPhotoScope.slideGlass(): Modifier =
-    Modifier.glass(16.dp, tint = Color.White.copy(alpha = 0.26f), edge = Color.White.copy(alpha = 0.5f)).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 14.dp)
+    Modifier.glass(16.dp, tint = Color.White.copy(alpha = if (com.dalilacom.app.ui.theme.LocalDarkTheme.current) 0.5f else 0.26f), edge = Color.White.copy(alpha = 0.5f)).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 14.dp)
 
 /** The heading, the line under it and the button of a slide, dark on the glass. */
 @Composable
@@ -805,7 +807,7 @@ private fun PromoTile(i: Int, onClick: () -> Unit) {
     com.dalilacom.app.ui.common.GlassPhoto(promo.photo, Modifier.fillMaxWidth().aspectRatio(SPACE_RATIO).clip(RoundedCornerShape(8.dp)).clickable(onClick = onClick)) {
         // the paid sections say on the tile that they have a free plan
         if (badge != null) Text(badge, color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 10.sp, lineHeight = 15.sp, maxLines = 1, modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).background(StoreBrand, RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 2.dp))
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().glass(0.dp, tint = Color.White.copy(alpha = 0.46f), edge = Color.White.copy(alpha = 0.5f)).padding(horizontal = 10.dp, vertical = 5.dp)) {
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().glass(0.dp, tint = Color.White.copy(alpha = if (com.dalilacom.app.ui.theme.LocalDarkTheme.current) 0.66f else 0.46f), edge = Color.White.copy(alpha = 0.5f)).padding(horizontal = 10.dp, vertical = 5.dp)) {
             Text(stringResource(promo.title), color = com.dalilacom.app.ui.common.GlassInk, fontWeight = FontWeight.ExtraBold, fontSize = 12.5.sp, lineHeight = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, style = com.dalilacom.app.ui.common.GlassGlow)
             Text(stringResource(if (badge != null) R.string.promo_start else R.string.promo_open), color = com.dalilacom.app.ui.common.GlassLink, fontWeight = FontWeight.Black, fontSize = 11.5.sp, lineHeight = 15.sp, maxLines = 1, style = com.dalilacom.app.ui.common.GlassGlow, modifier = Modifier.align(Alignment.End))
         }

@@ -3,7 +3,7 @@
 .site .btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.04); }
 .site .btn:active:not(:disabled) { transform: scale(.98); }
 .site .btn.outline, .site .btn.secondary, .site .btn.danger, .site .btn.soft { box-shadow: none; }
-.btn.soft, .btn.soft:not(.outline):not(.secondary):not(.danger) { background-color: color-mix(in srgb, var(--primary) 14%, transparent); background-image: none; color: var(--primary); }
+.btn.soft, .btn.soft:not(.outline):not(.secondary):not(.danger) { background-color: color-mix(in srgb, var(--primary) 14%, transparent); background-image: none; color: var(--accent-text); }
 .btn.busy { position: relative; color: transparent !important; pointer-events: none; }
 .btn.busy::after { content: ""; position: absolute; width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid rgba(255, 255, 255, .5); border-top-color: #fff; animation: spin .7s linear infinite; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
@@ -15,7 +15,7 @@
 .skel-card { height: 96px; margin: 10px 0; border-radius: 20px; }
 .skel-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }
 .skel-tile { height: 84px; border-radius: 18px; }
-@media (prefers-color-scheme: dark) { .skel::after { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .08), transparent); } }
+:root[data-theme="dark"] .skel::after { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .08), transparent); }
 
 .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 8px 0; }
 .tile { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); animation: rise .35s ease both; }
@@ -32,7 +32,7 @@
 .item-sub { color: var(--text-muted); font-size: 12.5px; margin-top: 2px; }
 .item-end { text-align: end; font-weight: 800; white-space: nowrap; unicode-bidi: plaintext; }
 .item-end.in { color: var(--success); } .item-end.out { color: var(--danger); }
-.avatar { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: #fff; font-weight: 800; font-size: 16px; background: hsl(var(--h, 20) 58% 46%); }
+.avatar { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: #fff; font-weight: 800; font-size: 16px; background: hsl(var(--h, 20) 50% 31%); } /* dark enough for white letters in every hue */
 .chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: var(--surface-alt); color: var(--text-muted); }
 .chip.ok { background: var(--success-bg); color: var(--success); } .chip.warn { background: var(--warning-bg); color: var(--warning); } .chip.bad { background: var(--danger-bg); color: var(--danger); } .chip.info { background: var(--info-bg); color: var(--info); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
@@ -43,7 +43,7 @@
 .step.done { color: var(--text); } .step.done i { background: var(--primary); }
 
 details.fold { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); }
-details.fold summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; list-style: none; font-size: 12.5px; font-weight: 800; color: var(--primary); }
+details.fold summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; list-style: none; font-size: 12.5px; font-weight: 800; color: var(--accent-text); }
 details.fold summary::-webkit-details-marker { display: none; }
 details.fold summary::after { content: "⌄"; font-size: 16px; transition: transform .2s; }
 details.fold[open] summary::after { transform: rotate(180deg); }
@@ -68,9 +68,9 @@ details.fold .fold-body { padding-top: 8px; font-size: 13px; display: grid; gap:
 
 /* the small question box (uiPrompt) */
 .ui-ask { position: fixed; inset: 0; z-index: 9000; background: rgba(20, 14, 12, .45); display: flex; align-items: center; justify-content: center; padding: 20px; }
-.ui-ask-card { width: min(380px, 100%); background: var(--card, #fff); border-radius: 22px; padding: 20px; box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .5); }
+.ui-ask-card { width: min(380px, 100%); background: var(--surface); color: var(--text); border-radius: 22px; padding: 20px; box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .5); }
 .ui-ask-card label { display: block; font-weight: 800; margin-bottom: 10px; }
-.ui-ask-card input { width: 100%; font-size: 18px; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line, #ece0dd); background: var(--bg, #fdfbfa); }
+.ui-ask-card input { width: 100%; font-size: 18px; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); }
 
 /* ---- design review 2026-12-05 (UI Design Review + Design add-ons) ---- */
 /* quantity: 44px targets (the old 26px buttons were too small for a thumb); ui.css .stepper is the progress steps, so this has its own class */
@@ -212,3 +212,7 @@ html[dir="rtl"] .store-slide.photo-slide::before { background: linear-gradient(2
   .tabbar button:hover { background: rgba(255, 255, 255, .08); }
   .tabbar button.active:hover { background: none; }
 }
+
+/* the dark look: the glass panels on the photos are a little less see-through, so their dark words read on a dark photo (the same values are in the Android app's GlassPhoto.kt) */
+:root[data-theme="dark"] .store-slide.photo-slide .bs-text, :root[data-theme="dark"] .store-slide.photo-slide .store-slide-text { background: rgba(255, 255, 255, .5); }
+:root[data-theme="dark"] .store-slot.is-ph.has-photo .ph-body { background: rgba(255, 255, 255, .66); }

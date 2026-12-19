@@ -104,7 +104,7 @@ fun ReviewScreen(factory: ViewModelFactory, onBack: () -> Unit) {
     val state by viewModel.uiState.collectAsState()
     var rejecting by remember { mutableStateOf<ReviewItemDto?>(null) }
     var reason by remember { mutableStateOf("") }
-    val green = Color(0xFF2E9B57)
+    val green = Color(0xFF1F7A43)
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -128,7 +128,7 @@ fun ReviewScreen(factory: ViewModelFactory, onBack: () -> Unit) {
                 Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f), modifier = Modifier.fillMaxWidth()) {
                     Text(AppStrings.get(R.string.review_hint), style = MaterialTheme.typography.bodyMedium, lineHeight = 24.sp, modifier = Modifier.padding(14.dp))
                 }
-                state.message?.let { Text(it, color = green, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp)) }
+                state.message?.let { Text(it, color = com.dalilacom.app.ui.theme.Tone.success, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp)) }
                 state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp)) }
             }
             if (state.items.isEmpty()) item {
@@ -142,8 +142,8 @@ fun ReviewScreen(factory: ViewModelFactory, onBack: () -> Unit) {
                     else -> AppStrings.get(R.string.review_place)
                 }
                 val (verdictText, verdictBg, verdictFg, mark) = when (item.aiVerdict) {
-                    "OK" -> listOf(AppStrings.get(R.string.review_ai_ok), Color(0xFFE6F4EA), Color(0xFF1B5E20), "✓")
-                    "REVIEW" -> listOf(AppStrings.get(R.string.review_ai_review), Color(0xFFFFF4E0), Color(0xFF8A4B00), "⚠")
+                    "OK" -> listOf(AppStrings.get(R.string.review_ai_ok), com.dalilacom.app.ui.theme.Tone.successBg, com.dalilacom.app.ui.theme.Tone.success, "✓")
+                    "REVIEW" -> listOf(AppStrings.get(R.string.review_ai_review), com.dalilacom.app.ui.theme.Tone.warningBg, com.dalilacom.app.ui.theme.Tone.warning, "⚠")
                     else -> listOf(AppStrings.get(R.string.review_ai_none), MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurfaceVariant, "•")
                 }
                 val busy = state.busyId == item.id
@@ -151,7 +151,7 @@ fun ReviewScreen(factory: ViewModelFactory, onBack: () -> Unit) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             Box(Modifier.size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
-                                Text(shop.trim().take(1).uppercase(), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
+                                Text(shop.trim().take(1).uppercase(), color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
                             }
                             Column(Modifier.weight(1f)) {
                                 Text(shop, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)

@@ -115,7 +115,7 @@ fun LanguageDropdown(current: AppLanguage, onPick: (AppLanguage) -> Unit, modifi
                         ) {
                             Text(
                                 language.code.uppercase(), fontSize = 11.sp, fontWeight = FontWeight.Bold,
-                                color = if (chosen) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = if (chosen) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         Spacer(Modifier.width(12.dp))

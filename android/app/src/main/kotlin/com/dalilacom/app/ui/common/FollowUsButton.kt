@@ -54,7 +54,7 @@ object SocialLinks {
 
 /** Red discs with a white sign; the Google Play sign keeps its own four colours, so it sits on white (people know the store by it). */
 private fun iconBackground(platform: String): androidx.compose.ui.graphics.Brush =
-    androidx.compose.ui.graphics.SolidColor(if (platform == "googleplay") Color.White else Color(0xFFF48050))
+    androidx.compose.ui.graphics.SolidColor(if (platform == "googleplay") Color.White else Color(0xFFC4552B))
 
 private fun iconOf(platform: String): Int? = when (platform) {
     "facebook" -> R.drawable.ic_facebook_f
@@ -133,7 +133,7 @@ fun BoxScope.SocialDock() {
         val tabShape = if (open) androidx.compose.ui.graphics.RectangleShape else startShape
         Box(
             // slim, so it stays in the screen margin and never covers the page text
-            Modifier.size(width = 15.dp, height = 44.dp).shadow(3.dp, tabShape).clip(tabShape).background(Color(0xFFF48050)).clickable { open = !open },
+            Modifier.size(width = 15.dp, height = 44.dp).shadow(3.dp, tabShape).clip(tabShape).background(Color(0xFFC4552B)).clickable { open = !open },
             contentAlignment = Alignment.Center,
         ) {
             androidx.compose.material3.Icon(

@@ -55,9 +55,9 @@ import com.dalilacom.app.ui.common.AppButton
 import com.dalilacom.app.ui.common.AppOutlinedButton
 import com.dalilacom.app.ui.common.SiteKind
 
-private val Success = Color(0xFF1E7E34)
-private val SuccessBg = Color(0xFFE6F4EA)
-private val Deep = Color(0xFFC4552B)
+private val Success @Composable get() = com.dalilacom.app.ui.theme.Tone.success
+private val SuccessBg @Composable get() = com.dalilacom.app.ui.theme.Tone.successBg
+private val Deep = Color(0xFFC4552B) // the ribbon's ground, under white letters
 
 /** Which catalogue groups hold a section's plans, first match wins (the responder's unified plans come first). */
 private fun servicesOf(kind: SiteKind) = when (kind) {
@@ -240,7 +240,7 @@ private fun PeriodChip(label: String, badge: String?, on: Boolean, onClick: () -
         Modifier.clip(CircleShape).background(if (on) MaterialTheme.colorScheme.surface else Color.Transparent).clickable(onClick = onClick).padding(horizontal = 18.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, fontWeight = FontWeight.Bold, color = if (on) Deep else MaterialTheme.colorScheme.onSurface)
+        Text(label, fontWeight = FontWeight.Bold, color = if (on) com.dalilacom.app.ui.theme.Tone.accent else MaterialTheme.colorScheme.onSurface)
         if (badge != null) {
             Spacer(Modifier.width(6.dp))
             Text(badge, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Success, modifier = Modifier.clip(CircleShape).background(SuccessBg).padding(horizontal = 7.dp, vertical = 2.dp))
@@ -275,7 +275,7 @@ private fun PriceCard(plan: CatalogPlanDto, name: String, ribbon: String?, featu
                     Text(stringResource(R.string.prices_per_month, stringResource(R.string.pricing_usd, Usd.num(Math.round(plan.priceCredits!! / 12.0).toInt()))), color = Success, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 }
                 if (plan.discountPercent > 0) Text(stringResource(R.string.pricing_discount_off, plan.discountPercent), color = Success, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                if (plan.trialDays > 0) Text(stringResource(R.string.pricing_trial, plan.trialDays), color = Deep, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                if (plan.trialDays > 0) Text(stringResource(R.string.pricing_trial, plan.trialDays), color = com.dalilacom.app.ui.theme.Tone.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 Spacer(Modifier.height(4.dp))
                 if (hot) AppButton(onClick = onPick, enabled = plan.priceCredits != null, modifier = Modifier.fillMaxWidth()) { Text(actionLabel, fontWeight = FontWeight.Bold) }
                 else AppOutlinedButton(onClick = onPick, enabled = plan.priceCredits != null, modifier = Modifier.fillMaxWidth()) { Text(actionLabel, fontWeight = FontWeight.Bold) }
