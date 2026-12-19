@@ -613,6 +613,7 @@ async function render() {
   const caret = keepQ ? [keepQ.selectionStart, keepQ.selectionEnd] : null;
   const chipsAt = el.querySelector(".float-chips") ? el.querySelector(".float-chips").scrollLeft : null; // the row of filters stays where the person scrolled it
   el.innerHTML = brandMarkHtml() + renderScreen() + photoMenuHtml() + floatingButtonsHtml() + socialDockHtml() + landmarkClaimHtml() + landmarkSimilarHtml() + adImageAddHtml() + cityGateHtml() + locBlockedHtml() + mainNavHtml();
+  syncTabGlow();
   wireUpAfterRender();
   makeClickablesFocusable(el);
   wireChipRows(chipsAt);
@@ -757,6 +758,7 @@ const ICON = {
   tag: '<svg viewBox="0 0 24 24"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7a1 1 0 0 1 .7.3l7.8 7.8a1 1 0 0 1 0 1.4l-7.7 7.7a1 1 0 0 1-1.4 0l-7.8-7.8a1 1 0 0 1-.3-.7Z"/><circle cx="8" cy="8" r="1.3"/></svg>',
   card: '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>',
   bot: '<svg viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9 16.5h6"/><circle cx="12" cy="3.5" r="1"/></svg>',
+  map: '<svg viewBox="0 0 24 24"><path d="m3.5 6.5 5.5-2.5 6 2.5 5.5-2.5v13.5L15 20l-6-2.5L3.5 20Z"/><path d="M9 4v13.5M15 6.5V20"/></svg>',
   search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.6-3.6"/></svg>',
   bag: '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>',
   store: '<svg viewBox="0 0 24 24"><path d="M4 9 5.5 4h13L20 9"/><path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9"/><path d="M5.5 11.5V20h13v-8.5"/><path d="M10 20v-4.5h4V20"/></svg>',
@@ -1164,7 +1166,7 @@ function doLogout() {
 
 const HOME_TABS = [
   { id: "store", label: "tab.store", icon: "store" },
-  { id: "discover", label: "tab.map", icon: "search" },
+  { id: "discover", label: "tab.map", icon: "map" },
   { id: "deals", label: "tab.deals", icon: "tag" },
   { id: "responder", label: "tab.responder", icon: "bot", hero: true },
   { id: "hr", label: "tab.hr", icon: "users" },
@@ -1209,6 +1211,65 @@ function mainNavHtml() {
         </button>`).join("")}
     </div>`;
 }
+/* The lit line of the bottom bar (the side rail on a wide screen): it rises like a hill around the open page's icon and travels to
+   the next one. The same bar as in the Android app (GlassTabBar.kt). The bar is drawn anew with every render, so the place is kept here. */
+const TAB_GLOW = { key: "", at: 0, up: 0, half: 36, frame: 0 };
+function drawTabGlow() {
+  const bar = document.querySelector(".tabbar");
+  if (!bar) return;
+  let svg = bar.querySelector(":scope > .tab-glow");
+  if (!svg) {
+    bar.insertAdjacentHTML("afterbegin", `<svg class="tab-glow" aria-hidden="true"><path class="tg-hill"/><path class="tg-soft"/><path class="tg-line"/></svg>`);
+    svg = bar.firstElementChild;
+  }
+  const W = bar.clientWidth, H = bar.clientHeight, rail = H > W;
+  const length = rail ? H : W, r = rail ? 0 : 26, half = TAB_GLOW.half;
+  const top = 1 + ((rail ? W : H) - 5) * TAB_GLOW.up; // how far the hill reaches into the bar
+  const rtl = getComputedStyle(bar).direction === "rtl";
+  // u runs along the bar, v from its lit edge inwards: the lower edge of the bar, or the rail's edge beside the page
+  const P = (u, v) => (rail ? [rtl ? v : W - v, u] : [u, H - v]).map((n) => n.toFixed(1)).join(" ");
+  const c = TAB_GLOW.at, a = c - half, b = c + half;
+  const hill = `C${P(c - half * 0.5, 1)} ${P(c - half * 0.8, top)} ${P(c, top)}C${P(c + half * 0.8, top)} ${P(c + half * 0.5, 1)} ${P(b, 1)}`;
+  const line = (a > r ? `M${P(r * 0.29, 1 + r * 0.29)}Q${P(r * 0.55, 1)} ${P(r, 1)}L${P(a, 1)}` : `M${P(a, 1)}`) + hill
+    + (b < length - r ? `L${P(length - r, 1)}Q${P(length - r * 0.55, 1)} ${P(length - r * 0.29, 1 + r * 0.29)}` : "");
+  svg.children[0].setAttribute("d", `M${P(a, 1)}${hill}Z`);
+  svg.children[1].setAttribute("d", line);
+  svg.children[2].setAttribute("d", line);
+}
+function syncTabGlow() {
+  const bar = document.querySelector(".tabbar");
+  if (!bar) { TAB_GLOW.key = ""; return; }
+  const rail = bar.clientHeight > bar.clientWidth;
+  const on = bar.querySelector("button.active");
+  const at = !on ? TAB_GLOW.at : rail ? on.offsetTop + on.offsetHeight / 2 : on.offsetLeft + on.offsetWidth / 2;
+  const up = on ? 1 : 0;
+  // a wide name gets a wider hill, so the line runs around the word and not across it
+  const half = !on ? TAB_GLOW.half : rail ? 46 : Math.max(34, on.querySelector("span").offsetWidth * 0.75 + 5);
+  const key = `${bar.id}|${rail}|${bar.clientWidth}|${document.documentElement.dir}`; // another bar, or another size: no journey from the old place
+  const from = { at: TAB_GLOW.up ? TAB_GLOW.at : at, up: TAB_GLOW.up, half: TAB_GLOW.half };
+  cancelAnimationFrame(TAB_GLOW.frame);
+  if (TAB_GLOW.key !== key || matchMedia("(prefers-reduced-motion: reduce)").matches || document.hidden || (Math.abs(from.at - at) < 1 && from.up === up)) {
+    Object.assign(TAB_GLOW, { key, at, up, half });
+    drawTabGlow();
+    return;
+  }
+  const start = performance.now();
+  const step = (now) => {
+    const t = Math.min(1, Math.max(0, (now - start) / 420));
+    const e = 1 + 1.8 * Math.pow(t - 1, 3) + 0.8 * Math.pow(t - 1, 2); // quick, with a small overshoot at the end
+    TAB_GLOW.at = from.at + (at - from.at) * e;
+    TAB_GLOW.up = from.up + (up - from.up) * Math.min(1, t * 1.6);
+    TAB_GLOW.half = from.half + (half - from.half) * t;
+    drawTabGlow();
+    if (t < 1) TAB_GLOW.frame = requestAnimationFrame(step);
+  };
+  Object.assign(TAB_GLOW, from);
+  drawTabGlow();
+  TAB_GLOW.frame = requestAnimationFrame(step);
+}
+window.addEventListener("resize", syncTabGlow);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => syncTabGlow());
+
 /** A tap on the main bar from any screen: go back to the home shell on that tab. */
 function navTab(id) {
   if (S.screen === "responder" && id === "responder") return;

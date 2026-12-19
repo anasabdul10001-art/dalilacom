@@ -15,6 +15,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ListAlt
+import androidx.compose.material.icons.outlined.Campaign
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Inventory2
+import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.automirrored.filled.ListAlt
@@ -22,8 +27,6 @@ import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -62,12 +65,12 @@ import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import kotlinx.coroutines.launch
 
-private enum class MerchantTab(@androidx.annotation.StringRes val labelRes: Int, val icon: ImageVector) {
-    Home(R.string.ms_tab_home, Icons.Filled.Home),
-    Redeem(R.string.s_d9724d06, Icons.Filled.QrCodeScanner), // not in the bar: the camera button and "give a discount" open it
-    Orders(R.string.s_c5ffc332, Icons.AutoMirrored.Filled.ListAlt),
-    Catalog(R.string.merchant_manage_tab, Icons.Filled.Inventory2),
-    Promo(R.string.promo_tab, Icons.Filled.Campaign),
+private enum class MerchantTab(@androidx.annotation.StringRes val labelRes: Int, val icon: ImageVector, val openIcon: ImageVector) {
+    Home(R.string.ms_tab_home, Icons.Outlined.Home, Icons.Filled.Home),
+    Redeem(R.string.s_d9724d06, Icons.Outlined.QrCodeScanner, Icons.Filled.QrCodeScanner), // not in the bar: the camera button and "give a discount" open it
+    Orders(R.string.s_c5ffc332, Icons.AutoMirrored.Outlined.ListAlt, Icons.AutoMirrored.Filled.ListAlt),
+    Catalog(R.string.merchant_manage_tab, Icons.Outlined.Inventory2, Icons.Filled.Inventory2),
+    Promo(R.string.promo_tab, Icons.Outlined.Campaign, Icons.Filled.Campaign),
 }
 
 @Composable
@@ -137,16 +140,12 @@ fun MerchantModeShell(rootNavController: NavHostController, container: AppContai
 
     Scaffold(
         bottomBar = {
-            NavigationBar {
-                MerchantTab.values().filter { it != MerchantTab.Redeem }.forEach { tab ->
-                    NavigationBarItem(
-                        selected = selectedTab == tab,
-                        onClick = { selectedTab = tab },
-                        icon = { Icon(tab.icon, contentDescription = androidx.compose.ui.res.stringResource(tab.labelRes)) },
-                        label = { Text(androidx.compose.ui.res.stringResource(tab.labelRes)) },
-                    )
-                }
-            }
+            val shown = MerchantTab.values().filter { it != MerchantTab.Redeem }
+            com.dalilacom.app.ui.common.GlassTabBar(
+                tabs = shown.map { com.dalilacom.app.ui.common.GlassTab(androidx.compose.ui.res.stringResource(it.labelRes), it.icon, it.openIcon) },
+                selected = shown.indexOf(selectedTab),
+                onTab = { selectedTab = shown[it] },
+            )
         },
     ) { padding ->
       Box(Modifier.padding(padding).fillMaxSize()) {
