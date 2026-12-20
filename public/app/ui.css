@@ -192,24 +192,28 @@ html[dir="rtl"] .store-slide.photo-slide::before { background: linear-gradient(2
   .store-adstrip button { min-height: 44px; padding: 8px 10px; }
 }
 
-/* ===== the main bar: dark glass with a lit line that rises around the open page's icon (drawn by syncTabGlow in app.js; the Android app has the same one) ===== */
-.tabbar { background: linear-gradient(180deg, rgba(61, 44, 36, .8), rgba(28, 16, 11, .88)); border: 1px solid rgba(255, 255, 255, .2); border-top-color: rgba(255, 255, 255, .34); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); }
+/* ===== the main bar: glass with a lit line that rises around the open page's icon (drawn by syncTabGlow in app.js; the Android app has the same one, GlassTabBar.kt).
+   It follows the look of the page: light glass with dark names in the light look, dark glass with light names in the dark one ===== */
+.tabbar { --bar-top: #ffffff; --bar-low: #fdeee5; --bar-edge: rgba(28, 28, 32, .12); --bar-edge-top: rgba(28, 28, 32, .08); --bar-ink: #55555b; --bar-ink-on: #1c1c20; --bar-lit: #ec6630; --bar-hover: rgba(28, 28, 32, .05); }
+:root[data-theme="dark"] .tabbar { --bar-top: #3d2c24; --bar-low: #1c100b; --bar-edge: rgba(255, 255, 255, .2); --bar-edge-top: rgba(255, 255, 255, .34); --bar-ink: rgba(255, 255, 255, .78); --bar-ink-on: #ffffff; --bar-lit: #ff8a57; --bar-hover: rgba(255, 255, 255, .08); }
+.tabbar { background: linear-gradient(180deg, color-mix(in srgb, var(--bar-top) 82%, transparent), color-mix(in srgb, var(--bar-low) 90%, transparent)); border: 1px solid var(--bar-edge); border-top-color: var(--bar-edge-top); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); }
 .tab-glow { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; overflow: hidden; pointer-events: none; }
 .tab-glow path { fill: none; stroke: none; }
-.tab-glow .tg-hill { fill: rgba(255, 138, 87, .26); }
-.tab-glow .tg-soft { stroke: rgba(255, 138, 87, .55); stroke-width: 6; stroke-linecap: round; filter: blur(5px); }
-.tab-glow .tg-line { stroke: #ff8a57; stroke-width: 2; stroke-linecap: round; }
-.tabbar button, .tabbar button.hero { position: relative; color: rgba(255, 255, 255, .78); font-weight: 500; transition: color .22s; }
+.tab-glow .tg-hill { fill: var(--bar-lit); fill-opacity: .22; }
+.tab-glow .tg-soft { stroke: var(--bar-lit); stroke-opacity: .5; stroke-width: 6; stroke-linecap: round; filter: blur(5px); }
+.tab-glow .tg-line { stroke: var(--bar-lit); stroke-width: 2; stroke-linecap: round; }
+.tabbar button, .tabbar button.hero { position: relative; color: var(--bar-ink); font-weight: 500; transition: color .22s; }
 .tabbar button svg { stroke: currentColor; transition: none; }
-.tabbar button.active, .tabbar button.hero.active { color: #fff; background: none; }
-.tabbar button.active svg { stroke: #fff; stroke-width: 2.1; }
-.tabbar button:focus-visible { outline: 2px solid #ff8a57; outline-offset: -2px; }
+.tabbar button.active, .tabbar button.hero.active { color: var(--bar-ink-on); background: none; }
+.tabbar button.active svg { stroke: var(--bar-ink-on); stroke-width: 2.1; }
+.tabbar button:focus-visible { outline: 2px solid var(--bar-lit); outline-offset: -2px; }
 .tabbar button.hero svg { width: 30px; height: 30px; padding: 5px; margin: -5px 0; border: 0; box-shadow: none; background: #c4552b; stroke: #fff; }
-.tabbar button.hero.active svg { background: none; }
+.tabbar button.hero.active svg { background: none; stroke: var(--bar-ink-on); }
 @media (min-width: 900px) {
-  .tabbar { background: linear-gradient(180deg, #3d2c24, #1c100b); border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .tabbar::before { background-image: url("/brand/mark-white-192.png"); position: relative; }
-  .tabbar button:hover { background: rgba(255, 255, 255, .08); }
+  .tabbar { background: linear-gradient(180deg, var(--bar-top), var(--bar-low)); border: 0; border-inline-end: 1px solid var(--bar-edge); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root[data-theme="dark"] .tabbar { border-inline-end: 0; }
+  .tabbar::before { position: relative; }
+  .tabbar button:hover { background: var(--bar-hover); }
   .tabbar button.active:hover { background: none; }
 }
 

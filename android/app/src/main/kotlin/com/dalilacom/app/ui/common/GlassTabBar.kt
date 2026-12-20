@@ -52,23 +52,27 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dalilacom.app.ui.theme.BrandOrangeDeep
+import com.dalilacom.app.ui.theme.LocalDarkTheme
 
 /** One button of the bar: a line icon, and its filled form while its page is open. [strong] keeps a coloured disc behind the icon. */
 class GlassTab(val label: String, val icon: ImageVector, val openIcon: ImageVector, val strong: Boolean = false)
 
-private val GlassTop = Color(0xFF3D2C24)
-private val GlassBottom = Color(0xFF1C100B)
-private val Glow = Color(0xFFFF8A57)
+/** The bar's colours: light glass with dark names in the light look, dark glass with light names in the dark one (the same values are the --bar-… ones in the website's ui.css). */
+private class BarLook(val top: Color, val bottom: Color, val edgeTop: Color, val edgeBottom: Color, val ink: Color, val inkOpen: Color, val glow: Color, val hill: Float)
+
+private val LightBar = BarLook(Color.White, Color(0xFFFDEEE5), Color(0x141C1C20), Color(0x1F1C1C20), Color(0xFF55555B), Color(0xFF1C1C20), Color(0xFFEC6630), 0.30f)
+private val DarkBar = BarLook(Color(0xFF3D2C24), Color(0xFF1C100B), Color.White.copy(alpha = 0.34f), Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.78f), Color.White, Color(0xFFFF8A57), 0.42f)
 private val BarRadius = 26.dp
 private const val STRONG_WEIGHT = 1.3f // the auto-responder's name is two words
 
 /**
- * The app's bottom bar: a dark glass pill with a lit line along its lower edge. The line rises like a hill around the open page's
+ * The app's bottom bar: a glass pill, light or dark like the page, with a lit line along its lower edge. The line rises like a hill around the open page's
  * icon and travels to the next one when another is tapped. The website draws the same one (`syncTabGlow` in app.js).
  * [selected] is the open page's place in [tabs], or -1 when none of them is open: then the line lies flat.
  */
 @Composable
 fun GlassTabBar(tabs: List<GlassTab>, selected: Int, onTab: (Int) -> Unit, modifier: Modifier = Modifier) {
+    val look = if (LocalDarkTheme.current) DarkBar else LightBar
     val density = LocalDensity.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val shape = RoundedCornerShape(BarRadius)
@@ -91,13 +95,13 @@ fun GlassTabBar(tabs: List<GlassTab>, selected: Int, onTab: (Int) -> Unit, modif
         val half by animateDpAsState(maxOf(34.dp, widths.getOrElse(selected) { 0.dp } * 0.75f + 5.dp), tween(260), label = "tabHillWidth")
         BoxWithConstraints(
             Modifier.fillMaxWidth().height(62.dp * density.fontScale.coerceIn(1f, 1.2f)).shadow(10.dp, shape).clip(shape)
-                .background(Brush.verticalGradient(listOf(GlassTop, GlassBottom)))
-                .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.34f), Color.White.copy(alpha = 0.10f))), shape)
+                .background(Brush.verticalGradient(listOf(look.top, look.bottom)))
+                .border(1.dp, Brush.verticalGradient(listOf(look.edgeTop, look.edgeBottom)), shape)
                 .drawBehind {
                     val side = 6.dp.toPx()
                     val share = side + at.value * (size.width - 2 * side)
                     val middle = if (rtl) size.width - share else share
-                    drawHill(middle, half = half.toPx(), up = up, radius = BarRadius.toPx())
+                    drawHill(middle, half = half.toPx(), up = up, radius = BarRadius.toPx(), look = look)
                 },
         ) {
             val row = maxWidth - 12.dp
@@ -108,14 +112,14 @@ fun GlassTabBar(tabs: List<GlassTab>, selected: Int, onTab: (Int) -> Unit, modif
             Row(Modifier.fillMaxSize().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 tabs.forEachIndexed { i, tab ->
                     val open = i == selected
-                    val ink by animateColorAsState(if (open) Color.White else Color.White.copy(alpha = 0.78f), tween(220), label = "tabInk")
+                    val ink by animateColorAsState(if (open) look.inkOpen else look.ink, tween(220), label = "tabInk")
                     Column(
                         Modifier.weight(weights[i]).fillMaxHeight().selectable(selected = open, interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Tab, onClick = { onTab(i) }),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
                     ) {
                         Box(Modifier.size(30.dp).then(if (tab.strong && !open) Modifier.background(BrandOrangeDeep, CircleShape) else Modifier), contentAlignment = Alignment.Center) {
-                            Icon(if (open) tab.openIcon else tab.icon, contentDescription = null, tint = if (tab.strong) Color.White else ink, modifier = Modifier.size(if (tab.strong && !open) 20.dp else 22.dp))
+                            Icon(if (open) tab.openIcon else tab.icon, contentDescription = null, tint = if (tab.strong && !open) Color.White else ink, modifier = Modifier.size(if (tab.strong && !open) 20.dp else 22.dp))
                         }
                         Text(tab.label, style = letters, fontSize = 10.sp * fit, color = ink, maxLines = 1, softWrap = false, modifier = Modifier.wrapContentWidth(unbounded = true))
                     }
@@ -126,7 +130,8 @@ fun GlassTabBar(tabs: List<GlassTab>, selected: Int, onTab: (Int) -> Unit, modif
 }
 
 /** The lit line along the lower edge, with its hill around [middle] (the glow is drawn in soft layers: it works on every Android version). */
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawHill(middle: Float, half: Float, up: Float, radius: Float) {
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawHill(middle: Float, half: Float, up: Float, radius: Float, look: BarLook) {
+    val glow = look.glow
     val base = size.height - 1.dp.toPx()
     val top = base - (base - 4.dp.toPx()) * up
     val left = middle - half
@@ -143,8 +148,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawHill(middle: Fl
         cubicTo(middle + half * 0.8f, top, middle + half * 0.5f, base, right, base)
         if (right < size.width - radius) { lineTo(size.width - radius, base); quadraticBezierTo(size.width - radius * 0.55f, base, size.width - radius * 0.29f, base - radius * 0.29f) }
     }
-    drawPath(Path().apply { addPath(hill); close() }, Brush.verticalGradient(listOf(Glow.copy(alpha = 0.42f), Glow.copy(alpha = 0.06f)), startY = top, endY = size.height))
-    fun along(alpha: Float) = Brush.horizontalGradient(0f to Glow.copy(alpha = 0f), 0.05f to Glow.copy(alpha = alpha), 0.95f to Glow.copy(alpha = alpha), 1f to Glow.copy(alpha = 0f))
+    drawPath(Path().apply { addPath(hill); close() }, Brush.verticalGradient(listOf(glow.copy(alpha = look.hill), glow.copy(alpha = 0.06f)), startY = top, endY = size.height))
+    fun along(alpha: Float) = Brush.horizontalGradient(0f to glow.copy(alpha = 0f), 0.05f to glow.copy(alpha = alpha), 0.95f to glow.copy(alpha = alpha), 1f to glow.copy(alpha = 0f))
     for ((width, alpha) in listOf(11f to 0.08f, 7f to 0.13f, 4f to 0.24f)) drawPath(line, along(alpha), style = Stroke(width.dp.toPx(), cap = StrokeCap.Round))
     drawPath(line, along(1f), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
 }
