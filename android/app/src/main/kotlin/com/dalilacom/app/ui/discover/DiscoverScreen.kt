@@ -227,9 +227,7 @@ fun DiscoverScreen(
     }
 
     // Ask for the user's position as soon as the map opens — once per app session, not on every tab switch.
-    LaunchedEffect(Unit) {
-        if (!state.locationRequested) requestLocation()
-    }
+    // Position is asked only on an explicit near-me tap, never on open (design phase 2, 2026-12-21).
 
     LaunchedEffect(state.message) {
         state.message?.let {
