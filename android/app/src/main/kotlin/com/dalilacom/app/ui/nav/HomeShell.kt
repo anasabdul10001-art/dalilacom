@@ -279,7 +279,7 @@ onOpenDoctorCare = { rootNavController.navigate("doctorCare") },
         // the other tabs: the buttons stand in the corner (the map tabs draw theirs above the locate button)
         // the work tools (accounting, HR) are dense forms and lists: the round buttons would sit on top of their fields and buttons, so they are not drawn there
         if (selectedTab != HomeTab.Landing && selectedTab != HomeTab.Discover && selectedTab != HomeTab.Accounting && selectedTab != HomeTab.Hr) homeButtons(this, 16.dp)
-        SocialDock()
+        if (selectedTab != HomeTab.Landing) SocialDock() // no side tab over the landing (owner screenshot, 2026-12-21)
         }
     }
 }
