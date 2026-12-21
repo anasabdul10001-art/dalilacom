@@ -94,8 +94,20 @@ internal fun LandingScreen(onRegister: () -> Unit, onBrowse: () -> Unit) {
     val pulse by loop.animateFloat(0.88f, 1.14f, infiniteRepeatable(tween(2600, easing = LinearEasing), RepeatMode.Reverse), label = "pulse")
     val drift by loop.animateFloat(0f, 1f, infiniteRepeatable(tween(14000, easing = LinearEasing), RepeatMode.Reverse), label = "drift")
 
-    // background warms/cools as the story advances
-    val bgTop = lerp(Color(0xFF2E1608), Color(0xFF1E1206), progress / (pages - 1))
+    // each chapter re-themes the whole scene (owner's @webspry model): background,
+    // ambient light and glow cross-blend continuously with the swipe, never jump
+    val themes = listOf(
+        Color(0xFF2E1608), // intro: warm amber
+        Color(0xFF33150A), // shop: deep orange
+        Color(0xFF14201A), // accounting: dark emerald
+        Color(0xFF1B1426), // auto-reply: dark violet
+        Color(0xFF0F1D26), // city map: dark teal-night
+    )
+    val glows = listOf(Orange, Orange, Color(0xFF3FA97C), Color(0xFF8B6FD8), Color(0xFF3E9BC4))
+    val seg = progress.toInt().coerceIn(0, pages - 2)
+    val segFrac = (progress - seg).coerceIn(0f, 1f)
+    val bgTop = lerp(themes[seg], themes[seg + 1], segFrac)
+    val glowColor = lerp(glows[seg], glows[seg + 1], segFrac)
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(bgTop, Ink, Color(0xFF241209))))) {
         // drifting warm glow that follows the chapter
         Box(
@@ -104,7 +116,7 @@ internal fun LandingScreen(onRegister: () -> Unit, onBrowse: () -> Unit) {
                 .size(360.dp)
                 .graphicsLayer { scaleX = pulse; scaleY = pulse; alpha = 0.9f }
                 .clip(CircleShape)
-                .background(Brush.radialGradient(listOf(Orange.copy(alpha = 0.46f), OrangeDeep.copy(alpha = 0.12f), Color.Transparent)))
+                .background(Brush.radialGradient(listOf(glowColor.copy(alpha = 0.46f), glowColor.copy(alpha = 0.14f), Color.Transparent)))
         )
         // rising ember particles, always alive
         Canvas(Modifier.fillMaxSize()) {
@@ -113,7 +125,7 @@ internal fun LandingScreen(onRegister: () -> Unit, onBrowse: () -> Unit) {
                 val x = size.width * ((seed + drift * 0.06f * (if (i % 2 == 0) 1 else -1)) % 1f)
                 val y = size.height * (1f - ((seed * 1.7f + drift * (0.25f + seed * 0.4f)) % 1f))
                 drawCircle(
-                    color = Peach.copy(alpha = 0.10f + seed * 0.22f),
+                    color = glowColor.copy(alpha = 0.10f + seed * 0.22f),
                     radius = 1.6f + seed * 3.4f,
                     center = Offset(x, y),
                 )

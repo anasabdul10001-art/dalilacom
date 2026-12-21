@@ -1332,6 +1332,15 @@ function landingScroll(el) {
   });
   const glow = root.querySelector(".landing-glow");
   if (glow) glow.style.transform = `translateX(${(prog - 2) * -42}px)`;
+  // each chapter re-themes the scene (@webspry model): background + ambient glow
+  // cross-blend continuously with the scroll within the orange/black identity
+  const themes = [[46,22,8],[51,21,10],[20,32,26],[27,20,38],[15,29,38]];
+  const glows = [[249,127,78],[249,127,78],[63,169,124],[139,111,216],[62,155,196]];
+  const seg = Math.min(3, Math.floor(prog)), sf = prog - seg;
+  const mix = (a, b) => a.map((v, i) => Math.round(v + (b[i] - v) * sf));
+  const bg = mix(themes[seg], themes[seg + 1]), gl = mix(glows[seg], glows[seg + 1]);
+  root.style.background = `radial-gradient(120% 70% at 50% 0%, rgb(${bg}) 0%, #241209 46%, #171009 80%)`;
+  if (glow) glow.style.background = `radial-gradient(circle, rgba(${gl},.48), rgba(${gl},.13) 55%, transparent 72%)`;
   const bar = root.querySelector(".landing-bar-fill");
   if (bar) bar.style.width = ((prog + 1) / pages * 100) + "%";
   root.querySelectorAll(".landing-dots span").forEach((dot, i) => {
