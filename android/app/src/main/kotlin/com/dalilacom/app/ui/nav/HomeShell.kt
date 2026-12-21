@@ -164,6 +164,8 @@ internal fun HomeShell(rootNavController: NavHostController, container: AppConta
                 HomeTab.Landing -> LandingScreen(
                     onRegister = { if (cityChosen) rootNavController.navigate("register") else { pendingRegister = true; gateArmed = true } },
                     onBrowse = { selectedTab = HomeTab.Discover },
+                    isDark = isDark,
+                    onToggleTheme = { scope.launch { container.sessionStore.saveTheme(if (isDark) "light" else "dark") } },
                 )
                 HomeTab.Discover -> DiscoverScreen(
                     factory = factory,
