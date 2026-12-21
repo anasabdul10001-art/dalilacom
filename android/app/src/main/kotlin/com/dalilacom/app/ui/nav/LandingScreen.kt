@@ -6,7 +6,13 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -30,6 +36,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -87,6 +96,8 @@ private val Peach = Color(0xFFFFB38F)
 internal fun LandingScreen(onRegister: () -> Unit, onBrowse: () -> Unit) {
     val pages = chapters.size + 1
     val pager = rememberPagerState { pages }
+    // tapping a chapter scene opens its explanation sheet (owner, 2026-12-21)
+    var detailPage by remember { mutableStateOf<Int?>(null) }
     // continuous swipe progress 0..4 — every motion below is driven by the finger
     val progress = (pager.currentPage + pager.currentPageOffsetFraction).coerceIn(0f, (pages - 1).toFloat())
     val loop = rememberInfiniteTransition(label = "landing")
@@ -145,7 +156,9 @@ internal fun LandingScreen(onRegister: () -> Unit, onBrowse: () -> Unit) {
             // hero + swipe layer share one fixed zone; the pager is transparent
             Box(Modifier.fillMaxWidth().weight(1f)) {
                 HeroPhone(progress = progress, float = float, modifier = Modifier.align(Alignment.Center))
-                HorizontalPager(state = pager, modifier = Modifier.fillMaxSize()) { Box(Modifier.fillMaxSize()) }
+                HorizontalPager(state = pager, modifier = Modifier.fillMaxSize()) { page ->
+                    Box(Modifier.fillMaxSize().clickable { detailPage = page })
+                }
             }
 
             // title zone: fixed height, slides/fades with the swipe, never clipped
@@ -202,7 +215,9 @@ internal fun LandingScreen(onRegister: () -> Unit, onBrowse: () -> Unit) {
                     }
                 }
             }
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(R.string.landing_detail_hint), color = Cream.copy(alpha = 0.5f), fontSize = 11.5.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(12.dp))
 
             // CTAs: fixed clean zone at the bottom, above the main bar, over nothing
             AppButton(onClick = onRegister, modifier = Modifier.fillMaxWidth().height(56.dp), shape = RoundedCornerShape(18.dp)) {
@@ -215,6 +230,65 @@ internal fun LandingScreen(onRegister: () -> Unit, onBrowse: () -> Unit) {
             Spacer(Modifier.height(10.dp))
             Text(stringResource(R.string.landing_free), color = Cream.copy(alpha = 0.62f), fontSize = 12.5.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(92.dp)) // clear of the bottom bar
+        }
+
+        // chapter explanation sheet: slides up over the landing, close + action inside
+        AnimatedVisibility(
+            visible = detailPage != null,
+            enter = fadeIn(tween(220)),
+            exit = fadeOut(tween(180)),
+        ) {
+            Box(
+                Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f))
+                    .clickable { detailPage = null },
+                contentAlignment = Alignment.BottomCenter,
+            ) {
+                AnimatedVisibility(
+                    visible = detailPage != null,
+                    enter = slideInVertically(tween(380)) { it },
+                    exit = slideOutVertically(tween(260)) { it },
+                ) {
+                    val page = detailPage ?: 0
+                    Surface(
+                        shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp),
+                        color = Color(0xFF241209),
+                        shadowElevation = 24.dp,
+                        modifier = Modifier.fillMaxWidth().clickable { },
+                    ) {
+                        Column(Modifier.padding(horizontal = 26.dp, vertical = 22.dp)) {
+                            Box(Modifier.align(Alignment.CenterHorizontally).width(46.dp).height(5.dp).clip(RoundedCornerShape(99.dp)).background(Cream.copy(alpha = 0.35f)))
+                            Spacer(Modifier.height(18.dp))
+                            if (page > 0) {
+                                Text("$page / ${chapters.size}", color = Orange, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
+                                Spacer(Modifier.height(6.dp))
+                            }
+                            Text(
+                                stringResource(if (page == 0) R.string.landing_title else chapters[page - 1].titleRes),
+                                color = Cream, fontSize = 28.sp, lineHeight = 36.sp, fontWeight = FontWeight.Black,
+                            )
+                            Spacer(Modifier.height(12.dp))
+                            Text(
+                                stringResource(
+                                    when (page) {
+                                        0 -> R.string.landing_d0; 1 -> R.string.landing_d1; 2 -> R.string.landing_d2
+                                        3 -> R.string.landing_d3; else -> R.string.landing_d4
+                                    }
+                                ),
+                                color = Cream.copy(alpha = 0.85f), fontSize = 16.sp, lineHeight = 27.sp,
+                            )
+                            Spacer(Modifier.height(22.dp))
+                            AppButton(onClick = { detailPage = null; onRegister() }, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(18.dp)) {
+                                Text(stringResource(R.string.landing_register), fontSize = 16.sp, fontWeight = FontWeight.Black)
+                            }
+                            Spacer(Modifier.height(10.dp))
+                            AppOutlinedButton(onClick = { detailPage = null }, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(18.dp)) {
+                                Text(stringResource(R.string.landing_detail_close), color = Cream, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                            }
+                            Spacer(Modifier.height(84.dp)) // clear of the bottom bar
+                        }
+                    }
+                }
+            }
         }
     }
 }
