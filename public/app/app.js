@@ -11017,11 +11017,11 @@ function geoBlocked() {
   return true;
 }
 async function bootLocationPermission() {
+  // Never prompt or show the blocked dialog on boot: location is asked only on an explicit
+  // near-me tap. If permission was already granted, refresh the position silently.
   if (!navigator.geolocation) return;
   const state = await geoWatchPermission();
-  if (state === "granted") return;
-  if (state === "denied") return geoBlocked();
-  navigator.geolocation.getCurrentPosition(() => {}, () => {}, { timeout: 20000, maximumAge: 600000 });
+  if (state === "granted") requestDiscoverLocation();
 }
 function locBlockedHtml() {
   if (!S._locBlocked) return "";
