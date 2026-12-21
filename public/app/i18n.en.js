@@ -1286,6 +1286,17 @@ DICT.en = {
   "auc.sellCta": "Sell anything you own by auction",
   "auc.sellCtaSub": "You need no store or business. Add a photo and a starting price and let buyers compete.",
   "auc.sellCtaBtn": "Start an auction",
+  "offer.notFound": "This offer is not available", "offer.notFoundHint": "It may have ended, or the shop may have paused it.", "offer.visitShop": "Visit the shop",
+  "offer.discount": "Discount", "offer.scope": "Covers", "offer.ends": "Ends", "offer.price": "Offer price", "offer.products": "Products in this offer",
+  "home.heroTitle": "Your city's shops and offers", "home.heroSub": "Search for a shop or an offer near you",
+  "home.bentoDeals": "Shop offers and discounts", "home.bentoMap": "Shops near you", "home.bentoCard": "Member discounts by QR",
+  "reg.owner.free": "Registration is free", "reg.owner.title": "Your shop on Dalilacom, free to start",
+  "reg.owner.sub": "Register your business so your city's customers can reach you, and open your online store from the same account.",
+  "reg.owner.storeT": "A free online store", "reg.owner.storeS": "10 products free every month in your own store.",
+  "reg.owner.aiT": "Just photograph the product", "reg.owner.aiS": "The photo is read and its title, description and category are written for you; you check, set the price and publish.",
+  "reg.owner.step1t": "Create your free account", "reg.owner.step1s": "Name, email and password, with your city ready.",
+  "reg.owner.step2t": "Add your shop's details", "reg.owner.step2s": "Name, trade and address, so nearby people find your shop.",
+  "reg.owner.step3t": "Show your products and offers", "reg.owner.step3s": "Your store products and discounts reach your city's customers.",
 };
 
 // English phrase table for the web preview — gettext-style: each key is the Arabic text exactly as it appears on screen.
