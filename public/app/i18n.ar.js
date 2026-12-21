@@ -1,6 +1,8 @@
 // Arabic — the source language of the app. Every key here must exist in every other language's DICT.
 LANGS.ar = { name: "العربية", dir: "rtl" };
 DICT.ar = {
+  "filter.unread": "غير المقروءة",
+  "filter.unreadNone": "لا توجد رسائل غير مقروءة",
   "tab.home": "الرئيسية",
   "landing.kicker": "مشروعك يبدأ من هنا",
   "landing.title": "افتح مشروعك التجاري على الإنترنت",

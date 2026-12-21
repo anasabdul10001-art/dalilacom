@@ -10672,9 +10672,11 @@ function respReportDetails(sx) {
   </details>`;
 }
 
+function respChatUnread(on) { S._resp.chats.unreadOnly = !!on; render(); }
+
 function respChats() {
   const r = S._resp;
-  if (!r.chats) { r.chats = { loading: true, q: "", tag: "", assigned: "" }; loadRespChats(); }
+  if (!r.chats) { r.chats = { loading: true, q: "", tag: "", assigned: "", unreadOnly: false }; loadRespChats(); }
   if (!r.team) { r.team = { staff: [], me: null, isOwner: true, loading: true }; loadRespTeam(); }
   const c = r.chats;
   if (c.open) return respChatThread();
@@ -10685,13 +10687,17 @@ function respChats() {
       <p class="muted" style="margin-top:0">كل من راسلك على الخاص يظهر هنا. افتح المحادثة لتقرأها كاملة وترد بنفسك أو توقف المجيب فيها.</p>
       <div class="field"><input id="rc-q" placeholder="ابحث بالاسم أو الرقم أو البريد" value="${esc(c.q)}" onchange="respChatSearch(this.value)" /></div>
       ${c.tags.length ? `<div class="chips-row">${c.tags.map((tag) => `<button class="chip ${c.tag === tag ? "active" : ""}" onclick="respChatTag(${esc(JSON.stringify(tag))})"><bdi>${esc(tag)}</bdi></button>`).join("")}</div>` : ""}
+      <div class="chips-row">
+        <button class="chip ${!c.unreadOnly ? "active" : ""}" onclick="respChatUnread(false)">${esc(t("filter.all"))}</button>
+        <button class="chip ${c.unreadOnly ? "active" : ""}" onclick="respChatUnread(true)">${esc(t("filter.unread"))}</button>
+      </div>
       <div style="height:8px"></div>
       <button class="btn small outline" style="width:auto" onclick="loadRespChats()">تحديث القائمة</button>
       ${S._actAs ? "" : `<button class="btn small outline" style="width:auto" onclick="respExportCustomers()">تنزيل قائمة الزبائن</button>`}
       ${respAssignFilter(r)}
     </div>
     ${respBroadcastCard(c)}
-    ${c.list.length === 0 ? uiEmpty("👥", "لا توجد محادثات بعد") : c.list.map((x) => `
+    ${(c.unreadOnly ? c.list.filter((x) => x.waiting > 0) : c.list).length === 0 ? uiEmpty("👥", c.unreadOnly ? t("filter.unreadNone") : "لا توجد محادثات بعد") : (c.unreadOnly ? c.list.filter((x) => x.waiting > 0) : c.list).map((x) => `
       <div class="item clickable" onclick="respChatOpen('${x.id}')">${uiAvatar(respWho(x))}<div class="item-main">
         <div class="item-title"><bdi>${esc(respWho(x))}</bdi></div>
         <div class="item-sub">${esc(x.channel)} · <bdi>${esc(respWhen(x.lastMessageAt))}</bdi></div>

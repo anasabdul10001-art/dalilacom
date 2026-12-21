@@ -1381,4 +1381,6 @@
     <string name="landing_c3_d">Automatic replies on social media, plus messages and notifications that reach your customers with every new offer.</string>
     <string name="landing_c4_t">Your city customers</string>
     <string name="landing_c4_d">People search for nearby shops and offers, and your business is right in front of them in their city.</string>
+    <string name="filter_unread">Unread</string>
+    <string name="filter_unread_none">No unread messages</string>
 </resources>
