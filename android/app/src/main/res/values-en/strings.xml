@@ -1354,4 +1354,14 @@
     <string name="loc_ask_settings_body">We need your location to show you the nearest shops and discounts. Location access is currently off. You can allow it in the app settings.</string>
     <string name="loc_ask_open_settings">Open settings</string>
     <string name="loc_ask_not_now">Not now</string>
+    <string name="offer_details">Offer details</string>
+    <string name="offer_not_found">This offer is no longer available</string>
+    <string name="offer_open_product">Open the product page</string>
+    <string name="reg_free_hero_title">Register your business for free</string>
+    <string name="reg_free_hero_sub">An online store with 10 products free every month, and AI reads your product photo and writes its details for you.</string>
+    <string name="reg_step1">Create your free account</string>
+    <string name="reg_step2">Add your shop details and photos</string>
+    <string name="reg_step3">Publish your products and offers</string>
+    <string name="deals_empty_title">No offers here yet</string>
+    <string name="home_offers_title">Shop offers</string>
 </resources>

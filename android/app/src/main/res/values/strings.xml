@@ -1358,4 +1358,14 @@
     <string name="loc_ask_settings_body">نحتاج إلى موقعك لنعرض لك المتاجر والحسومات الأقرب إليك. إذن الموقع مرفوض حالياً، ويمكنك السماح به من إعدادات التطبيق.</string>
     <string name="loc_ask_open_settings">فتح الإعدادات</string>
     <string name="loc_ask_not_now">ليس الآن</string>
+    <string name="offer_details">تفاصيل العرض</string>
+    <string name="offer_not_found">هذا العرض لم يعد متاحًا</string>
+    <string name="offer_open_product">فتح صفحة المنتج</string>
+    <string name="reg_free_hero_title">سجّل نشاطك مجاناً</string>
+    <string name="reg_free_hero_sub">متجر إلكتروني فيه 10 منتجات مجاناً كل شهر، وصورة المنتج تُقرأ بالذكاء الاصطناعي وتُكتب بياناتها عنك.</string>
+    <string name="reg_step1">أنشئ حسابك مجاناً</string>
+    <string name="reg_step2">أضف بيانات محلك وصوره</string>
+    <string name="reg_step3">انشر منتجاتك وعروضك</string>
+    <string name="deals_empty_title">لا عروض هنا بعد</string>
+    <string name="home_offers_title">عروض المحلات</string>
 </resources>

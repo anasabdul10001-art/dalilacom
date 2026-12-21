@@ -5,6 +5,7 @@ import com.dalilacom.app.ui.common.AppTextButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -33,10 +34,10 @@ import kotlinx.coroutines.launch
 import coil.compose.AsyncImage
 import kotlin.math.*
 
-private data class DealRow(val merchant: MerchantDto, val product: StoreProductDto? = null, val title: String, val subtitle: String, val percent: Int, val distance: Double?)
+private data class DealRow(val merchant: MerchantDto, val product: StoreProductDto? = null, val title: String, val subtitle: String, val percent: Int, val distance: Double?, val offerId: String? = null, val endDate: String? = null)
 
 @Composable
-fun DealsScreen(container: AppContainer, onMap: () -> Unit, onMerchant: (String) -> Unit, onProduct: (String) -> Unit) {
+fun DealsScreen(container: AppContainer, onMap: () -> Unit, onMerchant: (String) -> Unit, onProduct: (String) -> Unit, onOffer: (String, String) -> Unit = { merchantId, _ -> onMerchant(merchantId) }) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var merchants by remember { mutableStateOf<List<MerchantDto>>(emptyList()) }
@@ -81,7 +82,7 @@ fun DealsScreen(container: AppContainer, onMap: () -> Unit, onMerchant: (String)
         merchants.forEach { merchant ->
                 merchant.discounts.forEach { discount ->
                 add(DealRow(merchant, title = discount.title, subtitle = discount.description ?: com.dalilacom.app.ui.merchantmode.discountScopeText(discount.scope, discount.section, discount.productNames), percent = discount.percent,
-                    distance = merchant.distanceFrom(location)))
+                    distance = merchant.distanceFrom(location), offerId = discount.id, endDate = discount.endDate))
             }
         }
         products.forEach { product ->
@@ -103,14 +104,34 @@ fun DealsScreen(container: AppContainer, onMap: () -> Unit, onMerchant: (String)
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = RoundedCornerShape(24.dp), color = androidx.compose.ui.graphics.Color(0xFF1C1C20), modifier = Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(AppStrings.get(R.string.deals_hero_kicker), style = MaterialTheme.typography.labelLarge)
-                        Text(AppStrings.get(R.string.deals_hero_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                        Text(AppStrings.get(R.string.deals_hero_sub), style = MaterialTheme.typography.bodyMedium)
+                        Text(AppStrings.get(R.string.deals_hero_kicker), style = MaterialTheme.typography.labelLarge, color = androidx.compose.ui.graphics.Color(0xFFF48050))
+                        Text(AppStrings.get(R.string.deals_hero_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = androidx.compose.ui.graphics.Color.White)
+                        Text(AppStrings.get(R.string.deals_hero_sub), style = MaterialTheme.typography.bodyMedium, color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.82f))
                     }
                     com.dalilacom.app.ui.common.SymbolIcon("🎁", 28.dp, tint = MaterialTheme.colorScheme.primary)
+                }
+            }
+        }
+        if (!loading && rows.isNotEmpty()) item {
+            // sliding offer cards: the strongest offers first, each opens its detail page
+            androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                items(rows.sortedByDescending { it.percent }.take(8)) { row ->
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = androidx.compose.ui.graphics.Color(0xFFF48050),
+                        shadowElevation = 6.dp,
+                        modifier = Modifier.width(220.dp).clickable { if (row.product != null) onProduct(row.product.id) else if (row.offerId != null) onOffer(row.merchant.id, row.offerId) else onMerchant(row.merchant.id) },
+                    ) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("-${row.percent}%", fontWeight = FontWeight.Black, style = MaterialTheme.typography.headlineMedium, color = androidx.compose.ui.graphics.Color(0xFF1C1C20))
+                            Text(row.title, fontWeight = FontWeight.Bold, maxLines = 2, color = androidx.compose.ui.graphics.Color(0xFF1C1C20))
+                            Text(row.merchant.businessName, style = MaterialTheme.typography.bodySmall, color = androidx.compose.ui.graphics.Color(0xFF1C1C20).copy(alpha = 0.75f), maxLines = 1)
+                            row.endDate?.let { Text(AppStrings.get(R.string.disc_until, it.take(10)), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = androidx.compose.ui.graphics.Color(0xFF1C1C20)) }
+                        }
+                    }
                 }
             }
         }
@@ -149,9 +170,16 @@ fun DealsScreen(container: AppContainer, onMap: () -> Unit, onMerchant: (String)
         }
         item { Text(if (loading) AppStrings.get(R.string.deals_loading) else AppStrings.get(R.string.deals_count, rows.size), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
         if (loading) item { Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }
-        if (!loading && rows.isEmpty()) item { Text(AppStrings.get(R.string.deals_filter_empty), Modifier.padding(24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        if (!loading && rows.isEmpty()) item {
+            Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(AppStrings.get(R.string.deals_empty_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(AppStrings.get(R.string.deals_filter_empty), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
         items(rows) { row ->
-            Surface(Modifier.fillMaxWidth().clickable { if (row.product != null) onProduct(row.product.id) else onMerchant(row.merchant.id) }, shape = RoundedCornerShape(18.dp), tonalElevation = 2.dp) {
+            Surface(Modifier.fillMaxWidth().clickable { if (row.product != null) onProduct(row.product.id) else if (row.offerId != null) onOffer(row.merchant.id, row.offerId) else onMerchant(row.merchant.id) }, shape = RoundedCornerShape(20.dp), tonalElevation = 2.dp, shadowElevation = 3.dp) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(64.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.secondaryContainer), contentAlignment = Alignment.Center) {
                         val image = row.product?.imageUrl ?: row.merchant.avatarUrl
@@ -163,6 +191,7 @@ fun DealsScreen(container: AppContainer, onMap: () -> Unit, onMerchant: (String)
                         Text(row.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Text(row.subtitle, style = MaterialTheme.typography.bodySmall, maxLines = 2)
                         row.product?.let { StorePrice(it) }
+                        row.endDate?.let { Text(AppStrings.get(R.string.disc_until, it.take(10)), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = androidx.compose.ui.graphics.Color(0xFFC4552B)) }
                         Text(row.distance?.let { "${AppStrings.get(R.string.unit_km, it)}" } ?: row.merchant.address.orEmpty(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.primary) { Text("-${row.percent}%", Modifier.padding(horizontal = 9.dp, vertical = 7.dp), color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold) }
