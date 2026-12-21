@@ -177,7 +177,7 @@
     <string name="verify_failed">Couldn\'t send, try again shortly</string>
 
     <string name="guest_login">Sign in</string>
-    <string name="guest_register">Create an account</string>
+    <string name="guest_register">Create a free account</string>
     <string name="guest_card_title">Dalilacom card</string>
     <string name="guest_card_sub">Open an account to get your digital discount card and save at every place on the map.</string>
     <string name="guest_card_p1">Instant discount at any partner business</string>
@@ -500,8 +500,8 @@
     <string name="store_all">All</string>
     <string name="store_more">Show more</string>
     <string name="store_no_results">No matching products</string>
-    <string name="store_empty_t">No products in your country yet</string>
-    <string name="store_empty_s">Open your online store and be the first to sell here.</string>
+    <string name="store_empty_t">Products from your city shops land here</string>
+    <string name="store_empty_s">Own a shop? Open your store for free and show your products to your city.</string>
     <string name="store_results_for">Results for “%1$s”</string>
     <string name="store_search">Search products or shops</string>
     <string name="store_f_open">Filter</string>
@@ -960,7 +960,7 @@
     <string name="reg_biz_sub">For companies, shops, doctors, lawyers, craftspeople and service providers.</string>
     <string name="reg_user_title">I am looking and want to benefit from Dalilacom</string>
     <string name="reg_user_sub">For people who want to discover places, services and products and enjoy the offers.</string>
-    <string name="reg_biz_note">We will ask for your business details after you create the account</string>
+    <string name="reg_biz_note">Registration is free. We will ask for your business details after you create the account</string>
     <string name="sp_title">My store</string>
     <string name="sp_choose">Choose your store plan to open selling and add your products. There is a free plan and other plans.</string>
     <string name="sp_change">Change or renew your plan</string>

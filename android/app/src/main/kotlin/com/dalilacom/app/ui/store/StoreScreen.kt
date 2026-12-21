@@ -451,27 +451,6 @@ fun StoreScreen(
                         }
                     }
                 }
-                item {
-                    val offer = ui.adOffer
-                    // the pitch on top, then the two choices side by side with the same size: the main one filled, the other outlined
-                    Column(
-                        Modifier.fillMaxWidth().padding(horizontal = 10.dp).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceVariant).border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp)).padding(16.dp),
-                    ) {
-                        Text(
-                            if (offer != null) stringResource(R.string.ads_pitch, com.dalilacom.app.data.network.Usd.num(offer.fromCredits), offer.days) else stringResource(R.string.ads_pitch_generic),
-                            color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, lineHeight = 21.sp,
-                        )
-                        Spacer(Modifier.height(12.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            com.dalilacom.app.ui.common.AppButton(onClick = { onBookAd("space") }, modifier = Modifier.weight(1f)) {
-                                Text(stringResource(R.string.ads_book_cta), fontWeight = FontWeight.Bold, maxLines = 1)
-                            }
-                            com.dalilacom.app.ui.common.AppOutlinedButton(onClick = { onBookAd("banner") }, modifier = Modifier.weight(1f)) {
-                                Text(stringResource(R.string.ads_book_banner), fontWeight = FontWeight.Bold, maxLines = 1)
-                            }
-                        }
-                    }
-                }
                 // departments as rounded tiles
                 if (ui.sections.isNotEmpty()) item {
                     StoreCard {
@@ -591,19 +570,20 @@ internal fun StoreTop(
     onAdd: (String) -> Unit,
     onBanner: (com.dalilacom.app.data.network.StoreBannerDto) -> Unit,
 ) {
-    val rented = slots.filter { it.ad } // only what a shop rents; every other space introduces a section of the app
+    val rented = slots.filter { it.ad } // only what a shop rents: empty spaces stay empty, no house promos (design quick wins, 2026-12-21)
     val side: @Composable (Modifier, IntRange) -> Unit = { m, range ->
         Column(m, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             for (i in range) {
                 val sl = rented.getOrNull(i)
                 if (sl != null) AdSlot(sl, onOpen = { onSlot(sl) }, onAdvertise = { onBookAd("space") }, onAdd = { onAdd(sl.product.id) })
-                else PromoTile(i, onClick = { onPromo(STORE_PROMOS[i % STORE_PROMOS.size].key) })
             }
         }
     }
     val slides: @Composable (Modifier) -> Unit = { m -> BannerPager(m, banners, seconds, dealsUp, onDeals, onInvite = { onBookAd("banner") }, onPromo = onPromo, onClick = onBanner) }
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
-        if (maxWidth >= 840.dp) {
+        if (rented.isEmpty()) {
+            slides(Modifier.fillMaxWidth().height(232.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.35f)))
+        } else if (maxWidth >= 840.dp) {
             val sideWidth = (maxWidth - 20.dp) / 5.2f
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 side(Modifier.width(sideWidth), 0..2)
@@ -629,9 +609,7 @@ internal fun StoreTop(
 @Composable
 private fun BannerPager(modifier: Modifier, banners: List<com.dalilacom.app.data.network.StoreBannerDto>, seconds: Int, dealsUp: Int, onDeals: () -> Unit, onInvite: () -> Unit, onPromo: (String) -> Unit, onClick: (com.dalilacom.app.data.network.StoreBannerDto) -> Unit) {
     val middle = banners.size
-    val promoKeys = listOf("accounting", "hr", "responder", "map", "card")
-    val invite = banners.size < 3 // the last slide invites people to the big banner space
-    val count = 1 + middle + promoKeys.size + (if (invite) 1 else 0)
+    val count = 1 + middle // brand slide + real banners only: no house promos, no empty-banner invitation
     val pager = androidx.compose.foundation.pager.rememberPagerState { count }
     LaunchedEffect(count, seconds) {
         while (true) {
@@ -642,9 +620,7 @@ private fun BannerPager(modifier: Modifier, banners: List<com.dalilacom.app.data
     Box(modifier.clip(RoundedCornerShape(8.dp))) {
         androidx.compose.foundation.pager.HorizontalPager(state = pager, modifier = Modifier.fillMaxSize()) { page ->
             if (page == 0) BrandSlide(active = pager.currentPage == 0, onClick = onDeals)
-            else if (invite && page == count - 1) InviteSlide(onInvite)
-            else if (page <= middle) BannerSlide(banners[page - 1], onClick)
-            else PromoSlide(promoKeys[page - 1 - middle]) { onPromo(promoKeys[page - 1 - middle]) }
+            else BannerSlide(banners[page - 1], onClick)
         }
         Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             repeat(count) { i ->

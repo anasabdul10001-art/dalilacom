@@ -190,7 +190,7 @@ fun MerchantDetailScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                                     if (avg > 0) Text("★ %.1f (%d)".format(java.util.Locale.US, avg, votes), color = Color(0xFFFFF3CF), fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
                                     if (state.followers > 0) Text("${state.followers} " + stringResource(R.string.shop_followers), color = Color.White, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
-                                    Text("${products.size} " + stringResource(R.string.shop_products), color = Color.White, fontSize = 12.5.sp)
+                                    if (products.isNotEmpty()) Text("${products.size} " + stringResource(R.string.shop_products), color = Color.White, fontSize = 12.5.sp)
                                     if (sold > 0) Text(stringResource(R.string.store_sold_short, if (sold >= 1000) "%.1fk+".format(java.util.Locale.US, sold / 1000.0) else sold.toString()), color = Color.White, fontSize = 12.5.sp)
                                     Spacer(Modifier.weight(1f))
                                     Surface(
@@ -218,7 +218,7 @@ fun MerchantDetailScreen(
                     // tabs
                     item {
                         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).background(Color.Black).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(22.dp)) {
-                            listOf("home" to R.string.shop_tab_home, "all" to R.string.shop_tab_all, "offers" to R.string.shop_tab_offers, "reviews" to R.string.rv_title, "about" to R.string.shop_tab_about).forEach { (id, label) ->
+                            listOf("home" to R.string.shop_tab_home, "all" to R.string.shop_tab_all, "offers" to R.string.shop_tab_offers, "reviews" to R.string.rv_title, "about" to R.string.shop_tab_about).filter { (id, _) -> id == "home" || id == "about" || (id == "all" && products.isNotEmpty()) || (id == "offers" && merchant.discounts.isNotEmpty()) || (id == "reviews" && votes > 0) }.forEach { (id, label) ->
                                 // the underline is as wide as the word (IntrinsicSize.Max): without it the first tab took the whole row and squeezed the others into a tall black column of letters
                                 Column(Modifier.width(androidx.compose.foundation.layout.IntrinsicSize.Max).clickable { viewModel.setTab(id) }.padding(top = 12.dp)) {
                                     Text(stringResource(label), color = if (state.tab == id) Color.White else Color.White.copy(alpha = 0.75f), fontWeight = if (state.tab == id) FontWeight.ExtraBold else FontWeight.SemiBold, fontSize = 14.sp)
@@ -365,7 +365,29 @@ fun MerchantDetailScreen(
                             }
                         }
                         else -> {
-                            if (products.isEmpty()) item { ShopCard { Text(stringResource(R.string.place_no_products), color = MaterialTheme.colorScheme.onSurfaceVariant) } }
+                            if (products.isEmpty() && merchant.discounts.isNotEmpty()) item {
+                                ShopCard {
+                                    Text(stringResource(R.string.shop_tab_offers), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+                                    Spacer(Modifier.height(10.dp))
+                                    merchant.discounts.forEach { discount ->
+                                        Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+                                            Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                                                Text("${discount.title} — ${discount.percent}%", color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                                                discount.endDate?.let { Text(stringResource(R.string.disc_until, it.take(10)), color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.bodySmall) }
+                                                if (!discount.description.isNullOrBlank()) Text(discount.description, color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.bodySmall)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            else if (products.isEmpty()) item {
+                                ShopCard {
+                                    merchant.bio?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant); Spacer(Modifier.height(10.dp)) }
+                                    merchant.address?.let { Text("$it", style = MaterialTheme.typography.bodyMedium) }
+                                    merchant.phone?.takeIf { it.isNotBlank() }?.let { Spacer(Modifier.height(6.dp)); Text("$it", style = MaterialTheme.typography.bodyMedium) }
+                                    if (merchant.openStatus?.hasHours == true) HoursSection(merchant)
+                                }
+                            }
                             else {
                                 val deals = products.filter { it.memberDiscountEnabled }
                                 if (deals.isNotEmpty()) item {
