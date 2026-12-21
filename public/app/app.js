@@ -1643,7 +1643,6 @@ function tabDeals() {
     loadDealsPage();
   }
   const d = S._deals;
-  if (!d.locAsked) { d.locAsked = true; requestDiscoverLocation(); }
   const all = buildDealEntries(d);
   const visible = filterDealEntries(d, all);
   const shopCategories = uniqueDealValues(all.map((x) => ({ id: x.merchant.categoryId || x.merchant.category?.id || "", name: x.merchant.category?.name || x.merchant.category?.nameArabic || x.merchant.category?.nameEnglish || "" })));
@@ -1773,7 +1772,7 @@ function tabDiscover() {
   const d = discoverState();
   const deals = S.homeTab === "deals";
   if (deals) d.discountsOnly = true;
-  if (!d.locAsked) { d.locAsked = true; requestDiscoverLocation(); } // ask for the position as soon as the map opens
+  // position is asked only when the person taps a near-me control (design phase 2, 2026-12-21)
   const list = visibleMerchants(d);
   if (d.selectedId) list.sort((x, y) => (y.id === d.selectedId) - (x.id === d.selectedId));
   S._visible = list; // the pins on the map: all of them
@@ -2491,10 +2490,12 @@ function syncMapMarkers() {
       });
       L.marker([m.latitude, m.longitude], { icon, zIndexOffset: selected ? 1000 : 0, title: [m.businessName, m.branchName || m.address].filter(Boolean).join(" — ") }).on("click", () => selectMerchant(m.id)).addTo(S._cluster);
     });
-    // Nothing known about the user yet: frame the merchants instead of showing an empty map.
+    // Nothing known about the user yet: open on their chosen city, else on Aleppo where the shops are.
+    // Framing every merchant at once zoomed out to the whole region (design phase 2, 2026-12-21).
     if (!d.userLoc && located.length && !S._fitted) {
       S._fitted = true;
-      moveMap(() => map.fitBounds(L.latLngBounds(located.map((m) => [m.latitude, m.longitude])), { padding: [40, 40], maxZoom: 15, animate: false }));
+      const c = d.cityCenter || { lat: 36.2021, lng: 37.1343 };
+      moveMap(() => map.setView([c.lat, c.lng], d.cityCenter ? 13 : 12, { animate: false }));
     }
   }
   if (d.userLoc && !S._centeredUser) {
@@ -11067,11 +11068,10 @@ async function cityGateOpen() {
   if (!list.length) return;
   const guess = det.ok ? det.data : {};
   const code = (S.token ? market.ok && market.data.country : guess.country) || (market.ok && market.data.country) || "";
-  const country = list.find((c) => c.isoCode2 === code) || list[0];
+  const country = list.find((c) => c.isoCode2 === code) || list.find((c) => c.isoCode2 === "SY") || list[0]; // Syria first when nothing is detected: never a wrong-continent default
   const city = guess.city && guess.city.country === country.isoCode2 ? guess.city : null;
   S._cityGate = { countries: list.slice().sort((a, b) => geoName(a).localeCompare(geoName(b), LANG)), country, detected: city, mode: city ? "confirm" : "search", query: "", results: [], searched: false, searching: false, busy: false, error: null };
-  render();
-  cityGateAutoGps(S._cityGate);
+  render(); // no automatic GPS prompt: the person asks for it with the use-my-location button
 }
 
 /** The device's own position is the default guess: asked automatically, and it replaces the connection's guess unless the person already started choosing. */
