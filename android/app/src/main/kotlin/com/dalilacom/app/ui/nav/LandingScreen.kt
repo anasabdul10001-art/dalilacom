@@ -477,7 +477,7 @@ private fun SceneShop() {
                             .background(Color(0xFF2E1A0D)).padding(7.dp)
                     ) {
                         Canvas(Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(10.dp))) {
-                            drawRect(Brush.diagonalGradient(listOf(light, dark)))
+                            drawRect(Brush.linearGradient(listOf(light, dark)))
                             drawCircle(Color.White.copy(alpha = 0.85f), size.minDimension * 0.20f, Offset(size.width * 0.5f, size.height * 0.46f))
                             drawRoundRect(dark, Offset(size.width * 0.38f, size.height * 0.30f), Size(size.width * 0.24f, size.height * 0.42f), CornerRadius(6f, 6f))
                             drawCircle(Peach, 5f, Offset(size.width * 0.82f, size.height * 0.22f))
