@@ -25,7 +25,7 @@ const S = {
   _actAs: localStorage.getItem("dlk_actas") || null, // the business this account works for as staff (null: its own accounting)
   role: localStorage.getItem("dlk_role") || null,
   screen: S_initialScreen(),
-  homeTab: "landing", // the site opens on the main landing story; sections live in the bottom bar (owner, 2026-12-21)
+  homeTab: "discover", // «الرئيسية» landing hidden until ready (owner, 2026-12-21); opens on normal content after the city gate
   merchantTab: "home",
   params: {},
   stack: [],
@@ -374,6 +374,7 @@ function planPeriodLabel(days) { return days === 30 ? t("pricing.month") : days 
 function planEvery(days) { return days === 30 ? t("pricing.everyMonth") : days === 365 ? t("pricing.everyYear") : t("pricing.everyDays", { n: days }); }
 
 function setHomeTab(tab) {
+  if (tab === "landing" && !LANDING_VISIBLE) tab = "discover";
   // The auto-responder is a whole screen of its own: the middle button opens it (guests are taken to sign in first).
   if (tab === "responder") {
     if (SOON.responder) return toast(t("soon.responder"));
@@ -416,6 +417,11 @@ const FAB_CARD_SVG = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none
 const FAB_TAG_SVG = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/></svg>`;
 
 /** The Dalilacom mark (the letter D with its arrows) stays in the top corner of every page, so people always see whose site this is. */
+/** Light/dark toggle outside the account, before sign-in (owner, 2026-12-21); it lived on the hidden landing. */
+function themeToggleHtml() {
+  return `<button class="theme-toggle-fab" onclick="toggleTheme()" aria-label="الوضع المظلم / العادي">${currentTheme() === "dark" ? "☀️" : "🌙"}</button>`;
+}
+
 function brandMarkHtml() {
   if (["login", "register", "responder"].includes(S.screen)) return "";
   return `<button class="brand-mark" onclick="go('home')" aria-label="DALILACOM"><img class="bm-d" src="/brand/logo.png" alt="" /><img class="on-light" src="${logoSrc("horizontal", "color")}" alt="" /><img class="on-dark" src="${logoSrc("horizontal", "white")}" alt="" aria-hidden="true" /></button>`;
@@ -710,8 +716,8 @@ async function render() {
   const chipsAt = el.querySelector(".float-chips") ? el.querySelector(".float-chips").scrollLeft : null; // the row of filters stays where the person scrolled it
   // Owner decision 2026-12-21: no content before the city is chosen.
   el.innerHTML = S._cityGateRequired
-    ? brandMarkHtml() + cityGateHtml()
-    : brandMarkHtml() + renderScreen() + photoMenuHtml() + (S.screen === "home" && S.homeTab === "landing" ? "" : floatingButtonsHtml() + socialDockHtml()) + landmarkClaimHtml() + landmarkSimilarHtml() + adImageAddHtml() + cityGateHtml() + locBlockedHtml() + mainNavHtml();
+    ? brandMarkHtml() + themeToggleHtml() + cityGateHtml()
+    : brandMarkHtml() + themeToggleHtml() + renderScreen() + photoMenuHtml() + (S.screen === "home" && S.homeTab === "landing" ? "" : floatingButtonsHtml() + socialDockHtml()) + landmarkClaimHtml() + landmarkSimilarHtml() + adImageAddHtml() + cityGateHtml() + locBlockedHtml() + mainNavHtml();
   syncTabGlow();
   wireUpAfterRender();
   makeClickablesFocusable(el);
@@ -1366,8 +1372,9 @@ function screenLanding() {
 
 /* ================= HOME SHELL ================= */
 
+const LANDING_VISIBLE = false; // landing code stays dormant, returns later as a sub-section (owner, 2026-12-21)
 const HOME_TABS = [
-  { id: "landing", label: "tab.home", icon: "home" },
+  ...(LANDING_VISIBLE ? [{ id: "landing", label: "tab.home", icon: "home" }] : []),
   { id: "store", label: "tab.store", icon: "store" },
   { id: "discover", label: "tab.map", icon: "map" },
   { id: "deals", label: "tab.deals", icon: "tag" },
@@ -11391,7 +11398,7 @@ async function ensureCity() {
     if (mine) S._cityGateRequired = false;
     if (S.token) {
       const { ok, data } = await api("GET", "/profile/me");
-      if (ok && data.cityId) { if (!mine || mine.id !== data.cityId) cityRemember({ id: data.cityId, countryCode: data.countryCode }); S._cityGateRequired = false; S._cityGate = null; render(); return; }
+      if (ok && data.cityId) { if (!mine || mine.id !== data.cityId) cityRemember({ id: data.cityId, countryCode: data.countryCode }); S._cityGateRequired = false; S._cityGate = null; render(); const f = S._afterCity; S._afterCity = null; if (f) f(); return; }
       if (mine) { await api("PATCH", "/profile/me", { countryCode: mine.countryCode, cityId: mine.id }); return; }
     } else if (mine) return;
     S._cityGateRequired = true;
@@ -11720,16 +11727,16 @@ function bootBillingNotice() {
 const scriptsLoaded = new Promise((resolve) => document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", resolve, { once: true }) : resolve());
 
 Promise.all([bootSocialReturn(), scriptsLoaded]).then(([social]) => {
-  // Owner decision 2026-12-21: the landing story opens first; no shop/product content
-  // before the city is chosen, so the mandatory gate arms when content is asked for.
-  if (S.homeTab !== "landing") armCityGate();
+  // Owner decision 2026-12-21: «الرئيسية» hidden; the site opens by default on the
+  // auto-responder, after the mandatory city gate when it is needed.
+  armCityGate(() => { if (S.screen === "home" && S.homeTab === "discover" && !S.stack.length) setHomeTab("responder"); });
   setTimeout(bootLocationPermission, 900); // every visit: ask for the position while it is not allowed
   bootBillingNotice();
   if (social) return;
   if (bootMetaReturn()) return;
   if (bootResponderPlansLink()) return;
   bootReferralCapture().then(async (handled) => {
-    if (!handled && !(await bootResponderOrderLink()) && !bootMerchantLink()) { render(); chooseLanding(); }
+    if (!handled && !(await bootResponderOrderLink()) && !bootMerchantLink()) { render(); }
   });
 });
 async function requestFitnessOffer(offerId) {
