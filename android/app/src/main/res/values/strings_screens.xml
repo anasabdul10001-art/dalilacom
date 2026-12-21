@@ -197,7 +197,7 @@
     <string name="s_b89a6549" formatted="false">الربط بفيسبوك غير مفعّل على الخادم بعد (يحتاج إلى تطبيق Meta وموافقة على الصلاحيات). </string>
     <string name="s_baffa49c" formatted="false">العنوان</string>
     <string name="s_bb31982c" formatted="false">نسخ أول يوم مفتوح إلى كل الأيام</string>
-    <string name="s_bb6cc0f4" formatted="false">إنشاء حساب جديد</string>
+    <string name="s_bb6cc0f4" formatted="false">إنشاء حساب جديد مجاناً</string>
     <string name="s_bb8520e6" formatted="false">الحسومات</string>
     <string name="s_bc12337c" formatted="false">تعذّر تحميل الاتصالات</string>
     <string name="s_bdb567d9" formatted="false">تعذّر إلغاء الطلب</string>
@@ -452,7 +452,7 @@
     <string name="sec_back" formatted="false">رجوع</string>
     <string name="sec_start" formatted="false">ابدأ الآن</string>
     <string name="sec_login" formatted="false">سجّل دخولك للبدء</string>
-    <string name="sec_register" formatted="false">إنشاء حساب</string>
+    <string name="sec_register" formatted="false">إنشاء حساب مجاناً</string>
     <string name="sec_acc_kicker" formatted="false">المحاسب</string>
     <string name="sec_acc_title" formatted="false">حسابات محلك في مكان واحد</string>
     <string name="sec_acc_sub" formatted="false">سجّل دخلك ومصاريفك، وتابع بضاعتك، وشاهد أرباحك دون الحاجة إلى أي خبرة في المحاسبة.</string>
@@ -559,7 +559,7 @@
     <string name="site_open_accounting" formatted="false">افتح لوحة المحاسب</string>
     <string name="site_open_hr" formatted="false">افتح نظام الـ HR</string>
     <string name="site_login" formatted="false">سجّل دخولك للبدء</string>
-    <string name="site_register" formatted="false">إنشاء حساب</string>
+    <string name="site_register" formatted="false">إنشاء حساب مجاناً</string>
     <string name="site_plans" formatted="false">شاهد الباقات</string>
     <string name="site_learn" formatted="false">اعرف أكثر</string>
     <string name="site_planNeeded" formatted="false">المحاسب يحتاج إلى باقة فعّالة أو فترة تجربة.</string>
