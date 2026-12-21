@@ -16,7 +16,7 @@ import { storeFactsFor } from "./responderStoreFacts.service";
 import { linkOfferFor } from "./responderLinks.service";
 import { scheduleFollowUp } from "./responderFollowUp.service";
 import { advanceFlow } from "./responderFlow.service";
-import { activeEntitlements, repliesThisMonth, responderAccess } from "./responderPlan.service";
+import { activeEntitlements, monthStart, privateRepliesThisMonth, responderAccess } from "./responderPlan.service";
 import { routeToTeam } from "./responderTeam.service";
 import { emitIntegrationEvent } from "./responderIntegration.service";
 import { understandMedia } from "./responderMedia.service";
@@ -84,7 +84,7 @@ export async function startResponderTrial(userId: string, planId: string) {
 /** Charges the selected unified catalogue plan and extends its own entitlement period. */
 export async function purchaseResponderPlan(userId: string, planId: string, countryCode: string | null, offerId?: string) {
   const plan = await prisma.servicePlan.findUnique({ where: { id: planId } });
-  if (!plan || plan.service !== RESPONDER_PLAN_SERVICE || !plan.isActive) throw new ResponderPlanNotFoundError();
+  if (!plan || plan.service !== RESPONDER_PLAN_SERVICE || !plan.isActive || plan.priceCents !== 200 || plan.durationDays !== 30) throw new ResponderPlanNotFoundError(); // the one $2/month open plan
   const now = new Date();
   const offer = offerId ? await prisma.planOffer.findFirst({ where: { id: offerId, planId, isActive: true, AND: [{ OR: [{ startsAt: null }, { startsAt: { lte: now } }] }, { OR: [{ endsAt: null }, { endsAt: { gt: now } }] }] } }) : null;
   if (offerId && !offer) throw new ResponderPlanNotFoundError();
@@ -94,7 +94,7 @@ export async function purchaseResponderPlan(userId: string, planId: string, coun
   const price = onePeriodPrice * paidPeriods;
   const durationDays = plan.durationDays * paidPeriods + (offer?.bonusDays ?? 0);
   return prisma.$transaction(async (tx) => {
-    if (price > 0) await adjustBalance(tx, userId, -price, "SUBSCRIPTION", `auto-responder:${plan.id}`);
+    if (price > 0) await adjustBalance(tx, userId, -price, "SUBSCRIPTION", `auto-responder:${plan.id}:months=${paidPeriods}`);
     const now = Date.now();
     const previous = await tx.responderEntitlement.findUnique({ where: { userId_planId: { userId, planId } } });
     const currentEnd = previous?.status === "ACTIVE" ? previous.periodEnd?.getTime() ?? now : now;
@@ -430,10 +430,17 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
     if (notice.count) await tell(userId, "المجيب الآلي يحتاج خطة فعّالة", "اختر خطة للمجيب الآلي ليعود للرد على الرسائل. قنواتك وقواعدك محفوظة.", { reason: "basic_plan_required" });
     return record({ status: "SKIPPED", reason: "basic_plan_required" });
   }
-  // The free plan answers a limited number of times a month; past it a person answers (the owner is told, like for anything waiting)
-  if (access.free && access.limits.repliesPerMonth !== null && (await repliesThisMonth(userId)) >= access.limits.repliesPerMonth) {
-    return record({ status: "NEEDS_REVIEW", reason: "plan_replies_limit" });
-  }
+  // The free plan sends a limited number of private replies a month; past it private replies stop (public
+  // comment replies keep working) and the owner gets one upgrade notice that month.
+  const isComment = msg.conversationRef.startsWith("comment:");
+  const privateQuotaExhausted = access.free && access.limits.repliesPerMonth !== null && (await privateRepliesThisMonth(userId)) >= access.limits.repliesPerMonth;
+  const notifyFreeQuota = async () => {
+    const claimed = await prisma.responderSubscription.updateMany({
+      where: { userId, OR: [{ freeQuotaNoticeAt: null }, { freeQuotaNoticeAt: { lt: monthStart() } }] },
+      data: { freeQuotaNoticeAt: new Date() },
+    });
+    if (claimed.count) await tell(userId, "انتهت ردودك الخاصة المجانية لهذا الشهر", `استخدمت ${access.limits.repliesPerMonth} رد خاص في الباقة المجانية، فتوقّف الرد الخاص. رقِّ إلى الباقة المفتوحة (2$/شهر) لردود خاصة وقواعد ومنشورات بلا حد و1000 رد ذكاء اصطناعي بالشهر.`, { reason: "free_quota_exhausted" }).catch(() => null);
+  };
   if (!(await withinConnectionLimit(connection, access.maxConnections))) {
     return record({ status: "SKIPPED", reason: "plan_connection_limit" });
   }
@@ -454,7 +461,6 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
       return record({ status: "SKIPPED", reason: "opted_out" });
     }
   }
-  const isComment = msg.conversationRef.startsWith("comment:");
   const driver = drivers[connection.channel.driver];
   if (isComment && driver.hideComment && sub.hideWords.length) {
     const said = normalizeText(msg.text);
@@ -485,18 +491,22 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
     const now = new Date();
     const { id } = person.contact;
     const newOrBack = !person.previousCustomerAt || now.getTime() - person.previousCustomerAt.getTime() > WELCOME_AFTER_SILENCE_MS;
-    if (newOrBack && sub.welcomeMessage?.trim()) {
+    if (newOrBack && access.limits.welcome !== false && sub.welcomeMessage?.trim()) {
       await sayOnce(() => prisma.responderContact.updateMany({
         where: { id, OR: [{ welcomedAt: null }, { welcomedAt: { lt: new Date(now.getTime() - WELCOME_AFTER_SILENCE_MS) } }] },
         data: { welcomedAt: now },
       }), sub.welcomeMessage);
     }
-    if (sub.awayMessage?.trim() && !isWithinHours(sub.workingHours, sub.timezone, now)) {
+    if (!privateQuotaExhausted && sub.awayMessage?.trim() && !isWithinHours(sub.workingHours, sub.timezone, now)) {
       await sayOnce(() => prisma.responderContact.updateMany({
         where: { id, OR: [{ awaySentAt: null }, { awaySentAt: { lt: new Date(now.getTime() - AWAY_EVERY_MS) } }] },
         data: { awaySentAt: now },
       }), sub.awayMessage);
     }
+  }
+  if (person && !isComment && privateQuotaExhausted) {
+    await notifyFreeQuota();
+    return record({ status: "NEEDS_REVIEW", reason: "plan_replies_limit" });
   }
   /** After an answer, once: asks for what the owner wants to know while the person's number is unknown. */
   const askForContact = async () => {
@@ -511,7 +521,7 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
   // answered like a message; otherwise a person looks at it or listens to it.
   // An Instagram story that mentions the account has no text: the owner's thank-you (if there is one) goes out and nothing waits for a person.
   if (msg.story === "mention") {
-    const thanks = access.limits.storyMention ? sub.storyMentionReply?.trim() : "";
+    const thanks = access.limits.storyMention && !privateQuotaExhausted ? sub.storyMentionReply?.trim() : "";
     base.message = msg.text;
     if (!thanks || !isDirect(msg.conversationRef)) return record({ status: "SKIPPED", reason: "story_mention" });
     const text = thanks.replaceAll("{name}", msg.authorName);
@@ -584,12 +594,16 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
   }
 
   const rules = await prisma.responderRule.findMany({ where: { userId, isActive: true }, orderBy: [{ priority: "desc" }, { createdAt: "asc" }] });
+  // A limited plan answers on its first posts only (free: 5), however many post-limited rules were made before.
+  const allowedPosts = access.limits.posts === null ? null : new Set(
+    [...rules].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime()).flatMap((r) => r.postIds).filter((v, i, all) => all.indexOf(v) === i).slice(0, access.limits.posts),
+  );
   const normalizedMessage = normalizeText(msg.text);
   const matches = (r: (typeof rules)[number]) =>
       (!r.channelId || r.channelId === connection.channelId) &&
       (r.appliesTo === "ALL" || (r.appliesTo === "COMMENT") === isComment) &&
       // A rule limited to specific posts only ever answers comments on those posts (never DMs or other posts).
-      (r.postIds.length === 0 || (!!msg.postId && r.postIds.includes(msg.postId))) &&
+      (r.postIds.length === 0 || (!!msg.postId && r.postIds.includes(msg.postId) && (allowedPosts === null || allowedPosts.has(msg.postId)))) &&
       r.keywords.some((k) => { const keyword = normalizeText(k); return keyword && normalizedMessage.includes(keyword); });
   const rule = rules.find((r) => r.mode === "FIXED" && matches(r)) ?? rules.find(matches);
   const matchTracking = rule ? { matchedRuleId: rule.id } : { noMatchingRule: true };
@@ -643,6 +657,10 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
     }
     if (!reply && rule.replyTemplate) reply = personalise(pickWording(rule.replyTemplate, rule.replyVariants));
     // A rule may answer a comment only in private: there is no public text then, and that is not a problem.
+    if (!reply && rule.mode === "FIXED" && isComment && rule.privateReply.trim() && privateQuotaExhausted) {
+      await notifyFreeQuota();
+      return record({ status: "NEEDS_REVIEW", intent: replyIntent, reason: "plan_replies_limit", ...matchTracking });
+    }
     if (!reply && rule.mode === "FIXED" && isComment && rule.privateReply.trim() && driver.sendPrivateReply) {
       const privateText = withBadge(personalise(rule.privateReply));
       try {
@@ -686,6 +704,10 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
     await sendThroughConnection(connection, reply, msg.conversationRef, isComment ? [] : rule?.buttons ?? []);
   } catch (err) {
     return record({ status: "FAILED", intent: replyIntent, reply, reason: err instanceof Error ? err.message : "send_failed", ...matchTracking });
+  }
+  if (isComment && rule?.privateReply.trim() && privateQuotaExhausted) {
+    await notifyFreeQuota();
+    return record({ status: "SENT", intent: replyIntent, reply, reason: "plan_replies_limit", ...matchTracking });
   }
   if (isComment && rule?.privateReply.trim() && driver.sendPrivateReply) {
     const privateText = withBadge(personalise(rule.privateReply));

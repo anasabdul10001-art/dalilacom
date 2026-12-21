@@ -64,25 +64,29 @@ describe("marketing: referral links, marketers and a marketing manager", () => {
     await payForSignup(person.id);
     expect(await balance(mkUser.id)).toBe(5);
 
-    // 200 credits spent on a plan: 10% to the marketer, 2% to the manager
+    // first subscription month: $1 to the marketer (100 credits), 2% to the manager
     await prisma.wallet.upsert({ where: { userId: person.id }, update: { balance: 1000 }, create: { userId: person.id, balance: 1000 } });
     await prisma.$transaction((tx) => adjustBalance(tx, person.id, -200, "SUBSCRIPTION", "plan"));
-    expect(await balance(mkUser.id)).toBe(5 + 20);
+    expect(await balance(mkUser.id)).toBe(5 + 100);
     expect(await balance(mgrUser.id)).toBe(3 + 4);
+    // renewal month: $0.5 to the marketer (50 credits)
+    await prisma.$transaction((tx) => adjustBalance(tx, person.id, -200, "SUBSCRIPTION", "plan"));
+    expect(await balance(mkUser.id)).toBe(5 + 100 + 50);
+    expect(await balance(mgrUser.id)).toBe(3 + 4 + 4);
     // a top-up is not spending: nobody earns on it
     await prisma.$transaction((tx) => adjustBalance(tx, person.id, 500, "TOPUP", "x"));
-    expect(await balance(mkUser.id)).toBe(25);
+    expect(await balance(mkUser.id)).toBe(155);
 
     const me = (await request(app).get("/referral/me").set(mgrUser.auth)).body;
-    expect(me).toMatchObject({ kind: "MANAGER", teamPeople: 1, earned: 7, earnedFromTeam: 7 });
-    expect(me.team[0]).toMatchObject({ id: mk.id, people: 1, earned: 25 });
+    expect(me).toMatchObject({ kind: "MANAGER", teamPeople: 1, earned: 11, earnedFromTeam: 11 });
+    expect(me.team[0]).toMatchObject({ id: mk.id, people: 1, earned: 155 });
     const tx = await prisma.walletTransaction.findMany({ where: { userId: mkUser.id, type: "COMMISSION" } });
-    expect(tx.map((t) => t.amount).sort((a, b) => a - b)).toEqual([5, 20]);
+    expect(tx.map((t) => t.amount).sort((a, b) => a - b)).toEqual([5, 50, 100]);
   });
 
   it("uses the platform defaults when a person has no numbers of his own", async () => {
     const before = (await getSettings()).referral;
-    await saveSettings({ referral: { marketerPercent: 5, marketerSignupCredits: 7, managerPercent: 1, managerSignupCredits: 2 } } as never);
+    await saveSettings({ referral: { marketerPercent: 5, marketerSignupCredits: 7, managerPercent: 1, managerSignupCredits: 2, firstPaymentUsd: 1, renewalUsd: 0.5 } } as never);
     try {
       const boss = await account("rboss3", {}, { role: "ADMIN" });
       const mgrUser = await account("rmgr3");

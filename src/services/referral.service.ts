@@ -8,8 +8,8 @@ import { creditsForAmount } from "./wallet.service";
 
 /**
  * Marketing: people (marketers, and marketing managers over them) bring others to Dalilacom through a referral link or code.
- * They earn wallet credits: a fixed amount for each person who signs up and verifies the account, and a percent of what
- * that person spends on plans, ads, AI and announcements. A marketing manager earns for everyone his team brings.
+ * They earn wallet credits: a fixed amount for each person who signs up and verifies the account, $1 for that person's
+ * first subscription month and $0.5 for each renewal month (admin-set), and a percent of other spending. A marketing manager earns for everyone his team brings.
  */
 
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O/1/I: easy to read out loud
@@ -75,34 +75,76 @@ export async function payForSignup(userId: string): Promise<void> {
   });
 }
 
-/** What someone spent from the wallet: the marketer who brought him gets his percent, and the manager above him his own. */
-export async function commissionOnSpending(tx: Prisma.TransactionClient, userId: string, spent: number, type: WalletTxType, ref?: string): Promise<void> {
+/** Credits for a subscription payment: $1 for the customer's first month, $0.5 for each renewal month (admin-set in USD). */
+export function subscriptionCommissionCredits(
+  settings: { creditsPerUsd: number; referral: { firstPaymentUsd?: number; renewalUsd?: number } },
+  isFirst: boolean,
+  months = 1,
+): number {
+  const first = settings.referral.firstPaymentUsd ?? 1;
+  const renewal = settings.referral.renewalUsd ?? 0.5;
+  const m = Math.max(1, Math.round(months) || 1);
+  const usd = isFirst ? first + (m - 1) * renewal : m * renewal;
+  return Math.round(usd * settings.creditsPerUsd);
+}
+
+/** How many months a payment covers: an explicit months=N in the ref, else the plan named in the ref, else one. */
+async function monthsCovered(tx: Prisma.TransactionClient, ref?: string): Promise<number> {
+  const explicit = ref?.match(/months=(\d+)/);
+  if (explicit) return Math.max(1, Math.min(60, Number(explicit[1])));
+  const uuid = ref?.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i)?.[0];
+  if (uuid) {
+    const plan = await tx.servicePlan.findUnique({ where: { id: uuid }, select: { durationDays: true } }).catch(() => null);
+    if (plan) return Math.max(1, Math.round(plan.durationDays / 30));
+  }
+  return 1;
+}
+
+/**
+ * What someone spent: on a subscription the marketer who brought him earns the fixed first-month / renewal
+ * commission above (tracked per customer: any earlier subscription payment or commission makes this a renewal);
+ * on other spending (ads, AI, announcements) he earns his percent. The manager above him keeps his percent.
+ */
+export async function commissionOnSpending(tx: Prisma.TransactionClient, userId: string, spent: number, type: WalletTxType, ref?: string, opts: { viaWallet?: boolean } = {}): Promise<void> {
   if (spent <= 0 || !SPENT.includes(type)) return;
   const user = await tx.user.findUnique({ where: { id: userId }, select: { referredBy: { include: { parent: true } } } });
   const marketer = user?.referredBy;
   if (!marketer || !marketer.isActive) return;
   const manager = marketer.kind === "MARKETER" && marketer.parent && marketer.parent.isActive ? marketer.parent : null;
-  const settings = (await getSettings()).referral;
+  const settings = await getSettings();
   const label = `${type.toLowerCase()}${ref ? ":" + ref : ""}`;
-  await earn(tx, marketer.id, Math.floor((spent * (marketer.percent ?? settings.marketerPercent)) / 100), "PAYMENT", userId, null, label);
-  if (manager) await earn(tx, manager.id, Math.floor((spent * (manager.teamPercent ?? settings.managerPercent)) / 100), "PAYMENT", userId, marketer.id, label);
+  if (type === "SUBSCRIPTION" || type === "MEMBERSHIP") {
+    const [priorEarning, walletDebits] = await Promise.all([
+      tx.marketerEarning.findFirst({ where: { fromUserId: userId, kind: "PAYMENT", OR: [{ ref: { startsWith: "subscription:" } }, { ref: { startsWith: "membership:" } }] }, select: { id: true } }),
+      tx.walletTransaction.count({ where: { userId, type: { in: ["SUBSCRIPTION", "MEMBERSHIP"] }, amount: { lt: 0 } } }),
+    ]);
+    // a wallet payment's own debit row is already written when this runs, so it alone does not make a renewal
+    const isFirst = !priorEarning && walletDebits <= (opts.viaWallet ? 1 : 0);
+    const months = await monthsCovered(tx, ref);
+    const amount = Math.min(spent, subscriptionCommissionCredits(settings, isFirst, months));
+    await earn(tx, marketer.id, amount, "PAYMENT", userId, null, `${label}:${isFirst ? "first" : "renewal"}`);
+  } else {
+    await earn(tx, marketer.id, Math.floor((spent * (marketer.percent ?? settings.referral.marketerPercent)) / 100), "PAYMENT", userId, null, label);
+  }
+  if (manager) await earn(tx, manager.id, Math.floor((spent * (manager.teamPercent ?? settings.referral.managerPercent)) / 100), "PAYMENT", userId, marketer.id, label);
 }
 
 /**
  * A plan paid for directly (card, PayPal, bank transfer) never passes through the wallet, so it earns here: the same
- * shares, on what was really paid, turned into credits. `payment` names the provider's own payment (invoice, capture,
- * transfer), so the same one never earns twice. A currency with no rate set falls back to the plan's wallet price.
+ * first-month / renewal commission, on what was really paid. `payment` names the provider's own payment (invoice,
+ * capture, transfer), so the same one never earns twice.
  */
 export async function commissionOnPayment(
   tx: Prisma.TransactionClient,
-  paid: { userId: string; plan: { service: ServiceKind; priceCredits: number | null }; amountCents: number; currency: string; payment: string },
+  paid: { userId: string; plan: { service: ServiceKind; priceCredits: number | null; durationDays?: number }; amountCents: number; currency: string; payment: string },
 ): Promise<void> {
   if (paid.amountCents <= 0) return;
   const credits = creditsForAmount(paid.amountCents / 100, paid.currency, await getSettings()) ?? paid.plan.priceCredits ?? 0;
   const type: WalletTxType = paid.plan.service === "MEMBERSHIP" ? "MEMBERSHIP" : "SUBSCRIPTION";
   const label = `${type.toLowerCase()}:${paid.payment}`;
-  if (await tx.marketerEarning.findFirst({ where: { fromUserId: paid.userId, ref: label }, select: { id: true } })) return;
-  await commissionOnSpending(tx, paid.userId, credits, type, paid.payment);
+  if (await tx.marketerEarning.findFirst({ where: { fromUserId: paid.userId, ref: { startsWith: label } }, select: { id: true } })) return;
+  const months = paid.plan.durationDays ? Math.max(1, Math.round(paid.plan.durationDays / 30)) : 1;
+  await commissionOnSpending(tx, paid.userId, credits, type, `${paid.payment}:months=${months}`);
 }
 
 /* ---------------- what a marketer sees ---------------- */

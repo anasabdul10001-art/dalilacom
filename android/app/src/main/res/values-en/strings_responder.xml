@@ -205,8 +205,11 @@
     <string name="responder_auto_story_help" formatted="false">It is sent once per mention and needs no answer from you. Leave it empty to turn it off. What someone writes in reply to your story appears in the conversation marked with ↩.</string>
     <string name="responder_reason_story" formatted="false">Mentioned you in a story</string>
     <string name="responder_free_title" formatted="false">You are on the limited free plan</string>
-    <string name="responder_free_replies">Automatic replies per month: %1$d</string>
-    <string name="responder_free_rules">Number of rules: %1$d</string>
+    <string name="responder_free_replies">Private replies per month: %1$d</string>
+    <string name="responder_free_posts">Number of posts: %1$d</string>
+    <string name="responder_free_welcome" formatted="false">Welcome reply</string>
+    <string name="responder_free_private_used">You used %1$d of %2$d private replies this month</string>
+    <string name="responder_free_rules">Keyword rules: %1$d</string>
     <string name="responder_free_ai" formatted="false">Artificial intelligence</string>
     <string name="responder_free_broadcasts" formatted="false">Broadcast messages</string>
     <string name="responder_free_widget" formatted="false">Chat window for the website</string>

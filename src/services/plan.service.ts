@@ -122,14 +122,14 @@ export async function getCatalog(countryCode: string | null, lang: string = DEFA
     ? await prisma.country.findUnique({ where: { isoCode2: countryCode.toUpperCase() }, select: { id: true } })
     : null;
 
-  const plans = await prisma.servicePlan.findMany({
+  const plans = (await prisma.servicePlan.findMany({
     where: { isActive: true },
     orderBy: [{ service: "asc" }, { sortOrder: "asc" }, { priceCredits: "asc" }],
     include: {
       features: { orderBy: { sortOrder: "asc" } },
       prices: { where: { isActive: true } },
     },
-  });
+  })).filter((plan) => plan.service !== "RESPONDER_BASIC" || (plan.priceCents === 200 && plan.durationDays === 30)); // one responder price only: $2/month open
 
   // What the admin wrote is Arabic; "Arabic | English" on a line gives the English words directly, anything else goes through the phrase list.
   const say = (written: string): string => {

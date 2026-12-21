@@ -1792,6 +1792,7 @@ model ResponderSubscription {
   status              ResponderStatus @default(OFF)
   enabled             Boolean         @default(true)
   basicPlanNoticeAt   DateTime?
+  freeQuotaNoticeAt   DateTime? // last month the free private-reply quota upgrade notice was sent
   trialUsed           Boolean         @default(false)
   trialEndsAt         DateTime?
   periodEnd           DateTime?

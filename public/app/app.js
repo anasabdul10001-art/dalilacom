@@ -3107,6 +3107,8 @@ function freePlanCardHtml(kind) {
       n === 1 ? t("prices.free.oneConnection") : n == null ? t("prices.free.anyConnections") : t("prices.free.connections", { n }),
       l.repliesPerMonth == null ? t("prices.free.repliesAny") : t("prices.free.replies", { n: l.repliesPerMonth }),
       l.rules == null ? t("prices.free.rulesAny") : t("prices.free.rules", { n: l.rules }),
+      l.posts == null ? t("prices.free.postsAny") : t("prices.free.posts", { n: l.posts }),
+      ...(l.welcome === false ? [] : [t("prices.free.welcome")]),
     ];
     excluded = [t("prices.free.noAi"), ...(l.broadcasts ? [] : [t("prices.free.noBroadcasts")]), ...(l.flows ? [] : [t("prices.free.noFlows")])];
   } else if (kind === "accounting") {
@@ -10336,8 +10338,8 @@ function respPlanBanner(st) {
   return `
     <div class="card">
       <div class="title-line"><strong>أنت على الباقة المجانية المحدودة</strong><span class="badge neutral">مجانية</span></div>
-      <p class="muted">${[["ردود آلية بالشهر", l.repliesPerMonth], ["عدد القواعد", l.rules]].filter(([, v]) => v !== null && v !== undefined).map(([k, v]) => `<span>${k}</span>: <bdi>${v}</bdi>`).join(" · ")}</p>
-      <div class="chips">${has("الذكاء الاصطناعي", false)}${has("رسائل جماعية", !no(l.broadcasts))}${has("نافذة محادثة للموقع", !no(l.widget))}${has("فريق الردود", !no(l.team))}${has("محادثات متعددة الخطوات", !no(l.flows))}${has("ربط البرامج الخارجية", !no(l.integrations))}${has("متابعة الزبائن", !no(l.followUps))}</div>
+      <p class="muted">${[["ردود خاصة بالشهر", l.repliesPerMonth], ["قواعد كلمات مفتاحية", l.rules], ["منشورات", l.posts]].filter(([, v]) => v !== null && v !== undefined).map(([k, v]) => `<span>${k}</span>: <bdi>${v}</bdi>`).join(" · ")}${st.privateReplyLimit != null ? ` · استخدمت <bdi>${st.privateRepliesUsed || 0}/${st.privateReplyLimit}</bdi> رد خاص هذا الشهر` : ""}</p>
+      <div class="chips">${has("رد ترحيبي", l.welcome !== false)}${has("الذكاء الاصطناعي", false)}${has("رسائل جماعية", !no(l.broadcasts))}${has("نافذة محادثة للموقع", !no(l.widget))}${has("فريق الردود", !no(l.team))}${has("محادثات متعددة الخطوات", !no(l.flows))}${has("ربط البرامج الخارجية", !no(l.integrations))}${has("متابعة الزبائن", !no(l.followUps))}</div>
       <p class="muted">تظهر سطر «دليلكم» تحت الردود. اختر باقة مدفوعة لتفتح الذكاء الاصطناعي وباقي الميزات.</p>
     </div>`;
 }
@@ -10962,7 +10964,7 @@ function respChannels() {
     ${errorBanner()}
     ${r.notice ? `<div class="card">${esc(r.notice)}</div>` : ""}
     <div class="section-title" style="margin-top:0">القنوات المتاحة</div>
-    ${r.channels.map((c) => `
+    ${[...r.channels].sort((a, b) => Number(b.driver === "FACEBOOK") - Number(a.driver === "FACEBOOK")).map((c) => `
       <div class="card">
         <div class="title-line"><strong>${esc(c.name)}</strong>${c.connectable ? "" : `<span class="badge neutral">قريبًا</span>`}</div>
         ${(c.driver === "FACEBOOK" || c.driver === "INSTAGRAM") && c.connectable ? `
@@ -11292,7 +11294,7 @@ function respUseTemplate(key, index) {
 function respInbox() {
   const r = S._resp;
   const label = { SENT: ["success", "تم الرد"], NEEDS_REVIEW: ["warning", "بانتظار ردك"], FAILED: ["danger", "فشل الإرسال"], SKIPPED: ["neutral", "تجاهلناها"] };
-  const reason = { complaint: "شكوى", youtube_daily_limit: "بلغت القناة حد الردود اليومي على يوتيوب", paused: "المجيب متوقف في هذه المحادثة", handled_by_owner: "رددت عليها بنفسك", ai_unavailable: "الذكاء الاصطناعي غير متاح", ai_requires_plan: "تحتاج إلى خطة فيها ذكاء اصطناعي", ai_quota_exhausted: "انتهت حصة الذكاء الاصطناعي", empty_template: "نص الرد فارغ", no_matching_rule: "لا توجد قاعدة مطابقة", subscription_inactive: "الاشتراك منتهي", basic_plan_required: "لا توجد خطة فعّالة", responder_disabled: "المجيب متوقف من الإعدادات", comment_hidden: "تعليق مخفي", hide_failed: "تعذّر إخفاء التعليق", unsupported_content: "صورة أو صوت أو مرفق", plan_connection_limit: "حساب خارج حد الباقة", private_reply_failed: "تعذّر إرسال الرسالة الخاصة", order_link: "أُرسل رابط الطلب", booking_link: "أُرسل رابط الحجز", story_mention: "ذكرك في قصته", flow: "محادثة متعددة الخطوات", flow_done: "اكتملت محادثة متعددة الخطوات", follow_up: "متابعة", broadcast: "رسالة جماعية", opted_out: "طلب إيقاف الرسائل الجماعية" };
+  const reason = { complaint: "شكوى", youtube_daily_limit: "بلغت القناة حد الردود اليومي على يوتيوب", paused: "المجيب متوقف في هذه المحادثة", handled_by_owner: "رددت عليها بنفسك", ai_unavailable: "الذكاء الاصطناعي غير متاح", ai_requires_plan: "تحتاج إلى خطة فيها ذكاء اصطناعي", ai_quota_exhausted: "انتهت حصة الذكاء الاصطناعي", empty_template: "نص الرد فارغ", no_matching_rule: "لا توجد قاعدة مطابقة", subscription_inactive: "الاشتراك منتهي", basic_plan_required: "لا توجد خطة فعّالة", responder_disabled: "المجيب متوقف من الإعدادات", comment_hidden: "تعليق مخفي", hide_failed: "تعذّر إخفاء التعليق", unsupported_content: "صورة أو صوت أو مرفق", plan_connection_limit: "حساب خارج حد الباقة", plan_replies_limit: "انتهت الردود الخاصة المجانية لهذا الشهر", private_reply_failed: "تعذّر إرسال الرسالة الخاصة", order_link: "أُرسل رابط الطلب", booking_link: "أُرسل رابط الحجز", story_mention: "ذكرك في قصته", flow: "محادثة متعددة الخطوات", flow_done: "اكتملت محادثة متعددة الخطوات", follow_up: "متابعة", broadcast: "رسالة جماعية", opted_out: "طلب إيقاف الرسائل الجماعية" };
   return `
     ${errorBanner()}
     ${r.inbox.length === 0 ? uiEmpty("💬", "لم تصل رسائل بعد") : r.inbox.map((i) => {

@@ -1,6 +1,6 @@
 import { prisma } from "../prisma";
 import { getSettings } from "./settings.service";
-import { DEFAULT_FREE_PLAN, type FreeResponderPlan, type ResponderLimits, SUGGESTED_PLANS, UNLIMITED } from "../lib/responderLimits";
+import { DEFAULT_FREE_PLAN, type FreeResponderPlan, RESPONDER_OPEN_PLAN, type ResponderLimits, UNLIMITED } from "../lib/responderLimits";
 
 /**
  * What an account may do with the auto-responder right now: the plans it has (a paid plan or the trial), or else the free plan
@@ -30,6 +30,8 @@ export function mergeLimits(all: ResponderLimits[]): ResponderLimits {
   return {
     rules: orNull(all.map((l) => l.rules)),
     repliesPerMonth: orNull(all.map((l) => l.repliesPerMonth)),
+    posts: orNull(all.map((l) => l.posts ?? null)),
+    welcome: all.some((l) => l.welcome !== false),
     flows: orNull(all.map((l) => l.flows)),
     broadcasts: all.some((l) => l.broadcasts),
     widget: all.some((l) => l.widget),
@@ -93,42 +95,46 @@ export class PlanLimitError extends Error {
 /** The answer an owner gets when their plan does not include something. */
 export const PLAN_LIMIT_MESSAGE = "هذه الميزة ليست في باقتك الحالية، أو وصلت إلى حدها. اختر باقة أعلى من شاشة الباقات.";
 
-/** Automatic replies the responder sent in the last 30 days (what the monthly reply limit counts). */
-export const repliesThisMonth = (userId: string) =>
-  prisma.responderInteraction.count({ where: { userId, byOwner: false, status: "SENT", createdAt: { gte: new Date(Date.now() - 30 * 24 * 3600 * 1000) } } });
+/** Start of the current calendar month (UTC): the free private-reply counter resets here each cycle. */
+export const monthStart = (now = new Date()) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+
+/** Private replies the responder sent this calendar month (direct answers and private replies to comments; public comment replies are free). */
+export const privateRepliesThisMonth = (userId: string) =>
+  prisma.responderInteraction.count({
+    where: {
+      userId, byOwner: false, status: "SENT", createdAt: { gte: monthStart() },
+      OR: [{ NOT: { conversationRef: { startsWith: "comment:" } } }, { privateReply: { not: null } }],
+    },
+  });
+/** @deprecated kept name: now counts private replies this calendar month. */
+export const repliesThisMonth = privateRepliesThisMonth;
 
 /**
- * The suggested launch plans, monthly and yearly (a year is ten months). Created once: a plan that exists by that name and
- * length is only given its limits when it had none, and its price and the rest are left to the admin. Prices are in dollars,
- * in credits at the rate of the settings.
+ * Makes the one paid plan real (owner 2026-12-21): a single $2/month open plan with 1,000 AI replies.
+ * An existing monthly $2 responder plan is turned into it (keeping its id and subscribers); every other
+ * responder plan is switched off so no other price is offered. Safe to run again.
  */
 export async function createSuggestedPlans(): Promise<{ created: string[]; existing: string[] }> {
   const { creditsPerUsd } = await getSettings();
-  const created: string[] = [];
-  const existing: string[] = [];
-  let order = 10;
-  for (const suggested of SUGGESTED_PLANS) {
-    for (const yearly of [false, true]) {
-      const name = yearly ? `${suggested.name} (سنوي)` : suggested.name;
-      const durationDays = yearly ? 365 : 30;
-      const priceUsd = suggested.priceUsd * (yearly ? 10 : 1);
-      const found = await prisma.servicePlan.findFirst({ where: { service: "RESPONDER_BASIC", name, durationDays } });
-      if (found) {
-        if (found.limits === null) await prisma.servicePlan.update({ where: { id: found.id }, data: { limits: suggested.limits as any } });
-        existing.push(name);
-        continue;
-      }
-      const plan = await prisma.servicePlan.create({
-        data: {
-          service: "RESPONDER_BASIC", name, description: suggested.description, durationDays, trialDays: yearly ? 0 : suggested.trialDays,
-          priceCents: priceUsd * 100, currency: "USD", priceCredits: Math.round(priceUsd * creditsPerUsd),
-          includesAi: suggested.includesAi, aiReplyLimit: suggested.aiReplyLimit, maxConnections: suggested.maxConnections, removesBadge: suggested.removesBadge,
-          limits: suggested.limits as any, sortOrder: order++, isActive: true,
-        },
-      });
-      await prisma.planFeature.createMany({ data: suggested.features.map((text, i) => ({ planId: plan.id, text, included: true, sortOrder: i })) });
-      created.push(name);
-    }
-  }
-  return { created, existing };
+  const open = RESPONDER_OPEN_PLAN;
+  const data = {
+    service: "RESPONDER_BASIC" as const, name: open.name, description: open.description, durationDays: 30, trialDays: 0,
+    priceCents: open.priceUsd * 100, currency: "USD", priceCredits: Math.round(open.priceUsd * creditsPerUsd),
+    includesAi: true, aiReplyLimit: open.aiReplyLimit, maxConnections: null, removesBadge: true,
+    limits: UNLIMITED as any, sortOrder: 10, isActive: true, discountPercent: 0, discountEndsAt: null,
+  };
+  const found = await prisma.servicePlan.findFirst({
+    where: { service: "RESPONDER_BASIC", durationDays: 30, OR: [{ name: open.name }, { priceCents: open.priceUsd * 100 }] },
+    orderBy: { createdAt: "asc" },
+  });
+  const plan = found
+    ? await prisma.servicePlan.update({ where: { id: found.id }, data })
+    : await prisma.servicePlan.create({ data });
+  await prisma.servicePlan.updateMany({
+    where: { service: { in: ["RESPONDER_BASIC", "RESPONDER_CUSTOMER", "RESPONDER_MERCHANT"] }, id: { not: plan.id } },
+    data: { isActive: false },
+  });
+  await prisma.planFeature.deleteMany({ where: { planId: plan.id } });
+  await prisma.planFeature.createMany({ data: open.features.map((text, i) => ({ planId: plan.id, text, included: true, sortOrder: i })) });
+  return found ? { created: [], existing: [open.name] } : { created: [open.name], existing: [] };
 }

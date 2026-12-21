@@ -25,7 +25,7 @@ import { responderKnowledgeRouter } from "./responderKnowledge.routes";
 import { responderIntegrationRouter } from "./responderIntegration.routes";
 import { richStats } from "../services/responderStats.service";
 import { transcriptionAvailable, visionAvailable } from "../services/ai.service";
-import { PLAN_LIMIT_MESSAGE, responderAccess } from "../services/responderPlan.service";
+import { PLAN_LIMIT_MESSAGE, privateRepliesThisMonth, responderAccess } from "../services/responderPlan.service";
 import { linkAbilities } from "../services/responderLinks.service";
 import { isDirect, isTimezone, pauseAfterOwnerWrote } from "../services/responderConversation.service";
 import { isMetaDriver, META_NOT_OPEN_MESSAGE, META_WHATSAPP_NOT_OPEN_MESSAGE, metaOpenFor } from "../lib/metaAccess";
@@ -130,9 +130,11 @@ responderRouter.get("/status", requireAuth, route(async (req, res) => {
     price,
     creditName: settings.creditName,
     balance: wallet?.balance ?? 0,
-    aiRepliesUsed: sub.aiRepliesUsed,
-    // The quota that really applies is the plan's own, not the global default.
-    aiReplyLimit: Math.max(0, ...entitlements.filter((e) => e.plan.includesAi).map((e) => e.plan.aiReplyLimit)),
+    // the AI counter resets each 30-day cycle; a stale period reads as zero until the next AI reply starts it
+    aiRepliesUsed: !sub.aiPeriodStart || Date.now() - sub.aiPeriodStart.getTime() > 30 * 24 * 3600 * 1000 ? 0 : sub.aiRepliesUsed,
+    aiReplyLimit: access.aiLimit,
+    privateRepliesUsed: access.free ? await privateRepliesThisMonth(req.user!.id) : 0,
+    privateReplyLimit: access.free ? access.limits.repliesPerMonth : null,
     maxConnections: access.maxConnections,
     hideWords: sub.hideWords,
     hasShop: shop?.approvalStatus === "APPROVED",
@@ -304,7 +306,9 @@ responderRouter.get("/channels", requireAuth, route(async (req, res) => {
   const lang = resolveLanguage(req);
   const all = await prisma.socialChannel.findMany({ where: { isEnabled: true }, orderBy: { createdAt: "asc" } });
   const noWhatsapp = await whatsappBlockedFor(req.user!.id);
-  const channels = all.filter((c) => !(noWhatsapp && (c.driver === "WHATSAPP" || c.key === "whatsapp")) && (c.driver !== "YOUTUBE" || youtubeConnectableFor(req.user!.role)));
+  const channels = all
+    .filter((c) => !(noWhatsapp && (c.driver === "WHATSAPP" || c.key === "whatsapp")) && (c.driver !== "YOUTUBE" || youtubeConnectableFor(req.user!.role)))
+    .sort((a, b) => Number(b.driver === "FACEBOOK") - Number(a.driver === "FACEBOOK")); // Facebook first (owner 2026-12-21)
   res.json(
     channels.map((c) => ({
       id: c.id,
@@ -489,6 +493,14 @@ const ruleSchema = z.object({
   isActive: z.boolean().default(true),
 });
 
+/** A limited plan (free: 5 posts) may not spread its rules over more distinct posts than that. */
+async function postsWithinLimit(userId: string, postIds: string[], exceptRuleId?: string): Promise<boolean> {
+  const { limits } = await responderAccess(userId);
+  if (limits.posts === null) return true;
+  const others = await prisma.responderRule.findMany({ where: { userId, ...(exceptRuleId ? { id: { not: exceptRuleId } } : {}) }, select: { postIds: true } });
+  return new Set([...others.flatMap((r) => r.postIds), ...postIds]).size <= limits.posts;
+}
+
 responderRouter.get("/rules", requireAuth, route(async (req, res) => {
   res.json(await prisma.responderRule.findMany({ where: { userId: req.user!.id }, orderBy: [{ priority: "desc" }, { createdAt: "asc" }] }));
 }));
@@ -500,6 +512,7 @@ responderRouter.post("/rules", requireAuth, route(async (req, res) => {
     const { limits } = await responderAccess(req.user!.id);
     if (limits.rules !== null && (await prisma.responderRule.count({ where: { userId: req.user!.id } })) >= limits.rules) return sendError(res, 403, "PLAN_LIMIT", PLAN_LIMIT_MESSAGE);
   }
+  if (!(await postsWithinLimit(req.user!.id, parsed.data.postIds))) return sendError(res, 403, "PLAN_LIMIT", PLAN_LIMIT_MESSAGE);
   if (parsed.data.mode === "FIXED" && !parsed.data.replyTemplate.trim() && !parsed.data.privateReply.trim()) {
     return sendError(res, 400, "BAD_REQUEST", "اكتب نص الرد الثابت");
   }
@@ -528,6 +541,7 @@ responderRouter.patch("/rules/:id", requireAuth, route(async (req, res) => {
   if (!parsed.success) return sendValidationError(res, parsed.error);
   const existing = await prisma.responderRule.findUnique({ where: { id: req.params.id } });
   if (!existing || existing.userId !== req.user!.id) return sendError(res, 404, "NOT_FOUND", "Rule not found");
+  if (parsed.data.postIds && !(await postsWithinLimit(req.user!.id, parsed.data.postIds, existing.id))) return sendError(res, 403, "PLAN_LIMIT", PLAN_LIMIT_MESSAGE);
   res.json(await prisma.responderRule.update({ where: { id: existing.id }, data: parsed.data }));
 }));
 

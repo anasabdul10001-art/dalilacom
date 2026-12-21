@@ -57,7 +57,7 @@ planRouter.get("/catalog", route(async (req, res) => {
 
 const count = z.number().int().min(0).max(1_000_000).nullable();
 const responderLimitsSchema = z.object({
-  rules: count, repliesPerMonth: count, flows: count, broadcasts: z.boolean(), widget: z.boolean(), team: count,
+  rules: count, repliesPerMonth: count, posts: count, welcome: z.boolean(), flows: count, broadcasts: z.boolean(), widget: z.boolean(), team: count,
   knowledge: count, integrations: count, media: z.boolean(), followUps: z.boolean(), storyMention: z.boolean(),
 });
 /** A null of a Json column is written as "no value". */
