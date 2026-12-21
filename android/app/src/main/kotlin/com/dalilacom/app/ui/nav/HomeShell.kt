@@ -87,7 +87,15 @@ internal fun HomeShell(rootNavController: NavHostController, container: AppConta
     // Owner decision 2026-12-21: no content before the city is chosen. Until a saved/account
     // city is confirmed, only the city gate renders. GPS stays on explicit near-me taps only.
     var cityChosen by remember { mutableStateOf(false) }
-    com.dalilacom.app.ui.common.CityGate(container, signedInKey = isGuest, onCityChosen = { cityChosen = true })
+    // The landing story opens first; the mandatory city gate arms only when content
+    // (browse/register or any section tab) is asked for (owner, 2026-12-21).
+    var gateArmed by rememberSaveable { mutableStateOf(false) }
+    var pendingRegister by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(selectedTab) { if (selectedTab != HomeTab.Landing) gateArmed = true }
+    com.dalilacom.app.ui.common.CityGate(container, signedInKey = isGuest, enabled = gateArmed, onCityChosen = {
+        cityChosen = true
+        if (pendingRegister) { pendingRegister = false; rootNavController.navigate("register") }
+    })
     LaunchedEffect(Unit) {
         isGuest = !container.authRepository.hasStoredSession()
         if (!isGuest) container.profileRepository.me() // fetched ahead, so the profile tab already has the name and photo
@@ -145,7 +153,7 @@ internal fun HomeShell(rootNavController: NavHostController, container: AppConta
 
 
     val soonResponder = stringResource(R.string.soon_responder)
-    if (!cityChosen) {
+    if (!cityChosen && selectedTab != HomeTab.Landing) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {}
         return
     }
@@ -153,6 +161,10 @@ internal fun HomeShell(rootNavController: NavHostController, container: AppConta
         Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             when (selectedTab) {
+                HomeTab.Landing -> LandingScreen(
+                    onRegister = { if (cityChosen) rootNavController.navigate("register") else { pendingRegister = true; gateArmed = true } },
+                    onBrowse = { selectedTab = HomeTab.Discover },
+                )
                 HomeTab.Discover -> DiscoverScreen(
                     factory = factory,
                     isGuest = isGuest,
@@ -266,7 +278,7 @@ onOpenDoctorCare = { rootNavController.navigate("doctorCare") },
         }
         // the other tabs: the buttons stand in the corner (the map tabs draw theirs above the locate button)
         // the work tools (accounting, HR) are dense forms and lists: the round buttons would sit on top of their fields and buttons, so they are not drawn there
-        if (selectedTab != HomeTab.Discover && selectedTab != HomeTab.Accounting && selectedTab != HomeTab.Hr) homeButtons(this, 16.dp)
+        if (selectedTab != HomeTab.Landing && selectedTab != HomeTab.Discover && selectedTab != HomeTab.Accounting && selectedTab != HomeTab.Hr) homeButtons(this, 16.dp)
         SocialDock()
         }
     }

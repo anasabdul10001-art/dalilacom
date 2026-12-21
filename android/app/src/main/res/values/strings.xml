@@ -1370,4 +1370,19 @@
     <string name="reg_step3">انشر منتجاتك وعروضك</string>
     <string name="deals_empty_title">لا عروض هنا بعد</string>
     <string name="home_offers_title">عروض المحلات</string>
+    <string name="tab_home">الرئيسية</string>
+    <string name="landing_kicker">مشروعك يبدأ من هنا</string>
+    <string name="landing_title">افتح مشروعك التجاري على الإنترنت</string>
+    <string name="landing_sub">متجرك وعنوانك ومحاسبتك وموظفوك ومجيبك الآلي ورسائلك لزبائنك… كلها بمكان واحد.</string>
+    <string name="landing_register">أنشئ حسابك مجاناً</string>
+    <string name="landing_browse">تصفح المحلات والعروض</string>
+    <string name="landing_free">10 منتجات مجاناً · صورة المنتج تُقرأ بالذكاء الاصطناعي</string>
+    <string name="landing_c1_t">صفحتك ومتجرك</string>
+    <string name="landing_c1_d">صفحة محل كاملة بعنوانك ومعلومات تواصلك، ومتجر يعرض منتجاتك وعروضك. صوّر المنتج، والذكاء الاصطناعي يكتب عنوانه ووصفه.</string>
+    <string name="landing_c2_t">محاسبة وموظفون</string>
+    <string name="landing_c2_d">مبيعاتك ومصاريفك وحضور موظفينك وإجازاتهم ورواتبهم، من نفس التطبيق وبلا دفاتر متفرقة.</string>
+    <string name="landing_c3_t">مجيب آلي ورسائل</string>
+    <string name="landing_c3_d">ردود تلقائية على السوشيال ميديا، ورسائل وإشعارات توصل زبائنك بعروضك أول ما تنزل.</string>
+    <string name="landing_c4_t">زبائن مدينتك</string>
+    <string name="landing_c4_d">الناس تدوّر على المحلات والعروض القريبة منها، ومشروعك يكون قدامها في مدينتها.</string>
 </resources>
