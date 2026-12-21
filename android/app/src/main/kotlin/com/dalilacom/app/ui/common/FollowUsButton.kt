@@ -52,9 +52,9 @@ object SocialLinks {
     val links = MutableStateFlow(listOf(SocialLinkDto("facebook", FACEBOOK_URL)))
 }
 
-/** Red discs with a white sign; the Google Play sign keeps its own four colours, so it sits on white (people know the store by it). */
+/** Deep-orange discs with a white sign, Google Play included: one set, no white odd-one-out (owner fix 2026-12-21). */
 private fun iconBackground(platform: String): androidx.compose.ui.graphics.Brush =
-    androidx.compose.ui.graphics.SolidColor(if (platform == "googleplay") Color.White else Color(0xFFC4552B))
+    androidx.compose.ui.graphics.SolidColor(Color(0xFFC4552B))
 
 private fun iconOf(platform: String): Int? = when (platform) {
     "facebook" -> R.drawable.ic_facebook_f
