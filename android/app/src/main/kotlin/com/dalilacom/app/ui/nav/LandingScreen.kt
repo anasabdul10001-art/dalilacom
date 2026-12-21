@@ -6,6 +6,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -75,6 +76,7 @@ private val OrangeDeep = Color(0xFFC4552B)
  * numbered story chapters as the person swipes. No card grid, lots of warm space.
  * Content itself stays behind the mandatory city choice (owner, 2026-12-21).
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun LandingScreen(onRegister: () -> Unit, onBrowse: () -> Unit) {
     val pager = rememberPagerState { chapters.size + 1 }
