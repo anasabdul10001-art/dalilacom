@@ -707,7 +707,10 @@ async function render() {
   const keepQ = active && (active.id === "disc-q" || active.id === "mr-name" || active.id === "loc-search-q") ? active : null;
   const caret = keepQ ? [keepQ.selectionStart, keepQ.selectionEnd] : null;
   const chipsAt = el.querySelector(".float-chips") ? el.querySelector(".float-chips").scrollLeft : null; // the row of filters stays where the person scrolled it
-  el.innerHTML = brandMarkHtml() + renderScreen() + photoMenuHtml() + floatingButtonsHtml() + socialDockHtml() + landmarkClaimHtml() + landmarkSimilarHtml() + adImageAddHtml() + cityGateHtml() + locBlockedHtml() + mainNavHtml();
+  // Owner decision 2026-12-21: no content before the city is chosen.
+  el.innerHTML = S._cityGateRequired
+    ? brandMarkHtml() + cityGateHtml()
+    : brandMarkHtml() + renderScreen() + photoMenuHtml() + floatingButtonsHtml() + socialDockHtml() + landmarkClaimHtml() + landmarkSimilarHtml() + adImageAddHtml() + cityGateHtml() + locBlockedHtml() + mainNavHtml();
   syncTabGlow();
   wireUpAfterRender();
   makeClickablesFocusable(el);
@@ -11301,29 +11304,31 @@ async function ensureCity() {
   S._cityEnsuring = true;
   try {
     const mine = localCity();
+    if (mine) S._cityGateRequired = false;
     if (S.token) {
       const { ok, data } = await api("GET", "/profile/me");
-      if (!ok) return;
-      if (data.cityId) { if (!mine || mine.id !== data.cityId) cityRemember({ id: data.cityId, countryCode: data.countryCode }); return; }
+      if (ok && data.cityId) { if (!mine || mine.id !== data.cityId) cityRemember({ id: data.cityId, countryCode: data.countryCode }); S._cityGateRequired = false; S._cityGate = null; render(); return; }
       if (mine) { await api("PATCH", "/profile/me", { countryCode: mine.countryCode, cityId: mine.id }); return; }
     } else if (mine) return;
+    S._cityGateRequired = true;
+    render();
     await cityGateOpen();
   } finally { S._cityEnsuring = false; }
 }
 
 async function cityGateOpen() {
-  if (S._citySkipped) return;
-  try { if (localStorage.getItem("dlk_city_skipped") === "1") return; } catch (e) {}
+  try { localStorage.removeItem("dlk_city_skipped"); } catch (e) {} // the old Later skip no longer bypasses the mandatory city choice
   // the country and town are guessed from the connection (the person confirms or changes them); the full list of countries is always there
   const [det, countries, market] = await Promise.all([api("GET", "/geo/detect"), api("GET", "/geo/countries"), api("GET", "/geo/market")]);
   const list = countries.ok ? countries.data : [];
   if (!list.length) return;
   const guess = det.ok ? det.data : {};
-  const code = (S.token ? market.ok && market.data.country : guess.country) || (market.ok && market.data.country) || "";
+  const code = "SY"; // Syria is the default country; a detected guess only confirms a Syrian city
   const country = list.find((c) => c.isoCode2 === code) || list.find((c) => c.isoCode2 === "SY") || list[0]; // Syria first when nothing is detected: never a wrong-continent default
   const city = guess.city && guess.city.country === country.isoCode2 ? guess.city : null;
-  S._cityGate = { countries: list.slice().sort((a, b) => geoName(a).localeCompare(geoName(b), LANG)), country, detected: city, mode: city ? "confirm" : "search", query: "", results: [], searched: false, searching: false, busy: false, error: null };
+  S._cityGate = { countries: list.slice().sort((a, b) => geoName(a).localeCompare(geoName(b), LANG)), country, detected: city, mode: city ? "confirm" : "search", query: city ? "" : "حلب", results: [], searched: false, searching: false, busy: false, error: null }; // Aleppo suggested, never forced
   render(); // no automatic GPS prompt: the person asks for it with the use-my-location button
+  if (!city) cityGateType("حلب");
 }
 
 /** The device's own position is the default guess: asked automatically, and it replaces the connection's guess unless the person already started choosing. */
@@ -11341,7 +11346,7 @@ function cityGateAutoGps(g) {
 const CITY_PIN_SVG = `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg>`;
 function cityGateHtml() {
   const g = S._cityGate;
-  if (!g) return "";
+  if (!g) return S._cityGateRequired ? `<div class="deals-intro"><div class="deals-box city-gate"><div class="city-ico">${CITY_PIN_SVG}</div><h3>${esc(t("city.title"))}</h3><p class="city-sub">${esc(t("city.searching"))}</p></div></div>` : "";
   let body;
   if (g.mode === "confirm" && g.detected) {
     body = `<div class="city-guess-card">
@@ -11351,6 +11356,7 @@ function cityGateHtml() {
       <div class="city-actions">
         <button class="btn" ${g.busy ? "disabled" : ""} onclick="cityGatePick('${g.detected.token}')">${esc(t("city.yes"))}</button>
         <button class="btn secondary" onclick="S._cityGate.mode='search';render()">${esc(t("city.change"))}</button>
+        <button class="btn secondary" ${g.busy ? "disabled" : ""} onclick="cityGateGps()">${esc(t("city.useGps"))}</button>
       </div>`;
   } else {
     body = `<label class="city-label" for="city-country">${esc(t("city.country"))}</label>
@@ -11367,7 +11373,7 @@ function cityGateHtml() {
       ${S.token ? "" : langChipsHtml()}
       ${body}
       ${g.error ? `<div class="error-banner" style="margin-top:8px">${esc(g.error)}</div>` : ""}
-      <button class="link-btn city-later" onclick="S._citySkipped=true;try{localStorage.setItem('dlk_city_skipped','1')}catch(e){}S._cityGate=null;render()">${esc(t("city.later"))}</button>
+      ${S._cityGateRequired ? "" : `<button class="link-btn city-later" onclick="S._cityGate=null;render()">${esc(t("city.later"))}</button>`}
     </div>
   </div>`;
 }
@@ -11415,9 +11421,7 @@ function cityGateGps() {
     const { ok, data } = await api("GET", "/geo/detect?" + new URLSearchParams({ lat: pos.coords.latitude, lng: pos.coords.longitude }));
     g.searching = false;
     if (!ok || !data.city) { g.error = t("city.gpsFailed"); return render(); }
-    g.country = g.countries.find((c) => c.isoCode2 === data.city.country) || g.country;
-    g.detected = data.city; g.mode = "confirm";
-    render();
+    cityGatePick(data.city.token); // location chosen: infer the city, save it, open the content on it
   }, () => { g.searching = false; g.error = t("city.gpsFailed"); render(); }, { timeout: 10000, maximumAge: 600000 });
 }
 
@@ -11434,6 +11438,7 @@ async function cityGatePick(token) {
   }
   cityRemember({ id: city.id, name: geoName(city), countryCode: country.isoCode2 });
   S._cityGate = null;
+  S._cityGateRequired = false;
   S._store = null; // another city: another shops list
   S._resp = null; // the auto-responder channels depend on the country
   loadMarket(); // the country decides the money and the shops
@@ -11442,7 +11447,6 @@ async function cityGatePick(token) {
 
 /** From the account screen: the same question again, to move to another city or country. */
 async function cityGateReopen() {
-  S._citySkipped = false;
   await cityGateOpen();
 }
 
@@ -11630,7 +11634,9 @@ function bootBillingNotice() {
 const scriptsLoaded = new Promise((resolve) => document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", resolve, { once: true }) : resolve());
 
 Promise.all([bootSocialReturn(), scriptsLoaded]).then(([social]) => {
-  // Visitors are never blocked by a city dialog on first load; the city is asked at sign-in or from location controls (design phase 2).
+  // Owner decision 2026-12-21: no content before the city is chosen (mandatory gate, no Later).
+  if (!localCity()) { S._cityGateRequired = true; render(); }
+  ensureCity();
   setTimeout(bootLocationPermission, 900); // every visit: ask for the position while it is not allowed
   bootBillingNotice();
   if (social) return;
