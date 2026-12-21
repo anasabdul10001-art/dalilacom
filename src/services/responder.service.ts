@@ -595,8 +595,9 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
 
   const rules = await prisma.responderRule.findMany({ where: { userId, isActive: true }, orderBy: [{ priority: "desc" }, { createdAt: "asc" }] });
   // A limited plan answers on its first posts only (free: 5), however many post-limited rules were made before.
-  const allowedPosts = access.limits.posts === null ? null : new Set(
-    [...rules].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime()).flatMap((r) => r.postIds).filter((v, i, all) => all.indexOf(v) === i).slice(0, access.limits.posts),
+  const postLimit = access.limits.posts;
+  const allowedPosts = postLimit === null ? null : new Set(
+    [...rules].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime()).flatMap((r) => r.postIds).filter((v, i, all) => all.indexOf(v) === i).slice(0, postLimit),
   );
   const normalizedMessage = normalizeText(msg.text);
   const matches = (r: (typeof rules)[number]) =>

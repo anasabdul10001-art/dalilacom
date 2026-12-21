@@ -1030,7 +1030,10 @@
     <string name="prices_free_one_connection">One page or account</string>
     <string name="prices_free_connections">%1$d pages or accounts</string>
     <string name="prices_free_any_connections">Unlimited pages and accounts</string>
-    <string name="prices_free_replies">%1$d automatic replies a month</string>
+    <string name="prices_free_replies">%1$d private replies a month</string>
+    <string name="prices_free_posts">%1$d posts</string>
+    <string name="prices_free_posts_any">Unlimited posts</string>
+    <string name="prices_free_welcome">Welcome reply</string>
     <string name="prices_free_replies_any">Unlimited automatic replies</string>
     <string name="prices_free_rules">%1$d fixed-reply rules</string>
     <string name="prices_free_rules_any">Unlimited reply rules</string>
