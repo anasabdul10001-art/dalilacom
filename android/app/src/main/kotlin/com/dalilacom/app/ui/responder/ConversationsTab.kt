@@ -102,6 +102,11 @@ internal fun ConversationsTab(state: ResponderUiState, viewModel: ResponderViewM
             else team.staff.forEach { member -> FilterChip(selected = state.conversationAssigned == member.id, onClick = { viewModel.filterByAssigned(member.id) }, label = { Text(member.name) }) }
         }
     }
+    var unreadOnly by remember { mutableStateOf(false) }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(selected = !unreadOnly, onClick = { unreadOnly = false }, label = { Text(stringResource(R.string.filter_all)) })
+        FilterChip(selected = unreadOnly, onClick = { unreadOnly = true }, label = { Text(stringResource(R.string.filter_unread)) })
+    }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         AppOutlinedButton(onClick = { viewModel.searchConversations(query) }) { Text(stringResource(R.string.responder_chat_refresh)) }
         if (!state.staffMode) AppOutlinedButton(onClick = { saveFile.launch("dalilacom-customers.csv") }, enabled = !state.isBusy) { Text(stringResource(R.string.responder_chat_export)) }
@@ -109,8 +114,9 @@ internal fun ConversationsTab(state: ResponderUiState, viewModel: ResponderViewM
     Spacer(Modifier.height(8.dp))
     BroadcastCard(state, viewModel)
     Spacer(Modifier.height(8.dp))
-    if (state.conversations.isEmpty() && !state.conversationsLoading) Text(stringResource(R.string.responder_chat_none), color = MaterialTheme.colorScheme.outline)
-    state.conversations.forEach { item ->
+    val shownConversations = if (unreadOnly) state.conversations.filter { it.waiting > 0 } else state.conversations
+    if (shownConversations.isEmpty() && !state.conversationsLoading) Text(stringResource(if (unreadOnly) R.string.filter_unread_none else R.string.responder_chat_none), color = MaterialTheme.colorScheme.outline)
+    shownConversations.forEach { item ->
         Card(Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable { viewModel.openConversation(item.id) }) {
             Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 PersonAvatar(item.shownName)

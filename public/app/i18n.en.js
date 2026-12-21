@@ -2,6 +2,8 @@
 // PHRASES / PATTERNS / WORDS (the gettext-style table for everything else). See docs/I18N.md.
 LANGS.en = { name: "English", dir: "ltr" };
 DICT.en = {
+  "filter.unread": "Unread",
+  "filter.unreadNone": "No unread messages",
   "tab.home": "Home",
   "landing.kicker": "Your business starts here",
   "landing.title": "Open your business online",

@@ -1385,4 +1385,6 @@
     <string name="landing_c3_d">ردود تلقائية على السوشيال ميديا، ورسائل وإشعارات توصل زبائنك بعروضك أول ما تنزل.</string>
     <string name="landing_c4_t">زبائن مدينتك</string>
     <string name="landing_c4_d">الناس تدوّر على المحلات والعروض القريبة منها، ومشروعك يكون قدامها في مدينتها.</string>
+    <string name="filter_unread">غير المقروءة</string>
+    <string name="filter_unread_none">لا توجد رسائل غير مقروءة</string>
 </resources>
