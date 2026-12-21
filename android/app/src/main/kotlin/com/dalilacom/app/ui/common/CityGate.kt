@@ -101,9 +101,11 @@ fun CityGate(container: AppContainer, signedInKey: Boolean) {
                     return@LaunchedEffect
                 }
                 profileCountry = p.countryCode
-            } else if (mine != null) {
+            } else {
+                // Guests are never blocked by a city dialog on first load; asked at sign-in or from account settings.
                 return@LaunchedEffect
             }
+            if (again == 0 && context.getSharedPreferences("city_gate", android.content.Context.MODE_PRIVATE).getBoolean("skipped", false)) return@LaunchedEffect
         }
         val list = container.accountRepository.countries()
         if (list.isEmpty()) return@LaunchedEffect
@@ -111,7 +113,7 @@ fun CityGate(container: AppContainer, signedInKey: Boolean) {
         val pos = LocationHelper.current(context)
         val guess = (pos?.let { container.accountRepository.detectPlace(it.first, it.second) }?.takeIf { it.city != null }) ?: container.accountRepository.detectPlace()
         val code = profileCountry ?: guess?.country ?: store.getCityCountry()
-        val c = list.firstOrNull { it.isoCode2 == code } ?: list.first()
+        val c = list.firstOrNull { it.isoCode2 == code } ?: list.firstOrNull { it.isoCode2 == "SY" } ?: list.first() // Syria first when nothing is detected
         countries = list.sortedBy { if (AppStrings.language == "ar") (it.nameArabic ?: it.name) else (it.nameEnglish ?: it.name) }
         country = c
         detected = guess?.city?.takeIf { it.country == c.isoCode2 }
@@ -275,7 +277,7 @@ fun CityGate(container: AppContainer, signedInKey: Boolean) {
                     textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp),
                 )
                 Spacer(Modifier.height(8.dp))
-                AppTextButton(onClick = { open = false }) {
+                AppTextButton(onClick = { context.getSharedPreferences("city_gate", android.content.Context.MODE_PRIVATE).edit().putBoolean("skipped", true).apply(); open = false }) {
                     Text(stringResource(R.string.city_later), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }

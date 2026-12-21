@@ -84,7 +84,7 @@ internal fun HomeShell(rootNavController: NavHostController, container: AppConta
     val factory = remember { ViewModelFactory(container) }
     com.dalilacom.app.ui.common.UpdatePrompt(container.storeRepository)
     var isGuest by remember { mutableStateOf(false) }
-    com.dalilacom.app.ui.common.LocationPermissionOnLaunch()
+    // Location is asked only on an explicit near-me tap, never on launch (design phase 2, 2026-12-21).
     com.dalilacom.app.ui.common.CityGate(container, signedInKey = isGuest)
     LaunchedEffect(Unit) {
         isGuest = !container.authRepository.hasStoredSession()
