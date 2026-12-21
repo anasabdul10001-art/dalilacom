@@ -2919,4 +2919,12 @@ input[type="file"]::file-selector-button:hover { border-color: var(--primary); }
 @keyframes landing-sheen{0%,55%{background-position:120% 0}90%,100%{background-position:-60% 0}}
 @keyframes landing-ember{from{transform:translateY(0);opacity:0}12%{opacity:1}to{transform:translateY(-46vh);opacity:0}}
 @keyframes landing-bargrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.landing-hint{text-align:center;color:rgba(249,240,231,.5);font-size:11.5px;padding-bottom:10px}
+.landing-sheet-wrap{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s;display:flex;align-items:flex-end}
+.landing-sheet-wrap.open{opacity:1;pointer-events:auto}
+.landing-sheet{width:100%;background:#241209;border-radius:30px 30px 0 0;padding:20px 26px 96px;transform:translateY(105%);transition:transform .42s cubic-bezier(.2,.85,.25,1);box-shadow:0 -24px 60px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:10px;box-sizing:border-box}
+.landing-sheet-wrap.open .landing-sheet{transform:none}
+.landing-sheet-grip{width:46px;height:5px;border-radius:99px;background:rgba(249,240,231,.35);margin:0 auto 8px}
+.landing-sheet-title{font-size:28px;line-height:1.3;font-weight:900;margin:0}
+.landing-sheet-body{color:rgba(249,240,231,.85);font-size:16px;line-height:1.8;margin:0 0 12px}
 @media (prefers-reduced-motion:reduce){.landing *{animation:none!important}}
