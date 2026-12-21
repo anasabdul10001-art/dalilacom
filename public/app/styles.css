@@ -2602,3 +2602,29 @@ input[type="file"]::file-selector-button:hover { border-color: var(--primary); }
 /* a way of being paid shows its fields only once it is switched on */
 .payout-item { padding: 10px 0; border-bottom: 1px solid var(--border, #e6e6e6); }
 .payout-item:not(:has(input[type=checkbox]:checked)) .field { display: none; }
+
+/* ---- design quick wins (2026-12-21): clipping, overlaps, one primary-button language ---- */
+/* search row: the placeholder must never clip mid-word on a phone */
+.searchbox { gap: 5px; padding-inline: 10px; }
+.searchbox input { font-size: 13.5px; text-overflow: ellipsis; }
+.login-pill { padding: 7px 11px; font-size: 12.5px; white-space: nowrap; flex: none; }
+.location-search-btn { width: 32px; height: 32px; flex-basis: 32px; }
+/* filter chips: breathing room at both scroll ends */
+.float-chips { padding-inline: 6px; scroll-padding-inline: 6px; }
+/* merchant tabs: tighter gaps and end padding so the last tab is never half-clipped */
+.store-tabs { gap: 16px; padding-inline: 14px 26px; scroll-padding-inline: 14px; }
+/* merchant actions: even grid, share never wraps alone onto a second row */
+.shop-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
+.shop-actions a, .shop-actions button { justify-content: center; white-space: nowrap; padding-inline: 8px; }
+/* the raised centre tab only looks active when it actually is */
+.tabbar button.hero { color: var(--text-muted); }
+.tabbar button.hero svg { background: var(--surface-alt); stroke: var(--text-muted); box-shadow: 0 4px 10px -6px rgba(30, 10, 10, 0.35); }
+.tabbar button.hero.active { color: var(--accent-text); background: color-mix(in srgb, var(--primary) 12%, transparent); }
+.tabbar button.hero.active svg { background: var(--primary); stroke: #fff; }
+/* floating card button: smaller, glassy, clear of the tab bar; page content keeps end padding */
+.fab-stack { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+.fab-stack .rfab { width: 42px; height: 42px; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+/* the social dock tab reads as a deliberate tab, not a half-cut circle */
+.dock-tab { width: 28px; border-start-start-radius: 14px; border-end-start-radius: 14px; }
+/* one primary-button language everywhere: brand orange, dark text */
+.btn:not(.outline):not(.secondary):not(.danger):not(.soft) { background: var(--primary); color: var(--on-primary); }
