@@ -11356,6 +11356,7 @@ function cityGateHtml() {
       <div class="city-actions">
         <button class="btn" ${g.busy ? "disabled" : ""} onclick="cityGatePick('${g.detected.token}')">${esc(t("city.yes"))}</button>
         <button class="btn secondary" onclick="S._cityGate.mode='search';render()">${esc(t("city.change"))}</button>
+        <button class="btn secondary" ${g.busy ? "disabled" : ""} onclick="cityGateGps()">${esc(t("city.useGps"))}</button>
       </div>`;
   } else {
     body = `<label class="city-label" for="city-country">${esc(t("city.country"))}</label>
@@ -11420,9 +11421,7 @@ function cityGateGps() {
     const { ok, data } = await api("GET", "/geo/detect?" + new URLSearchParams({ lat: pos.coords.latitude, lng: pos.coords.longitude }));
     g.searching = false;
     if (!ok || !data.city) { g.error = t("city.gpsFailed"); return render(); }
-    g.country = g.countries.find((c) => c.isoCode2 === data.city.country) || g.country;
-    g.detected = data.city; g.mode = "confirm";
-    render();
+    cityGatePick(data.city.token); // location chosen: infer the city, save it, open the content on it
   }, () => { g.searching = false; g.error = t("city.gpsFailed"); render(); }, { timeout: 10000, maximumAge: 600000 });
 }
 

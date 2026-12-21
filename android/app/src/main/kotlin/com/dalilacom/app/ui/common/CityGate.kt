@@ -84,6 +84,7 @@ fun CityGate(container: AppContainer, signedInKey: Boolean, onCityChosen: () -> 
     var failed by remember { mutableStateOf(false) }
     val again = CityGateRequest.count
     val context = LocalContext.current
+    var gpsFailed by remember { mutableStateOf(false) }
     val permTick = LocationAsk.tick // the position is asked on launch (LocationPermissionOnLaunch); its answer makes a better guess
 
     LaunchedEffect(signedInKey, again, permTick) {
@@ -157,6 +158,18 @@ fun CityGate(container: AppContainer, signedInKey: Boolean, onCityChosen: () -> 
         }
     }
 
+    val askGps = rememberLocationPermission(
+        onGranted = {
+            scope.launch {
+                busy = true; gpsFailed = false
+                val pos = LocationHelper.current(context)
+                val place = pos?.let { container.accountRepository.detectPlace(it.first, it.second)?.city }
+                busy = false
+                if (place != null) pick(place) else gpsFailed = true
+            }
+        },
+        onDenied = { gpsFailed = true },
+    )
     val guess = detected
     Dialog(onDismissRequest = {}, properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)) {
         Surface(
@@ -275,6 +288,16 @@ fun CityGate(container: AppContainer, signedInKey: Boolean, onCityChosen: () -> 
                         } else if (searched) Text(stringResource(R.string.city_none), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 10.dp))
                     }
                 }
+                Spacer(Modifier.height(14.dp))
+                AppOutlinedButton(onClick = { askGps() }, enabled = !busy, modifier = Modifier.fillMaxWidth().height(50.dp)) {
+                    Icon(Icons.Rounded.LocationOn, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.city_use_gps), fontWeight = FontWeight.SemiBold)
+                }
+                if (gpsFailed) Text(
+                    stringResource(R.string.city_gps_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall,
+                    textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp),
+                )
                 if (failed) Text(
                     stringResource(R.string.city_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall,
                     textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp),
