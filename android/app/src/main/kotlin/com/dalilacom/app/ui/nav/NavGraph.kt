@@ -30,6 +30,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.dalilacom.app.ui.common.FloatingButtons
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.runtime.collectAsState
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
@@ -167,7 +170,7 @@ fun DalilacomNavGraph(
                 modifier = Modifier.align(Alignment.CenterEnd),
             ) {
                 androidx.compose.material3.Icon(
-                    if (darkTop) androidx.compose.material.icons.Icons.Filled.LightMode else androidx.compose.material.icons.Icons.Filled.DarkMode,
+                    if (darkTop) Icons.Filled.LightMode else Icons.Filled.DarkMode,
                     contentDescription = "الوضع المظلم / العادي",
                     tint = androidx.compose.ui.graphics.Color.White,
                 )
