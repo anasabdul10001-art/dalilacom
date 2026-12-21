@@ -2954,3 +2954,7 @@ html[data-theme="light"] .lp{background:#f9f0e7;color:#1c1c20}
 html[data-theme="light"] .lp-section{background:linear-gradient(180deg,#fff7ee,#f9f0e7)!important}
 html[data-theme="light"] .lp-h{color:#1c1c20}
 html[data-theme="light"] .lp-body{color:#4a423a}
+
+/* light/dark toggle outside the account (owner, 2026-12-21) */
+.theme-toggle-fab { position: fixed; top: calc(8px + env(safe-area-inset-top, 0px)); inset-inline-end: 10px; z-index: 460; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.92); box-shadow: 0 2px 10px rgba(0,0,0,.18); font-size: 17px; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+[data-theme="dark"] .theme-toggle-fab { background: rgba(28,28,32,.92); }
