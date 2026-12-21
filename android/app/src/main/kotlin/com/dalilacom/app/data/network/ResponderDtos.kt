@@ -16,6 +16,8 @@ data class ResponderStatusDto(
     val balance: Int = 0,
     val aiRepliesUsed: Int = 0,
     val aiReplyLimit: Int = 0,
+    val privateRepliesUsed: Int = 0,
+    val privateReplyLimit: Int? = null,
     val businessDescription: String? = null,
     val tone: String? = null,
     val fallbackMode: String = "OFF",
@@ -289,6 +291,8 @@ data class MetaConnectionDto(val id: String, val externalAccountId: String? = nu
 data class PlanLimitsDto(
     val rules: Int? = null,
     val repliesPerMonth: Int? = null,
+    val posts: Int? = null,
+    val welcome: Boolean = true,
     val flows: Int? = null,
     val broadcasts: Boolean = true,
     val widget: Boolean = true,

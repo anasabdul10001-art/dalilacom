@@ -105,7 +105,7 @@ export interface PlatformSettings {
    * brought spend and `marketerSignupCredits` for each of them who verifies the account; a marketing manager gets
    * `managerPercent` and `managerSignupCredits` for the people his team brought. A person's own numbers override these.
    */
-  referral: { marketerPercent: number; marketerSignupCredits: number; managerPercent: number; managerSignupCredits: number };
+  referral: { marketerPercent: number; marketerSignupCredits: number; managerPercent: number; managerSignupCredits: number; firstPaymentUsd: number; renewalUsd: number };
 }
 
 export interface FreePlans {
@@ -142,7 +142,7 @@ export const DEFAULT_SETTINGS: PlatformSettings = {
     bannerSeconds: 5,
     siteSlideSeconds: 11,
   },
-  referral: { marketerPercent: 0, marketerSignupCredits: 0, managerPercent: 0, managerSignupCredits: 0 },
+  referral: { marketerPercent: 0, marketerSignupCredits: 0, managerPercent: 0, managerSignupCredits: 0, firstPaymentUsd: 1, renewalUsd: 0.5 },
   ai: {
     freePerMonth: 10,
     creditsPerUse: 5,

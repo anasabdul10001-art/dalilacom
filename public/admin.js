@@ -442,6 +442,8 @@ async function loadMarketers() {
     document.getElementById('ref-mfix').value = r.marketerSignupCredits ?? 0;
     document.getElementById('ref-gpct').value = r.managerPercent ?? 0;
     document.getElementById('ref-gfix').value = r.managerSignupCredits ?? 0;
+    document.getElementById('ref-first-usd').value = r.firstPaymentUsd ?? 1;
+    document.getElementById('ref-renewal-usd').value = r.renewalUsd ?? 0.5;
   }
   marketersList = m.ok ? m.data.marketers : [];
   const managers = marketersList.filter((x) => x.kind === 'MANAGER' && x.isActive);
@@ -465,7 +467,7 @@ async function loadMarketers() {
 
 async function saveReferralDefaults() {
   const num = (id) => Number(document.getElementById(id).value) || 0;
-  const { ok, data } = await api('PUT', '/admin/settings', { referral: { marketerPercent: num('ref-mpct'), marketerSignupCredits: Math.round(num('ref-mfix')), managerPercent: num('ref-gpct'), managerSignupCredits: Math.round(num('ref-gfix')) } });
+  const { ok, data } = await api('PUT', '/admin/settings', { referral: { marketerPercent: num('ref-mpct'), marketerSignupCredits: Math.round(num('ref-mfix')), managerPercent: num('ref-gpct'), managerSignupCredits: Math.round(num('ref-gfix')), firstPaymentUsd: num('ref-first-usd'), renewalUsd: num('ref-renewal-usd') } });
   document.getElementById('ref-defaults-msg').textContent = ok ? 'تم الحفظ ✓' : errText(data, 'تعذّر الحفظ');
 }
 
@@ -1869,8 +1871,8 @@ function planCardHtml(p) {
       const c = (k) => (l[k] === undefined || l[k] ? 'checked' : '');
       const num = (k, label) => `<div><label>${label}</label><input type="number" min="0" id="pl-lim-${k}-${p.id}" value="${v(k)}" placeholder="بلا حد" /></div>`;
       const box = (k, label) => `<label style="display:inline-block;margin-left:12px"><input type="checkbox" id="pl-lim-${k}-${p.id}" ${c(k)} /> ${label}</label>`;
-      return `<div class="row">${num('rules', 'عدد القواعد')}${num('repliesPerMonth', 'ردود آلية بالشهر')}${num('flows', 'محادثات متعددة الخطوات (0 = غير متاحة)')}${num('team', 'موظفو الردود (0 = غير متاحين)')}${num('knowledge', 'مصادر تعليم الذكاء (0 = غير متاحة)')}${num('integrations', 'روابط الربط الخارجي (0 = غير متاحة)')}</div>
-      <div class="row">${box('broadcasts', 'رسائل جماعية')}${box('widget', 'نافذة محادثة للموقع')}${box('media', 'صور وصوت بالذكاء')}${box('followUps', 'متابعة الزبائن')}${box('storyMention', 'شكر من يذكرك بقصة')}</div>`;
+      return `<div class="row">${num('rules', 'قواعد كلمات مفتاحية')}${num('repliesPerMonth', 'ردود خاصة بالشهر')}${num('posts', 'عدد المنشورات')}${num('flows', 'محادثات متعددة الخطوات (0 = غير متاحة)')}${num('team', 'موظفو الردود (0 = غير متاحين)')}${num('knowledge', 'مصادر تعليم الذكاء (0 = غير متاحة)')}${num('integrations', 'روابط الربط الخارجي (0 = غير متاحة)')}</div>
+      <div class="row">${box('broadcasts', 'رسائل جماعية')}${box('widget', 'نافذة محادثة للموقع')}${box('media', 'صور وصوت بالذكاء')}${box('followUps', 'متابعة الزبائن')}${box('storyMention', 'شكر من يذكرك بقصة')}${box('welcome', 'رد ترحيبي')}</div>`;
     })()}` : ''}
     <div class="row">
       <div><label>السعر (بالعملة)</label><input placeholder="مثال: 9.99" id="pl-price-${p.id}" value="${money(p.priceCents)}" /></div>
@@ -2030,7 +2032,7 @@ async function savePlanFull(id) {
     // what else the plan allows (an empty number = no limit)
     const lim = (k) => { const raw = get('lim-' + k).value.trim(); return raw === '' ? null : Math.max(0, Math.round(Number(raw)) || 0); };
     body.limits = {
-      rules: lim('rules'), repliesPerMonth: lim('repliesPerMonth'), flows: lim('flows'), team: lim('team'), knowledge: lim('knowledge'), integrations: lim('integrations'),
+      rules: lim('rules'), repliesPerMonth: lim('repliesPerMonth'), posts: lim('posts'), welcome: get('lim-welcome').checked, flows: lim('flows'), team: lim('team'), knowledge: lim('knowledge'), integrations: lim('integrations'),
       broadcasts: get('lim-broadcasts').checked, widget: get('lim-widget').checked, media: get('lim-media').checked, followUps: get('lim-followUps').checked, storyMention: get('lim-storyMention').checked,
     };
   }
@@ -2139,6 +2141,8 @@ async function loadResponderAdmin() {
   document.getElementById('rs-free-conn').value = blank(free.maxConnections);
   document.getElementById('rs-free-rules').value = blank(fl.rules);
   document.getElementById('rs-free-replies').value = blank(fl.repliesPerMonth);
+  document.getElementById('rs-free-posts').value = blank(fl.posts);
+  document.getElementById('rs-free-welcome').checked = fl.welcome !== false;
   document.getElementById('rs-free-flows').value = blank(fl.flows);
   document.getElementById('rs-free-team').value = blank(fl.team);
   document.getElementById('rs-free-knowledge').value = blank(fl.knowledge);
@@ -2182,7 +2186,7 @@ function optInt(id) {
 }
 
 async function createSuggestedResponderPlans() {
-  if (!confirm('ستُنشأ باقات المجيب المقترحة (3 شهرية و3 سنوية) إن لم تكن موجودة، وما هو موجود لا يُعدَّل سعره. متابعة؟')) return;
+  if (!confirm('ستُفعَّل باقة المجيب المفتوحة الوحيدة (2$/شهر، ردود وقواعد ومنشورات بلا حد، 1000 رد ذكاء اصطناعي بالشهر) وتُطفأ باقي باقات المجيب. متابعة؟')) return;
   const { ok, data } = await api('POST', '/admin/responder/suggested-plans');
   const msg = document.getElementById('rs-plans-msg');
   msg.textContent = ok ? `✅ أُنشئ ${data.created.length} وموجود ${data.existing.length}. راجع الأسعار من قسم الباقات.` : '❌ ' + errText(data, 'تعذّر الإنشاء');
@@ -2210,7 +2214,7 @@ async function saveResponderSettings() {
         enabled: document.getElementById('rs-free-enabled').checked,
         maxConnections: optInt('rs-free-conn'),
         limits: {
-          rules: optInt('rs-free-rules'), repliesPerMonth: optInt('rs-free-replies'), flows: optInt('rs-free-flows'), team: optInt('rs-free-team'),
+          rules: optInt('rs-free-rules'), repliesPerMonth: optInt('rs-free-replies'), posts: optInt('rs-free-posts'), welcome: document.getElementById('rs-free-welcome').checked, flows: optInt('rs-free-flows'), team: optInt('rs-free-team'),
           knowledge: optInt('rs-free-knowledge'), integrations: optInt('rs-free-integrations'),
           broadcasts: document.getElementById('rs-free-broadcasts').checked, widget: document.getElementById('rs-free-widget').checked,
           media: document.getElementById('rs-free-media').checked, followUps: document.getElementById('rs-free-followups').checked, storyMention: document.getElementById('rs-free-story').checked,

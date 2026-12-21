@@ -26,7 +26,7 @@ export async function adjustBalance(
   const updated = await tx.wallet.update({ where: { userId }, data: { balance: { increment: amount } } });
   const created = await tx.walletTransaction.create({ data: { userId, type, amount, ref } });
   // what a referred person spends earns the marketer who brought him (and the manager above) their share
-  if (amount < 0) await commissionOnSpending(tx, userId, -amount, type, ref);
+  if (amount < 0) await commissionOnSpending(tx, userId, -amount, type, ref, { viaWallet: true });
   return { balance: updated.balance, transactionId: created.id };
 }
 

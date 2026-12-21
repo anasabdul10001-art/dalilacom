@@ -1030,7 +1030,10 @@
     <string name="prices_free_one_connection">صفحة أو حساب واحد</string>
     <string name="prices_free_connections">%1$d صفحات أو حسابات</string>
     <string name="prices_free_any_connections">صفحات وحسابات بلا حد</string>
-    <string name="prices_free_replies">%1$d رد تلقائي في الشهر</string>
+    <string name="prices_free_replies">%1$d رد خاص في الشهر</string>
+    <string name="prices_free_posts">%1$d منشورات</string>
+    <string name="prices_free_posts_any">منشورات بلا حد</string>
+    <string name="prices_free_welcome">رد ترحيبي</string>
     <string name="prices_free_replies_any">ردود تلقائية بلا حد</string>
     <string name="prices_free_rules">%1$d قواعد للردود الثابتة</string>
     <string name="prices_free_rules_any">قواعد ردود بلا حد</string>

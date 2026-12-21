@@ -155,44 +155,37 @@ describe("A paid plan or the trial, and what happens when it ends", () => {
   });
 });
 
-describe("The suggested plans", () => {
-  it("are written once by the admin, monthly and yearly, with their limits, and not over what the admin edited", async () => {
+describe("The one paid plan", () => {
+  it("is the $2/month open plan with 1,000 AI replies, and no other responder price stays active", async () => {
     const email = uniqueEmail("planadmin");
     await request(app).post("/auth/register").send({ email, password, fullName: "Plan Admin" });
     await prisma.user.update({ where: { email }, data: { role: "ADMIN" } });
     const login = await request(app).post("/auth/login").send({ email, password });
     created.push(login.body.user.id);
     const auth = { Authorization: `Bearer ${login.body.token}` };
-    await prisma.servicePlan.deleteMany({ where: { service: "RESPONDER_BASIC", name: { in: ["الأساسية", "الذكية", "الأعمال", "الأساسية (سنوي)", "الذكية (سنوي)", "الأعمال (سنوي)"] } } });
 
     const first = await request(app).post("/admin/responder/suggested-plans").set(auth);
     expect(first.status).toBe(201);
-    expect(first.body.created).toHaveLength(6);
-    const plans = await prisma.servicePlan.findMany({ where: { service: "RESPONDER_BASIC", name: { in: first.body.created } }, include: { features: true } });
-    const smart = plans.find((p) => p.name === "الذكية")!;
-    const smartYear = plans.find((p) => p.name === "الذكية (سنوي)")!;
-    expect(smart).toMatchObject({ priceCents: 500, currency: "USD", durationDays: 30, includesAi: true, aiReplyLimit: 1000, maxConnections: 2, removesBadge: true, trialDays: 0 });
-    expect(smart.limits).toMatchObject({ broadcasts: true, widget: true, team: 2, media: false });
-    expect(smart.features.length).toBeGreaterThan(3);
-    expect(smartYear).toMatchObject({ priceCents: 5000, durationDays: 365 });
-    expect(plans.find((p) => p.name === "الأعمال")).toMatchObject({ trialDays: 0, aiReplyLimit: 3000 });
-    expect(plans.find((p) => p.name === "الأساسية")!.limits).toMatchObject({ followUps: true, broadcasts: false, flows: 2 });
+    expect([...first.body.created, ...first.body.existing]).toEqual(["المفتوحة"]);
+    const active = await prisma.servicePlan.findMany({ where: { service: { in: ["RESPONDER_BASIC", "RESPONDER_CUSTOMER", "RESPONDER_MERCHANT"] }, isActive: true }, include: { features: true } });
+    expect(active).toHaveLength(1);
+    const open = active[0];
+    expect(open).toMatchObject({ name: "المفتوحة", priceCents: 200, currency: "USD", durationDays: 30, includesAi: true, aiReplyLimit: 1000, maxConnections: null, removesBadge: true, trialDays: 0 });
+    expect(open.limits).toMatchObject({ rules: null, repliesPerMonth: null, posts: null, welcome: true });
+    expect(open.features.map((f) => f.text)).toContain("1000 رد ذكاء اصطناعي بالشهر");
 
-    await prisma.servicePlan.update({ where: { id: smart.id }, data: { priceCents: 700 } });
     const again = await request(app).post("/admin/responder/suggested-plans").set(auth);
     expect(again.body.created).toHaveLength(0);
-    expect(again.body.existing).toHaveLength(6);
-    expect((await prisma.servicePlan.findUniqueOrThrow({ where: { id: smart.id } })).priceCents).toBe(700);
+    expect(again.body.existing).toEqual(["المفتوحة"]);
 
-    // the plan's limits are written from the admin's plan editor
-    const patched = await request(app).patch(`/plans/${smart.id}`).set(auth).send({ limits: { rules: null, repliesPerMonth: null, flows: 5, broadcasts: true, widget: true, team: 4, knowledge: 3, integrations: 1, media: true, followUps: true, storyMention: true } });
+    const patched = await request(app).patch(`/plans/${open.id}`).set(auth).send({ limits: { rules: null, repliesPerMonth: null, posts: null, welcome: true, flows: 5, broadcasts: true, widget: true, team: 4, knowledge: 3, integrations: 1, media: true, followUps: true, storyMention: true } });
     expect(patched.status).toBe(200);
     expect(patched.body.limits).toMatchObject({ flows: 5, team: 4, media: true });
-    expect((await request(app).patch(`/plans/${smart.id}`).set(auth).send({ limits: { flows: "many" } })).status).toBe(400);
-    // and the free plan from the settings
+    expect((await request(app).patch(`/plans/${open.id}`).set(auth).send({ limits: { flows: "many" } })).status).toBe(400);
+    await request(app).post("/admin/responder/suggested-plans").set(auth);
     const saved = await request(app).put("/admin/settings").set(auth).send({ responder: { free: { enabled: true, maxConnections: 2, limits: { rules: 7 } } } });
     expect(saved.status).toBe(200);
-    expect(saved.body.responder.free).toMatchObject({ enabled: true, maxConnections: 2, limits: { rules: 7, repliesPerMonth: 100 } });
+    expect(saved.body.responder.free).toMatchObject({ enabled: true, maxConnections: 2, limits: { rules: 7, repliesPerMonth: 100, posts: 5, welcome: true } });
     await restoreFreePlan();
   });
 });

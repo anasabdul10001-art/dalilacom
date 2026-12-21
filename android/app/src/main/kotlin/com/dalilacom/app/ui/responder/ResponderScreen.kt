@@ -232,7 +232,7 @@ private fun OverviewTab(
         return
     }
     if (status.onFreePlan) {
-        PlanBanner(status.planLimits)
+        PlanBanner(status.planLimits, status.privateRepliesUsed, status.privateReplyLimit)
         Spacer(Modifier.height(12.dp))
     }
     Card(modifier = Modifier.fillMaxWidth()) {
@@ -338,7 +338,7 @@ private fun ChannelsTab(
     state: ResponderUiState,
     viewModel: ResponderViewModel,
 ) {
-    val channels = state.channels
+    val channels = state.channels.sortedByDescending { it.driver == "FACEBOOK" } // Facebook first
     val connections = state.connections
     val busy = state.isBusy
 
@@ -750,17 +750,20 @@ private fun ReportDetails(stats: com.dalilacom.app.data.network.ResponderStatsDt
 /** An account on the free plan sees what it has and what a paid plan would add. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun PlanBanner(limits: com.dalilacom.app.data.network.PlanLimitsDto) {
+private fun PlanBanner(limits: com.dalilacom.app.data.network.PlanLimitsDto, privateUsed: Int = 0, privateLimit: Int? = null) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.responder_free_title), style = MaterialTheme.typography.titleSmall)
             val numbers = listOfNotNull(
                 limits.repliesPerMonth?.let { stringResource(R.string.responder_free_replies, it) },
                 limits.rules?.let { stringResource(R.string.responder_free_rules, it) },
+                limits.posts?.let { stringResource(R.string.responder_free_posts, it) },
             )
             if (numbers.isNotEmpty()) Text(numbers.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+            if (privateLimit != null) Text(stringResource(R.string.responder_free_private_used, privateUsed, privateLimit), style = MaterialTheme.typography.bodySmall)
             androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(
+                    R.string.responder_free_welcome to limits.welcome,
                     R.string.responder_free_ai to false,
                     R.string.responder_free_broadcasts to limits.broadcasts,
                     R.string.responder_free_widget to limits.widget,

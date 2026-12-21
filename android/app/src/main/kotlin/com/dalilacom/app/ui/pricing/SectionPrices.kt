@@ -162,6 +162,8 @@ private fun FreeCard(kind: SiteKind, catalog: CatalogDto?, actionLabel: String, 
             included += when (val n = free.maxConnections) { 1 -> stringResource(R.string.prices_free_one_connection); null -> stringResource(R.string.prices_free_any_connections); else -> stringResource(R.string.prices_free_connections, n) }
             included += l.repliesPerMonth?.let { stringResource(R.string.prices_free_replies, it) } ?: stringResource(R.string.prices_free_replies_any)
             included += l.rules?.let { stringResource(R.string.prices_free_rules, it) } ?: stringResource(R.string.prices_free_rules_any)
+            included += l.posts?.let { stringResource(R.string.prices_free_posts, it) } ?: stringResource(R.string.prices_free_posts_any)
+            if (l.welcome) included += stringResource(R.string.prices_free_welcome)
             excluded += stringResource(R.string.prices_free_no_ai)
             if (!l.broadcasts) excluded += stringResource(R.string.prices_free_no_broadcasts)
             if ((l.flows ?: 1) == 0) excluded += stringResource(R.string.prices_free_no_flows)

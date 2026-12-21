@@ -205,8 +205,11 @@
     <string name="responder_auto_story_help" formatted="false">يُرسل مرة لكل إشارة، ولا يحتاج إلى ردك. اتركه فارغًا لإلغائه. ويظهر في المحادثة ما يكتبه من يرد على قصتك بعلامة ↩.</string>
     <string name="responder_reason_story" formatted="false">ذكرك في قصته</string>
     <string name="responder_free_title" formatted="false">أنت على الباقة المجانية المحدودة</string>
-    <string name="responder_free_replies">ردود آلية بالشهر: %1$d</string>
-    <string name="responder_free_rules">عدد القواعد: %1$d</string>
+    <string name="responder_free_replies">ردود خاصة بالشهر: %1$d</string>
+    <string name="responder_free_posts">عدد المنشورات: %1$d</string>
+    <string name="responder_free_welcome" formatted="false">رد ترحيبي</string>
+    <string name="responder_free_private_used">استخدمت %1$d من %2$d رد خاص هذا الشهر</string>
+    <string name="responder_free_rules">قواعد كلمات مفتاحية: %1$d</string>
     <string name="responder_free_ai" formatted="false">الذكاء الاصطناعي</string>
     <string name="responder_free_broadcasts" formatted="false">رسائل جماعية</string>
     <string name="responder_free_widget" formatted="false">نافذة محادثة للموقع</string>
