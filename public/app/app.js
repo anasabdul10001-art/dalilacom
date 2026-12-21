@@ -11062,6 +11062,7 @@ async function ensureCity() {
 
 async function cityGateOpen() {
   if (S._citySkipped) return;
+  try { if (localStorage.getItem("dlk_city_skipped") === "1") return; } catch (e) {}
   // the country and town are guessed from the connection (the person confirms or changes them); the full list of countries is always there
   const [det, countries, market] = await Promise.all([api("GET", "/geo/detect"), api("GET", "/geo/countries"), api("GET", "/geo/market")]);
   const list = countries.ok ? countries.data : [];
@@ -11115,7 +11116,7 @@ function cityGateHtml() {
       ${S.token ? "" : langChipsHtml()}
       ${body}
       ${g.error ? `<div class="error-banner" style="margin-top:8px">${esc(g.error)}</div>` : ""}
-      <button class="link-btn city-later" onclick="S._citySkipped=true;S._cityGate=null;render()">${esc(t("city.later"))}</button>
+      <button class="link-btn city-later" onclick="S._citySkipped=true;try{localStorage.setItem('dlk_city_skipped','1')}catch(e){}S._cityGate=null;render()">${esc(t("city.later"))}</button>
     </div>
   </div>`;
 }
@@ -11372,7 +11373,7 @@ function bootBillingNotice() {
 const scriptsLoaded = new Promise((resolve) => document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", resolve, { once: true }) : resolve());
 
 Promise.all([bootSocialReturn(), scriptsLoaded]).then(([social]) => {
-  setTimeout(ensureCity, 1200); // first use: ask for the city once
+  // Visitors are never blocked by a city dialog on first load; the city is asked at sign-in or from location controls (design phase 2).
   setTimeout(bootLocationPermission, 900); // every visit: ask for the position while it is not allowed
   bootBillingNotice();
   if (social) return;
