@@ -100,18 +100,15 @@ internal fun HomeShell(rootNavController: NavHostController, container: AppConta
         isGuest = !container.authRepository.hasStoredSession()
         if (!isGuest) container.profileRepository.me() // fetched ahead, so the profile tab already has the name and photo
     }
-    LaunchedEffect(Unit) {
-        if (landingChosen) return@LaunchedEffect
-        landingChosen = true
-        if (!container.authRepository.hasStoredSession()) return@LaunchedEffect
-        val firstTab = selectedTab
-        when (container.accountingRepository.landingService()) {
-            "ACCOUNTING" -> if (selectedTab == firstTab) selectedTab = HomeTab.Accounting
-            "HR" -> if (selectedTab == firstTab) selectedTab = HomeTab.Hr
-            "MERCHANT_ACCOUNT" -> if (selectedTab == firstTab) selectedTab = HomeTab.Profile
-            "MEMBERSHIP" -> if (selectedTab == firstTab) rootNavController.navigate("card")
-            "RESPONDER_BASIC", "RESPONDER_MERCHANT", "RESPONDER_CUSTOMER" ->
-                if (selectedTab == firstTab && !com.dalilacom.app.ui.common.ComingSoon.RESPONDER) rootNavController.navigate("responder")
+    // Default section (owner, 2026-12-21): the app opens on the auto-responder,
+    // once the mandatory city gate is satisfied; an explicitly asked tab wins.
+    var responderOpened by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(cityChosen) {
+        if (!cityChosen || responderOpened || landingChosen) return@LaunchedEffect
+        responderOpened = true
+        if (rootNavController.currentDestination?.route == "home" &&
+            !com.dalilacom.app.ui.common.ComingSoon.RESPONDER) {
+            rootNavController.navigate("responder") { launchSingleTop = true }
         }
     }
     // the deals tab opens with an encouraging message, until the person asks never to see it again

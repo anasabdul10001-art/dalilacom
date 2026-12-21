@@ -11398,7 +11398,7 @@ async function ensureCity() {
     if (mine) S._cityGateRequired = false;
     if (S.token) {
       const { ok, data } = await api("GET", "/profile/me");
-      if (ok && data.cityId) { if (!mine || mine.id !== data.cityId) cityRemember({ id: data.cityId, countryCode: data.countryCode }); S._cityGateRequired = false; S._cityGate = null; render(); return; }
+      if (ok && data.cityId) { if (!mine || mine.id !== data.cityId) cityRemember({ id: data.cityId, countryCode: data.countryCode }); S._cityGateRequired = false; S._cityGate = null; render(); const f = S._afterCity; S._afterCity = null; if (f) f(); return; }
       if (mine) { await api("PATCH", "/profile/me", { countryCode: mine.countryCode, cityId: mine.id }); return; }
     } else if (mine) return;
     S._cityGateRequired = true;
@@ -11727,16 +11727,16 @@ function bootBillingNotice() {
 const scriptsLoaded = new Promise((resolve) => document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", resolve, { once: true }) : resolve());
 
 Promise.all([bootSocialReturn(), scriptsLoaded]).then(([social]) => {
-  // Owner decision 2026-12-21: the landing story opens first; no shop/product content
-  // before the city is chosen, so the mandatory gate arms when content is asked for.
-  if (S.homeTab !== "landing") armCityGate();
+  // Owner decision 2026-12-21: «الرئيسية» hidden; the site opens by default on the
+  // auto-responder, after the mandatory city gate when it is needed.
+  armCityGate(() => { if (S.screen === "home" && S.homeTab === "discover" && !S.stack.length) setHomeTab("responder"); });
   setTimeout(bootLocationPermission, 900); // every visit: ask for the position while it is not allowed
   bootBillingNotice();
   if (social) return;
   if (bootMetaReturn()) return;
   if (bootResponderPlansLink()) return;
   bootReferralCapture().then(async (handled) => {
-    if (!handled && !(await bootResponderOrderLink()) && !bootMerchantLink()) { render(); chooseLanding(); }
+    if (!handled && !(await bootResponderOrderLink()) && !bootMerchantLink()) { render(); }
   });
 });
 async function requestFitnessOffer(offerId) {
