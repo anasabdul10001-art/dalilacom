@@ -97,7 +97,7 @@ val StoreSale = Color(0xFFFA6338)
 val StoreTag = Color(0xFF7B4FD6)
 
 @Composable
-private fun storePage(): Color = if (com.dalilacom.app.ui.theme.LocalDarkTheme.current) Color(0xFF0E0A0A) else Color(0xFFF5F5F5)
+private fun storePage(): Color = if (com.dalilacom.app.ui.theme.LocalDarkTheme.current) Color(0xFF0E0E10) else Color(0xFFF9F0E7)
 
 fun StoreSectionDto.label(): String = if (AppStrings.language == "ar") name else nameEn.ifBlank { name }
 

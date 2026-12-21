@@ -83,6 +83,27 @@ fun RegisterScreen(
         Spacer(Modifier.height(12.dp))
         Text(AppStrings.get(R.string.s_bb6cc0f4), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(16.dp))
+        // free first: the owners' promise before any field (design phase 4)
+        androidx.compose.material3.Surface(
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+            color = androidx.compose.ui.graphics.Color(0xFF1C1C20),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.reg_free_hero_title), color = androidx.compose.ui.graphics.Color(0xFFF48050), style = MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Black)
+                Text(stringResource(R.string.reg_free_hero_sub), color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.88f), style = MaterialTheme.typography.bodyMedium)
+                listOf(R.string.reg_step1, R.string.reg_step2, R.string.reg_step3).forEachIndexed { i, step ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.CircleShape, color = androidx.compose.ui.graphics.Color(0xFFF48050)) {
+                            Text("${i + 1}", Modifier.padding(horizontal = 8.dp, vertical = 2.dp), color = androidx.compose.ui.graphics.Color(0xFF1C1C20), fontWeight = androidx.compose.ui.text.font.FontWeight.Black, fontSize = 13.sp)
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Text(stringResource(step), color = androidx.compose.ui.graphics.Color.White, style = MaterialTheme.typography.bodyMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(16.dp))
         Text(stringResource(R.string.reg_who), style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(8.dp))
         IntentCard("🏪", stringResource(R.string.reg_biz_title), stringResource(R.string.reg_biz_sub), signupIntent == SignupIntent.MERCHANT) { signupIntent = SignupIntent.MERCHANT }

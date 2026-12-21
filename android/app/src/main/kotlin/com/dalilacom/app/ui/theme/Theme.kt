@@ -26,6 +26,7 @@ val BrandBlack = Color(0xFF000000)
 val BrandWhite = Color(0xFFFFFFFF)
 val BrandPeach = Color(0xFFFDE6D6)
 val BrandInk = Color(0xFF1C1C20)
+val BrandCream = Color(0xFFF9F0E7)
 
 private val LightColors = lightColorScheme(
     primary = BrandOrange,
@@ -36,7 +37,7 @@ private val LightColors = lightColorScheme(
     onSecondary = BrandWhite,
     secondaryContainer = BrandPeach,
     onSecondaryContainer = Color(0xFF5A2410),
-    background = Color(0xFFF7F7F8),
+    background = BrandCream,
     onBackground = BrandInk,
     surface = BrandWhite,
     onSurface = BrandInk,
@@ -119,10 +120,10 @@ private val AppTypography = Typography(
 )
 
 private val AppShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
+    extraSmall = RoundedCornerShape(12.dp),
     small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(24.dp),
+    large = RoundedCornerShape(20.dp),
     extraLarge = RoundedCornerShape(28.dp),
 )
 

@@ -272,6 +272,15 @@ fun StoreProductScreen(
                     if (product.soldCount > 0) Text(stringResource(R.string.store_sold, product.soldCount), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
                     Box(Modifier.fillMaxWidth()) { StorePrice(product, big = true) }
                     if (product.memberDiscountEnabled) Text(stringResource(R.string.store_member_price), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                    // share this product with its deep link (merchant + product)
+                    run {
+                        val shareContext = androidx.compose.ui.platform.LocalContext.current
+                        val shareText = stringResource(R.string.place_share_text, product.name + " — " + product.merchant.name, com.dalilacom.app.ui.common.DeepLinks.product(product.id, product.merchant.id))
+                        val shareChooser = stringResource(R.string.place_share_chooser)
+                        AppOutlinedButton(onClick = {
+                            runCatching { shareContext.startActivity(android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(android.content.Intent.EXTRA_TEXT, shareText) }, shareChooser)) }
+                        }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.place_share), fontWeight = FontWeight.Bold) }
+                    }
                     product.description?.let { Text(it, style = MaterialTheme.typography.bodyLarge, lineHeight = 24.sp) }
                     if (product.specs.isNotEmpty() || product.condition != null) {
                         Surface(shape = RoundedCornerShape(8.dp), border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
