@@ -87,9 +87,9 @@ internal fun HomeShell(rootNavController: NavHostController, container: AppConta
     // Owner decision 2026-12-21: no content before the city is chosen. Until a saved/account
     // city is confirmed, only the city gate renders. GPS stays on explicit near-me taps only.
     var cityChosen by remember { mutableStateOf(false) }
-    // The landing story opens first; the mandatory city gate arms only when content
-    // (browse/register or any section tab) is asked for (owner, 2026-12-21).
-    var gateArmed by rememberSaveable { mutableStateOf(false) }
+    // The landing is hidden (owner, 2026-12-21): the app opens on normal content,
+    // so the mandatory city gate is armed from the first moment.
+    var gateArmed by rememberSaveable { mutableStateOf(true) }
     var pendingRegister by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(selectedTab) { if (selectedTab != HomeTab.Landing) gateArmed = true }
     com.dalilacom.app.ui.common.CityGate(container, signedInKey = isGuest, enabled = gateArmed, onCityChosen = {

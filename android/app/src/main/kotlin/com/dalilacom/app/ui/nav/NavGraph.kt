@@ -157,6 +157,21 @@ fun DalilacomNavGraph(
     if (!onLanding && currentRoute != null && listOf("splash", "login", "register", "socialReturn").none { currentRoute.startsWith(it) }) {
         Box(Modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(androidx.compose.ui.graphics.Color(0xFFC4552B), androidx.compose.ui.graphics.Color(0xFFE0653A)))).statusBarsPadding().padding(horizontal = 16.dp, vertical = 5.dp)) {
             com.dalilacom.app.ui.common.BrandMark(Modifier.height(28.dp).align(Alignment.CenterStart))
+            // light/dark toggle outside the account, before sign-in (owner, 2026-12-21);
+            // it lived on the landing, which is now hidden, so it sits in the top bar
+            val savedThemeTop by container.sessionStore.themeFlow.collectAsState(initial = null)
+            val darkTop = savedThemeTop == "dark"
+            val topScope = androidx.compose.runtime.rememberCoroutineScope()
+            androidx.compose.material3.IconButton(
+                onClick = { topScope.launch { container.sessionStore.saveTheme(if (darkTop) "light" else "dark") } },
+                modifier = Modifier.align(Alignment.CenterEnd),
+            ) {
+                androidx.compose.material3.Icon(
+                    if (darkTop) androidx.compose.material.icons.Icons.Filled.LightMode else androidx.compose.material.icons.Icons.Filled.DarkMode,
+                    contentDescription = "الوضع المظلم / العادي",
+                    tint = androidx.compose.ui.graphics.Color.White,
+                )
+            }
         }
     }
     // the main bar is on every screen (the shop's dashboard has its own); while the person types, the keyboard takes its place

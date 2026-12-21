@@ -31,6 +31,10 @@ import com.dalilacom.app.R
 import com.dalilacom.app.ui.common.GlassTab
 import com.dalilacom.app.ui.common.GlassTabBar
 
+/** Owner decision 2026-12-21: the «الرئيسية» landing is hidden until it is ready;
+ * its code stays dormant to return later as a sub-section. Flip to true to show it again. */
+internal const val LANDING_VISIBLE = false
+
 internal enum class HomeTab(@StringRes val labelRes: Int, val icon: ImageVector, val openIcon: ImageVector) {
     /** The main landing story: what Dalilacom is, before any section (owner, 2026-12-21). */
     Landing(R.string.tab_home, Icons.Outlined.Home, Icons.Filled.Home),
@@ -50,7 +54,7 @@ internal enum class HomeTab(@StringRes val labelRes: Int, val icon: ImageVector,
 }
 
 /** Which page of the home shell is open. It lives above the shell, because the bar stays in sight on every other screen too. */
-internal class MainTabs(start: HomeTab = HomeTab.Landing) {
+internal class MainTabs(start: HomeTab = HomeTab.Discover) {
     var current by mutableStateOf(start)
 
     /** The map is showing the discounts (asked for from the deals page), not all the shops. */
@@ -65,7 +69,7 @@ internal class MainTabs(start: HomeTab = HomeTab.Landing) {
     fun start(): Boolean {
         val asked = wanted
         wanted = null
-        current = asked ?: HomeTab.Landing
+        current = (asked ?: HomeTab.Discover).let { if (it == HomeTab.Landing && !LANDING_VISIBLE) HomeTab.Discover else it }
         dealsOnMap = false
         return asked != null
     }
@@ -93,7 +97,7 @@ internal fun mainBarTab(route: String?, home: HomeTab): HomeTab? = when {
 /** The main bar: Store, Map, Deals, the auto-responder, HR, Accounting, Account. The same on every screen, like the website. */
 @Composable
 internal fun MainBar(selected: HomeTab?, onTab: (HomeTab) -> Unit) {
-    val shown = HomeTab.values().filter { it != HomeTab.Cart }
+    val shown = HomeTab.values().filter { it != HomeTab.Cart && (LANDING_VISIBLE || it != HomeTab.Landing) }
     GlassTabBar(
         tabs = shown.map { GlassTab(stringResource(it.labelRes), it.icon, it.openIcon, strong = it == HomeTab.Responder) },
         selected = shown.indexOf(selected),
