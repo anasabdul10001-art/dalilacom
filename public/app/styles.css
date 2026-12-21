@@ -2928,3 +2928,29 @@ input[type="file"]::file-selector-button:hover { border-color: var(--primary); }
 .landing-sheet-title{font-size:28px;line-height:1.3;font-weight:900;margin:0}
 .landing-sheet-body{color:rgba(249,240,231,.85);font-size:16px;line-height:1.8;margin:0 0 12px}
 @media (prefers-reduced-motion:reduce){.landing *{animation:none!important}}
+
+/* Landing v3: real photos, vertical scroll, explanation under each photo */
+.lp{background:#140d08;color:#f9f0e7}
+.lp-hero{position:relative;height:min(88vh,640px);overflow:hidden}
+.lp-hero-img{position:absolute;inset:0;width:100%;height:112%;object-fit:cover;animation:lpKen 14s ease-in-out infinite alternate}
+@keyframes lpKen{from{transform:scale(1) translateY(0)}to{transform:scale(1.09) translateY(-18px)}}
+.lp-hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 38%,rgba(20,13,8,.94))}
+.lp-hero-in{position:relative;height:100%;display:flex;flex-direction:column;padding:22px}
+.lp-logo{height:34px;align-self:flex-start}
+.lp-spacer{flex:1}
+.lp-kicker{color:#f97f4e;font-weight:700;font-size:15px}
+.lp-title{font-family:Cairo,sans-serif;font-size:42px;line-height:1.25;font-weight:800;margin:8px 0 10px}
+.lp-sub{font-size:16px;line-height:1.7;color:#e8dccf;margin:0}
+.lp-section{padding:28px 18px;opacity:.25;transform:translateY(46px);transition:opacity .7s ease,transform .7s ease}
+.lp-section.in{opacity:1;transform:none}
+.lp-num{color:#f97f4e;font-weight:800;font-size:15px;margin-bottom:10px}
+.lp-photo{width:100%;height:min(62vh,460px);object-fit:cover;border-radius:26px;display:block;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.lp-h{font-family:Cairo,sans-serif;font-size:30px;font-weight:800;margin:18px 0 8px}
+.lp-body{font-size:16px;line-height:1.75;color:#dccfc2;margin:0}
+.lp-end{padding:30px 22px 46px;display:flex;flex-direction:column;gap:12px}
+.lp-top{display:flex;justify-content:space-between;align-items:center}
+.lp-theme{background:rgba(20,13,8,.55);color:#f9f0e7;border:1px solid rgba(249,240,231,.4);border-radius:999px;padding:8px 14px;font-weight:700;backdrop-filter:blur(8px)}
+html[data-theme="light"] .lp{background:#f9f0e7;color:#1c1c20}
+html[data-theme="light"] .lp-section{background:linear-gradient(180deg,#fff7ee,#f9f0e7)!important}
+html[data-theme="light"] .lp-h{color:#1c1c20}
+html[data-theme="light"] .lp-body{color:#4a423a}
