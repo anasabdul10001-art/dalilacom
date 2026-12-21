@@ -124,6 +124,7 @@ fun DiscoverScreen(
     onSetLanguage: (String) -> Unit,
     onLogin: () -> Unit,
     onMerchantClick: (String) -> Unit,
+    onOfferClick: (String, String) -> Unit = { merchantId, _ -> onMerchantClick(merchantId) },
     /** "This place is mine": opens the claim form of a private public-place (a private hospital). */
     onClaimLandmark: (String) -> Unit = {},
     /** The deals tab: the same map, but only shops with a running discount, with its own filters (and a way to the card). */
@@ -287,6 +288,7 @@ fun DiscoverScreen(
                 state = state,
                 dealsMode = dealsMode,
                 onMerchantClick = onMerchantClick,
+                onOfferClick = onOfferClick,
                 onDirections = { merchant ->
                     val lat = merchant.latitude
                     val lng = merchant.longitude
@@ -365,7 +367,11 @@ fun DiscoverScreen(
                     modifier = Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = 16.dp),
                 )
             }
-            Column(Modifier.fillMaxWidth().padding(top = 10.dp)) {
+            Column(
+                Modifier.fillMaxWidth()
+                    .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF1C1C20).copy(alpha = 0.92f), Color(0xFFC4552B).copy(alpha = 0.55f), Color.Transparent)))
+                    .padding(top = 10.dp, bottom = 18.dp),
+            ) {
                 if (route == null) Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -746,6 +752,7 @@ private fun DirectorySheet(
     state: DiscoverUiState,
     dealsMode: Boolean,
     onMerchantClick: (String) -> Unit,
+    onOfferClick: (String, String) -> Unit = { merchantId, _ -> onMerchantClick(merchantId) },
     onDirections: (MerchantDto) -> Unit,
     onToggleSaved: (String) -> Unit,
     collapsed: Boolean,
@@ -790,6 +797,24 @@ private fun DirectorySheet(
             val ordered = if (pickedOnly) state.merchants.filter { it.id == state.selectedMerchantId } else state.merchants
             if (pickedOnly) AppTextButton(onClick = onShowAll, modifier = Modifier.padding(horizontal = 12.dp)) { Text("↩  " + stringResource(R.string.sheet_show_all, state.merchants.size), fontWeight = FontWeight.Bold) }
             val categoryNames = remember(state.categories) { indexCategories(state.categories).mapValues { it.value.name } }
+            // sliding offer cards from the shops in view; each opens the offer's detail page
+            val sheetOffers = ordered.flatMap { m -> m.discounts.map { d -> m to d } }.sortedByDescending { it.second.percent }.take(8)
+            if (sheetOffers.isNotEmpty()) {
+                Text(stringResource(R.string.home_offers_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 8.dp))
+                LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(sheetOffers, key = { it.first.id + it.second.id }) { (m, d) ->
+                        Surface(shape = RoundedCornerShape(20.dp), color = Color(0xFFF48050), shadowElevation = 5.dp, modifier = Modifier.width(210.dp).clickable { onOfferClick(m.id, d.id) }) {
+                            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text("-${d.percent}%", fontWeight = FontWeight.Black, fontSize = 24.sp, color = Color(0xFF1C1C20))
+                                Text(d.title, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, color = Color(0xFF1C1C20))
+                                Text(m.businessName, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, color = Color(0xFF1C1C20).copy(alpha = 0.75f))
+                                d.endDate?.let { Text(stringResource(R.string.disc_until, it.take(10)), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = Color(0xFF1C1C20)) }
+                            }
+                        }
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+            }
             LazyColumn(
                 modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 24.dp),
@@ -802,6 +827,7 @@ private fun DirectorySheet(
                         saved = merchant.id in state.favoriteIds,
                         categoryName = categoryNames[merchant.category?.id],
                         onDetails = { onMerchantClick(merchant.id) },
+                        onOffer = { offerId -> onOfferClick(merchant.id, offerId) },
                         onDirections = { onDirections(merchant) },
                         onToggleSaved = { onToggleSaved(merchant.id) },
                     )
@@ -820,9 +846,10 @@ private fun MerchantCard(
     onDetails: () -> Unit,
     onDirections: () -> Unit,
     onToggleSaved: () -> Unit,
+    onOffer: (String) -> Unit = {},
 ) {
     Surface(
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 1.dp,
         border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
@@ -864,7 +891,7 @@ private fun MerchantCard(
                 Spacer(Modifier.height(10.dp))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(merchant.discounts) { discount ->
-                        Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                        Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.clickable { onOffer(discount.id) }) {
                             val clock = com.dalilacom.app.ui.common.countdownText(discount.endDate)
                             Text(
                                 "${discount.title} −${discount.percent}%" + (discount.peopleLeft?.let { " · " + stringResource(R.string.disc_places_left_short, it) } ?: "") + (clock?.let { " · ⏳ $it" } ?: ""),

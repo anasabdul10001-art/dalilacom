@@ -34,6 +34,9 @@ class MainActivity : ComponentActivity() {
     /** Set when the browser comes back from a Google/Facebook sign-in through dalilacom://auth/social. */
     private val socialReturn = mutableStateOf<SocialReturn?>(null)
 
+    /** Set when a shared shop/offer/product link (https://dalilacom.com/app/?merchant=…) opens the app. */
+    private val shareRoute = mutableStateOf<String?>(null)
+
     /** The language the activity's own context was built with (see attachBaseContext). */
     private var attachedLanguage: String? = null
 
@@ -55,6 +58,7 @@ class MainActivity : ComponentActivity() {
         deepLink.value = metaReturnIntent(intent)
         notificationRoute.value = NotificationRoutes.fromIntent(intent)
         socialReturn.value = SocialReturn.from(intent)
+        shareRoute.value = com.dalilacom.app.ui.common.DeepLinks.routeFrom(intent)
         val container = (application as DalilacomApp).container
         // Read the saved language before the first frame so the app never flashes in the wrong one.
         val initialLanguage = runBlocking { container.sessionStore.getLanguage() }
@@ -90,6 +94,11 @@ class MainActivity : ComponentActivity() {
                                     socialReturn.value = null
                                     this@MainActivity.intent.data = null
                                 },
+                                shareRoute = shareRoute.value,
+                                onShareRouteConsumed = {
+                                    shareRoute.value = null
+                                    this@MainActivity.intent.data = null
+                                },
                                 onNotificationRouteConsumed = {
                                     notificationRoute.value = null
                                     NotificationRoutes.consume(this@MainActivity.intent)
@@ -109,6 +118,7 @@ class MainActivity : ComponentActivity() {
         deepLink.value = metaReturnIntent(intent)
         notificationRoute.value = NotificationRoutes.fromIntent(intent)
         socialReturn.value = SocialReturn.from(intent)
+        shareRoute.value = com.dalilacom.app.ui.common.DeepLinks.routeFrom(intent)
     }
 
     private fun metaReturnIntent(intent: Intent?): Intent? = intent?.takeIf {

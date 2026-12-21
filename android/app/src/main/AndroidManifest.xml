@@ -74,6 +74,17 @@
                 <data android:scheme="dalilacom" android:host="auth" android:pathPrefix="/social" />
             </intent-filter>
 
+            <!-- Shared shop / offer / product links: https://dalilacom.com/app/?merchant=ID&offer=ID
+                 (and &product=ID). Parsed in DeepLinks.routeFrom; without assetlinks.json on the
+                 domain Android may show the app chooser instead of opening directly. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="dalilacom.com" android:pathPrefix="/app" />
+                <data android:scheme="https" android:host="www.dalilacom.com" android:pathPrefix="/app" />
+            </intent-filter>
+
             <!-- Tapping a push notification opens the in-app inbox. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

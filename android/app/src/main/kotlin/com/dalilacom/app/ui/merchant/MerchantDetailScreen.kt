@@ -85,7 +85,7 @@ import java.time.DayOfWeek
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
-private const val SHARE_BASE = "https://dalilacom.com/app/?merchant="
+// share links: com.dalilacom.app.ui.common.DeepLinks (merchant / offer / product)
 
 @Composable
 fun MerchantDetailScreen(
@@ -94,6 +94,7 @@ fun MerchantDetailScreen(
     initialTab: String = "home",
     targetDiscountId: String? = null,
     onProductClick: (String) -> Unit,
+    onOfferClick: (String) -> Unit = {},
     onDirections: (MerchantDto) -> Unit,
     onBack: () -> Unit,
     onLogin: () -> Unit = {},
@@ -135,10 +136,10 @@ fun MerchantDetailScreen(
         }
     }
 
-    val page = if (com.dalilacom.app.ui.theme.LocalDarkTheme.current) Color(0xFF0E0A0A) else Color(0xFFF5F5F5)
+    val page = if (com.dalilacom.app.ui.theme.LocalDarkTheme.current) Color(0xFF0E0E10) else Color(0xFFF9F0E7)
     Column(modifier = Modifier.fillMaxSize().background(page)) {
         // the black top, like the store's
-        Row(Modifier.fillMaxWidth().background(Color.Black).padding(horizontal = 4.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0xFFC4552B), Color(0xFF1C1C20)), radius = 900f)).padding(horizontal = 4.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = Color.White) }
             Text(state.merchant?.businessName ?: stringResource(R.string.tab_store), color = Color.White, fontWeight = FontWeight.Black, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -168,9 +169,9 @@ fun MerchantDetailScreen(
                     // the cover: logo, name, figures and the follow button
                     item {
                         Box(
-                            Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 0.dp).clip(RoundedCornerShape(8.dp))
-                                .background(Color(0xFFB84C24)) // one fixed brand colour for every shop
-                                .padding(16.dp),
+                            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 0.dp).clip(RoundedCornerShape(24.dp))
+                                .background(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0xFFF48050), Color(0xFF1C1C20)), radius = 1100f)) // dark cover, orange glow — same identity for every shop
+                                .padding(18.dp),
                         ) {
                             Column {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -205,10 +206,38 @@ fun MerchantDetailScreen(
                                 }
                                 Spacer(Modifier.height(6.dp))
                                 OpenBadge(merchant.openStatus)
+                                merchant.address?.takeIf { it.isNotBlank() }?.let {
+                                    Spacer(Modifier.height(6.dp))
+                                    Text(it, color = Color.White.copy(alpha = 0.88f), fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                }
                             }
                         }
                     }
-                    item { Box(Modifier.padding(horizontal = 10.dp)) { ActionRow(context, merchant, onDirections) } }
+                    // hero offer: the shop's strongest running offer, above the fold, opens its detail page
+                    merchant.discounts.maxByOrNull { it.percent }?.let { hero ->
+                        item {
+                            Surface(
+                                shape = RoundedCornerShape(20.dp),
+                                color = Color(0xFFF48050),
+                                shadowElevation = 8.dp,
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).clickable { onOfferClick(hero.id) },
+                            ) {
+                                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(hero.title, color = Color(0xFF1C1C20), fontWeight = FontWeight.Black, fontSize = 17.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                        hero.endDate?.let { Text(stringResource(R.string.disc_until, it.take(10)), color = Color(0xFF1C1C20).copy(alpha = 0.75f), fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+                                        Text(stringResource(R.string.offer_details) + " ›", color = Color(0xFF1C1C20), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                                    }
+                                    Text("-${hero.percent}%", color = Color(0xFF1C1C20), fontWeight = FontWeight.Black, fontSize = 30.sp)
+                                }
+                            }
+                        }
+                    }
+                    item {
+                        Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface, shadowElevation = 4.dp, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+                            Box(Modifier.padding(10.dp)) { ActionRow(context, merchant, onDirections) }
+                        }
+                    }
                     if (shownSocial(merchant.socialLinks).isNotEmpty()) item { ShopSocialRow(merchant.socialLinks, Modifier.padding(horizontal = 10.dp)) }
                     if (merchant.appointmentBookingEnabled) item {
                         AppButton(onClick = { onBookAppointment(merchant.id) }, modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
@@ -217,7 +246,7 @@ fun MerchantDetailScreen(
                     }
                     // tabs
                     item {
-                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).background(Color.Black).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(22.dp)) {
+                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).background(Color(0xFF1C1C20)).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(22.dp)) {
                             listOf("home" to R.string.shop_tab_home, "all" to R.string.shop_tab_all, "offers" to R.string.shop_tab_offers, "reviews" to R.string.rv_title, "about" to R.string.shop_tab_about).filter { (id, _) -> id == "home" || id == "about" || (id == "all" && products.isNotEmpty()) || (id == "offers" && merchant.discounts.isNotEmpty()) || (id == "reviews" && votes > 0) }.forEach { (id, label) ->
                                 // the underline is as wide as the word (IntrinsicSize.Max): without it the first tab took the whole row and squeezed the others into a tall black column of letters
                                 Column(Modifier.width(androidx.compose.foundation.layout.IntrinsicSize.Max).clickable { viewModel.setTab(id) }.padding(top = 12.dp)) {
@@ -328,7 +357,7 @@ fun MerchantDetailScreen(
                                 if (merchant.discounts.isEmpty()) Text(stringResource(R.string.shop_no_offers), color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 val visibleOffers = targetDiscountId?.let { id -> merchant.discounts.filter { it.id == id } }?.ifEmpty { merchant.discounts } ?: merchant.discounts
                                 visibleOffers.forEach { discount ->
-                                    Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+                                    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).clickable { onOfferClick(discount.id) }) {
                                         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
                                             Text("${discount.title} — ${discount.percent}%", color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
                                             Text(com.dalilacom.app.ui.merchantmode.discountScopeText(discount.scope, discount.section, discount.productNames), color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.bodySmall)
@@ -370,7 +399,7 @@ fun MerchantDetailScreen(
                                     Text(stringResource(R.string.shop_tab_offers), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
                                     Spacer(Modifier.height(10.dp))
                                     merchant.discounts.forEach { discount ->
-                                        Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+                                        Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).clickable { onOfferClick(discount.id) }) {
                                             Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
                                                 Text("${discount.title} — ${discount.percent}%", color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
                                                 discount.endDate?.let { Text(stringResource(R.string.disc_until, it.take(10)), color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.bodySmall) }
@@ -418,7 +447,7 @@ fun MerchantDetailScreen(
 
 @Composable
 private fun ShopCard(content: @Composable () -> Unit) {
-    Surface(modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp), shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surface) {
+    Surface(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp), shape = RoundedCornerShape(20.dp), shadowElevation = 2.dp, color = MaterialTheme.colorScheme.surface) {
         Column(Modifier.padding(14.dp)) { content() }
     }
 }
@@ -435,7 +464,7 @@ private fun ActionRow(context: Context, merchant: MerchantDto, onDirections: (Me
     val phone = merchant.phone?.trim().orEmpty()
     val whatsapp = merchant.whatsapp.orEmpty().filter { it.isDigit() }
     val hasLocation = merchant.latitude != null && merchant.longitude != null
-    val shareText = stringResource(R.string.place_share_text, merchant.businessName, "$SHARE_BASE${merchant.id}")
+    val shareText = stringResource(R.string.place_share_text, merchant.businessName, com.dalilacom.app.ui.common.DeepLinks.merchant(merchant.id))
     val shareChooser = stringResource(R.string.place_share_chooser)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         if (phone.isNotEmpty()) PlaceAction(Icons.Filled.Call, stringResource(R.string.place_call), Modifier.weight(1f)) { launch(context, Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone"))) }

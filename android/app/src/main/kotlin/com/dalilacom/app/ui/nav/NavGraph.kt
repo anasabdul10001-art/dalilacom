@@ -43,6 +43,7 @@ import com.dalilacom.app.ui.auth.SocialReturnScreen
 import com.dalilacom.app.ui.auth.SplashScreen
 import com.dalilacom.app.data.RouteTarget
 import com.dalilacom.app.ui.merchant.MerchantDetailScreen
+import com.dalilacom.app.ui.merchant.OfferDetailScreen
 import com.dalilacom.app.ui.merchant.MerchantProfileScreen
 import com.dalilacom.app.ui.merchant.MerchantRegisterScreen
 import com.dalilacom.app.ui.merchantmode.DiscountsScreen
@@ -74,6 +75,8 @@ fun DalilacomNavGraph(
     onNotificationRouteConsumed: () -> Unit = {},
     socialReturn: SocialReturn? = null,
     onSocialReturnConsumed: () -> Unit = {},
+    shareRoute: String? = null,
+    onShareRouteConsumed: () -> Unit = {},
 ) {
     val navController = rememberNavController()
     val tabs = androidx.compose.runtime.saveable.rememberSaveable(saver = MainTabs.Saver) { MainTabs() } // the page of the home shell, shared with the bar on every screen
@@ -112,6 +115,20 @@ fun DalilacomNavGraph(
         navController.currentBackStackEntryFlow.first { it.destination.route != null && it.destination.route != "splash" }
         navController.navigate("socialReturn?ticket=${android.net.Uri.encode(back.ticket.orEmpty())}&error=${android.net.Uri.encode(back.error.orEmpty())}&pending=${android.net.Uri.encode(back.pending.orEmpty())}")
         onSocialReturnConsumed()
+    }
+
+    // A shared shop/offer/product link: open it once the start-up screen is gone (guests too —
+    // shops, offers and products are public). Home goes underneath so back lands in the app.
+    LaunchedEffect(shareRoute) {
+        val route = shareRoute ?: return@LaunchedEffect
+        navController.currentBackStackEntryFlow.first { it.destination.route != null && it.destination.route != "splash" }
+        if (navController.currentDestination?.route == "home" || navController.popBackStack("home", inclusive = false)) {
+            navController.navigate(route)
+        } else {
+            navController.navigate("home") { popUpTo(0) }
+            navController.navigate(route)
+        }
+        onShareRouteConsumed()
     }
 
     // The server stopped accepting this session (signed out elsewhere, password changed...): say so and go back to the start.
@@ -203,6 +220,7 @@ fun DalilacomNavGraph(
                 container = container,
                 merchantId = merchantId,
                 onProductClick = { productId -> navController.navigate("product/$productId") },
+                onOfferClick = { offerId -> navController.navigate("merchant/$merchantId/offers/$offerId") },
                 onDirections = { m ->
                     // Hand the destination to the map screen, which draws the route in-app.
                     val lat = m.latitude
@@ -224,6 +242,7 @@ fun DalilacomNavGraph(
                 merchantId = merchantId,
                 initialTab = "offers",
                 onProductClick = { productId -> navController.navigate("product/$productId") },
+                onOfferClick = { offerId -> navController.navigate("merchant/$merchantId/offers/$offerId") },
                 onDirections = { m ->
                     val lat = m.latitude
                     val lng = m.longitude
@@ -239,23 +258,12 @@ fun DalilacomNavGraph(
         }
         composable("merchant/{merchantId}/offers/{discountId}") { backStackEntry ->
             val merchantId = backStackEntry.arguments?.getString("merchantId").orEmpty()
-            MerchantDetailScreen(
+            OfferDetailScreen(
                 container = container,
                 merchantId = merchantId,
-                initialTab = "offers",
-                targetDiscountId = backStackEntry.arguments?.getString("discountId"),
-                onProductClick = { productId -> navController.navigate("product/$productId") },
-                onDirections = { m ->
-                    val lat = m.latitude
-                    val lng = m.longitude
-                    if (lat != null && lng != null) {
-                        container.pendingRoute.value = RouteTarget(m.id, m.businessName, lat, lng)
-                        navController.popBackStack("home", inclusive = false)
-                    }
-                },
+                offerId = backStackEntry.arguments?.getString("discountId").orEmpty(),
                 onBack = { navController.popBackStack() },
-                onLogin = { navController.navigate("login") },
-                onBookAppointment = { id -> navController.navigate("doctorAppointments/$id") },
+                onOpenMerchant = { id -> navController.navigate("merchant/$id") },
             )
         }
         composable("product/{productId}") { backStackEntry ->

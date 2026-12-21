@@ -157,6 +157,7 @@ internal fun HomeShell(rootNavController: NavHostController, container: AppConta
                     onToggleTheme = { scope.launch { container.sessionStore.saveTheme(if (isDark) "light" else "dark") } },
                     onLogin = { goLogin() },
                     onMerchantClick = { id -> rootNavController.navigate("merchant/$id") },
+                    onOfferClick = { merchantId, offerId -> rootNavController.navigate("merchant/$merchantId/offers/$offerId") },
                     onClaimLandmark = { id -> rootNavController.navigate("landmarkClaim/$id") },
                     floatingButtons = homeButtons,
                 )
@@ -188,6 +189,7 @@ internal fun HomeShell(rootNavController: NavHostController, container: AppConta
                     onMap = { showDealsOnMap = true; selectedTab = HomeTab.Discover },
                     onMerchant = { id -> rootNavController.navigate("merchant/$id") },
                     onProduct = { id -> rootNavController.navigate("product/$id") },
+                    onOffer = { merchantId, offerId -> rootNavController.navigate("merchant/$merchantId/offers/$offerId") },
                 )
                 HomeTab.Cart ->
                     if (isGuest) AccountPrompt(
