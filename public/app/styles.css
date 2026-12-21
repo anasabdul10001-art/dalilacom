@@ -2628,3 +2628,205 @@ input[type="file"]::file-selector-button:hover { border-color: var(--primary); }
 .dock-tab { width: 28px; border-start-start-radius: 14px; border-end-start-radius: 14px; }
 /* one primary-button language everywhere: brand orange, dark text */
 .btn:not(.outline):not(.secondary):not(.danger):not(.soft) { background: var(--primary); color: var(--on-primary); }
+
+/* ================================================================
+   Design phases 3+4 (2026-12-21) — one organised layer on top.
+   Brand tokens from the logo: orange #F48050, deep #C4552B,
+   ink #1C1C20, cream #F9F0E7. Radii 12/16/20/24/28, spacing ×4.
+   Dark text on orange always. Nothing here removes a function:
+   it restyles the home hero, sliding offer cards, bento tiles,
+   the glass bottom bar, the shop cover + overlapping sheet, the
+   offer page, the owner sign-up section and the empty states.
+   ================================================================ */
+:root {
+  --dlk-orange: #F48050;
+  --dlk-deep: #C4552B;
+  --dlk-ink: #1C1C20;
+  --dlk-cream: #F9F0E7;
+  --dlk-glow: radial-gradient(120% 160% at 85% -20%, rgba(244,128,80,.55), rgba(244,128,80,0) 55%),
+              radial-gradient(90% 140% at 0% 110%, rgba(196,85,43,.45), rgba(196,85,43,0) 55%);
+  --dlk-shadow: 0 16px 36px -18px rgba(28,28,32,.45);
+  --dlk-shadow-sm: 0 6px 18px -10px rgba(28,28,32,.35);
+}
+
+/* ---- home: dark header with an orange glow over the map ---- */
+.map-top.home-hero {
+  padding: 12px 12px 10px; border-radius: 24px; color: #fff;
+  background: var(--dlk-glow), linear-gradient(135deg, #26262c, var(--dlk-ink) 60%);
+  box-shadow: var(--dlk-shadow);
+}
+.home-hero-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 2px 4px 0; }
+.home-hero-title b { font-family: "Cairo", "Tajawal", sans-serif; font-size: 18px; font-weight: 800; line-height: 1.25; }
+.home-hero-title small { color: rgba(255,255,255,.78); font-size: 12.5px; white-space: nowrap; }
+.map-top.home-hero .searchbox { background: #fff; border-radius: 16px; }
+.map-top.home-hero .float-chips .chip {
+  background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.22); color: #fff;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.map-top.home-hero .float-chips .chip.active { background: var(--dlk-orange); border-color: var(--dlk-orange); color: var(--dlk-ink); }
+.map-top.home-hero .float-note { background: rgba(28,28,32,.92); color: #fff; border-radius: 16px; }
+@media (max-width: 560px) { .home-hero-title small { display: none; } }
+
+/* ---- bento tiles (store home) ---- */
+.home-bento { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 12px; }
+.home-bento button {
+  display: grid; gap: 2px; justify-items: start; text-align: start; padding: 16px;
+  border: 1px solid var(--border); border-radius: 20px; background: var(--surface);
+  color: var(--text); font: inherit; cursor: pointer; box-shadow: var(--dlk-shadow-sm);
+  transition: transform .16s ease;
+}
+.home-bento button:active { transform: scale(.98); }
+.home-bento button span { font-size: 24px; line-height: 1; }
+.home-bento button b { font-family: "Cairo", "Tajawal", sans-serif; font-size: 16px; font-weight: 800; }
+.home-bento button small { color: var(--text-muted); font-size: 12.5px; line-height: 1.45; }
+.home-bento .bento-wide { grid-column: span 2; }
+.home-bento button.bento-wide:first-child {
+  color: #fff; border-color: transparent;
+  background: var(--dlk-glow), linear-gradient(120deg, #2a2a31, var(--dlk-ink) 65%);
+}
+.home-bento button.bento-wide:first-child small { color: rgba(255,255,255,.8); }
+.home-bento .bento-owner { background: var(--dlk-cream); border-color: color-mix(in srgb, var(--dlk-orange) 45%, var(--border)); color: var(--dlk-ink); }
+.home-bento .bento-owner small { color: var(--dlk-deep); font-weight: 700; }
+:root[data-theme="dark"] .home-bento .bento-owner { background: color-mix(in srgb, var(--dlk-orange) 16%, var(--surface)); color: var(--text); }
+:root[data-theme="dark"] .home-bento .bento-owner small { color: var(--dlk-orange); }
+
+/* ---- categories as a bento row ---- */
+.store-circles { border-radius: 20px; box-shadow: var(--dlk-shadow-sm); }
+.store-circles span { border-radius: 20px; }
+.store-circles button:first-child span { border-color: var(--dlk-orange); }
+
+/* ---- sliding offer / deal cards ---- */
+.store-sec { border-radius: 20px; }
+.store-sec-deals .store-grid, .store-sec-deals-shop .store-grid {
+  display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px;
+  scroll-snap-type: x mandatory; scrollbar-width: none;
+}
+.store-sec-deals .store-grid::-webkit-scrollbar, .store-sec-deals-shop .store-grid::-webkit-scrollbar { display: none; }
+.store-sec-deals .store-card, .store-sec-deals-shop .store-card {
+  flex: 0 0 min(46%, 190px); scroll-snap-align: start;
+  padding: 8px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface);
+  box-shadow: var(--dlk-shadow-sm);
+}
+.store-card-img { border-radius: 16px; }
+.store-tag { border-radius: 12px; }
+.store-tag.off { background: var(--dlk-deep); }
+.store-price.sale b, .store-off { color: var(--dlk-deep); }
+:root[data-theme="dark"] .store-price.sale b, :root[data-theme="dark"] .store-off { color: var(--dlk-orange); }
+
+/* ---- store / deals headers: dark, glowing ---- */
+.store-page .store-head, .shop-page .store-head {
+  background: var(--dlk-glow), linear-gradient(120deg, #26262c, var(--dlk-ink) 65%); color: #fff;
+}
+.store-page .store-brand, .shop-page .store-brand { color: #fff; font-family: "Cairo", "Tajawal", sans-serif; font-weight: 800; }
+.store-page .store-icon-btn, .shop-page .store-icon-btn { color: #fff; }
+.deals-hero {
+  border-radius: 24px; box-shadow: var(--dlk-shadow);
+  background: var(--dlk-glow), linear-gradient(120deg, #2a2a31, var(--dlk-ink) 65%);
+}
+.deals-hero h1 { font-family: "Cairo", "Tajawal", sans-serif; font-weight: 800; }
+.deal-shop-card, .deal-product-card { border-radius: 20px; box-shadow: var(--dlk-shadow-sm); }
+.deal-shop-icon { border-radius: 16px; background: var(--dlk-cream); }
+:root[data-theme="dark"] .deal-shop-icon { background: color-mix(in srgb, var(--dlk-orange) 18%, var(--surface)); }
+.deal-shop-off b { background: var(--dlk-orange); color: var(--dlk-ink); border-radius: 12px; }
+.deal-expiry { color: var(--dlk-deep); font-weight: 700; }
+:root[data-theme="dark"] .deal-expiry { color: var(--dlk-orange); }
+.deal-card-link { color: var(--dlk-deep); font-weight: 800; }
+:root[data-theme="dark"] .deal-card-link { color: var(--dlk-orange); }
+
+/* honest empty states: a designed pause, never house advertising */
+.deals-empty, .store-empty, .empty-state {
+  border: 1.5px dashed color-mix(in srgb, var(--dlk-orange) 55%, var(--border));
+  border-radius: 24px; background: color-mix(in srgb, var(--dlk-cream) 55%, var(--surface));
+}
+:root[data-theme="dark"] .deals-empty, :root[data-theme="dark"] .store-empty, :root[data-theme="dark"] .empty-state {
+  background: color-mix(in srgb, var(--dlk-orange) 8%, var(--surface));
+}
+.store-empty { display: grid; justify-items: center; gap: 8px; margin: 0 12px; padding: 28px 20px; text-align: center; }
+.store-empty .btn { width: auto; padding-inline: 22px; }
+
+/* ---- glass bottom navigation ---- */
+.tabbar {
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--dlk-orange) 22%, var(--border));
+  backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: var(--dlk-shadow);
+}
+.tabbar button.active { color: var(--dlk-deep); background: color-mix(in srgb, var(--dlk-orange) 18%, transparent); }
+:root[data-theme="dark"] .tabbar button.active { color: var(--dlk-orange); }
+
+/* ---- shop page: dark cover, overlapping sheet ---- */
+.shop-cover {
+  margin: 0 12px; padding: 24px 20px 44px; border-radius: 28px; color: #fff;
+  background: var(--dlk-glow), linear-gradient(135deg, #2a2a31, var(--dlk-ink) 62%);
+  box-shadow: var(--dlk-shadow);
+}
+.shop-cover-address { color: rgba(255,255,255,.85); font-size: 13px; }
+.shop-follow { background: var(--dlk-orange); color: var(--dlk-ink); border-radius: 16px; font-weight: 800; }
+.shop-sheet {
+  position: relative; z-index: 2; margin: -28px 12px 0; padding: 16px 12px 8px;
+  border-radius: 28px; background: var(--phone-bg); box-shadow: var(--dlk-shadow);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.shop-sheet .store-sec, .shop-sheet .store-bar, .shop-sheet .store-grid { margin-inline: 0; }
+.shop-actions a, .shop-actions button { border-radius: 16px; }
+.offer-badge { cursor: pointer; }
+.disc-card { border-radius: 20px; }
+.disc-card.clickable { cursor: pointer; transition: transform .16s ease, box-shadow .16s ease; }
+.disc-card.clickable:hover { transform: translateY(-2px); box-shadow: var(--dlk-shadow-sm); }
+.disc-card > b { background: var(--dlk-orange); color: var(--dlk-ink); border-radius: 16px; font-family: "Cairo", "Tajawal", sans-serif; }
+
+/* ---- offer page ---- */
+.offer-page { padding-bottom: 24px; }
+.offer-hero {
+  display: flex; gap: 16px; align-items: center; margin: 0 12px; padding: 24px 20px;
+  border-radius: 28px; color: #fff; box-shadow: var(--dlk-shadow);
+  background: var(--dlk-glow), linear-gradient(135deg, #2a2a31, var(--dlk-ink) 62%);
+}
+.offer-hero-pct {
+  flex: none; padding: 14px 12px; border-radius: 20px; background: var(--dlk-orange); color: var(--dlk-ink);
+  font-family: "Cairo", "Tajawal", sans-serif; font-size: 30px; font-weight: 800; line-height: 1;
+}
+.offer-hero-text { min-width: 0; }
+.offer-hero-text small { color: var(--dlk-orange); font-weight: 700; font-size: 13px; }
+.offer-hero-text h1 { margin: 4px 0; font-family: "Cairo", "Tajawal", sans-serif; font-size: 24px; font-weight: 800; line-height: 1.3; }
+.offer-hero-text p { margin: 0 0 8px; color: rgba(255,255,255,.85); font-size: 14px; }
+.offer-hero-cd { display: inline-block; padding: 5px 12px; border-radius: 12px; background: rgba(255,255,255,.14); font-size: 13px; font-weight: 700; }
+.offer-price, .offer-desc, .offer-facts { margin-inline: 12px; }
+.offer-facts { border-radius: 20px; }
+.offer-page .pd-seller { margin-inline: 12px; border-radius: 20px; }
+.offer-actions { margin-inline: 12px; }
+.pd-share { float: inline-end; font-weight: 700; }
+.pd { border-radius: 24px; box-shadow: var(--dlk-shadow-sm); }
+.pd-pic .store-pic { border-radius: 20px; }
+
+/* ---- owner sign-up section ---- */
+.owner-reg {
+  margin: 4px 0 16px; padding: 20px; border-radius: 24px; color: #fff; box-shadow: var(--dlk-shadow);
+  background: var(--dlk-glow), linear-gradient(135deg, #2a2a31, var(--dlk-ink) 62%);
+}
+.owner-reg-free {
+  display: inline-block; padding: 5px 14px; border-radius: 12px;
+  background: var(--dlk-orange); color: var(--dlk-ink); font-weight: 800; font-size: 13.5px;
+}
+.owner-reg h2 { margin: 12px 0 6px; font-family: "Cairo", "Tajawal", sans-serif; font-size: 22px; font-weight: 800; line-height: 1.35; }
+.owner-reg > p { margin: 0 0 16px; color: rgba(255,255,255,.85); font-size: 14px; line-height: 1.7; }
+.owner-reg-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.owner-reg-tiles > div { padding: 14px; border-radius: 20px; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.14); }
+.owner-reg-tiles b { display: block; margin-bottom: 4px; font-size: 14.5px; }
+.owner-reg-tiles small { color: rgba(255,255,255,.8); font-size: 12.5px; line-height: 1.6; }
+.owner-reg-steps { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.owner-reg-steps li { display: flex; gap: 12px; align-items: flex-start; }
+.owner-reg-steps li > span {
+  flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 12px;
+  background: var(--dlk-orange); color: var(--dlk-ink); font-weight: 800;
+}
+.owner-reg-steps b { display: block; font-size: 14.5px; }
+.owner-reg-steps small { color: rgba(255,255,255,.8); font-size: 12.5px; line-height: 1.6; }
+.intent-card { border-radius: 20px; }
+.intent-card.on { border-color: var(--dlk-orange); background: color-mix(in srgb, var(--dlk-cream) 65%, var(--surface)); }
+:root[data-theme="dark"] .intent-card.on { background: color-mix(in srgb, var(--dlk-orange) 14%, var(--surface)); }
+@media (max-width: 420px) { .owner-reg-tiles { grid-template-columns: 1fr; } }
+
+/* place cards on the map sheet, in the same language */
+.place-card { border-radius: 20px; box-shadow: var(--dlk-shadow-sm); }
+.sheet { border-radius: 28px 28px 0 0; }

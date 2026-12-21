@@ -221,23 +221,114 @@ function stopQrLoop() {
   S.qrTick = null;
 }
 
+
+/* ---- shareable deep links (design phase 3, 2026-12-21) ----
+   A shop, an offer and a product each own a query-string link on this same page:
+   ?merchant=ID, ?merchant=ID&offer=ID, ?merchant=ID&product=ID (product alone works too).
+   Opening one writes it into the address bar with pushState, so the link can be copied
+   or shared as-is, and the browser back button walks the same stack as the in-app one. */
+const DLK_LINK_KEYS = ["merchant", "offer", "product"];
+let DLK_DEPTH = 0; // how many history entries this page pushed (the in-app back button rides them)
+let DLK_RESTORING = false; // true while popstate is putting a screen back: no new history entry then
+
+/** The link parameters the current screen owns (empty for every other screen). */
+function dlkLinkParams() {
+  const p = S.params || {};
+  if (S.screen === "merchantDetail" && p.merchantId) return { merchant: p.merchantId };
+  if (S.screen === "offerDetail" && p.offerId) return p.merchantId ? { merchant: p.merchantId, offer: p.offerId } : { offer: p.offerId };
+  if (S.screen === "productDetail" && p.productId) return p.merchantId ? { merchant: p.merchantId, product: p.productId } : { product: p.productId };
+  return {};
+}
+/** A full shareable URL for a shop / offer / product, built the same way the address bar shows it. */
+function dlkShareUrl(params) {
+  const q = new URLSearchParams();
+  DLK_LINK_KEYS.forEach((k) => { if (params && params[k]) q.set(k, params[k]); });
+  return location.origin + location.pathname + (q.toString() ? "?" + q.toString() : "");
+}
+/** A history snapshot of where the person is. Draft passwords never enter history state. */
+function dlkSnapshot() {
+  const clean = (v) => {
+    if (!v || typeof v !== "object") return v;
+    try {
+      const copy = JSON.parse(JSON.stringify(v));
+      if (copy.draft) delete copy.draft.password;
+      return copy;
+    } catch (e) { return {}; }
+  };
+  return { dlk: 1, depth: DLK_DEPTH, screen: S.screen, params: clean(S.params), homeTab: S.homeTab, merchantTab: S.merchantTab,
+    stack: (S.stack || []).map((x) => ({ screen: x.screen, params: clean(x.params), homeTab: x.homeTab, merchantTab: x.merchantTab })) };
+}
+/** Write the current screen's link into the address bar ("push" for a new screen, "replace" in place).
+    Only the three link keys are touched; anything else in the query (join codes, billing returns) stays. */
+function dlkSyncUrl(mode) {
+  if (DLK_RESTORING || typeof history === "undefined") return;
+  try {
+    const q = new URLSearchParams(location.search);
+    DLK_LINK_KEYS.forEach((k) => q.delete(k));
+    const mine = dlkLinkParams();
+    DLK_LINK_KEYS.forEach((k) => { if (mine[k]) q.set(k, mine[k]); });
+    const url = location.pathname + (q.toString() ? "?" + q.toString() : "");
+    if (mode === "push") { DLK_DEPTH += 1; history.pushState(dlkSnapshot(), "", url); }
+    else history.replaceState(dlkSnapshot(), "", url);
+  } catch (e) { /* a browser that refuses history writes still gets a working page */ }
+}
+/** Share (or copy) a deep link: the phone's share sheet when there is one, the clipboard otherwise. */
+function shareDeepLink(title, params) {
+  const url = dlkShareUrl(params);
+  if (navigator.share) navigator.share({ title, text: t("place.shareText", { name: title }), url }).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast(t("place.linkCopied")), () => prompt(t("place.copyLink"), url));
+  else prompt(t("place.copyLink"), url);
+}
+// The browser back/forward buttons restore the exact screen that entry was pushed for.
+// An entry with no snapshot (the page as first loaded) is read from its link instead.
+window.addEventListener("popstate", (ev) => {
+  stopQrLoop();
+  DLK_RESTORING = true;
+  try {
+    const snap = ev.state && ev.state.dlk ? ev.state : null;
+    if (snap) {
+      DLK_DEPTH = snap.depth || 0;
+      S.stack = snap.stack || [];
+      S.screen = snap.screen || "home";
+      S.params = snap.params || {};
+      S.homeTab = snap.homeTab || S.homeTab;
+      S.merchantTab = snap.merchantTab || S.merchantTab;
+    } else {
+      DLK_DEPTH = 0;
+      const q = new URLSearchParams(location.search);
+      S.stack = [];
+      S.screen = "home"; S.homeTab = "discover"; S.params = {};
+      if (q.get("offer")) { S.screen = "offerDetail"; S.params = { merchantId: q.get("merchant") || undefined, offerId: q.get("offer") }; }
+      else if (q.get("product")) { S.screen = "productDetail"; S.params = { merchantId: q.get("merchant") || undefined, productId: q.get("product") }; }
+      else if (q.get("merchant")) { S.screen = "merchantDetail"; S.params = { merchantId: q.get("merchant") }; }
+    }
+    S.error = null;
+    render();
+  } finally { DLK_RESTORING = false; }
+});
+
 function go(screen, params) {
   stopQrLoop();
   S.stack.push({ screen: S.screen, params: S.params, homeTab: S.homeTab, merchantTab: S.merchantTab });
   S.screen = screen;
   S.params = params || {};
   S.error = null;
+  dlkSyncUrl("push"); // the new screen owns its link in the address bar (phase 3)
   render();
 }
 
 function back() {
   stopQrLoop();
+  // When this page pushed the current entry, the browser's own back restores the previous
+  // screen (and its link) through popstate — one stack for both back buttons.
+  if (DLK_DEPTH > 0 && !DLK_RESTORING) { history.back(); return; }
   const prev = S.stack.pop() || { screen: "home", params: {}, homeTab: "home", merchantTab: "home" };
   S.screen = prev.screen;
   S.params = prev.params;
   S.homeTab = prev.homeTab || S.homeTab;
   S.merchantTab = prev.merchantTab || S.merchantTab;
   S.error = null;
+  dlkSyncUrl("replace");
   render();
 }
 
@@ -250,6 +341,8 @@ function reset(screen) {
   S.screen = screen;
   S.params = {};
   S.error = null;
+  DLK_DEPTH = 0; // a fresh root: the in-app back button has nothing behind it here
+  dlkSyncUrl("replace");
   render();
 }
 
@@ -262,6 +355,7 @@ function resumeAfterAuthentication() {
   S.screen = next.screen;
   S.params = next.params || {};
   if (next.screen === "productDetail") S._productDetail = null; // loaded again, now as a signed-in shopper
+  dlkSyncUrl("replace");
   if (next.screen !== "doctorAppointments") { render(); return true; }
   S._appointmentUi = { loading: true, doctorId: S.params.doctorId };
   render();
@@ -300,6 +394,7 @@ function setHomeTab(tab) {
     if (tab === "deals") { S._dealsIntro = false; S._deals = null; }
   }
   S.homeTab = tab;
+  if (S.screen === "home") dlkSyncUrl("replace"); // leaving a shop/offer/product link behind on a tab
   render();
 }
 
@@ -781,6 +876,7 @@ function renderScreen() {
     case "register": return screenRegister();
     case "home": return screenHomeShell();
     case "merchantDetail": return screenMerchantDetail();
+    case "offerDetail": return screenOfferDetail();
     case "productDetail": return screenProductDetail();
     case "orderDetail": return screenOrderDetail();
     case "merchantRegister": return screenMerchantRegister();
@@ -994,6 +1090,23 @@ function authLogoHtml() {
   return langChipsHtml() + `<img class="auth-logo on-light" src="${logoSrc("vertical", "color")}" alt="DALILACOM" /><img class="auth-logo on-dark" src="${logoSrc("vertical", "white")}" alt="" aria-hidden="true" />`;
 }
 
+
+/** The shop-owner section of sign-up (design phase 4): free first, the free store, the AI photo
+    reading, and the three steps — only what exists today, no paid price before it is approved. */
+function ownerRegisterHtml() {
+  const steps = [1, 2, 3].map((n) => `<li><span>${n}</span><div><b>${esc(t("reg.owner.step" + n + "t"))}</b><small>${esc(t("reg.owner.step" + n + "s"))}</small></div></li>`).join("");
+  return `<section class="owner-reg">
+    <span class="owner-reg-free">${esc(t("reg.owner.free"))}</span>
+    <h2>${esc(t("reg.owner.title"))}</h2>
+    <p>${esc(t("reg.owner.sub"))}</p>
+    <div class="owner-reg-tiles">
+      <div><b>🛍️ ${esc(t("reg.owner.storeT"))}</b><small>${esc(t("reg.owner.storeS"))}</small></div>
+      <div><b>📸 ${esc(t("reg.owner.aiT"))}</b><small>${esc(t("reg.owner.aiS"))}</small></div>
+    </div>
+    <ol class="owner-reg-steps">${steps}</ol>
+  </section>`;
+}
+
 function screenRegister() {
   const intent = S.params.intent || "CUSTOMER";
   const draft = S.params.draft || {};
@@ -1013,7 +1126,7 @@ function screenRegister() {
       <button class="intent-card ${intent === "CUSTOMER" ? "on" : ""}" onclick="setRegisterIntent('CUSTOMER')">
         <span class="ic">👤</span><div><b>${esc(t("reg.userTitle"))}</b><small>${esc(t("reg.userSub"))}</small></div></button>
     </div>
-    ${intent === "MERCHANT" ? `<p class="muted" style="color:var(--primary);margin-bottom:12px">${esc(t("reg.bizNote"))}</p>` : ""}
+    ${intent === "MERCHANT" ? ownerRegisterHtml() : ""}
     <div class="field"><label>الاسم الكامل</label><input id="f-name" placeholder="مثال: أحمد محمد" value="${esc(draft.name || "")}" /></div>
     <div class="field"><label>البريد الإلكتروني</label><input id="f-email" type="email" placeholder="name@example.com" value="${esc(draft.email || "")}" /></div>
     <div class="field"><label>كلمة السر (8 أحرف على الأقل)</label><input id="f-password" type="password" placeholder="••••••••" value="${esc(draft.password || "")}" /></div>
@@ -1045,16 +1158,35 @@ function snapshotRegisterDraft() {
   };
 }
 
-/** The lists on the sign-up page: country, then its governorates, then the cities of the chosen governorate (Syria is chosen first when it is there). */
+/** Syria opens pre-chosen with Aleppo (design phase 4) — a default the person can change, never a lock. */
+async function regPreselectAleppo() {
+  const g = S._regGeo;
+  const draft = S.params.draft || (S.params.draft = {});
+  if (draft.country !== "SY" || draft.region || draft.city) return;
+  const isAleppo = (u) => /حلب|aleppo/i.test([u.nameArabic, u.nameEnglish, u.name].filter(Boolean).join(" "));
+  const region = g.regions.find(isAleppo);
+  if (region) {
+    draft.region = region.id;
+    await loadRegCities(region.id);
+    const city = g.cities.find(isAleppo);
+    if (city) draft.city = city.id;
+  } else {
+    const city = g.cities.find(isAleppo); // no governorate level for this list: the city stands alone
+    if (city) draft.city = city.id;
+  }
+}
+
+/** The lists on the sign-up page: country, then its governorates, then the cities of the chosen governorate (Syria/Aleppo pre-chosen when they are there). */
 async function loadRegGeo() {
   const { ok, data } = await api("GET", "/geo/countries");
   const g = S._regGeo;
   g.loading = false;
   g.countries = ok ? data : [];
+  if (S.screen === "register") snapshotRegisterDraft(); // keep what the person already typed while the lists were loading
   const draft = S.params.draft || (S.params.draft = {});
   if (!draft.country) { const sy = g.countries.find((c) => c.isoCode2 === "SY"); if (sy) draft.country = "SY"; }
   await loadRegRegions(draft.country);
-  if (S.screen === "register") snapshotRegisterDraft(); // keep what the person already typed while the lists were loading
+  await regPreselectAleppo();
   render();
 }
 
@@ -1084,6 +1216,7 @@ async function regPickCountry() {
   S.params.draft.region = "";
   S.params.draft.city = "";
   await loadRegRegions(S.params.draft.country);
+  await regPreselectAleppo();
   render();
 }
 
@@ -1197,6 +1330,7 @@ function mainNavActiveTab() {
   if (S.screen === "home") return ["cart", "orders"].includes(S.homeTab) ? "profile" : S.homeTab;
   if (S.screen === "responder") return "responder";
   if (S.screen === "accounting") return "accounting";
+  if (S.screen === "offerDetail") return "deals";
   if (["store", "marketplace", "marketplaceStore", "productDetail", "merchantDetail"].includes(S.screen)) return "store";
   if (["account", "profileEdit", "wallet", "favorites", "orderDetail", "allPlans"].includes(S.screen)) return "profile";
   return "";
@@ -1752,13 +1886,14 @@ function dealEntryCard(x) {
   if (x.kind === "product") {
     const p = x.product;
     const pct = dealPercent(x);
-    return `<article class="deal-product-card" onclick="go('productDetail',{productId:'${p.id}'})"><div class="deal-product-image">${storePic(p)}<b>−${pct}%</b></div><div class="deal-product-copy"><small>${esc(x.merchant.businessName || p.merchant?.name || "")}</small><strong>${esc(p.name)}</strong><p>${esc(priceText(p, true))} <s>${esc(priceText(p, false))}</s></p><div class="deal-meta">${distance}${p.section?.name ? `<span>${esc(p.section.name)}</span>` : ""}</div><span class="deal-card-link">${esc(t("dealsPage.viewProduct"))}</span></div></article>`;
+    return `<article class="deal-product-card" onclick="go('productDetail',{productId:'${p.id}',merchantId:'${x.merchant.id || ""}'})"><div class="deal-product-image">${storePic(p)}<b>−${pct}%</b></div><div class="deal-product-copy"><small>${esc(x.merchant.businessName || p.merchant?.name || "")}</small><strong>${esc(p.name)}</strong><p>${esc(priceText(p, true))} <s>${esc(priceText(p, false))}</s></p><div class="deal-meta">${distance}${p.section?.name ? `<span>${esc(p.section.name)}</span>` : ""}</div><span class="deal-card-link">${esc(t("dealsPage.viewProduct"))}</span></div></article>`;
   }
   const m = x.merchant, d = x.discount;
   const scope = d.scope === "PRODUCTS" && d.productNames?.length ? d.productNames.slice(0, 2).join("، ") : d.scope === "SECTION" ? d.section?.name || t("disc.onAll") : t("dealsPage.wholeShop");
-  const productId = d.scope === "PRODUCTS" && d.productIds?.length === 1 ? d.productIds[0] : null;
-  const open = productId ? `go('productDetail',{productId:'${productId}'})` : `go('merchantDetail',{merchantId:'${m.id}',tab:'offers'})`;
-  return `<article class="deal-shop-card" onclick="${open}"><div class="deal-shop-icon">🏪</div><div class="deal-shop-copy"><small>${esc(m.category?.name || m.category?.nameArabic || t("dealsPage.shop"))}</small><strong>${esc(m.businessName)}</strong><span class="deal-shop-off">${esc(d.title)} · <b>${d.percent}%</b></span><p>${esc(scope)}</p><div class="deal-meta">${distance}${m.address ? `<span>📍 ${esc(m.address)}</span>` : ""}</div><span class="deal-card-link">${esc(productId ? t("dealsPage.viewProduct") : t("dealsPage.viewOffer"))}</span></div><span class="deal-heart">♡</span></article>`;
+  // «تفاصيل العرض» opens the offer's own page (price, expiry, shop, contact, share) — never the about tab (phase 3)
+  const open = `go('offerDetail',{merchantId:'${m.id}',offerId:'${d.id}'})`;
+  const expiry = d.endDate ? `<span class="deal-expiry">⏳ ${esc(t("disc.until", { date: new Date(d.endDate).toLocaleDateString(LANG, { day: "numeric", month: "short" }) }))}</span>` : "";
+  return `<article class="deal-shop-card" onclick="${open}"><div class="deal-shop-icon">🏪</div><div class="deal-shop-copy"><small>${esc(m.category?.name || m.category?.nameArabic || t("dealsPage.shop"))}</small><strong>${esc(m.businessName)}</strong><span class="deal-shop-off">${esc(d.title)} · <b>−${d.percent}%</b></span><p>${esc(scope)}</p><div class="deal-meta">${distance}${m.address ? `<span>📍 ${esc(m.address)}</span>` : ""}${expiry}</div><span class="deal-card-link">${esc(t("dealsPage.viewOffer"))}</span></div><span class="deal-heart">♡</span></article>`;
 }
 function openDealsMap() {
   const d = discoverState();
@@ -1787,7 +1922,8 @@ function tabDiscover() {
     <div class="mapfull ${S._sheet === "min" ? "sheet-min" : ""} ${S._route ? "routing" : ""} ${S._route && S._route.phase === "navigating" ? "navigating" : ""}" id="mapfull" style="--sheet-h:${sheetPx}px">
       <div id="discover-map-slot"></div>
 
-      <div class="map-top">
+      <div class="map-top home-hero">
+        <div class="home-hero-title"><b>${esc(t("home.heroTitle"))}</b><small>${esc(t("home.heroSub"))}</small></div>
         ${routeBarHtml()}
         <div class="map-search">
           <div class="searchbox">
@@ -2541,7 +2677,7 @@ function merchantRowHtml(m) {
       </div>
       <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px">
         ${openBadge(m.openStatus)}
-        ${(m.discounts || []).map((dc) => `<span class="badge info">🏷️ ${esc(dc.title)} — ${dc.percent}%${dc.peopleLeft != null ? " · " + esc(t("disc.placesLeftShort", { n: dc.peopleLeft })) : ""}${dc.endDate ? ` · ⏳ ${countdownHtml(dc.endDate)}` : ""}</span>`).join("")}
+        ${(m.discounts || []).map((dc) => `<span class="badge info offer-badge" onclick="event.stopPropagation();go('offerDetail',{merchantId:'${m.id}',offerId:'${dc.id}'})">🏷️ ${esc(dc.title)} — ${dc.percent}%${dc.peopleLeft != null ? " · " + esc(t("disc.placesLeftShort", { n: dc.peopleLeft })) : ""}${dc.endDate ? ` · ⏳ ${countdownHtml(dc.endDate)}` : ""}</span>`).join("")}
       </div>
       <div class="place-card-actions">
         ${hasCoords ? `<button class="btn small outline" style="width:auto" onclick="event.stopPropagation();startRoute('${m.id}')">${esc(t("card.directions"))}</button>` : ""}
@@ -4623,15 +4759,15 @@ function toast(message) {
 
 function shareMerchant() {
   const m = S._merchantDetail && S._merchantDetail.merchant;
-  if (!m) return;
-  const url = `${location.origin}${location.pathname}?merchant=${m.id}`;
-  if (navigator.share) {
-    navigator.share({ title: m.businessName, text: t("place.shareText", { name: m.businessName }), url }).catch(() => {});
-  } else if (navigator.clipboard) {
-    navigator.clipboard.writeText(url).then(() => toast(t("place.linkCopied")), () => prompt(t("place.copyLink"), url));
-  } else {
-    prompt(t("place.copyLink"), url);
-  }
+  if (m) shareDeepLink(m.businessName, { merchant: m.id });
+}
+function shareOffer() {
+  const d = S._offerDetail;
+  if (d && d.offer) shareDeepLink(d.offer.title, { merchant: d.merchant && d.merchant.id, offer: d.offer.id });
+}
+function shareProduct() {
+  const p = S._productDetail && S._productDetail.product;
+  if (p) shareDeepLink(p.name, { merchant: p.merchant && p.merchant.id, product: p.id });
 }
 
 function hoursTable(m) {
@@ -4697,7 +4833,7 @@ function screenMerchantDetail() {
   } else if (m.tab === "offers") {
     body = `<section class="store-sec">
       <div class="store-sec-head"><h2>🏷️ ${esc(t("shop.tabOffers"))}</h2><small>${(x.discounts || []).length}</small></div>
-      ${(x.discounts || []).length ? x.discounts.map((d) => customerDiscountCard(d)).join("") : `<div class="empty">${esc(t("shop.noOffers"))}</div>`}
+      ${(x.discounts || []).length ? x.discounts.map((d) => customerDiscountCard(d, x.id)).join("") : `<div class="empty">${esc(t("shop.noOffers"))}</div>`}
     </section>`;
   } else if (m.tab === "all") {
     body = `
@@ -4714,7 +4850,7 @@ function screenMerchantDetail() {
         <div class="store-grid">${[...products].sort((p1, p2) => p2.soldCount - p1.soldCount).slice(0, 10).map(storeCard).join("")}</div>
       </section>` : (x.discounts || []).length ? `<section class="store-sec">
       <div class="store-sec-head"><h2>🏷️ ${esc(t("shop.tabOffers"))}</h2><small>${x.discounts.length}</small></div>
-      ${x.discounts.map((d) => customerDiscountCard(d)).join("")}
+      ${x.discounts.map((d) => customerDiscountCard(d, x.id)).join("")}
     </section>` : `<section class="store-sec">
         ${x.bio ? `<p class="place-bio" style="margin-top:0">${esc(x.bio)}</p>` : ""}
         ${x.address ? `<div class="place-row">📍 ${esc(x.address)}</div>` : ""}
@@ -4740,6 +4876,7 @@ function screenMerchantDetail() {
             <h1>${esc(x.isFitnessProvider ? (x.fitnessProfile?.displayName || x.businessName) : x.businessName)} <span class="shop-verified" title="${esc(t("shop.verified"))}">✓</span></h1>
             ${x.isFitnessProvider && x.fitnessProfile?.displayName && x.fitnessProfile.displayName !== x.businessName ? `<small>${esc(x.businessName)}</small>` : ""}
             <p>${esc(catName(x.category))}${x.distanceKm != null ? " · " + x.distanceKm.toFixed(1) + " " + esc(t("unit.km")) : ""}</p>
+            ${x.address ? `<p class="shop-cover-address">📍 ${esc(x.address)}</p>` : ""}
             <div class="shop-stats">
               ${votes ? `<span><b class="star">★ ${avg.toFixed(1)}</b> (${votes})</span>` : ""}
               ${followers ? `<span><b>${storeCount(followers)}</b> ${esc(t("shop.followers"))}</span>` : ""}
@@ -4751,6 +4888,7 @@ function screenMerchantDetail() {
           <button class="shop-follow ${saved ? "on" : ""}" onclick="followShop('${x.id}')">${saved ? "✓ " + esc(t("place.saved")) : "+ " + esc(t("shop.follow"))}</button>
         </div>
       </div>
+      <div class="shop-sheet">
       <div class="shop-actions">
         ${phone ? `<a href="tel:${esc(phone)}"><span>📞</span>${esc(t("place.call"))}</a>` : ""}
         ${wa ? `<a href="https://wa.me/${wa}" target="_blank" rel="noopener"><span>💬</span>${esc(t("place.whatsapp"))}</a>` : ""}
@@ -4765,6 +4903,7 @@ function screenMerchantDetail() {
         ${[["home", t("shop.tabHome")], ["all", t("shop.tabAll")], ["offers", t("shop.tabOffers") + ((x.discounts || []).length ? ` (${x.discounts.length})` : "")], ["reviews", t("rv.title") + (votes ? ` (${votes})` : "")], ["about", t("shop.tabAbout")]].filter(([id]) => id === "home" || id === "about" || (id === "all" && products.length) || (id === "offers" && (x.discounts || []).length) || (id === "reviews" && votes)).map(([id, label]) => `<button class="${m.tab === id ? "on" : ""}" onclick="S._merchantDetail.tab='${id}';render()">${esc(label)}</button>`).join("")}
       </div>
       ${body}
+      </div>
     </div>`;
 }
 
@@ -4891,6 +5030,103 @@ async function loadMerchantDetail(id, initialTab = "home") {
   render();
 }
 
+
+/* ================= OFFER DETAIL (design phase 3) =================
+   One offer on its own page: the discount, what it covers, its price when the offer is tied to
+   products, when it ends, the shop behind it, and how to reach that shop. The link is
+   ?merchant=ID&offer=ID and opens here directly, for guests too. There is no single-offer
+   endpoint, so the offer is read from its shop's own record (the same data the cards show). */
+
+function screenOfferDetail() {
+  const key = (S.params.merchantId || "") + ":" + S.params.offerId;
+  if (!S._offerDetail || S._offerDetail.key !== key) {
+    S._offerDetail = { key, loading: true, merchant: null, offer: null, products: [] };
+    loadOfferDetail(S.params.merchantId, S.params.offerId);
+  }
+  const d = S._offerDetail;
+  if (d.loading) return `<div class="store offer-page">${backRow()}${spinner()}</div>`;
+  if (!d.offer || !d.merchant) {
+    return `<div class="store offer-page">${backRow()}<div class="empty-state"><div>${esc(t("offer.notFound"))}</div><p class="muted">${esc(t("offer.notFoundHint"))}</p><button class="btn" style="width:auto" onclick="navTab('deals')">${esc(t("tab.deals"))}</button></div></div>`;
+  }
+  const x = d.merchant, o = d.offer;
+  const phone = (x.phone || "").trim();
+  const wa = (x.whatsapp || "").replace(/\D/g, "");
+  const hasCoords = x.latitude != null && x.longitude != null;
+  const ended = o.endDate && new Date(o.endDate).getTime() <= Date.now();
+  // A price only when the record truly carries one, or through the products the offer covers.
+  const ownPrice = o.priceCents != null ? o.priceCents : o.offerPriceCents != null ? o.offerPriceCents : o.discountedPriceCents;
+  const ownWas = o.originalPriceCents != null ? o.originalPriceCents : o.wasPriceCents;
+  const covered = (d.products || []).filter((p) =>
+    o.scope === "PRODUCTS" ? (o.productIds || []).includes(p.id)
+    : o.scope === "SECTION" && o.section ? p.section && p.section.id === o.section.id
+    : false);
+  const facts = [
+    [t("offer.discount"), "−" + o.percent + "%"],
+    [t("offer.scope"), discScopeText(o)],
+    o.endDate ? [t("offer.ends"), new Date(o.endDate).toLocaleDateString(LANG, { day: "numeric", month: "long", year: "numeric" })] : [t("offer.ends"), t("disc.noEnd")],
+    o.perCustomerLimit ? [t("disc.limits"), t("disc.perCustomer", { n: o.perCustomerLimit })] : null,
+    o.maxCustomers && o.peopleLeft != null ? [t("disc.limits"), t("disc.placesLeft", { n: o.peopleLeft, max: o.maxCustomers })] : null,
+  ].filter(Boolean);
+  return `
+    <div class="store offer-page">
+      <div class="pd-crumbs"><button onclick="back()">‹ ${esc(t("tab.deals"))}</button> / <span>${esc(t("dealsPage.viewOffer"))}</span></div>
+      <section class="offer-hero">
+        <span class="offer-hero-pct">−${esc(o.percent)}%</span>
+        <div class="offer-hero-text">
+          <small>${esc(x.businessName)}</small>
+          <h1>${esc(o.title)}</h1>
+          <p>${esc(discScopeText(o))}</p>
+          ${ended ? `<span class="badge danger">${esc(t("cd.ended"))}</span>`
+            : o.endDate ? `<span class="offer-hero-cd">⏳ ${esc(t("cd.endsIn"))} ${countdownHtml(o.endDate)}</span>` : ""}
+        </div>
+      </section>
+      ${ownPrice != null ? `<div class="pd-price-box offer-price"><b class="sale">${fmt(ownPrice)}</b>${ownWas != null && ownWas > ownPrice ? `<s>${fmt(ownWas)}</s>` : ""}<div class="pd-member">${esc(t("offer.price"))}</div></div>` : ""}
+      ${o.description ? `<p class="pd-desc offer-desc">${esc(o.description)}</p>` : ""}
+      <div class="pd-specs offer-facts">${facts.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div>
+      <button class="pd-seller" onclick="go('merchantDetail',{merchantId:'${x.id}'})">
+        ${avatarHtml(x.avatarUrl, x.businessName, "big")}
+        <span class="pd-seller-text"><small>${esc(catName(x.category))}${x.address ? " · " + esc(x.address) : ""}</small><b>${esc(x.businessName)}</b></span>
+        <span class="pd-seller-go">${esc(t("offer.visitShop"))}</span>
+      </button>
+      ${openBadge(x.openStatus)}
+      <div class="shop-actions offer-actions">
+        ${phone ? `<a href="tel:${esc(phone)}"><span>📞</span>${esc(t("place.call"))}</a>` : ""}
+        ${wa ? `<a href="https://wa.me/${wa}" target="_blank" rel="noopener"><span>💬</span>${esc(t("place.whatsapp"))}</a>` : ""}
+        ${hasCoords ? `<button onclick="startRoute('${x.id}')"><span>🧭</span>${esc(t("place.directions"))}</button>` : ""}
+        <button onclick="shareOffer()"><span>📤</span>${esc(t("place.share"))}</button>
+      </div>
+      ${covered.length ? `<section class="store-sec store-sec-deals"><div class="store-sec-head"><h2>${esc(t("offer.products"))}</h2></div><div class="store-grid">${covered.map(storeCard).join("")}</div></section>` : ""}
+    </div>`;
+}
+
+async function loadOfferDetail(merchantId, offerId) {
+  let merchant = null;
+  if (merchantId) {
+    const res = await api("GET", "/merchant/" + encodeURIComponent(merchantId));
+    if (res.ok) merchant = res.data;
+  }
+  if (!merchant || !(merchant.discounts || []).some((o) => o.id === offerId)) {
+    // an offer link without its shop (or a stale shop id): find the shop that carries this offer
+    const list = await api("GET", "/merchant");
+    const found = list.ok && Array.isArray(list.data) ? list.data.find((m) => (m.discounts || []).some((o) => o.id === offerId)) : null;
+    if (found) merchant = found;
+  }
+  const offer = merchant ? (merchant.discounts || []).find((o) => o.id === offerId) || null : null;
+  let products = [];
+  if (merchant && offer && offer.scope !== "ALL") {
+    const pRes = await api("GET", "/store/products?limit=60&merchantId=" + encodeURIComponent(merchant.id));
+    if (pRes.ok) products = pRes.data.items || [];
+  }
+  // the address bar learns the shop too, so a copied link is the full ?merchant=&offer= form
+  if (merchant && S.screen === "offerDetail" && S.params.offerId === offerId && S.params.merchantId !== merchant.id) {
+    S.params.merchantId = merchant.id;
+    dlkSyncUrl("replace");
+  }
+  S._offerDetail = { key: (merchantId || "") + ":" + offerId, loading: false, merchant, offer, products };
+  if (merchant) S._offerDetail.key = merchant.id + ":" + offerId;
+  render();
+}
+
 /* ================= PRODUCT DETAIL ================= */
 
 /* ================= STORE: like a marketplace, every shop's products in one place ================= */
@@ -4902,6 +5138,9 @@ function openStore() {
   S.stack = [];
   S.screen = "home";
   S.homeTab = "store";
+  S.params = {};
+  DLK_DEPTH = 0;
+  dlkSyncUrl("replace");
   render();
 }
 
@@ -6313,7 +6552,7 @@ function storeCard(p) {
 function storeSection(title, items, kind) {
   if (!items || !items.length) return "";
   return `
-    <section class="store-sec">
+    <section class="store-sec store-sec-${esc(kind)}">
       <div class="store-sec-head"><h2>${esc(title)}</h2><button onclick="storeSeeAll('${kind}')">${esc(t("store.seeAll"))} ›</button></div>
       <div class="store-grid">${items.slice(0, 10).map(storeCard).join("")}</div>
     </section>`;
@@ -6436,18 +6675,24 @@ function screenStore() {
         <div class="store-picks">${storeSlotsHtml(home, 3, 6)}</div>
       </div>
       <div class="store-slotstrip">${storeSlotsHtml(home, 0, 6)}</div>
+      <nav class="home-bento" aria-label="${esc(t("tab.store"))}">
+        <button class="bento-wide" onclick="navTab('deals')"><span>🏷️</span><b>${esc(t("tab.deals"))}</b><small>${esc(t("home.bentoDeals"))}</small></button>
+        <button onclick="navTab('discover')"><span>🗺️</span><b>${esc(t("tab.map"))}</b><small>${esc(t("home.bentoMap"))}</small></button>
+        <button onclick="openMyCard()"><span>💳</span><b>${esc(t("deals.myCard"))}</b><small>${esc(t("home.bentoCard"))}</small></button>
+        <button class="bento-wide bento-owner" onclick="go('register',{intent:'MERCHANT'})"><span>🏪</span><b>${esc(t("reg.bizTitle"))}</b><small>${esc(t("reg.owner.free"))}</small></button>
+      </nav>
       ${sections.length ? `<div class="store-circles">${sections.map((x) => `
         <button onclick="storePickSection('${x.id}')"><span><img src="${esc(x.image)}" alt="" loading="lazy"></span><em>${esc(storeSecName(x))}</em></button>`).join("")}</div>` : ""}
       ${storeSection(t("store.best"), home.bestSellers, "best")}
       ${storeSection(t("store.deals"), home.deals, "deals")}
       ${storeSection(t("store.newest"), home.newest, "new")}
-      ${!home.bestSellers.length && !home.newest.length ? `<div class="store-empty"><span class="store-empty-ico">${ICON.bag}</span><b>${esc(t("store.emptyT"))}</b><small>${esc(t("store.emptyS"))}</small>${S.role !== "MERCHANT" ? `<button class="btn" onclick="${S.token ? "go('merchantRegister',{mode:'store'})" : "go('login')"}">${esc(t("profile.openOnlineStore"))}</button>` : ""}</div>` : ""}
+      ${!home.bestSellers.length && !home.newest.length ? `<div class="store-empty"><span class="store-empty-ico">${ICON.bag}</span><b>${esc(t("store.emptyT"))}</b><small>${esc(t("store.emptyS"))}</small>${S.role !== "MERCHANT" ? `<button class="btn" onclick="${S.token ? "go('merchantRegister',{mode:'store'})" : "go('login')"}">${esc(t("profile.openOnlineStore"))}</button>` : ""}<button class="btn outline" onclick="navTab('discover')">${esc(t("home.bentoMap"))}</button></div>` : ""}
       <div class="store-sell-group">${!filtering ? `<section class="store-seller-cta"><div><b>🔨 ${esc(t("auc.sellCta"))}</b><small>${esc(t("auc.sellCtaSub"))}</small></div><button onclick="startAuctionSale()">${esc(t("auc.sellCtaBtn"))}</button></section>` : ""}${S.token && S.role === "CUSTOMER" ? `<section class="store-seller-cta"><div><b>🛍️ ${esc(t("merchant.storeFrontCta"))}</b><small>${esc(t("merchant.storeFrontSub"))}</small></div><button onclick="go('merchantRegister',{mode:'store'})">${esc(t("profile.openOnlineStore"))}</button></section>` : ""}</div>
       ${followUsHtml(false)}
       ${legalLinksHtml()}`;
   }
   return `
-    <div class="store">
+    <div class="store store-page">
       <div class="store-head">
         ${S.screen === "store" || filtering ? `<button class="store-icon-btn" onclick="storeBack()" aria-label="back">›</button>` : ""}
         <b class="store-brand">${esc(t("tab.store"))}</b>
@@ -6481,8 +6726,8 @@ function screenProductDetail() {
   const available = prod.stock > 0;
   const off = storeOff(prod);
   return `
-    <div class="store">
-      <div class="pd-crumbs"><button onclick="back()">‹ ${esc(t("tab.store"))}</button>${prod.section ? ` / <span>${esc(storeSecName(prod.section))}</span>` : ""}</div>
+    <div class="store pd-page">
+      <div class="pd-crumbs"><button onclick="back()">‹ ${esc(t("tab.store"))}</button>${prod.section ? ` / <span>${esc(storeSecName(prod.section))}</span>` : ""}<button class="pd-share" onclick="shareProduct()">📤 ${esc(t("place.share"))}</button></div>
       <div class="pd">
         ${storeGallery(prod, p.imgIdx || 0)}
         <div class="pd-info">
@@ -6537,6 +6782,11 @@ function screenProductDetail() {
 async function loadProductDetail(id) {
   const [{ ok, data }, rv] = await Promise.all([api("GET", "/store/products/" + id), api("GET", "/reviews/products/" + id + "?limit=10")]);
   S._productDetail = { id, loading: false, product: ok ? data : null, qty: 1, reviews: rv.ok ? rv.data : null };
+  // the address bar gains the shop, so the copied link is the full ?merchant=&product= form (phase 3)
+  if (ok && data.merchant && S.screen === "productDetail" && S.params.productId === id && S.params.merchantId !== data.merchant.id) {
+    S.params.merchantId = data.merchant.id;
+    dlkSyncUrl("replace");
+  }
   if (ok && data.auction) { const au = await api("GET", "/auctions/" + id); if (au.ok) S._productDetail.auc = au.data; }
   render();
 }
@@ -9074,7 +9324,7 @@ function countdownHtml(endIso) {
 setInterval(() => document.querySelectorAll(".cd[data-end]").forEach((el) => { el.textContent = countdownText(el.dataset.end); }), 1000);
 
 /** A discount as a customer sees it: the percent, what it covers, until when, how many times. */
-function customerDiscountCard(d) {
+function customerDiscountCard(d, merchantId) {
   const bits = [discScopeText(d)];
   if (d.endDate) bits.push(t("disc.until", { date: new Date(d.endDate).toLocaleDateString(LANG, { day: "numeric", month: "short" }) }));
   if (d.perCustomerLimit) bits.push(t("disc.perCustomer", { n: d.perCustomerLimit }));
@@ -9082,7 +9332,8 @@ function customerDiscountCard(d) {
   if (d.maxCustomers && d.peopleLeft != null) bits.push(t("disc.placesLeft", { n: d.peopleLeft, max: d.maxCustomers }));
   const bar = d.maxCustomers && d.peopleLeft != null ? `<div class="disc-left" title="${esc(t("disc.placesLeft", { n: d.peopleLeft, max: d.maxCustomers }))}"><i style="width:${Math.max(0, Math.min(100, (d.peopleLeft / d.maxCustomers) * 100))}%"></i></div>` : "";
   const clock = d.endDate ? `<div class="disc-cd">⏳ ${esc(t("cd.endsIn"))} ${countdownHtml(d.endDate)}</div>` : "";
-  return `<div class="disc-card"><b>${d.percent}%</b><div><strong>${esc(d.title)}</strong>${d.description ? `<p>${esc(d.description)}</p>` : ""}<small>${esc(bits.join(" · "))}</small>${clock}${bar}</div></div>`;
+  const open = merchantId && d.id ? ` onclick="go('offerDetail',{merchantId:'${merchantId}',offerId:'${d.id}'})"` : "";
+  return `<div class="disc-card${open ? " clickable" : ""}"${open}><b>−${d.percent}%</b><div><strong>${esc(d.title)}</strong>${d.description ? `<p>${esc(d.description)}</p>` : ""}<small>${esc(bits.join(" · "))}</small>${clock}${bar}${open ? `<span class="deal-card-link">${esc(t("dealsPage.viewOffer"))}</span>` : ""}</div></div>`;
 }
 
 const DISC_STATE = { PENDING: "disc.st.PENDING", REJECTED: "disc.st.REJECTED", PAUSED: "disc.st.PAUSED", SCHEDULED: "disc.st.SCHEDULED", LIVE: "disc.st.LIVE", ENDED: "disc.st.ENDED" };
@@ -11281,22 +11532,28 @@ async function bootResponderOrderLink() {
   S.homeTab = "discover";
   S.params = {};
   if (book) { openDoctorAppointments(book); return true; }
-  const shop = q.get("shop");
+  const shop = q.get("shop") || q.get("merchant");
   if (shop && !(await api("GET", "/store/products/" + encodeURIComponent(productId))).ok) go("merchantDetail", { merchantId: shop });
-  else go("productDetail", { productId });
+  else go("productDetail", { productId, merchantId: shop || undefined });
   return true;
 }
 
-// A shared place link ("...?merchant=ID") opens that place's page directly — works for guests too.
+// Shared links open their page directly — guests too (design phase 3):
+// "?merchant=ID" the shop, "?merchant=ID&offer=ID" the offer, "?offer=ID" the offer (its shop is
+// found on load). The loaded entry is first cleaned to the home page, then go() pushes the deep
+// link, so the browser back button returns home instead of trapping the visitor on the link.
 function bootMerchantLink() {
-  const id = new URLSearchParams(location.search).get("merchant");
-  if (!id) return false;
+  const q = new URLSearchParams(location.search);
+  const id = q.get("merchant");
+  const offerId = q.get("offer");
+  if (!id && !offerId) return false;
   try { history.replaceState(null, "", location.pathname); } catch (e) {}
   S.stack = [];
   S.screen = "home";
   S.homeTab = "discover";
   S.params = {};
-  go("merchantDetail", { merchantId: id });
+  if (offerId) go("offerDetail", { merchantId: id || undefined, offerId });
+  else go("merchantDetail", { merchantId: id });
   return true;
 }
 
