@@ -152,7 +152,9 @@ fun DalilacomNavGraph(
     // Android 15+ draws edge to edge and ignores "adjustResize": the whole app lifts above the keyboard here, so the field being typed in is always in sight
     androidx.compose.foundation.layout.Column(Modifier.fillMaxSize().imePadding()) {
     // the Dalilacom logo stays at the top of every page, so people always know whose app this is
-    if (currentRoute != null && listOf("splash", "login", "register", "socialReturn").none { currentRoute.startsWith(it) }) {
+    // the landing carries its own single logo; the orange top bar would duplicate it (owner screenshot, 2026-12-21)
+    val onLanding = currentRoute == "home" && tabs.current == HomeTab.Landing
+    if (!onLanding && currentRoute != null && listOf("splash", "login", "register", "socialReturn").none { currentRoute.startsWith(it) }) {
         Box(Modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(androidx.compose.ui.graphics.Color(0xFFC4552B), androidx.compose.ui.graphics.Color(0xFFE0653A)))).statusBarsPadding().padding(horizontal = 16.dp, vertical = 5.dp)) {
             com.dalilacom.app.ui.common.BrandMark(Modifier.height(28.dp).align(Alignment.CenterStart))
         }

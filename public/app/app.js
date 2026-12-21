@@ -1305,47 +1305,129 @@ function doLogout() {
 function landingRegister() { armCityGate(() => go("register")); }
 function landingBrowse() { navTab("discover"); }
 
+function landingScroll(el) {
+  const pages = 5;
+  const prog = Math.min(pages - 1, Math.abs(el.scrollLeft) / el.clientWidth);
+  const root = el.closest(".landing");
+  if (!root) return;
+  const frac = prog - Math.floor(prog);
+  const sway = Math.sin(prog * Math.PI);
+  const phone = root.querySelector(".landing-phone");
+  if (phone) phone.style.transform =
+    `translate(${sway * 30}px, ${-sway * 20}px) rotateY(${(frac - .5) * 34}deg) rotateX(${sway * 6}deg) rotateZ(${sway * 3.5}deg) scale(${1 + sway * .045})`;
+  root.querySelectorAll(".landing-scene").forEach((sc, i) => {
+    const d = prog - i;
+    sc.style.opacity = Math.max(0, 1 - Math.abs(d));
+    sc.style.transform = `translateX(${d * 84}px) scale(${1 - Math.abs(d) * .1})`;
+  });
+  root.querySelectorAll(".landing-text").forEach((tx, i) => {
+    const d = prog - i;
+    tx.style.opacity = Math.max(0, 1 - Math.abs(d));
+    tx.style.transform = `translate(${d * -120}px, ${Math.abs(d) * 24}px)`;
+  });
+  root.querySelectorAll(".landing-orbit-card").forEach((c, i) => {
+    const speed = [26, -20, 32][i], a0 = [-38, 142, 96][i], r = [138, 146, 132][i];
+    const a = (a0 + prog * speed) * Math.PI / 180;
+    c.style.transform = `translate(${Math.cos(a) * r}px, ${Math.sin(a) * r * .86}px)`;
+  });
+  const glow = root.querySelector(".landing-glow");
+  if (glow) glow.style.transform = `translateX(${(prog - 2) * -42}px)`;
+  const bar = root.querySelector(".landing-bar-fill");
+  if (bar) bar.style.width = ((prog + 1) / pages * 100) + "%";
+  root.querySelectorAll(".landing-dots span").forEach((dot, i) => {
+    const close = Math.max(0, 1 - Math.abs(prog - i));
+    dot.style.width = (8 + close * 18) + "px";
+    dot.style.background = close > .5 ? "#f97f4e" : "rgba(249,240,231,.28)";
+  });
+}
+
 function screenLanding() {
   const chapters = [
-    { icon: "store", chip: t("landing.c1chip"), title: t("landing.c1t"), desc: t("landing.c1d") },
-    { icon: "calculator", chip: t("landing.c2chip"), title: t("landing.c2t"), desc: t("landing.c2d") },
-    { icon: "bot", chip: t("landing.c3chip"), title: t("landing.c3t"), desc: t("landing.c3d") },
-    { icon: "map", chip: t("landing.c4chip"), title: t("landing.c4t"), desc: t("landing.c4d") },
+    { title: t("landing.c1t"), desc: t("landing.c1d") },
+    { title: t("landing.c2t"), desc: t("landing.c2d") },
+    { title: t("landing.c3t"), desc: t("landing.c3d") },
+    { title: t("landing.c4t"), desc: t("landing.c4d") },
   ];
-  const hero = (icon, chip) => `
-    <div class="landing-hero" aria-hidden="true">
-      <div class="landing-glow"></div>
-      <div class="landing-orbit">${["store", "calculator", "users", "bot", "tag"].map((k, i) => `<span class="landing-orb o${i}">${ICON[k]}</span>`).join("")}</div>
-      <div class="landing-phone">
-        <div class="landing-notch"></div>
-        <div class="landing-face">${ICON[icon]}</div>
-        <div class="landing-line w82"></div>
-        <div class="landing-line w58 dim"></div>
-        <div class="landing-chip">${esc(chip)}</div>
-      </div>
-      <div class="landing-pin"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></div>
-    </div>`;
+  const sceneIntro = `
+    <div class="ls-pad"><img class="ls-logo" src="${logoSrc("horizontal", "white")}" alt="DALILACOM" />
+      <div class="ls-shopfront"><div class="ls-awning">${"<i></i>".repeat(6)}</div>
+        <div class="ls-window">${"<b></b>".repeat(12)}</div><div class="ls-door"></div></div>
+      <div class="ls-h">مشروعك على الإنترنت</div>
+      <div class="ls-sub">متجر · محاسبة · موظفون · مجيب آلي</div>
+      <div class="ls-cta">ابدأ مجاناً</div></div>`;
+  const prod = (cls, name) => `<div class="ls-prod"><div class="ls-photo ${cls}"><span></span></div><div class="ls-pname">${name}</div><div class="ls-offer">عرض اليوم</div></div>`;
+  const sceneShop = `
+    <div class="ls-pad"><div class="ls-shop-head"><span class="ls-avatar">ر</span>
+      <span><b>محلك على دليلكم</b><small>الفرقان · مفتوح الآن</small></span></div>
+      <div class="ls-grid">${prod("p1", "كفر أورجينال")}${prod("p2", "سماعات بلوتوث")}${prod("p3", "شاحن سريع")}${prod("p4", "ساعة ذكية")}</div>
+      <div class="ls-note">صوّر المنتج والذكاء الاصطناعي يكتب عنه</div></div>`;
+  const sceneAcct = `
+    <div class="ls-pad"><div class="ls-h">محاسبة مشروعك</div><div class="ls-sub">مبيعات هذا الأسبوع</div>
+      <div class="ls-chart">${[35, 50, 42, 66, 58, 85, 100].map((v) => `<i style="height:${v}%"></i>`).join("")}</div>
+      ${["مبيعات اليوم ↑", "حضور الموظفين ✓", "رواتب وإجازات ✓"].map((r) => `<div class="ls-row">${r}</div>`).join("")}</div>`;
+  const bubble = (txt, mine) => `<div class="ls-bubble ${mine ? "mine" : ""}">${txt}</div>`;
+  const sceneChat = `
+    <div class="ls-pad"><div class="ls-h">المجيب الآلي</div><div class="ls-sub">يرد على زبائنك وأنت مشغول</div>
+      ${bubble("مرحبا، عندكم كفر لآيفون 15؟", false)}
+      ${bubble("أهلاً فيك! موجود، وسعره بالعرض اليوم. العنوان: الفرقان، ونفتح حتى 12 ليلاً.", true)}
+      ${bubble("تمام، جاي آخذه اليوم", false)}
+      ${bubble("ناطرينك، أهلاً وسهلاً فيك", true)}
+      <div class="ls-note">رسائل وإشعارات لزبائنك بعروضك</div></div>`;
+  const sceneMap = `
+    <div class="ls-pad"><div class="ls-h">زبائن مدينتك</div><div class="ls-sub">محلات وعروض قريبة منهم</div>
+      <div class="ls-map"><svg viewBox="0 0 200 150">
+        ${[0,1,2,3].map((r) => [0,1,2,3].map((c) => `<rect x="${8 + c * 50}" y="${7 + r * 36}" width="38" height="26" rx="5" fill="#2e1c0e"/>`).join("")).join("")}
+        <path d="M28 130 H76 V78 H132 V45" fill="none" stroke="#f97f4e" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="28" cy="130" r="5" fill="#f9f0e7"/>
+        <circle cx="40" cy="33" r="11" fill="rgba(255,179,143,.3)"/><circle cx="40" cy="33" r="4.5" fill="#ffb38f"/>
+        <circle cx="168" cy="99" r="11" fill="rgba(255,179,143,.3)"/><circle cx="168" cy="99" r="4.5" fill="#ffb38f"/>
+        <circle cx="104" cy="120" r="11" fill="rgba(255,179,143,.3)"/><circle cx="104" cy="120" r="4.5" fill="#ffb38f"/>
+        <circle cx="132" cy="45" r="25" fill="rgba(249,127,78,.3)"/>
+        <path d="M132 68 C117 50 119 30 132 30 C145 30 147 50 132 68Z" fill="#f97f4e"/>
+        <circle cx="132" cy="42" r="5.5" fill="#fff"/>
+      </svg></div>
+      <div class="ls-cta">مشروعك قدام زبائن مدينتك</div></div>`;
+  const scenes = [sceneIntro, sceneShop, sceneAcct, sceneChat, sceneMap];
+  const texts = [
+    { num: "", title: t("landing.title"), desc: t("landing.sub"), cls: "hero" },
+    ...chapters.map((c, i) => ({ num: `${i + 1} / ${chapters.length}`, title: c.title, desc: c.desc, cls: "chapter" })),
+  ];
   return `
   <section class="landing">
     <div class="landing-top">
       <img class="landing-logo" src="${logoSrc("horizontal", "white")}" alt="DALILACOM" />
       <span class="landing-kicker">${esc(t("landing.kicker"))}</span>
     </div>
-    <div class="landing-track">
-      <article class="landing-page">
-        ${hero("map", t("landing.brandChip"))}
-        <h1 class="landing-title">${esc(t("landing.title"))}</h1>
-        <p class="landing-sub">${esc(t("landing.sub"))}</p>
-      </article>
-      ${chapters.map((c, i) => `
-      <article class="landing-page">
-        ${hero(c.icon, c.chip)}
-        <div class="landing-num">${i + 1} / ${chapters.length}</div>
-        <h2 class="landing-title chapter">${esc(c.title)}</h2>
-        <p class="landing-sub">${esc(c.desc)}</p>
-      </article>`).join("")}
+    <div class="landing-stage">
+      <div class="landing-glow"></div>
+      <div class="landing-embers">${"<i></i>".repeat(18)}</div>
+      <div class="landing-orbit-card" style="transform:translate(109px,-71px)"><b>متجرك</b><small>10 منتجات مجاناً</small></div>
+      <div class="landing-orbit-card" style="transform:translate(-115px,77px)"><b>محاسبة</b><small>مبيعات اليوم</small></div>
+      <div class="landing-orbit-card" style="transform:translate(-14px,113px)"><b>رد آلي</b><small>تم الرد على الزبون</small></div>
+      <div class="landing-shadow"></div>
+      <div class="landing-phone">
+        <div class="landing-screen">
+          ${scenes.map((sc) => `<div class="landing-scene">${sc}</div>`).join("")}
+          <div class="landing-sheen"></div>
+          <div class="landing-notch"></div>
+        </div>
+      </div>
+      <div class="landing-track" onscroll="landingScroll(this)">
+        ${texts.map(() => `<div class="landing-snap"></div>`).join("")}
+      </div>
     </div>
-    <div class="landing-dots">${[0, 1, 2, 3, 4].map((i) => `<span class="${i === 0 ? "on" : ""}"></span>`).join("")}</div>
+    <div class="landing-texts">
+      ${texts.map((x) => `
+      <div class="landing-text">
+        ${x.num ? `<div class="landing-num">${x.num}</div>` : ""}
+        <h2 class="landing-title ${x.cls}">${esc(x.title)}</h2>
+        <p class="landing-sub">${esc(x.desc)}</p>
+      </div>`).join("")}
+    </div>
+    <div class="landing-progress">
+      <div class="landing-bar"><div class="landing-bar-fill"></div></div>
+      <div class="landing-dots">${[0, 1, 2, 3, 4].map(() => `<span></span>`).join("")}</div>
+    </div>
     <div class="landing-cta">
       <button class="landing-btn primary" onclick="landingRegister()">${esc(t("landing.register"))}</button>
       <button class="landing-btn ghost" onclick="landingBrowse()">${esc(t("landing.browse"))}</button>
