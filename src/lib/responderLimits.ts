@@ -6,8 +6,12 @@
 export interface ResponderLimits {
   /** Replies rules. */
   rules: number | null;
-  /** Automatic replies sent per 30 days (null = no limit). Counts every answer the responder sends. */
+  /** Private replies sent per calendar month (null = no limit). Public comment replies do not count. */
   repliesPerMonth: number | null;
+  /** Distinct posts keyword rules may be limited to (null = no limit). */
+  posts: number | null;
+  /** The welcome reply to a new customer. */
+  welcome: boolean;
   /** Multi-step conversations (0 = not included). */
   flows: number | null;
   broadcasts: boolean;
@@ -27,7 +31,7 @@ export interface ResponderLimits {
 }
 
 export const UNLIMITED: ResponderLimits = {
-  rules: null, repliesPerMonth: null, flows: null, broadcasts: true, widget: true, team: null, knowledge: null, integrations: null, media: true, followUps: true, storyMention: true,
+  rules: null, repliesPerMonth: null, posts: null, welcome: true, flows: null, broadcasts: true, widget: true, team: null, knowledge: null, integrations: null, media: true, followUps: true, storyMention: true,
 };
 
 export interface FreeResponderPlan {
@@ -40,36 +44,14 @@ export interface FreeResponderPlan {
 export const DEFAULT_FREE_PLAN: FreeResponderPlan = {
   enabled: true,
   maxConnections: 1,
-  limits: { rules: 3, repliesPerMonth: 100, flows: 0, broadcasts: false, widget: false, team: 0, knowledge: 0, integrations: 0, media: false, followUps: false, storyMention: false },
+  limits: { rules: 3, repliesPerMonth: 100, posts: 5, welcome: true, flows: 0, broadcasts: false, widget: false, team: 0, knowledge: 0, integrations: 0, media: false, followUps: false, storyMention: false },
 };
 
-/** The plans suggested for the launch (2026-12-02), written by the admin's "create the suggested plans" button. */
-export const SUGGESTED_PLANS: {
-  key: string;
-  name: string;
-  description: string;
-  priceUsd: number;
-  includesAi: boolean;
-  aiReplyLimit: number;
-  maxConnections: number;
-  removesBadge: boolean;
-  trialDays: number;
-  limits: ResponderLimits;
-  features: string[];
-}[] = [
-  {
-    key: "basic", name: "الأساسية", description: "ردود ثابتة بلا حد، تعليقات ورسائل، بلا سطر دليلكم", priceUsd: 2, includesAi: false, aiReplyLimit: 0, maxConnections: 1, removesBadge: true, trialDays: 0,
-    limits: { rules: null, repliesPerMonth: null, flows: 2, broadcasts: false, widget: false, team: 0, knowledge: 0, integrations: 0, media: false, followUps: true, storyMention: true },
-    features: ["صفحة أو حساب واحد", "ردود ثابتة بلا حد", "محادثتان متعددتا الخطوات", "متابعة الزبائن وردود القصص", "بدون سطر دليلكم"],
-  },
-  {
-    key: "smart", name: "الذكية", description: "ذكاء اصطناعي، رسائل جماعية، نافذة موقع، فريق", priceUsd: 5, includesAi: true, aiReplyLimit: 1000, maxConnections: 2, removesBadge: true, trialDays: 0,
-    limits: { rules: null, repliesPerMonth: null, flows: 10, broadcasts: true, widget: true, team: 2, knowledge: 3, integrations: 1, media: false, followUps: true, storyMention: true },
-    features: ["صفحتان أو حسابان", "حوالي ألف رد ذكي بالشهر", "رسائل جماعية ونافذة محادثة لموقعك", "موظفان للردود", "تعليم الذكاء من 3 مصادر", "ربط برنامج خارجي واحد"],
-  },
-  {
-    key: "business", name: "الأعمال", description: "كل الميزات، 5 صفحات، صور وصوت بالذكاء الاصطناعي", priceUsd: 10, includesAi: true, aiReplyLimit: 3000, maxConnections: 5, removesBadge: true, trialDays: 0,
-    limits: { rules: null, repliesPerMonth: null, flows: 10, broadcasts: true, widget: true, team: 5, knowledge: 10, integrations: 5, media: true, followUps: true, storyMention: true },
-    features: ["5 صفحات أو حسابات", "حوالي 3000 رد ذكي بالشهر", "قراءة الصور والاستماع للرسائل الصوتية", "5 موظفين للردود", "10 مصادر للذكاء و5 روابط خارجية"],
-  },
-];
+/** The one paid auto-responder plan (owner 2026-12-21): $2/month, everything open, 1,000 AI replies a month. No other responder price is offered. */
+export const RESPONDER_OPEN_PLAN = {
+  key: "open", name: "المفتوحة", description: "ردود قواعد وخاص بلا حد، قواعد ومنشورات بلا حد، و1000 رد ذكاء اصطناعي بالشهر", priceUsd: 2,
+  includesAi: true, aiReplyLimit: 1000, maxConnections: null as number | null, removesBadge: true, trialDays: 0,
+  limits: UNLIMITED,
+  features: ["ردود قواعد وردود خاصة بلا حد", "قواعد كلمات مفتاحية بلا حد", "منشورات بلا حد", "1000 رد ذكاء اصطناعي بالشهر", "رد ترحيبي", "بدون سطر دليلكم"],
+};
+export const SUGGESTED_PLANS = [RESPONDER_OPEN_PLAN];

@@ -228,6 +228,7 @@ const settingsSchema = z.object({
         maxConnections: z.number().int().positive().max(1000).nullable(),
         limits: z.object({
           rules: z.number().int().min(0).max(1_000_000).nullable(), repliesPerMonth: z.number().int().min(0).max(1_000_000).nullable(),
+          posts: z.number().int().min(0).max(1_000_000).nullable(), welcome: z.boolean(),
           flows: z.number().int().min(0).max(1_000_000).nullable(), broadcasts: z.boolean(), widget: z.boolean(),
           team: z.number().int().min(0).max(1_000_000).nullable(), knowledge: z.number().int().min(0).max(1_000_000).nullable(),
           integrations: z.number().int().min(0).max(1_000_000).nullable(), media: z.boolean(), followUps: z.boolean(), storyMention: z.boolean(),
@@ -270,6 +271,8 @@ const settingsSchema = z.object({
       marketerSignupCredits: z.number().int().nonnegative().max(100000000),
       managerPercent: z.number().min(0).max(100),
       managerSignupCredits: z.number().int().nonnegative().max(100000000),
+      firstPaymentUsd: z.number().min(0).max(100000),
+      renewalUsd: z.number().min(0).max(100000),
     })
     .partial()
     .optional(),
