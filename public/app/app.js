@@ -1005,7 +1005,7 @@ function screenRegister() {
   const cityHint = g.regions.length && !draft.region ? "— اختر المحافظة أولًا —" : g.cities.length ? "— اختر المدينة —" : "— اختر الدولة أولًا —";
   return `
     <button class="back-btn" onclick="backToMap()">‹ رجوع للخريطة</button>
-    <h1 class="screen-title">إنشاء حساب جديد</h1>
+    <h1 class="screen-title">إنشاء حساب جديد مجاناً</h1>
     <p class="screen-sub">${esc(t("reg.who"))}</p>
     <div class="intent-cards">
       <button class="intent-card ${intent === "MERCHANT" ? "on" : ""}" onclick="setRegisterIntent('MERCHANT')">
@@ -4711,18 +4711,26 @@ function screenMerchantDetail() {
       <section class="store-sec">
         <div class="store-sec-head"><h2>${esc(t("shop.bestInShop"))}</h2><button onclick="S._merchantDetail.tab='all';render()">${esc(t("store.seeAll"))} ›</button></div>
         <div class="store-grid">${[...products].sort((p1, p2) => p2.soldCount - p1.soldCount).slice(0, 10).map(storeCard).join("")}</div>
-      </section>` : `<div class="empty">${esc(t("place.noProducts"))}</div>`;
+      </section>` : (x.discounts || []).length ? `<section class="store-sec">
+      <div class="store-sec-head"><h2>🏷️ ${esc(t("shop.tabOffers"))}</h2><small>${x.discounts.length}</small></div>
+      ${x.discounts.map((d) => customerDiscountCard(d)).join("")}
+    </section>` : `<section class="store-sec">
+        ${x.bio ? `<p class="place-bio" style="margin-top:0">${esc(x.bio)}</p>` : ""}
+        ${x.address ? `<div class="place-row">📍 ${esc(x.address)}</div>` : ""}
+        ${phone ? `<div class="place-row">📞 <a href="tel:${esc(phone)}">${esc(phone)}</a></div>` : ""}
+        ${hoursTable(x)}
+      </section>`;
   }
   return `
     <div class="store shop-page">
       <div class="store-head">
         <button class="store-icon-btn" onclick="back()" aria-label="back">›</button>
         <b class="store-brand" style="font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.businessName)}</b>
-        <form class="store-search" onsubmit="event.preventDefault();S._merchantDetail.tab='all';S._merchantDetail.q=qs('shop-q').value;render()">
+        ${products.length ? `<form class="store-search" onsubmit="event.preventDefault();S._merchantDetail.tab='all';S._merchantDetail.q=qs('shop-q').value;render()">
           <input id="shop-q" type="search" value="${esc(m.q || "")}" placeholder="${esc(t("shop.searchIn"))}" />
           <button type="submit" aria-label="search">${ICON.search}</button>
         </form>
-        <button class="store-icon-btn store-cart" onclick="storeToCart()" aria-label="cart">${ICON.bag}</button>
+        <button class="store-icon-btn store-cart" onclick="storeToCart()" aria-label="cart">${ICON.bag}</button>` : ""}
       </div>
       <div class="shop-cover">
         <div class="shop-id">
@@ -4734,7 +4742,7 @@ function screenMerchantDetail() {
             <div class="shop-stats">
               ${votes ? `<span><b class="star">★ ${avg.toFixed(1)}</b> (${votes})</span>` : ""}
               ${followers ? `<span><b>${storeCount(followers)}</b> ${esc(t("shop.followers"))}</span>` : ""}
-              <span><b>${products.length}</b> ${esc(t("shop.products"))}</span>
+              ${products.length ? `<span><b>${products.length}</b> ${esc(t("shop.products"))}</span>` : ""}
               ${sold ? `<span><b>${storeCount(sold)}</b> ${esc(t("shop.sold"))}</span>` : ""}
               ${openBadge(x.openStatus)}
             </div>
@@ -4753,7 +4761,7 @@ function screenMerchantDetail() {
       ${x.isFitnessProvider && x.fitnessProfile ? `<section class="card" style="padding:16px;margin:14px 0"><h2>${esc(x.fitnessProfile.displayName || x.businessName)}</h2>${x.fitnessProfile.headline ? `<p>${esc(x.fitnessProfile.headline)}</p>` : ""}${x.fitnessProfile.yearsExperience != null ? `<p class="muted">${esc(t("fitness.yearsValue", { n: x.fitnessProfile.yearsExperience }))}</p>` : ""}${(x.fitnessProfile.specialties || []).length ? `<h3>${esc(t("fitness.specialties"))}</h3><div>${x.fitnessProfile.specialties.map(s => `<span class="chip">${esc(s)}</span>`).join(" ")}</div>` : ""}${(x.fitnessProfile.achievements || []).length ? `<h3>${esc(t("fitness.achievements"))}</h3><ul>${x.fitnessProfile.achievements.map(a => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}${(x.fitnessProfile.certifications || []).length ? `<h3>${esc(t("fitness.certifications"))}</h3><ul>${x.fitnessProfile.certifications.map(c => `<li>${esc(c)}</li>`).join("")}</ul><small class="muted">${esc(t("fitness.certificationPublicNote"))}</small>` : ""}${(x.discounts || []).length ? `<h3>${esc(t("fitness.currentOffers"))}</h3>${x.discounts.map(d => `<div class="card" style="padding:10px;margin:6px 0"><b>${esc(d.percent)}% · ${esc(d.title)}</b>${d.description ? `<div>${esc(d.description)}</div>` : ""}${d.endDate ? `<small class="muted">${esc(t("fitness.offerEnds"))} ${esc(new Date(d.endDate).toLocaleDateString())}</small>` : ""}</div>`).join("")}` : ""}</section>` : ""}
       ${x.isFitnessProvider && x.fitnessProfile ? ('<section class="card" style="padding:16px;margin:12px 0"><h3>' + esc(t("fitness.certificatePhotos")) + '</h3><small class="muted">' + esc(t("fitness.certificationPublicNote")) + '</small>' + (x.fitnessProfile.certificationPhotoIds || []).map(function(id){return '<img src="/store/photos/' + encodeURIComponent(id) + '" alt="" style="width:120px;height:120px;object-fit:cover;border-radius:8px;margin:4px">';}).join("") + '<h3>' + esc(t("fitness.monthlyOffers")) + '</h3>' + (x.fitnessOffers || []).map(function(o){return '<div class="card" style="padding:12px;margin:8px 0"><b>' + esc(o.title) + '</b><div>' + esc(o.durationMonths) + ' ' + esc(t("fitness.months")) + ' · ' + esc((o.priceCents/100).toLocaleString()) + ' ' + esc(o.currency) + '</div>' + (o.description ? '<p>' + esc(o.description) + '</p>' : '') + (S.role === "CUSTOMER" ? '<button class="btn" ' + ((S._fitnessRequestedOfferIds || {})[o.id] ? 'disabled' : '') + ' onclick="requestFitnessOffer(\'' + esc(o.id) + '\')">' + esc(({ REQUESTED: t("fitness.statusRequested"), ACCEPTED: t("fitness.statusAccepted") })[(S._fitnessRequestedOfferIds || {})[o.id]] || t("fitness.requestJoin")) + '</button>' : (!S.token ? '<button class="btn outline" onclick="go(\'login\')">' + esc(t("fitness.requestJoin")) + '</button>' : '')) + '</div>';}).join("") + fitnessPaymentHtml(x.fitnessProfile) + '</section>') : ''}
       <div class="store-tabs">
-        ${[["home", t("shop.tabHome")], ["all", t("shop.tabAll")], ["offers", t("shop.tabOffers") + ((x.discounts || []).length ? ` (${x.discounts.length})` : "")], ["reviews", t("rv.title") + (votes ? ` (${votes})` : "")], ["about", t("shop.tabAbout")]].map(([id, label]) => `<button class="${m.tab === id ? "on" : ""}" onclick="S._merchantDetail.tab='${id}';render()">${esc(label)}</button>`).join("")}
+        ${[["home", t("shop.tabHome")], ["all", t("shop.tabAll")], ["offers", t("shop.tabOffers") + ((x.discounts || []).length ? ` (${x.discounts.length})` : "")], ["reviews", t("rv.title") + (votes ? ` (${votes})` : "")], ["about", t("shop.tabAbout")]].filter(([id]) => id === "home" || id === "about" || (id === "all" && products.length) || (id === "offers" && (x.discounts || []).length) || (id === "reviews" && votes)).map(([id, label]) => `<button class="${m.tab === id ? "on" : ""}" onclick="S._merchantDetail.tab='${id}';render()">${esc(label)}</button>`).join("")}
       </div>
       ${body}
     </div>`;
@@ -5229,9 +5237,8 @@ function storeOff(p) {
 /** The slides: the Dalilacom brand slide first (moving), then the admin's banners (or the deals invitation while there are none). */
 function storeSlideList(st, home) {
   const list = st.banners && st.banners.list ? st.banners.list : [];
-  // the admin's banners come first; then the app's own sections introduce themselves, so the slider is never just a deals shout
-  const promos = ["accounting", "hr", "responder", "map", "card"].map((key) => ({ promo: key }));
-  return [{ brand: true }, ...list, ...promos, ...(list.length < 3 ? [{ invite: true }] : [])];
+  // brand slide first, then only real admin banners: no house promos, no empty-banner invitation (design quick wins 2026-12-21)
+  return [{ brand: true }, ...list];
 }
 
 /** A big slide that introduces one section of the app (the paid ones say the first months are free). */
@@ -5401,12 +5408,10 @@ function storePromoTile(i) {
     </div>`;
 }
 
-/** Always six spaces: the ones a shop rents first, every other one introduces a section of the app. (The old "advertise here" tile, storeSlotPh, is no longer used here; the invitation to advertise stays in its own card below.) */
+/** Only spaces a shop actually rented. Empty spaces stay empty: no house promo tiles in the consumer store (design quick wins 2026-12-21). */
 function storeSlotsHtml(home, from, to) {
   const list = (home.slots || []).filter((s) => s.ad);
-  const out = [];
-  for (let i = from; i < to; i++) out.push(list[i] ? storeSlot(list[i]) : storePromoTile(i));
-  return out.join("");
+  return list.slice(from, to).map(storeSlot).join("");
 }
 
 /** One space: a shop's paid product (marked as an ad) or, while nobody rented it, a best seller with an invitation to advertise. */
@@ -6430,7 +6435,6 @@ function screenStore() {
         <div class="store-picks">${storeSlotsHtml(home, 3, 6)}</div>
       </div>
       <div class="store-slotstrip">${storeSlotsHtml(home, 0, 6)}</div>
-      <div class="store-adstrip"><span>📢 ${esc(home.adOffer ? t("ads.pitch", { price: usdNum(home.adOffer.fromCredits), days: home.adOffer.days }) : t("ads.pitchGeneric"))}</span><span class="store-adstrip-btns"><button onclick="openAdBooking('space')">${esc(t("ads.bookCta"))}</button><button class="alt" onclick="openAdBooking('banner')">${esc(t("ads.bookBanner"))}</button></span></div>
       ${sections.length ? `<div class="store-circles">${sections.map((x) => `
         <button onclick="storePickSection('${x.id}')"><span><img src="${esc(x.image)}" alt="" loading="lazy"></span><em>${esc(storeSecName(x))}</em></button>`).join("")}</div>` : ""}
       ${storeSection(t("store.best"), home.bestSellers, "best")}
