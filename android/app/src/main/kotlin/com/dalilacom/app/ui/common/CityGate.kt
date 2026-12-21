@@ -2,6 +2,7 @@ package com.dalilacom.app.ui.common
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -68,7 +69,7 @@ import kotlinx.coroutines.launch
  * cannot reach them. A signed-in person's city lives on the account (a choice made before signing in is copied there); a visitor's stays on the phone.
  */
 @Composable
-fun CityGate(container: AppContainer, signedInKey: Boolean) {
+fun CityGate(container: AppContainer, signedInKey: Boolean, onCityChosen: () -> Unit = {}) {
     val scope = rememberCoroutineScope()
     var countries by remember { mutableStateOf<List<GeoUnitDto>>(emptyList()) }
     var country by remember { mutableStateOf<GeoUnitDto?>(null) }
@@ -91,33 +92,36 @@ fun CityGate(container: AppContainer, signedInKey: Boolean) {
         var profileCountry: String? = null
         if (again == 0) { // the question again (from the account screen) skips the "already answered" checks
             if (container.authRepository.hasStoredSession()) {
-                val p = container.accountRepository.profile() ?: return@LaunchedEffect
-                if (p.cityId != null) {
+                val p = container.accountRepository.profile()
+                if (p?.cityId != null) {
                     if (mine != p.cityId) store.saveCity(p.cityId, p.countryCode.orEmpty())
+                    onCityChosen()
                     return@LaunchedEffect
                 }
                 if (mine != null) {
                     container.accountRepository.update(countryCode = store.getCityCountry(), cityId = mine)
+                    onCityChosen()
                     return@LaunchedEffect
                 }
-                profileCountry = p.countryCode
-            } else {
-                // Guests are never blocked by a city dialog on first load; asked at sign-in or from account settings.
+                profileCountry = p?.countryCode
+            } else if (mine != null) {
+                onCityChosen()
                 return@LaunchedEffect
             }
-            if (again == 0 && context.getSharedPreferences("city_gate", android.content.Context.MODE_PRIVATE).getBoolean("skipped", false)) return@LaunchedEffect
+            // Owner decision 2026-12-21: no content before the city is chosen. The gate is
+            // mandatory on first use (no Later); a saved city enters directly.
         }
         val list = container.accountRepository.countries()
         if (list.isEmpty()) return@LaunchedEffect
         // the phone's own position is the default guess; the connection is the fallback
         val pos = LocationHelper.current(context)
         val guess = (pos?.let { container.accountRepository.detectPlace(it.first, it.second) }?.takeIf { it.city != null }) ?: container.accountRepository.detectPlace()
-        val code = profileCountry ?: guess?.country ?: store.getCityCountry()
+        val code = profileCountry ?: "SY" // Syria is the default country; the guess only confirms a Syrian city
         val c = list.firstOrNull { it.isoCode2 == code } ?: list.firstOrNull { it.isoCode2 == "SY" } ?: list.first() // Syria first when nothing is detected
         countries = list.sortedBy { if (AppStrings.language == "ar") (it.nameArabic ?: it.name) else (it.nameEnglish ?: it.name) }
         country = c
         detected = guess?.city?.takeIf { it.country == c.isoCode2 }
-        query = ""; results = emptyList(); searched = false; failed = false
+        query = if (detected == null && c.isoCode2 == "SY") "حلب" else ""; results = emptyList(); searched = false; failed = false // Aleppo suggested, never forced
         if (LocationAsk.asking) return@LaunchedEffect // the location question is open: this window would cover it; its answer runs this again
         open = true
     }
@@ -148,6 +152,7 @@ fun CityGate(container: AppContainer, signedInKey: Boolean) {
                 container.sessionStore.saveCity(picked.city.id, code)
                 ViewerCountry.code = code.takeIf { it.length == 2 } // the shops and the money follow the chosen country
                 open = false
+                onCityChosen()
             } else failed = true
         }
     }
@@ -155,13 +160,11 @@ fun CityGate(container: AppContainer, signedInKey: Boolean) {
     val guess = detected
     Dialog(onDismissRequest = {}, properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)) {
         Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surface,
-            shadowElevation = 12.dp,
-            modifier = Modifier.padding(horizontal = 22.dp).fillMaxWidth().widthIn(max = 420.dp),
+            color = MaterialTheme.colorScheme.background,
+            modifier = Modifier.fillMaxSize(),
         ) {
             Column(
-                Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 24.dp),
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 // the head: a soft round mark, the title and one short line, all centred
@@ -276,9 +279,11 @@ fun CityGate(container: AppContainer, signedInKey: Boolean) {
                     stringResource(R.string.city_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall,
                     textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp),
                 )
-                Spacer(Modifier.height(8.dp))
-                AppTextButton(onClick = { context.getSharedPreferences("city_gate", android.content.Context.MODE_PRIVATE).edit().putBoolean("skipped", true).apply(); open = false }) {
-                    Text(stringResource(R.string.city_later), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (again > 0) {
+                    Spacer(Modifier.height(8.dp))
+                    AppTextButton(onClick = { open = false }) {
+                        Text(stringResource(R.string.city_later), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
         }

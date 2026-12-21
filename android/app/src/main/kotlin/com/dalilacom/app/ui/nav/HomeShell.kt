@@ -84,8 +84,10 @@ internal fun HomeShell(rootNavController: NavHostController, container: AppConta
     val factory = remember { ViewModelFactory(container) }
     com.dalilacom.app.ui.common.UpdatePrompt(container.storeRepository)
     var isGuest by remember { mutableStateOf(false) }
-    // Location is asked only on an explicit near-me tap, never on launch (design phase 2, 2026-12-21).
-    com.dalilacom.app.ui.common.CityGate(container, signedInKey = isGuest)
+    // Owner decision 2026-12-21: no content before the city is chosen. Until a saved/account
+    // city is confirmed, only the city gate renders. GPS stays on explicit near-me taps only.
+    var cityChosen by remember { mutableStateOf(false) }
+    com.dalilacom.app.ui.common.CityGate(container, signedInKey = isGuest, onCityChosen = { cityChosen = true })
     LaunchedEffect(Unit) {
         isGuest = !container.authRepository.hasStoredSession()
         if (!isGuest) container.profileRepository.me() // fetched ahead, so the profile tab already has the name and photo
@@ -143,6 +145,10 @@ internal fun HomeShell(rootNavController: NavHostController, container: AppConta
 
 
     val soonResponder = stringResource(R.string.soon_responder)
+    if (!cityChosen) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {}
+        return
+    }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
