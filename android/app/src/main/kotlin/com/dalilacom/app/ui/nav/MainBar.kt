@@ -3,6 +3,7 @@ package com.dalilacom.app.ui.nav
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.LocalOffer
 import androidx.compose.material.icons.filled.Map
@@ -11,6 +12,7 @@ import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.outlined.Calculate
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.LocalOffer
 import androidx.compose.material.icons.outlined.Map
@@ -30,6 +32,8 @@ import com.dalilacom.app.ui.common.GlassTab
 import com.dalilacom.app.ui.common.GlassTabBar
 
 internal enum class HomeTab(@StringRes val labelRes: Int, val icon: ImageVector, val openIcon: ImageVector) {
+    /** The main landing story: what Dalilacom is, before any section (owner, 2026-12-21). */
+    Landing(R.string.tab_home, Icons.Outlined.Home, Icons.Filled.Home),
     /** The online store (open to guests too). */
     Store(R.string.tab_store, Icons.Outlined.Storefront, Icons.Filled.Storefront),
     Discover(R.string.tab_map, Icons.Outlined.Map, Icons.Filled.Map),
@@ -46,7 +50,7 @@ internal enum class HomeTab(@StringRes val labelRes: Int, val icon: ImageVector,
 }
 
 /** Which page of the home shell is open. It lives above the shell, because the bar stays in sight on every other screen too. */
-internal class MainTabs(start: HomeTab = HomeTab.Discover) {
+internal class MainTabs(start: HomeTab = HomeTab.Landing) {
     var current by mutableStateOf(start)
 
     /** The map is showing the discounts (asked for from the deals page), not all the shops. */
@@ -61,7 +65,7 @@ internal class MainTabs(start: HomeTab = HomeTab.Discover) {
     fun start(): Boolean {
         val asked = wanted
         wanted = null
-        current = asked ?: HomeTab.Discover
+        current = asked ?: HomeTab.Landing
         dealsOnMap = false
         return asked != null
     }

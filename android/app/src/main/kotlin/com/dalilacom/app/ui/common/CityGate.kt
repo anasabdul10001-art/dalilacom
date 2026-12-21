@@ -69,7 +69,7 @@ import kotlinx.coroutines.launch
  * cannot reach them. A signed-in person's city lives on the account (a choice made before signing in is copied there); a visitor's stays on the phone.
  */
 @Composable
-fun CityGate(container: AppContainer, signedInKey: Boolean, onCityChosen: () -> Unit = {}) {
+fun CityGate(container: AppContainer, signedInKey: Boolean, enabled: Boolean = true, onCityChosen: () -> Unit = {}) {
     val scope = rememberCoroutineScope()
     var countries by remember { mutableStateOf<List<GeoUnitDto>>(emptyList()) }
     var country by remember { mutableStateOf<GeoUnitDto?>(null) }
@@ -87,7 +87,8 @@ fun CityGate(container: AppContainer, signedInKey: Boolean, onCityChosen: () -> 
     var gpsFailed by remember { mutableStateOf(false) }
     val permTick = LocationAsk.tick // the position is asked on launch (LocationPermissionOnLaunch); its answer makes a better guess
 
-    LaunchedEffect(signedInKey, again, permTick) {
+    LaunchedEffect(signedInKey, again, permTick, enabled) {
+        if (!enabled) return@LaunchedEffect // the landing story shows first; the gate arms when content is asked for
         val store = container.sessionStore
         val mine = store.getCityId()
         var profileCountry: String? = null
