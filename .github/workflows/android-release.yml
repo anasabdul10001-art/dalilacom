@@ -43,6 +43,7 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$KEYSTORE_BASE64" || { echo "ANDROID_KEYSTORE_BASE64 secret is missing"; exit 1; }
+          echo "keystore secret length: ${#KEYSTORE_BASE64}"; printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | tr -d 'A-Za-z0-9+/=' | wc -c
           printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/upload.keystore"
           {
             echo "storeFile=$RUNNER_TEMP/upload.keystore"
