@@ -98,9 +98,7 @@ internal fun LandingScreen(onRegister: () -> Unit, onBrowse: () -> Unit) {
         Column(Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
             Spacer(Modifier.height(22.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(38.dp).clip(RoundedCornerShape(11.dp)).background(Brush.linearGradient(listOf(Orange, OrangeDeep))), contentAlignment = Alignment.Center) {
-                    Text("D", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
-                }
+                com.dalilacom.app.ui.common.BrandMark(Modifier.height(34.dp)) // the original full logo, never redrawn
                 Spacer(Modifier.width(10.dp))
                 Surface(shape = RoundedCornerShape(999.dp), color = Orange.copy(alpha = 0.16f)) {
                     Text(stringResource(R.string.landing_kicker), color = Color(0xFFFFB38F), fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
@@ -108,7 +106,7 @@ internal fun LandingScreen(onRegister: () -> Unit, onBrowse: () -> Unit) {
             }
 
             HorizontalPager(state = pager, modifier = Modifier.weight(1f).fillMaxWidth()) { page ->
-                val offset = abs(pager.getOffsetDistanceInPages(page)).coerceIn(0f, 1f)
+                val offset = abs((pager.currentPage - page) + pager.currentPageOffsetFraction).coerceIn(0f, 1f)
                 Column(
                     Modifier.fillMaxSize().graphicsLayer {
                         alpha = 1f - offset * 0.45f
@@ -134,7 +132,7 @@ internal fun LandingScreen(onRegister: () -> Unit, onBrowse: () -> Unit) {
                         )
                     } else {
                         val c = chapters[page - 1]
-                        Text("$page / ${chapters.size}", color = Orange, fontSize = 14.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
+                        Text("$page / ${chapters.size}", color = Orange, fontSize = 14.sp, fontWeight = FontWeight.Black)
                         Spacer(Modifier.height(8.dp))
                         Text(stringResource(c.titleRes), color = Cream, fontSize = 36.sp, lineHeight = 43.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
                         Spacer(Modifier.height(12.dp))
@@ -188,7 +186,7 @@ private fun HeroPhone(chapter: Chapter?, float: Float, spin: Float) {
         Box(
             Modifier.width(148.dp).height(248.dp)
                 .offset(y = ((float - 0.5f) * 16f).dp)
-                .graphicsLayer { rotationY = (float - 0.5f) * 14f; rotationZ = (float - 0.5f) * 3f; cameraDistance = 18f * density }
+                .graphicsLayer { rotationY = (float - 0.5f) * 14f; rotationZ = (float - 0.5f) * 3f }
                 .clip(RoundedCornerShape(30.dp))
                 .background(Brush.verticalGradient(listOf(Color(0xFF3A1C0C), Color(0xFF1D1008)))),
             contentAlignment = Alignment.Center,
