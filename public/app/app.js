@@ -1350,6 +1350,20 @@ function landingScroll(el) {
   });
 }
 
+function landingTap(el, ev) {
+  if (Math.abs(el.scrollLeft - (el.__downLeft ?? el.scrollLeft)) > 6) return;
+  const page = Math.round(Math.abs(el.scrollLeft) / el.clientWidth);
+  const root = el.closest(".landing");
+  const wrap = root.querySelector(".landing-sheet-wrap");
+  const tx = (window.__landingTexts || [])[page], body = (window.__landingDetails || [])[page];
+  if (!tx || !body) return;
+  wrap.querySelector(".sheet-num").textContent = tx.num;
+  wrap.querySelector(".landing-sheet-title").textContent = tx.title;
+  wrap.querySelector(".landing-sheet-body").textContent = body;
+  wrap.classList.add("open");
+}
+function landingSheetClose(wrap) { if (wrap) wrap.classList.remove("open"); }
+
 function screenLanding() {
   const chapters = [
     { title: t("landing.c1t"), desc: t("landing.c1d") },
@@ -1397,10 +1411,18 @@ function screenLanding() {
       </svg></div>
       <div class="ls-cta">مشروعك قدام زبائن مدينتك</div></div>`;
   const scenes = [sceneIntro, sceneShop, sceneAcct, sceneChat, sceneMap];
+  const details = [
+    "دليلكم منصة واحدة لمشروعك كله: صفحة ومتجر على الإنترنت، عنوان ومعلومات تواصل، محاسبة وموظفون، مجيب آلي يرد على زبائنك، ورسائل توصلهم بعروضك. أنشئ حسابك مجاناً وابدأ من اليوم.",
+    "صفحتك تعرض اسم محلك وعنوانه وساعاته وروابطه، ومتجرك يعرض منتجاتك وعروضك. أول 10 منتجات مجاناً كل شهر، وتصوير المنتج يكفي: الذكاء الاصطناعي يقرأ الصورة ويكتب العنوان والوصف والتصنيف، وأنت تتحقق وتضع السعر وتنشر.",
+    "برنامج محاسبة داخل نفس التطبيق: مبيعات ومصاريف وفواتير، وإدارة موظفين بحضور وإجازات ورواتب. كل أرقام مشروعك بمكان واحد، بلا دفاتر متفرقة وبلا برامج ثانية.",
+    "المجيب الآلي يرد على رسائل زبائنك على السوشيال ميديا تلقائياً: الأسعار والعنوان وساعات العمل، حتى وأنت مشغول أو نائم. وتقدر ترسل رسائل وإشعارات لزبائنك كل ما نزل عرض جديد.",
+    "الناس في مدينتك تدوّر على المحلات والعروض القريبة منها على الخريطة. مشروعك يظهر قدامهم بعنوانه وعروضه، والزبون يوصلك باتصال أو اتجاهات بكبسة واحدة.",
+  ];
   const texts = [
     { num: "", title: t("landing.title"), desc: t("landing.sub"), cls: "hero" },
     ...chapters.map((c, i) => ({ num: `${i + 1} / ${chapters.length}`, title: c.title, desc: c.desc, cls: "chapter" })),
   ];
+  window.__landingTexts = texts; window.__landingDetails = details;
   return `
   <section class="landing">
     <div class="landing-top">
@@ -1421,7 +1443,7 @@ function screenLanding() {
           <div class="landing-notch"></div>
         </div>
       </div>
-      <div class="landing-track" onscroll="landingScroll(this)">
+      <div class="landing-track" onscroll="landingScroll(this)" onclick="landingTap(this,event)">
         ${texts.map(() => `<div class="landing-snap"></div>`).join("")}
       </div>
     </div>
@@ -1436,6 +1458,17 @@ function screenLanding() {
     <div class="landing-progress">
       <div class="landing-bar"><div class="landing-bar-fill"></div></div>
       <div class="landing-dots">${[0, 1, 2, 3, 4].map(() => `<span></span>`).join("")}</div>
+    </div>
+    <div class="landing-hint">اكبس على المشهد لشرح القسم</div>
+    <div class="landing-sheet-wrap" onclick="if(event.target===this)landingSheetClose(this)">
+      <div class="landing-sheet">
+        <div class="landing-sheet-grip"></div>
+        <div class="landing-num sheet-num"></div>
+        <h3 class="landing-sheet-title"></h3>
+        <p class="landing-sheet-body"></p>
+        <button class="landing-btn primary" onclick="landingRegister()">${esc(t("landing.register"))}</button>
+        <button class="landing-btn ghost" onclick="landingSheetClose(this.closest('.landing-sheet-wrap'))">إغلاق</button>
+      </div>
     </div>
     <div class="landing-cta">
       <button class="landing-btn primary" onclick="landingRegister()">${esc(t("landing.register"))}</button>
