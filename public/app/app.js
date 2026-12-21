@@ -25,7 +25,7 @@ const S = {
   _actAs: localStorage.getItem("dlk_actas") || null, // the business this account works for as staff (null: its own accounting)
   role: localStorage.getItem("dlk_role") || null,
   screen: S_initialScreen(),
-  homeTab: "discover", // the site opens on the map; a signed-in account with an active subscription opens on that service instead (chooseLanding)
+  homeTab: "landing", // the site opens on the main landing story; sections live in the bottom bar (owner, 2026-12-21)
   merchantTab: "home",
   params: {},
   stack: [],
@@ -394,6 +394,7 @@ function setHomeTab(tab) {
     if (tab === "deals") { S._dealsIntro = false; S._deals = null; }
   }
   S.homeTab = tab;
+  if (tab !== "landing") armCityGate(); // content only after the city is chosen; the landing story itself is free to read
   if (S.screen === "home") dlkSyncUrl("replace"); // leaving a shop/offer/product link behind on a tab
   render();
 }
@@ -710,7 +711,7 @@ async function render() {
   // Owner decision 2026-12-21: no content before the city is chosen.
   el.innerHTML = S._cityGateRequired
     ? brandMarkHtml() + cityGateHtml()
-    : brandMarkHtml() + renderScreen() + photoMenuHtml() + floatingButtonsHtml() + socialDockHtml() + landmarkClaimHtml() + landmarkSimilarHtml() + adImageAddHtml() + cityGateHtml() + locBlockedHtml() + mainNavHtml();
+    : brandMarkHtml() + renderScreen() + photoMenuHtml() + (S.screen === "home" && S.homeTab === "landing" ? "" : floatingButtonsHtml() + socialDockHtml()) + landmarkClaimHtml() + landmarkSimilarHtml() + adImageAddHtml() + cityGateHtml() + locBlockedHtml() + mainNavHtml();
   syncTabGlow();
   wireUpAfterRender();
   makeClickablesFocusable(el);
@@ -1298,9 +1299,65 @@ function doLogout() {
   reset("home");
 }
 
+
+/* ---- the main landing story: one giant hero transforming through numbered chapters ---- */
+
+function landingRegister() { armCityGate(() => go("register")); }
+function landingBrowse() { navTab("discover"); }
+
+function screenLanding() {
+  const chapters = [
+    { icon: "store", chip: t("landing.c1chip"), title: t("landing.c1t"), desc: t("landing.c1d") },
+    { icon: "calculator", chip: t("landing.c2chip"), title: t("landing.c2t"), desc: t("landing.c2d") },
+    { icon: "bot", chip: t("landing.c3chip"), title: t("landing.c3t"), desc: t("landing.c3d") },
+    { icon: "map", chip: t("landing.c4chip"), title: t("landing.c4t"), desc: t("landing.c4d") },
+  ];
+  const hero = (icon, chip) => `
+    <div class="landing-hero" aria-hidden="true">
+      <div class="landing-glow"></div>
+      <div class="landing-orbit">${["store", "calculator", "users", "bot", "tag"].map((k, i) => `<span class="landing-orb o${i}">${ICON[k]}</span>`).join("")}</div>
+      <div class="landing-phone">
+        <div class="landing-notch"></div>
+        <div class="landing-face">${ICON[icon]}</div>
+        <div class="landing-line w82"></div>
+        <div class="landing-line w58 dim"></div>
+        <div class="landing-chip">${esc(chip)}</div>
+      </div>
+      <div class="landing-pin"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></div>
+    </div>`;
+  return `
+  <section class="landing">
+    <div class="landing-top">
+      <img class="landing-logo" src="${logoSrc("horizontal", "white")}" alt="DALILACOM" />
+      <span class="landing-kicker">${esc(t("landing.kicker"))}</span>
+    </div>
+    <div class="landing-track">
+      <article class="landing-page">
+        ${hero("map", t("landing.brandChip"))}
+        <h1 class="landing-title">${esc(t("landing.title"))}</h1>
+        <p class="landing-sub">${esc(t("landing.sub"))}</p>
+      </article>
+      ${chapters.map((c, i) => `
+      <article class="landing-page">
+        ${hero(c.icon, c.chip)}
+        <div class="landing-num">${i + 1} / ${chapters.length}</div>
+        <h2 class="landing-title chapter">${esc(c.title)}</h2>
+        <p class="landing-sub">${esc(c.desc)}</p>
+      </article>`).join("")}
+    </div>
+    <div class="landing-dots">${[0, 1, 2, 3, 4].map((i) => `<span class="${i === 0 ? "on" : ""}"></span>`).join("")}</div>
+    <div class="landing-cta">
+      <button class="landing-btn primary" onclick="landingRegister()">${esc(t("landing.register"))}</button>
+      <button class="landing-btn ghost" onclick="landingBrowse()">${esc(t("landing.browse"))}</button>
+      <div class="landing-free">${esc(t("landing.free"))}</div>
+    </div>
+  </section>`;
+}
+
 /* ================= HOME SHELL ================= */
 
 const HOME_TABS = [
+  { id: "landing", label: "tab.home", icon: "home" },
   { id: "store", label: "tab.store", icon: "store" },
   { id: "discover", label: "tab.map", icon: "map" },
   { id: "deals", label: "tab.deals", icon: "tag" },
@@ -1313,6 +1370,7 @@ const HOME_TABS = [
 function screenHomeShell() {
   const needsAccount = ["card", "cart", "orders", "profile"].includes(S.homeTab) && !S.token;
   const body = needsAccount ? guestPrompt(S.homeTab) : {
+    landing: screenLanding,
     store: screenStore,
     hr: screenHr,
     card: tabCard,
@@ -11299,7 +11357,15 @@ function cityRemember(c) {
 }
 
 /** A signed-in person's city is kept on the account (a choice made as a visitor is copied there); a visitor's stays on this device. */
+function armCityGate(after) {
+  if (after) S._afterCity = after;
+  if (localCity()) { const f = S._afterCity; S._afterCity = null; if (f) f(); return; }
+  S._cityArmed = true;
+  ensureCity();
+}
+
 async function ensureCity() {
+  if (!S._cityArmed && !localCity()) return; // landing first: never block the story
   if (S._cityEnsuring) return;
   S._cityEnsuring = true;
   try {
@@ -11439,10 +11505,12 @@ async function cityGatePick(token) {
   cityRemember({ id: city.id, name: geoName(city), countryCode: country.isoCode2 });
   S._cityGate = null;
   S._cityGateRequired = false;
+  const afterCity = S._afterCity; S._afterCity = null;
   S._store = null; // another city: another shops list
   S._resp = null; // the auto-responder channels depend on the country
   loadMarket(); // the country decides the money and the shops
   render();
+  if (afterCity) afterCity();
 }
 
 /** From the account screen: the same question again, to move to another city or country. */
@@ -11634,9 +11702,9 @@ function bootBillingNotice() {
 const scriptsLoaded = new Promise((resolve) => document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", resolve, { once: true }) : resolve());
 
 Promise.all([bootSocialReturn(), scriptsLoaded]).then(([social]) => {
-  // Owner decision 2026-12-21: no content before the city is chosen (mandatory gate, no Later).
-  if (!localCity()) { S._cityGateRequired = true; render(); }
-  ensureCity();
+  // Owner decision 2026-12-21: the landing story opens first; no shop/product content
+  // before the city is chosen, so the mandatory gate arms when content is asked for.
+  if (S.homeTab !== "landing") armCityGate();
   setTimeout(bootLocationPermission, 900); // every visit: ask for the position while it is not allowed
   bootBillingNotice();
   if (social) return;

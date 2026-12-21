@@ -1366,4 +1366,19 @@
     <string name="reg_step3">Publish your products and offers</string>
     <string name="deals_empty_title">No offers here yet</string>
     <string name="home_offers_title">Shop offers</string>
+    <string name="tab_home">Home</string>
+    <string name="landing_kicker">Your business starts here</string>
+    <string name="landing_title">Open your business online</string>
+    <string name="landing_sub">Your store, address, accounting, staff, auto-responder and customer messages… all in one place.</string>
+    <string name="landing_register">Create your free account</string>
+    <string name="landing_browse">Browse shops and offers</string>
+    <string name="landing_free">10 products free · AI reads your product photo</string>
+    <string name="landing_c1_t">Your page and store</string>
+    <string name="landing_c1_d">A full shop page with your address and contact details, and a store for your products and offers. Photograph a product and AI writes its title and description.</string>
+    <string name="landing_c2_t">Accounting and staff</string>
+    <string name="landing_c2_d">Sales, expenses, staff attendance, leave and payroll, from the same app with no scattered notebooks.</string>
+    <string name="landing_c3_t">Auto-responder and messages</string>
+    <string name="landing_c3_d">Automatic replies on social media, plus messages and notifications that reach your customers with every new offer.</string>
+    <string name="landing_c4_t">Your city customers</string>
+    <string name="landing_c4_d">People search for nearby shops and offers, and your business is right in front of them in their city.</string>
 </resources>
