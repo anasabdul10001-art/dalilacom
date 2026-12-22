@@ -33,7 +33,7 @@
 
 ## البند 4، بدل سطر «مزوّدو الذكاء الاصطناعي»
 
-مزوّدو الذكاء الاصطناعي، للأغراض المذكورة في البند 3. وقد يكون منهم: Anthropic، وGroq، وCerebras، وSambaNova، وGoogle Gemini، وOpenRouter، وMistral، وNVIDIA، وTogether AI، وHugging Face، وDeepSeek، وOpenAI.
+مزوّدو الذكاء الاصطناعي، للأغراض المذكورة في البند 3. وقد يكون منهم: Anthropic، وGroq، وCerebras، وSambaNova، وGoogle Gemini وGoogle Gemma، وCloudflare Workers AI، وOpenRouter، وZ.ai GLM، وMistral، وTogether AI، وHugging Face، وDeepSeek، وOpenAI.
 
 ## البند 5، إضافة
 
@@ -89,7 +89,7 @@ We do not send the merchant account's email address or password with this. What 
 
 ## Section 4, replaces the "AI providers" line
 
-AI providers, for the purposes in section 3. They may include: Anthropic, Groq, Cerebras, SambaNova, Google Gemini, OpenRouter, Mistral, NVIDIA, Together AI, Hugging Face, DeepSeek and OpenAI.
+AI providers, for the purposes in section 3. They may include: Anthropic, Groq, Cerebras, SambaNova, Google Gemini, Google Gemma, Cloudflare Workers AI, OpenRouter, Z.ai GLM, Mistral, Together AI, Hugging Face, DeepSeek and OpenAI.
 
 ## Section 5, addition
 
