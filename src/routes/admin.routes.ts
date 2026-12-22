@@ -913,12 +913,7 @@ adminRouter.get("/service-grants", route(async (req, res) => {
   }));
 }));
 
-const grantLimits = z.object({
-  rules: z.number().int().min(0).nullable().optional(),
-  posts: z.number().int().min(0).nullable().optional(),
-  repliesPerMonth: z.number().int().min(0).nullable().optional(),
-  welcome: z.boolean().optional(),
-}).passthrough();
+const grantLimits = z.record(z.string(), z.union([z.number().int().min(0), z.boolean(), z.null()]));
 
 adminRouter.post("/service-grants", route(async (req, res) => {
   const parsed = z.object({
