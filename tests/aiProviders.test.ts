@@ -60,7 +60,13 @@ function stubProviders(script: Record<string, Reply | Reply[]>) {
       ok,
       status: reply.status,
       headers: { get: (name: string) => reply.headers?.[name.toLowerCase()] ?? null },
-      json: async () => (provider === "anthropic" ? { content: [{ type: "text", text: content }], usage: { input_tokens: 12, output_tokens: 7 } } : { choices: [{ message: { content } }], usage: { prompt_tokens: 12, completion_tokens: 7 } }),
+      // Gemma's native generateContent answers in parts, thinking first; the thinking part must never reach the customer
+      json: async () =>
+        String(url).includes(":generateContent")
+          ? { candidates: [{ content: { parts: [{ text: "thinking aloud", thought: true }, { text: content }] } }], usageMetadata: { promptTokenCount: 12, candidatesTokenCount: 7 } }
+          : provider === "anthropic"
+            ? { content: [{ type: "text", text: content }], usage: { input_tokens: 12, output_tokens: 7 } }
+            : { choices: [{ message: { content } }], usage: { prompt_tokens: 12, completion_tokens: 7 } },
     };
   });
   return calls;
@@ -128,20 +134,30 @@ describe("Talking to each provider", () => {
     const calls = stubProviders({ gemini: { status: 500 }, cloudflare: { status: 500 }, groq: { status: 500 }, openrouter: { status: 500 }, zai: { status: 500 }, cerebras: { status: 200, text: " other " } });
 
     expect(await classifyIntent("hi")).toBe("other");
-    // Gemini (env model only), Cloudflare, Groq's three models, then Gemma's two models on the same Google host, then the rest
+    // Gemini (env model only), Cloudflare, Groq's three models, then Gemma's two models on Google's native API, then the rest
     expect(order(calls)).toEqual(["gemini", "cloudflare", "groq", "groq", "groq", "gemini", "gemini", "openrouter", "zai", "cerebras"]);
-    expect(calls.slice(5, 7).map((c) => c.body.model)).toEqual(["gemma-4-31b-it", "gemma-4-26b-a4b-it"]);
+    expect(calls.slice(5, 7).map((c) => c.url)).toEqual([
+      "https://generativelanguage.googleapis.com/v1beta/models/gemma-4-31b-it:generateContent",
+      "https://generativelanguage.googleapis.com/v1beta/models/gemma-4-26b-a4b-it:generateContent",
+    ]);
     const byProvider = Object.fromEntries(calls.map((c) => [c.provider, c]));
     expect(byProvider.gemini.url).toBe("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions");
     expect(byProvider.cloudflare.url).toBe("https://api.cloudflare.com/client/v4/accounts/test-account-id/ai/v1/chat/completions");
     expect(byProvider.groq.url).toBe("https://api.groq.com/openai/v1/chat/completions");
     expect(byProvider.zai.url).toBe("https://api.z.ai/api/paas/v4/chat/completions");
     for (const call of calls) {
-      expect((call.init.headers as Record<string, string>).authorization).toBe(`Bearer test-${call.provider}-key`);
-      expect(call.body.messages.map((m: { role: string }) => m.role)).toEqual(["system", "user"]);
+      if (call.url.includes(":generateContent")) {
+        expect((call.init.headers as Record<string, string>)["x-goog-api-key"]).toBe("test-gemini-key"); // Gemma rides the Gemini key
+        expect(call.body.systemInstruction.parts[0].text).toContain("Classify");
+        expect(call.body.contents).toEqual([{ role: "user", parts: [{ text: "hi" }] }]);
+      } else {
+        expect((call.init.headers as Record<string, string>).authorization).toBe(`Bearer test-${call.provider}-key`);
+        expect(call.body.messages.map((m: { role: string }) => m.role)).toEqual(["system", "user"]);
+      }
     }
     expect(calls[0].body.model).toBe("gemini-test");
-    expect(calls[5].body.max_tokens).toBeGreaterThanOrEqual(400); // Gemma thinks before answering
+    expect(calls[5].body.generationConfig.maxOutputTokens).toBeGreaterThanOrEqual(400); // Gemma thinks before answering
+    expect(calls[5].body.generationConfig.thinkingConfig).toEqual({ thinkingLevel: "MINIMAL" }); // thinking turned down, natively
     expect(byProvider.cerebras.body.model).toBe("gpt-oss-120b");
     expect(byProvider.cloudflare.body.model).toBe("@cf/meta/llama-4-scout-17b-16e-instruct");
     expect(calls.filter((c) => c.provider === "groq").map((c) => c.body.model)).toEqual(["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"]);
@@ -353,7 +369,8 @@ describe("Per-model free quotas and the new providers", () => {
 
     const gemmaCalls = stubProviders({ gemini: [{ status: 429 }, { status: 429 }, { status: 200, text: "other" }] });
     expect(await classifyIntent("hi")).toBe("other");
-    expect(gemmaCalls.map((c) => c.body.model)).toEqual(["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemma-4-31b-it"]);
+    expect(gemmaCalls.slice(0, 2).map((c) => c.body.model)).toEqual(["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]);
+    expect(gemmaCalls[2].url).toBe("https://generativelanguage.googleapis.com/v1beta/models/gemma-4-31b-it:generateContent");
     expect(aiUsage().lastProvider).toBe("gemma");
   });
 
@@ -364,9 +381,26 @@ describe("Per-model free quotas and the new providers", () => {
     process.env.GEMMA_MODEL = "gemma-test";
     const calls = stubProviders({ gemini: { status: 429 } });
     expect(await testProvider("gemma")).toMatchObject({ ok: false, reason: "rate limited (429)" });
-    expect(calls.map((c) => c.body.model)).toEqual(["gemma-test"]);
-    expect(calls[0].body.max_tokens).toBeGreaterThanOrEqual(400); // Gemma thinks before answering
-    expect(calls[0].body.reasoning_effort).toBe("minimal"); // thinking off: a live test took 39.5s with it on
+    expect(calls.map((c) => c.url)).toEqual(["https://generativelanguage.googleapis.com/v1beta/models/gemma-test:generateContent"]);
+    expect(calls[0].body.generationConfig.maxOutputTokens).toBeGreaterThanOrEqual(400); // Gemma thinks before answering
+    expect(calls[0].body.generationConfig.thinkingConfig).toEqual({ thinkingLevel: "MINIMAL" }); // thinking down: a live test took 39.5s with it on
+    expect(calls[0].body.reasoning_effort).toBeUndefined(); // the OpenAI-compat switch Google ignored is gone
+  });
+
+  it("reads Gemma's native answer parts without its thinking, counts its tokens, and falls to the smaller model on an empty answer", async () => {
+    withKeys("GEMINI");
+    const calls = stubProviders({ gemini: [{ status: 429 }, { status: 429 }, { status: 200, text: JSON.stringify({ reply: "أهلاً", complaint: false, handoff: false }) }] });
+    const result = await generateResponderReply({ message: "hi" });
+    expect(result).toMatchObject({ reply: "أهلاً", provider: "gemma", model: "gemma-4-31b-it", promptTokens: 12, completionTokens: 7 });
+    expect(calls[2].url).toContain("gemma-4-31b-it:generateContent");
+    expect((calls[2].init.headers as Record<string, string>)["x-goog-api-key"]).toBe("test-gemini-key");
+
+    const emptyFirst = stubProviders({ gemini: [{ status: 200, text: "   " }, { status: 200, text: "ok" }] });
+    expect(await testProvider("gemma")).toMatchObject({ ok: true });
+    expect(emptyFirst.map((c) => c.url)).toEqual([
+      "https://generativelanguage.googleapis.com/v1beta/models/gemma-4-31b-it:generateContent",
+      "https://generativelanguage.googleapis.com/v1beta/models/gemma-4-26b-a4b-it:generateContent",
+    ]);
   });
 
   it("gives Groq's gpt-oss fallbacks thinking room, and an env model replaces the whole list", async () => {
