@@ -1772,6 +1772,8 @@ enum ResponderEntitlementSource {
   TRIAL
   PAID
   GRANT
+  // A permanent administrative grant (owner 2026-12-22): no period end, never expires, no payment.
+  ADMIN_PERMANENT
 }
 
 /// A write already done for a request id the app made up (see src/middleware/idempotency.ts): the same id again gets the same answer.

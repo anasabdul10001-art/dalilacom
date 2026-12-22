@@ -84,6 +84,42 @@ describe("The free plan", () => {
     await restoreFreePlan();
   });
 
+  it("never reports Expired for a free account whose old paid period ended, and keeps answering", async () => {
+    const o = await owner();
+    await request(app).post("/responder/rules").set(o.auth).send({ name: "price", keywords: ["price"], replyTemplate: "Five dollars" });
+    // an old paid period that has ended: the legacy row reads EXPIRED, the free plan is what answers now
+    await prisma.responderSubscription.upsert({
+      where: { userId: o.id },
+      create: { userId: o.id, status: "EXPIRED", periodEnd: new Date(Date.now() - 86400000) },
+      update: { status: "EXPIRED", periodEnd: new Date(Date.now() - 86400000) },
+    });
+    const status = (await request(app).get("/responder/status").set(o.auth)).body;
+    expect(status).toMatchObject({ status: "FREE", subscriptionStatus: "EXPIRED", onFreePlan: true, running: true, privateReplyLimit: 100 });
+    const answer = await o.say("expired-free");
+    expect(answer.row).toMatchObject({ status: "SENT", reply: expect.stringContaining("Five dollars") });
+  });
+
+  it("gives an admin account the open plan permanently: unlimited, no end date, never Expired", async () => {
+    const o = await owner();
+    await prisma.user.update({ where: { id: o.id }, data: { role: "ADMIN" } });
+    await prisma.responderSubscription.upsert({
+      where: { userId: o.id },
+      create: { userId: o.id, status: "EXPIRED", periodEnd: new Date(Date.now() - 86400000) },
+      update: { status: "EXPIRED", periodEnd: new Date(Date.now() - 86400000) },
+    });
+    const status = (await request(app).get("/responder/status").set(o.auth)).body;
+    expect(status).toMatchObject({ status: "ACTIVE", running: true, onFreePlan: false, hasActivePlan: true, periodEnd: null, maxConnections: null, aiReplyLimit: 1000 });
+    expect(status.planLimits).toMatchObject({ rules: null, posts: null, repliesPerMonth: null });
+    expect(status.activePlans).toEqual([expect.objectContaining({ source: "ADMIN_PERMANENT", periodEnd: null })]);
+    // more rules than the free limit, and replies keep working
+    for (let i = 1; i <= 5; i++) {
+      expect((await request(app).post("/responder/rules").set(o.auth).send({ name: `r${i}`, keywords: [`k${i}`], replyTemplate: "x" })).status).toBe(201);
+    }
+    const again = (await request(app).get("/responder/status").set(o.auth)).body;
+    expect(again.status).toBe("ACTIVE");
+    expect(again.periodEnd).toBeNull();
+  });
+
   it("shows the line of DALILACOM under the replies, and a paid plan that removes it does not", async () => {
     const o = await owner();
     await request(app).post("/responder/rules").set(o.auth).send({ name: "price", keywords: ["price"], replyTemplate: "Five dollars" });

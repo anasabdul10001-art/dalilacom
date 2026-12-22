@@ -55,6 +55,8 @@ export async function activeEntitlements(userId: string) {
   await prisma.responderEntitlement.updateMany({
     where: {
       userId,
+      // A permanent administrative grant never expires (owner 2026-12-22).
+      source: { not: "ADMIN_PERMANENT" },
       OR: [
         { status: "TRIAL", OR: [{ trialEndsAt: null }, { trialEndsAt: { lte: now } }] },
         { status: "ACTIVE", OR: [{ periodEnd: null }, { periodEnd: { lte: now } }] },
@@ -63,12 +65,52 @@ export async function activeEntitlements(userId: string) {
     data: { status: "EXPIRED" },
   });
   return prisma.responderEntitlement.findMany({
-    where: { userId, OR: [{ status: "TRIAL", trialEndsAt: { gt: now } }, { status: "ACTIVE", periodEnd: { gt: now } }] },
+    where: {
+      userId,
+      OR: [
+        { status: "TRIAL", trialEndsAt: { gt: now } },
+        { status: "ACTIVE", periodEnd: { gt: now } },
+        { status: "ACTIVE", source: "ADMIN_PERMANENT", periodEnd: null },
+      ],
+    },
     include: { plan: true },
   });
 }
 
+/**
+ * The owner's own admin account runs the open plan permanently (owner 2026-12-22): unlimited rules, posts,
+ * private replies and connections, no payment, no end date. Ensured lazily so it survives plan edits and
+ * needs no manual database work; other accounts are untouched.
+ */
+export async function ensureAdminPermanentEntitlement(userId: string) {
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { role: true } });
+  if (user?.role !== "ADMIN") return null;
+  let plan = await prisma.servicePlan.findFirst({
+    where: { service: "RESPONDER_BASIC", durationDays: 30, priceCents: RESPONDER_OPEN_PLAN.priceUsd * 100, isActive: true },
+    orderBy: { createdAt: "asc" },
+  });
+  if (!plan) {
+    await createSuggestedPlans();
+    plan = await prisma.servicePlan.findFirstOrThrow({
+      where: { service: "RESPONDER_BASIC", durationDays: 30, priceCents: RESPONDER_OPEN_PLAN.priceUsd * 100, isActive: true },
+      orderBy: { createdAt: "asc" },
+    });
+  }
+  const entitlement = await prisma.responderEntitlement.upsert({
+    where: { userId_planId: { userId, planId: plan.id } },
+    create: { userId, planId: plan.id, status: "ACTIVE", source: "ADMIN_PERMANENT", periodEnd: null },
+    update: { status: "ACTIVE", source: "ADMIN_PERMANENT", trialEndsAt: null, periodEnd: null },
+  });
+  await prisma.responderSubscription.upsert({
+    where: { userId },
+    create: { userId, status: "ACTIVE", periodEnd: null, enabled: true },
+    update: { status: "ACTIVE", periodEnd: null, enabled: true, expiryNoticeFor: null },
+  });
+  return entitlement;
+}
+
 export async function responderAccess(userId: string): Promise<ResponderAccess> {
+  await ensureAdminPermanentEntitlement(userId);
   const entitlements = await activeEntitlements(userId);
   if (entitlements.length) {
     const ai = entitlements.filter((e) => e.plan.includesAi);

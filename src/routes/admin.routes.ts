@@ -38,7 +38,7 @@ import { decideProduct } from "../services/productModeration.service";
 import { createMarketer, decideMarketerRequest, listMarketerRequests, listMarketers, updateMarketer } from "../services/referral.service";
 import { approveSuggestion, listSuggestions, mergeSuggestion, rejectSuggestion } from "../services/categorySuggestion.service";
 import { extendTrials } from "../services/trialExtend.service";
-import { grantResponderEntitlement, RESPONDER_LEGACY_PLAN_ID, RESPONDER_SERVICES } from "../services/responder.service";
+import { grantPermanentResponderEntitlement, grantResponderEntitlement, RESPONDER_LEGACY_PLAN_ID, RESPONDER_SERVICES } from "../services/responder.service";
 import { createSuggestedPlans } from "../services/responderPlan.service";
 import { decryptJson } from "../services/crypto.service";
 import { drivers } from "../services/channels";
@@ -872,7 +872,7 @@ adminRouter.get("/responder/grant-plans", route(async (_req, res) => {
 }));
 
 adminRouter.post("/responder/grant", route(async (req, res) => {
-  const parsed = z.object({ userEmail: z.string().email().transform((value) => value.trim().toLowerCase()), planId: z.string().uuid(), days: z.number().int().positive().max(3650) }).safeParse(req.body);
+  const parsed = z.object({ userEmail: z.string().email().transform((value) => value.trim().toLowerCase()), planId: z.string().uuid(), days: z.number().int().positive().max(3650).optional(), permanent: z.boolean().optional() }).refine((v) => v.permanent || v.days, { message: "days or permanent is required" }).safeParse(req.body);
   if (!parsed.success) return sendValidationError(res, parsed.error);
   const [user, plan] = await Promise.all([
     prisma.user.findUnique({ where: { email: parsed.data.userEmail }, select: { id: true, email: true, fullName: true } }),
@@ -880,13 +880,15 @@ adminRouter.post("/responder/grant", route(async (req, res) => {
   ]);
   if (!user) return sendError(res, 404, "NOT_FOUND", "لم نجد حسابًا بهذا البريد الإلكتروني");
   if (!plan || !RESPONDER_SERVICES.includes(plan.service) || (!plan.isActive && plan.id !== RESPONDER_LEGACY_PLAN_ID)) return sendError(res, 404, "NOT_FOUND", "الخطة غير متاحة");
-  const entitlement = await grantResponderEntitlement(user.id, plan.id, parsed.data.days);
+  const entitlement = parsed.data.permanent
+    ? await grantPermanentResponderEntitlement(user.id, plan.id)
+    : await grantResponderEntitlement(user.id, plan.id, parsed.data.days!);
   await prisma.responderSubscription.upsert({
     where: { userId: user.id },
     create: { userId: user.id, status: "ACTIVE", periodEnd: entitlement.periodEnd },
     update: { status: "ACTIVE", periodEnd: entitlement.periodEnd, expiryNoticeFor: null },
   });
-  await notify({ userId: user.id, type: "SYSTEM", title: "تم تفعيل المجيب الآلي لك", body: `تم منحك خطة «${plan.name}» لمدة ${parsed.data.days} يومًا.`, data: { kind: "RESPONDER", reason: "grant" }, email: false });
+  await notify({ userId: user.id, type: "SYSTEM", title: "تم تفعيل المجيب الآلي لك", body: parsed.data.permanent ? `تم منحك خطة «${plan.name}» بشكل دائم.` : `تم منحك خطة «${plan.name}» لمدة ${parsed.data.days} يومًا.`, data: { kind: "RESPONDER", reason: "grant" }, email: false });
   res.status(201).json({ user: { id: user.id, email: user.email, fullName: user.fullName }, plan, entitlement });
 }));
 

@@ -212,6 +212,7 @@
     <string name="responder_auto_story" formatted="false">رد على من يذكرك في قصته على إنستغرام ({name} = اسم الزبون)</string>
     <string name="responder_auto_story_help" formatted="false">يُرسل مرة لكل إشارة، ولا يحتاج إلى ردك. اتركه فارغًا لإلغائه. ويظهر في المحادثة ما يكتبه من يرد على قصتك بعلامة ↩.</string>
     <string name="responder_reason_story" formatted="false">ذكرك في قصته</string>
+    <string name="responder_status_free" formatted="false">مجانية فعّالة</string>
     <string name="responder_free_title" formatted="false">أنت على الباقة المجانية المحدودة</string>
     <string name="responder_free_replies">ردود خاصة بالشهر: %1$d</string>
     <string name="responder_free_posts">عدد المنشورات: %1$d</string>

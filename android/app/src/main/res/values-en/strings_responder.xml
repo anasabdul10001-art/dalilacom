@@ -212,6 +212,7 @@
     <string name="responder_auto_story" formatted="false">Reply to someone who mentions you in their Instagram story ({name} = the customer\'s name)</string>
     <string name="responder_auto_story_help" formatted="false">It is sent once per mention and needs no answer from you. Leave it empty to turn it off. What someone writes in reply to your story appears in the conversation marked with ↩.</string>
     <string name="responder_reason_story" formatted="false">Mentioned you in a story</string>
+    <string name="responder_status_free" formatted="false">Free plan active</string>
     <string name="responder_free_title" formatted="false">You are on the limited free plan</string>
     <string name="responder_free_replies">Private replies per month: %1$d</string>
     <string name="responder_free_posts">Number of posts: %1$d</string>
