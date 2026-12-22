@@ -2169,15 +2169,63 @@ async function loadResponderGrantPlans() {
   const select = document.getElementById('rg-plan');
   select.innerHTML = '<option value="">— اختر خطة —</option>' + data.map(p => `<option value="${p.id}">${esc(p.name)}${p.includesAi ? ' · ذكاء اصطناعي' : ' · ردود ثابتة'}${p.isActive ? '' : ' · خطة قديمة'}</option>`).join('');
 }
-async function grantResponderPlan() {
+const GRANT_SERVICE_NAMES = { RESPONDER_BASIC: 'المجيب الآلي', MERCHANT_ACCOUNT: 'المتجر', ACCOUNTING: 'المحاسبة', HR: 'الموارد البشرية', MEMBERSHIP: 'العضوية' };
+function grantOptInt(id) {
+  const raw = document.getElementById(id).value.trim();
+  return raw === '' ? null : Math.max(0, Math.round(Number(raw)) || 0);
+}
+async function grantService() {
   const msg = document.getElementById('rg-msg');
+  const permanent = document.getElementById('rg-permanent').checked;
   const days = Number(document.getElementById('rg-days').value);
-  const body = { userEmail: document.getElementById('rg-email').value.trim(), planId: document.getElementById('rg-plan').value, days };
-  if (!body.userEmail || !body.planId || !Number.isInteger(days) || days <= 0) { msg.textContent = '❌ اكتب البريد واختر الخطة وحدد الأيام'; return; }
-  msg.textContent = 'جارٍ تفعيل الخطة…';
-  const { ok, data } = await api('POST', '/admin/responder/grant', body);
-  msg.textContent = ok ? `✅ تم منح ${data.plan.name} للحساب ${data.user.email}` : '❌ ' + errText(data, 'تعذّر منح الخطة');
-  if (ok) loadSubs();
+  const limits = {};
+  const rules = grantOptInt('rg-rules'); if (rules !== null) limits.rules = rules;
+  const posts = grantOptInt('rg-posts'); if (posts !== null) limits.posts = posts;
+  const replies = grantOptInt('rg-replies'); if (replies !== null) limits.repliesPerMonth = replies;
+  const body = {
+    userEmail: document.getElementById('rg-email').value.trim(),
+    service: document.getElementById('rg-service').value,
+    planId: document.getElementById('rg-plan').value || null,
+    priceCents: Math.round((Number(document.getElementById('rg-price').value) || 0) * 100),
+    limits: Object.keys(limits).length ? limits : null,
+    maxConnections: grantOptInt('rg-conn'),
+    aiReplyLimit: grantOptInt('rg-ai'),
+    permanent,
+    days: permanent ? undefined : days,
+    note: document.getElementById('rg-note').value.trim() || null,
+  };
+  if (!body.userEmail || (!permanent && (!Number.isInteger(days) || days <= 0))) { msg.textContent = '❌ اكتب البريد وحدد الأيام أو اختر دائمة'; return; }
+  msg.textContent = 'جارٍ منح الخدمة…';
+  const { ok, data } = await api('POST', '/admin/service-grants', body);
+  msg.textContent = ok ? `✅ تم منح ${GRANT_SERVICE_NAMES[data.service] || data.service} للحساب ${data.user.email}${data.permanent ? ' بشكل دائم' : ''}` : '❌ ' + errText(data, 'تعذّر منح الخدمة');
+  if (ok) { loadServiceGrants(); loadSubs(); }
+}
+async function loadServiceGrants() {
+  const email = document.getElementById('rg-email').value.trim();
+  const box = document.getElementById('rg-list');
+  const { ok, data } = await api('GET', '/admin/service-grants' + (email ? '?email=' + encodeURIComponent(email) : ''));
+  if (!ok) { box.innerHTML = '<p class="muted">تعذّر تحميل المنح</p>'; return; }
+  if (!data.length) { box.innerHTML = '<p class="muted">لا منح لهذا الحساب بعد</p>'; return; }
+  box.innerHTML = data.map(g => {
+    const state = g.revokedAt ? 'ملغاة' : !g.isActive ? 'موقوفة' : g.permanent ? 'دائمة فعّالة' : (new Date(g.endsAt) > new Date() ? 'فعّالة حتى ' + String(g.endsAt).slice(0, 10) : 'منتهية');
+    const limits = g.limits ? Object.entries(g.limits).map(([k, v]) => k + ': ' + (v === null ? 'مفتوح' : v)).join(' · ') : 'ميزات كاملة';
+    return `<div class="card" style="margin:8px 0">
+      <strong>${esc(GRANT_SERVICE_NAMES[g.service] || g.service)}</strong> — ${esc(g.user.email)} · ${state}
+      <div class="muted">السعر: ${g.priceCents ? '$' + (g.priceCents / 100) : 'مجاني'} · ${esc(limits)}${g.maxConnections !== null ? ' · قنوات: ' + g.maxConnections : ' · قنوات مفتوحة'}${g.aiReplyLimit !== null ? ' · ذكاء: ' + g.aiReplyLimit : ''}</div>
+      <div class="muted">منحها ${esc(g.grantedBy ? g.grantedBy.email : 'الإدارة')} في ${String(g.createdAt).slice(0, 10)}${g.note ? ' · ' + esc(g.note) : ''}</div>
+      <button onclick="toggleServiceGrant('${g.id}', ${g.isActive ? 'false' : 'true'})">${g.isActive ? 'إيقاف' : 'تفعيل'}</button>
+      <button onclick="revokeServiceGrant('${g.id}')">إلغاء المنحة</button>
+    </div>`;
+  }).join('');
+}
+async function toggleServiceGrant(id, isActive) {
+  await api('PATCH', '/admin/service-grants/' + id, { isActive });
+  loadServiceGrants();
+}
+async function revokeServiceGrant(id) {
+  if (!confirm('إلغاء هذه المنحة نهائيًا؟')) return;
+  await api('DELETE', '/admin/service-grants/' + id);
+  loadServiceGrants();
 }
 /** A number box where empty means "no limit". */
 function optInt(id) {

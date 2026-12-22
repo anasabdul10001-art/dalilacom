@@ -54,6 +54,15 @@ async function withinConnectionLimit(connection: ConnectionWithChannel, limit: n
   return first.some((c) => c.id === connection.id);
 }
 
+/** Grant one plan permanently without charging: no end date, never expires. Only the admin grant action calls this. */
+export async function grantPermanentResponderEntitlement(userId: string, planId: string) {
+  return prisma.responderEntitlement.upsert({
+    where: { userId_planId: { userId, planId } },
+    create: { userId, planId, status: "ACTIVE", source: "ADMIN_PERMANENT", periodEnd: null },
+    update: { status: "ACTIVE", source: "ADMIN_PERMANENT", trialEndsAt: null, periodEnd: null },
+  });
+}
+
 /** Extend one plan without charging. Only the super-admin grant action calls this helper. */
 export async function grantResponderEntitlement(userId: string, planId: string, days: number) {
   const existing = await prisma.responderEntitlement.findUnique({ where: { userId_planId: { userId, planId } } });
@@ -125,6 +134,20 @@ export async function purchaseResponderPlan(userId: string, planId: string, coun
 /** Expiry is evaluated at the moment of use (no cron): an out-of-date TRIAL/ACTIVE row flips to EXPIRED here. */
 export async function getSubscription(userId: string): Promise<ResponderSubscription> {
   let sub = await prisma.responderSubscription.upsert({ where: { userId }, update: {}, create: { userId } });
+  // A permanent administrative grant has no end date: the subscription stays ACTIVE and never flips to EXPIRED.
+  const permanent = await prisma.responderEntitlement.findFirst({
+    where: { userId, status: "ACTIVE", source: "ADMIN_PERMANENT" },
+    select: { id: true },
+  });
+  if (permanent) {
+    if (sub.status !== "ACTIVE" || sub.periodEnd !== null || !sub.enabled) {
+      sub = await prisma.responderSubscription.update({
+        where: { userId },
+        data: { status: "ACTIVE", periodEnd: null, enabled: true, expiryNoticeFor: null },
+      });
+    }
+    return sub;
+  }
   const now = Date.now();
   const expired =
     (sub.status === "TRIAL" && (!sub.trialEndsAt || sub.trialEndsAt.getTime() < now)) ||

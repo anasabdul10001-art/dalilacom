@@ -128,6 +128,8 @@ model User {
   topUpRequests             TopUpRequest[]
   responderSubscription     ResponderSubscription?
   responderEntitlements     ResponderEntitlement[]
+  serviceGrants             ServiceGrant[] @relation("ServiceGrantUser")
+  serviceGrantsGiven        ServiceGrant[] @relation("ServiceGrantGrantedBy")
   channelConnections        ChannelConnection[]
   responderRules            ResponderRule[]
   responderInteractions     ResponderInteraction[]
@@ -389,6 +391,7 @@ model ServicePlan {
   prices                   PlanPrice[]
   offers                   PlanOffer[]
   responderEntitlements    ResponderEntitlement[]
+  serviceGrants            ServiceGrant[]
 
   @@index([service, isActive])
   walletRenewals WalletRenewal[]
@@ -1772,6 +1775,8 @@ enum ResponderEntitlementSource {
   TRIAL
   PAID
   GRANT
+  // A permanent administrative grant (owner 2026-12-22): no period end, never expires, no payment.
+  ADMIN_PERMANENT
 }
 
 /// A write already done for a request id the app made up (see src/middleware/idempotency.ts): the same id again gets the same answer.
@@ -1871,6 +1876,40 @@ model ResponderEntitlement {
   @@unique([userId, planId])
   @@index([userId, status, periodEnd])
   @@index([planId, status])
+}
+
+/// An administrative grant (owner 2026-12-22): one account, one service, a special price or free,
+/// full features or custom limits, for a set period or permanently. Applied by the service's access
+/// checks (the responder first), listed and revoked from the admin panel, with who granted it and when.
+model ServiceGrant {
+  id             String      @id @default(uuid())
+  userId         String
+  service        ServiceKind
+  planId         String?
+  // What this account pays for the grant, in USD cents (0 = free). Charged from the wallet once, at grant time.
+  priceCents     Int         @default(0)
+  creditsPaid    Int         @default(0)
+  // Custom limits (responder: ResponderLimits shape; other services: their own keys). Null = full features.
+  limits         Json?
+  maxConnections Int? // responder channels/accounts; null = unlimited
+  aiReplyLimit   Int? // responder AI replies a month; null = the plan's own
+  permanent      Boolean     @default(false)
+  startsAt       DateTime    @default(now())
+  endsAt         DateTime? // null when permanent
+  isActive       Boolean     @default(true)
+  note           String?
+  grantedById    String?
+  revokedAt      DateTime?
+  revokedById    String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  user      User         @relation("ServiceGrantUser", fields: [userId], references: [id], onDelete: Cascade)
+  grantedBy User?        @relation("ServiceGrantGrantedBy", fields: [grantedById], references: [id], onDelete: SetNull)
+  plan      ServicePlan? @relation(fields: [planId], references: [id], onDelete: SetNull)
+
+  @@index([userId, service, isActive])
+  @@index([service, isActive, endsAt])
 }
 
 enum ResponderMode {

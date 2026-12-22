@@ -38,8 +38,9 @@ import { decideProduct } from "../services/productModeration.service";
 import { createMarketer, decideMarketerRequest, listMarketerRequests, listMarketers, updateMarketer } from "../services/referral.service";
 import { approveSuggestion, listSuggestions, mergeSuggestion, rejectSuggestion } from "../services/categorySuggestion.service";
 import { extendTrials } from "../services/trialExtend.service";
-import { grantResponderEntitlement, RESPONDER_LEGACY_PLAN_ID, RESPONDER_SERVICES } from "../services/responder.service";
+import { grantPermanentResponderEntitlement, grantResponderEntitlement, RESPONDER_LEGACY_PLAN_ID, RESPONDER_SERVICES } from "../services/responder.service";
 import { createSuggestedPlans } from "../services/responderPlan.service";
+import { createServiceGrant } from "../services/serviceGrant.service";
 import { decryptJson } from "../services/crypto.service";
 import { drivers } from "../services/channels";
 
@@ -872,7 +873,7 @@ adminRouter.get("/responder/grant-plans", route(async (_req, res) => {
 }));
 
 adminRouter.post("/responder/grant", route(async (req, res) => {
-  const parsed = z.object({ userEmail: z.string().email().transform((value) => value.trim().toLowerCase()), planId: z.string().uuid(), days: z.number().int().positive().max(3650) }).safeParse(req.body);
+  const parsed = z.object({ userEmail: z.string().email().transform((value) => value.trim().toLowerCase()), planId: z.string().uuid(), days: z.number().int().positive().max(3650).optional(), permanent: z.boolean().optional() }).refine((v) => v.permanent || v.days, { message: "days or permanent is required" }).safeParse(req.body);
   if (!parsed.success) return sendValidationError(res, parsed.error);
   const [user, plan] = await Promise.all([
     prisma.user.findUnique({ where: { email: parsed.data.userEmail }, select: { id: true, email: true, fullName: true } }),
@@ -880,14 +881,123 @@ adminRouter.post("/responder/grant", route(async (req, res) => {
   ]);
   if (!user) return sendError(res, 404, "NOT_FOUND", "لم نجد حسابًا بهذا البريد الإلكتروني");
   if (!plan || !RESPONDER_SERVICES.includes(plan.service) || (!plan.isActive && plan.id !== RESPONDER_LEGACY_PLAN_ID)) return sendError(res, 404, "NOT_FOUND", "الخطة غير متاحة");
-  const entitlement = await grantResponderEntitlement(user.id, plan.id, parsed.data.days);
+  const entitlement = parsed.data.permanent
+    ? await grantPermanentResponderEntitlement(user.id, plan.id)
+    : await grantResponderEntitlement(user.id, plan.id, parsed.data.days!);
   await prisma.responderSubscription.upsert({
     where: { userId: user.id },
     create: { userId: user.id, status: "ACTIVE", periodEnd: entitlement.periodEnd },
     update: { status: "ACTIVE", periodEnd: entitlement.periodEnd, expiryNoticeFor: null },
   });
-  await notify({ userId: user.id, type: "SYSTEM", title: "تم تفعيل المجيب الآلي لك", body: `تم منحك خطة «${plan.name}» لمدة ${parsed.data.days} يومًا.`, data: { kind: "RESPONDER", reason: "grant" }, email: false });
+  await notify({ userId: user.id, type: "SYSTEM", title: "تم تفعيل المجيب الآلي لك", body: parsed.data.permanent ? `تم منحك خطة «${plan.name}» بشكل دائم.` : `تم منحك خطة «${plan.name}» لمدة ${parsed.data.days} يومًا.`, data: { kind: "RESPONDER", reason: "grant" }, email: false });
   res.status(201).json({ user: { id: user.id, email: user.email, fullName: user.fullName }, plan, entitlement });
+}));
+
+/* ---------------- administrative service grants (owner 2026-12-22) ----------------
+   One account, one service, a special price or free, full features or custom limits, timed or permanent.
+   Admin-only (the whole router is). The responder applies its grants in its access check; other services
+   get the membership their gates read. */
+const grantInclude = {
+  user: { select: { id: true, email: true, fullName: true } },
+  plan: { select: { id: true, name: true, service: true } },
+  grantedBy: { select: { id: true, email: true, fullName: true } },
+} as const;
+
+adminRouter.get("/service-grants", route(async (req, res) => {
+  const email = typeof req.query.email === "string" ? req.query.email.trim().toLowerCase() : "";
+  res.json(await prisma.serviceGrant.findMany({
+    where: email ? { user: { email } } : {},
+    include: grantInclude,
+    orderBy: { createdAt: "desc" },
+    take: 200,
+  }));
+}));
+
+const grantLimits = z.record(z.string(), z.union([z.number().int().min(0), z.boolean(), z.null()]));
+
+adminRouter.post("/service-grants", route(async (req, res) => {
+  const parsed = z.object({
+    userEmail: z.string().email().transform((v) => v.trim().toLowerCase()),
+    service: z.enum(["RESPONDER_BASIC", "MERCHANT_ACCOUNT", "ACCOUNTING", "HR", "MEMBERSHIP"]),
+    planId: z.string().uuid().nullable().optional(),
+    priceCents: z.number().int().min(0).max(1_000_000).optional(),
+    limits: grantLimits.nullable().optional(),
+    maxConnections: z.number().int().min(0).nullable().optional(),
+    aiReplyLimit: z.number().int().min(0).nullable().optional(),
+    permanent: z.boolean().optional(),
+    days: z.number().int().positive().max(3650).optional(),
+    note: z.string().max(500).nullable().optional(),
+  }).refine((v) => v.permanent || v.days, { message: "days or permanent is required" }).safeParse(req.body);
+  if (!parsed.success) return sendValidationError(res, parsed.error);
+  const user = await prisma.user.findUnique({ where: { email: parsed.data.userEmail }, select: { id: true, email: true, fullName: true } });
+  if (!user) return sendError(res, 404, "NOT_FOUND", "لم نجد حسابًا بهذا البريد الإلكتروني");
+  if (parsed.data.planId) {
+    const plan = await prisma.servicePlan.findUnique({ where: { id: parsed.data.planId }, select: { service: true } });
+    if (!plan || plan.service !== parsed.data.service) return sendError(res, 400, "BAD_REQUEST", "الخطة لا تنتمي لهذه الخدمة");
+  }
+  try {
+    const grant = await createServiceGrant({
+      userId: user.id,
+      service: parsed.data.service,
+      planId: parsed.data.planId ?? null,
+      priceCents: parsed.data.priceCents ?? 0,
+      limits: parsed.data.limits ?? null,
+      maxConnections: parsed.data.maxConnections ?? null,
+      aiReplyLimit: parsed.data.aiReplyLimit ?? null,
+      permanent: parsed.data.permanent,
+      days: parsed.data.days,
+      note: parsed.data.note ?? null,
+      grantedById: req.user!.id,
+    });
+    await notify({ userId: user.id, type: "SYSTEM", title: "تم تفعيل خدمة لك", body: parsed.data.permanent ? "فعّلت الإدارة خدمة لحسابك بشكل دائم." : `فعّلت الإدارة خدمة لحسابك لمدة ${parsed.data.days} يومًا.`, data: { kind: "SERVICE_GRANT", grantId: grant.id }, email: false });
+    res.status(201).json(grant);
+  } catch (err) {
+    if (err instanceof InsufficientBalanceError) return sendError(res, 402, "PAYMENT_REQUIRED", "رصيد الحساب لا يكفي للسعر الخاص", { balance: err.balance, needed: err.needed });
+    throw err;
+  }
+}));
+
+adminRouter.patch("/service-grants/:id", route(async (req, res) => {
+  const parsed = z.object({
+    isActive: z.boolean().optional(),
+    priceCents: z.number().int().min(0).max(1_000_000).optional(),
+    limits: grantLimits.nullable().optional(),
+    maxConnections: z.number().int().min(0).nullable().optional(),
+    aiReplyLimit: z.number().int().min(0).nullable().optional(),
+    permanent: z.boolean().optional(),
+    days: z.number().int().positive().max(3650).optional(),
+    note: z.string().max(500).nullable().optional(),
+  }).safeParse(req.body);
+  if (!parsed.success) return sendValidationError(res, parsed.error);
+  const existing = await prisma.serviceGrant.findUnique({ where: { id: req.params.id } });
+  if (!existing) return sendError(res, 404, "NOT_FOUND", "المنحة غير موجودة");
+  const permanent = parsed.data.permanent ?? existing.permanent;
+  const grant = await prisma.serviceGrant.update({
+    where: { id: existing.id },
+    data: {
+      ...(parsed.data.isActive !== undefined ? { isActive: parsed.data.isActive, revokedAt: parsed.data.isActive ? null : existing.revokedAt } : {}),
+      ...(parsed.data.priceCents !== undefined ? { priceCents: parsed.data.priceCents } : {}),
+      ...(parsed.data.limits !== undefined ? { limits: (parsed.data.limits ?? undefined) as any } : {}),
+      ...(parsed.data.maxConnections !== undefined ? { maxConnections: parsed.data.maxConnections } : {}),
+      ...(parsed.data.aiReplyLimit !== undefined ? { aiReplyLimit: parsed.data.aiReplyLimit } : {}),
+      permanent,
+      endsAt: permanent ? null : parsed.data.days ? new Date(Date.now() + parsed.data.days * 86400000) : existing.endsAt,
+      ...(parsed.data.note !== undefined ? { note: parsed.data.note } : {}),
+    },
+    include: grantInclude,
+  });
+  res.json(grant);
+}));
+
+adminRouter.delete("/service-grants/:id", route(async (req, res) => {
+  const existing = await prisma.serviceGrant.findUnique({ where: { id: req.params.id } });
+  if (!existing) return sendError(res, 404, "NOT_FOUND", "المنحة غير موجودة");
+  const grant = await prisma.serviceGrant.update({
+    where: { id: existing.id },
+    data: { isActive: false, revokedAt: new Date(), revokedById: req.user!.id },
+    include: grantInclude,
+  });
+  res.json(grant);
 }));
 
 /** Extend the free trials of one service by some days (still running, and optionally the ones that ended recently). */

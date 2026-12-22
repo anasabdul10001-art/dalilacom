@@ -99,12 +99,13 @@ function insufficient(res: any, err: InsufficientBalanceError) {
 }
 
 responderRouter.get("/status", requireAuth, route(async (req, res) => {
+  // Access first: it ensures an admin account's permanent grant before the subscription row is read.
+  const access = await responderAccess(req.user!.id);
   const [sub, settings, wallet] = await Promise.all([
     getSubscription(req.user!.id),
     getSettings(),
     prisma.wallet.findUnique({ where: { userId: req.user!.id } }),
   ]);
-  const access = await responderAccess(req.user!.id);
   const entitlements = access.entitlements;
   // the shop switch is offered only to an account that has a shop of its own
   const shop = await prisma.merchantProfile.findUnique({ where: { userId: req.user!.id }, select: { approvalStatus: true } });
@@ -114,7 +115,10 @@ responderRouter.get("/status", requireAuth, route(async (req, res) => {
   await maybeNotifyEnding(sub).catch(() => null);
   const price = req.user!.role === "MERCHANT" ? settings.responder.priceMerchant : settings.responder.priceCustomer;
   res.json({
-    status: sub.status,
+    // The legacy subscription row may read EXPIRED/OFF while the free plan is what actually answers:
+    // the free plan never expires, so its accounts report FREE, never Expired (owner 2026-12-22).
+    status: access.free && access.allowed ? "FREE" : sub.status,
+    subscriptionStatus: sub.status,
     running: sub.enabled && access.allowed,
     enabled: sub.enabled,
     hasActivePlan: entitlements.length > 0,
