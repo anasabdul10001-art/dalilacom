@@ -1,6 +1,8 @@
 export interface IncomingMessage {
   conversationRef: string; // where to send the reply
   authorName: string;
+  /** The platform's id for whoever wrote it (Facebook/Instagram comments) — one general private reply per person per post. */
+  authorId?: string;
   text: string;
   externalAccountId?: string;
   /** The post a comment was made on (Facebook/Instagram) — lets rules target specific posts. */

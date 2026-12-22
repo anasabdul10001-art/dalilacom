@@ -12,6 +12,14 @@
     <string name="responder_buttons_help">Up to three buttons, each up to 20 characters.</string>
     <string name="responder_buttons_invalid">Use up to three buttons, each up to 20 characters</string>
     <string name="responder_private_value">Private message: %1$s</string>
+    <string name="responder_general_title">General reply to other comments</string>
+    <string name="responder_general_help">Any other comment on this rule\'s posts gets the public reply and one private message (once per person per post; no reply to emoji or thank-yous).</string>
+    <string name="responder_general_public">General public reply</string>
+    <string name="responder_general_private">General private message</string>
+    <string name="responder_general_public_default">أهلاً فيك 🌿 بعتنا لك التفاصيل على الخاص</string>
+    <string name="responder_general_private_default">أهلاً {name}، شكراً لتعليقك. التفاصيل والسعر والطلب عند المحل — راسلنا هون على الصفحة ومنرد عليك بكل التفاصيل.</string>
+    <string name="responder_general_on">General reply to other comments: on</string>
+    <string name="responder_general_off">General reply to other comments: off</string>
     <string name="responder_buttons_value">Buttons: %1$s</string>
     <string name="responder_hide_words">Words that hide a comment (comma-separated)</string>
     <string name="responder_hide_words_hint">Example: insult, ad link</string>

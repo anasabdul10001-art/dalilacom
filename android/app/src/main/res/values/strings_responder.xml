@@ -12,6 +12,14 @@
     <string name="responder_buttons_help">ثلاثة أزرار على الأكثر، ولا يزيد نص الزر على 20 حرفًا.</string>
     <string name="responder_buttons_invalid">الأزرار ثلاثة على الأكثر، ولا يزيد نص الزر على 20 حرفًا</string>
     <string name="responder_private_value">رسالة خاصة: %1$s</string>
+    <string name="responder_general_title">الرد العام على باقي التعليقات</string>
+    <string name="responder_general_help">أي تعليق آخر على منشورات هذه القاعدة يأخذ الرد العلني ورسالة خاصة واحدة (مرة واحدة لكل شخص على المنشور، ولا رد على الإيموجي أو الشكر).</string>
+    <string name="responder_general_public">الرد العلني العام</string>
+    <string name="responder_general_private">الرسالة الخاصة العامة</string>
+    <string name="responder_general_public_default">أهلاً فيك 🌿 بعتنا لك التفاصيل على الخاص</string>
+    <string name="responder_general_private_default">أهلاً {name}، شكراً لتعليقك. التفاصيل والسعر والطلب عند المحل — راسلنا هون على الصفحة ومنرد عليك بكل التفاصيل.</string>
+    <string name="responder_general_on">الرد العام على باقي التعليقات: مفعّل</string>
+    <string name="responder_general_off">الرد العام على باقي التعليقات: مطفأ</string>
     <string name="responder_buttons_value">الأزرار: %1$s</string>
     <string name="responder_hide_words">كلمات تُخفي التعليق (افصل بينها بفاصلة)</string>
     <string name="responder_hide_words_hint">مثال: شتيمة، رابط إعلاني</string>

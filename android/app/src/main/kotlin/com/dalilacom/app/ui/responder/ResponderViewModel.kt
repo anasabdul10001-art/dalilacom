@@ -75,7 +75,7 @@ data class ResponderUiState(
 )
 
 /** The parts of the rule form that only some messages use; [buttons] is the text as typed. */
-data class RuleExtras(val appliesTo: String = "ALL", val privateReply: String = "", val buttons: String = "", val variants: String = "")
+data class RuleExtras(val appliesTo: String = "ALL", val privateReply: String = "", val buttons: String = "", val variants: String = "", val generalReplyEnabled: Boolean = true, val generalReplyPublic: String = "", val generalReplyPrivate: String = "")
 
 /** The place of the conversations among the screen's tabs. */
 const val CONVERSATIONS_TAB = 3
@@ -379,7 +379,7 @@ class ResponderViewModel(private val repository: ResponderRepository, private va
         val buttons = buttonsOrError(extras.buttons) ?: return
         val postIds = _uiState.value.selectedPostIds.toList()
         act(AppStrings.get(R.string.s_14737605)) {
-            repository.createRule(CreateRuleRequest(name.trim(), list, mode, replyTemplate.trim(), aiInstructions.trim(), postIds, priority, extras.appliesTo, extras.privateReply.trim(), buttons, variantsOf(extras.variants)))
+            repository.createRule(CreateRuleRequest(name.trim(), list, mode, replyTemplate.trim(), aiInstructions.trim(), postIds, priority, extras.appliesTo, extras.privateReply.trim(), buttons, variantsOf(extras.variants), extras.generalReplyEnabled, extras.generalReplyPublic.trim(), extras.generalReplyPrivate.trim()))
                 .also { if (it.isSuccess) { clearPostPicker(); onDone() } }
         }
     }
@@ -394,7 +394,7 @@ class ResponderViewModel(private val repository: ResponderRepository, private va
         val buttons = buttonsOrError(extras.buttons) ?: return
         val postIds = _uiState.value.selectedPostIds.toList()
         act(AppStrings.get(R.string.s_14737605)) {
-            repository.updateRule(id, CreateRuleRequest(name.trim(), list, mode, replyTemplate.trim(), aiInstructions.trim(), postIds, priority, extras.appliesTo, extras.privateReply.trim(), buttons, variantsOf(extras.variants)))
+            repository.updateRule(id, CreateRuleRequest(name.trim(), list, mode, replyTemplate.trim(), aiInstructions.trim(), postIds, priority, extras.appliesTo, extras.privateReply.trim(), buttons, variantsOf(extras.variants), extras.generalReplyEnabled, extras.generalReplyPublic.trim(), extras.generalReplyPrivate.trim()))
                 .also { if (it.isSuccess) { clearPostPicker(); onDone() } }
         }
     }

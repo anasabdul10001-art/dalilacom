@@ -270,6 +270,7 @@ export function parseMetaWebhook(body: any): MetaEvent[] {
           message: {
             conversationRef: `comment:${v.comment_id}`,
             authorName: v.from?.name ?? "Facebook user",
+            authorId: v.from?.id ? String(v.from.id) : undefined,
             text: v.message,
             postId: v.post_id,
             externalId: String(v.comment_id),
@@ -283,6 +284,7 @@ export function parseMetaWebhook(body: any): MetaEvent[] {
           message: {
             conversationRef: `comment:${v.id}`,
             authorName: v.from?.username ?? "Instagram user",
+            authorId: v.from?.id ? String(v.from.id) : undefined,
             text: v.text,
             postId: v.media?.id,
             externalId: String(v.id),

@@ -11165,6 +11165,7 @@ function respRules() {
         ${(x.replyVariants || []).length ? `<p class="muted"><span>صيغ بديلة</span>: ${x.replyVariants.map(esc).join(" | ")}</p>` : ""}
         ${x.appliesTo === "COMMENT" ? `<p class="muted">للتعليقات فقط</p>` : x.appliesTo === "MESSAGE" ? `<p class="muted">للرسائل فقط</p>` : ""}
         ${x.privateReply ? `<p class="muted">رسالة خاصة لصاحب التعليق: ${esc(x.privateReply)}</p>` : ""}
+        <p class="muted">الرد العام على باقي التعليقات: ${x.generalReplyEnabled === false ? "مطفأ" : "مفعّل"}</p>
         ${(x.buttons || []).length ? `<p class="muted">الأزرار: ${x.buttons.map(esc).join(" · ")}</p>` : ""}
         <div class="row" style="margin-top:8px;gap:6px">
           <button class="btn small outline" style="width:auto" onclick="respRuleToggle('${x.id}', ${!x.isActive})">${x.isActive ? "إيقاف" : "تشغيل"}</button>
@@ -11185,6 +11186,12 @@ function respRules() {
       <div class="field"><label>تعمل القاعدة على</label>
         <select id="ru-applies"><option value="ALL" ${!d.applies || d.applies === "ALL" ? "selected" : ""}>التعليقات والرسائل</option><option value="COMMENT" ${d.applies === "COMMENT" ? "selected" : ""}>التعليقات فقط</option><option value="MESSAGE" ${d.applies === "MESSAGE" ? "selected" : ""}>الرسائل فقط</option></select></div>
       <div class="field"><label>رسالة خاصة لصاحب التعليق (فيسبوك وإنستغرام، اختياري)</label><textarea id="ru-private" rows="2" maxlength="1000" placeholder="مثال: أهلًا {name}، رأينا تعليقك">${esc(d.privateReply || "")}</textarea></div>
+      <div class="field">
+        <label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="ru-general-on" style="width:auto" ${d.generalOn === false ? "" : "checked"} /> الرد العام على باقي التعليقات</label>
+        <p class="muted">أي تعليق آخر على منشورات هذه القاعدة يأخذ الرد العلني ورسالة خاصة واحدة (مرة واحدة لكل شخص على المنشور، ولا رد على الإيموجي أو الشكر).</p>
+        <label>الرد العلني العام</label><textarea id="ru-general-public" rows="2" maxlength="1000">${esc(d.generalPublic ?? "أهلاً فيك 🌿 بعتنا لك التفاصيل على الخاص")}</textarea>
+        <label>الرسالة الخاصة العامة</label><textarea id="ru-general-private" rows="2" maxlength="1000">${esc(d.generalPrivate ?? "أهلاً {name}، شكراً لتعليقك. التفاصيل والسعر والطلب عند المحل — راسلنا هون على الصفحة ومنرد عليك بكل التفاصيل.")}</textarea>
+      </div>
       <div class="field"><label>أزرار رد سريع تحت الرسالة (اختياري: 3 على الأكثر، افصل بينها بفاصلة)</label><input id="ru-buttons" placeholder="مثال: الأسعار، التوصيل" value="${esc(d.buttons || "")}" />
         <p class="muted">لا يزيد نص الزر على 20 حرفًا.</p></div>
       <div class="field"><label>تعليمات للذكاء الاصطناعي (اختياري)</label><input id="ru-ai" placeholder="مثال: أجب عن المواعيد والأسعار باختصار" value="${esc(d.ai || "")}" /></div>
@@ -11216,7 +11223,7 @@ function respRules() {
 async function respAddRule() {
   const keywords = qs("ru-keys").value.split(/[,،]/).map((k) => k.trim()).filter(Boolean);
   const buttons = qs("ru-buttons").value.split(/[,،]/).map((b) => b.trim()).filter(Boolean);
-  const body = { name: qs("ru-name").value.trim(), keywords, priority: Number(qs("ru-priority").value || 0), mode: qs("ru-mode").value, replyTemplate: qs("ru-reply").value.trim(), replyVariants: qs("ru-variants").value.split(/\n/).map((v) => v.trim()).filter(Boolean).slice(0, 5), aiInstructions: qs("ru-ai").value.trim(), channelId: qs("ru-channel").value || null, postIds: S._resp.selectedPosts || [], appliesTo: qs("ru-applies").value, privateReply: qs("ru-private").value.trim(), buttons };
+  const body = { name: qs("ru-name").value.trim(), keywords, priority: Number(qs("ru-priority").value || 0), mode: qs("ru-mode").value, replyTemplate: qs("ru-reply").value.trim(), replyVariants: qs("ru-variants").value.split(/\n/).map((v) => v.trim()).filter(Boolean).slice(0, 5), aiInstructions: qs("ru-ai").value.trim(), channelId: qs("ru-channel").value || null, postIds: S._resp.selectedPosts || [], appliesTo: qs("ru-applies").value, privateReply: qs("ru-private").value.trim(), generalReplyEnabled: qs("ru-general-on").checked, generalReplyPublic: qs("ru-general-public").value.trim(), generalReplyPrivate: qs("ru-general-private").value.trim(), buttons };
   if (buttons.length > 3 || buttons.some((b) => b.length > 20)) { snapshotRuleDraft(); S.error = "الأزرار ثلاثة على الأكثر، ولا يزيد نص الزر على 20 حرفًا"; return render(); }
   if (!body.name || keywords.length === 0) { S.error = "اكتب اسم القاعدة وكلمة مفتاحية واحدة على الأقل"; return render(); }
   S.error = null;
@@ -11232,7 +11239,7 @@ function respRuleEdit(id) {
   const x = (S._resp.rules || []).find((r) => r.id === id);
   if (!x) return;
   S._resp.editingRuleId = id;
-  S._resp.ruleDraft = { name: x.name, keys: (x.keywords || []).join("، "), priority: x.priority || 0, mode: x.mode, reply: x.replyTemplate || "", variants: (x.replyVariants || []).join("\n"), ai: x.aiInstructions || "", applies: x.appliesTo || "ALL", privateReply: x.privateReply || "", buttons: (x.buttons || []).join("، "), channel: x.channelId || "" };
+  S._resp.ruleDraft = { name: x.name, keys: (x.keywords || []).join("، "), priority: x.priority || 0, mode: x.mode, reply: x.replyTemplate || "", variants: (x.replyVariants || []).join("\n"), ai: x.aiInstructions || "", applies: x.appliesTo || "ALL", privateReply: x.privateReply || "", generalOn: x.generalReplyEnabled !== false, generalPublic: x.generalReplyPublic ?? "", generalPrivate: x.generalReplyPrivate ?? "", buttons: (x.buttons || []).join("، "), channel: x.channelId || "" };
   S._resp.selectedPosts = x.postIds || [];
   S._resp.posts = [];
   S.error = null;
@@ -11247,7 +11254,8 @@ function respRuleEditCancel() {
 // The rule form is rebuilt on every render, so its fields are snapshotted into state first.
 function snapshotRuleDraft() {
   const d = {};
-  [["name", "ru-name"], ["keys", "ru-keys"], ["priority", "ru-priority"], ["mode", "ru-mode"], ["reply", "ru-reply"], ["variants", "ru-variants"], ["ai", "ru-ai"], ["conn", "ru-conn"], ["channel", "ru-channel"], ["applies", "ru-applies"], ["privateReply", "ru-private"], ["buttons", "ru-buttons"]].forEach(([k, id]) => { const el = qs(id); if (el) d[k] = el.value; });
+  [["name", "ru-name"], ["keys", "ru-keys"], ["priority", "ru-priority"], ["mode", "ru-mode"], ["reply", "ru-reply"], ["variants", "ru-variants"], ["ai", "ru-ai"], ["conn", "ru-conn"], ["channel", "ru-channel"], ["applies", "ru-applies"], ["privateReply", "ru-private"], ["generalPublic", "ru-general-public"], ["generalPrivate", "ru-general-private"], ["buttons", "ru-buttons"]].forEach(([k, id]) => { const el = qs(id); if (el) d[k] = el.value; });
+  const generalOn = qs("ru-general-on"); if (generalOn) d.generalOn = generalOn.checked;
   S._resp.ruleDraft = d;
 }
 // Whatever is typed in the rule form is kept as it is typed, so a redraw of the page (the responder reloads in the background) cannot wipe it.
@@ -11291,7 +11299,7 @@ function respTemplatesCard() {
 function respUseTemplate(key, index) {
   const x = (S._resp.templates || []).find((g) => g.key === key)?.rules[index];
   if (!x) return;
-  S._resp.ruleDraft = { name: x.name, keys: x.keywords.join("، "), priority: 0, mode: "FIXED", reply: x.reply, ai: "", applies: "ALL", privateReply: x.privateReply || "", buttons: "" };
+  S._resp.ruleDraft = { name: x.name, keys: x.keywords.join("، "), priority: 0, mode: "FIXED", reply: x.reply, ai: "", applies: "ALL", privateReply: x.privateReply || "", generalOn: true, buttons: "" };
   S._resp.selectedPosts = [];
   S.error = null;
   render();
@@ -11301,7 +11309,7 @@ function respUseTemplate(key, index) {
 function respInbox() {
   const r = S._resp;
   const label = { SENT: ["success", "تم الرد"], NEEDS_REVIEW: ["warning", "بانتظار ردك"], FAILED: ["danger", "فشل الإرسال"], SKIPPED: ["neutral", "تجاهلناها"] };
-  const reason = { complaint: "شكوى", youtube_daily_limit: "بلغت القناة حد الردود اليومي على يوتيوب", paused: "المجيب متوقف في هذه المحادثة", handled_by_owner: "رددت عليها بنفسك", ai_unavailable: "الذكاء الاصطناعي غير متاح", ai_requires_plan: "تحتاج إلى خطة فيها ذكاء اصطناعي", ai_quota_exhausted: "انتهت حصة الذكاء الاصطناعي", empty_template: "نص الرد فارغ", no_matching_rule: "لا توجد قاعدة مطابقة", subscription_inactive: "الاشتراك منتهي", basic_plan_required: "لا توجد خطة فعّالة", responder_disabled: "المجيب متوقف من الإعدادات", comment_hidden: "تعليق مخفي", hide_failed: "تعذّر إخفاء التعليق", unsupported_content: "صورة أو صوت أو مرفق", plan_connection_limit: "حساب خارج حد الباقة", plan_replies_limit: "انتهت الردود الخاصة المجانية لهذا الشهر", private_reply_failed: "تعذّر إرسال الرسالة الخاصة", order_link: "أُرسل رابط الطلب", booking_link: "أُرسل رابط الحجز", story_mention: "ذكرك في قصته", flow: "محادثة متعددة الخطوات", flow_done: "اكتملت محادثة متعددة الخطوات", follow_up: "متابعة", broadcast: "رسالة جماعية", opted_out: "طلب إيقاف الرسائل الجماعية" };
+  const reason = { complaint: "شكوى", youtube_daily_limit: "بلغت القناة حد الردود اليومي على يوتيوب", paused: "المجيب متوقف في هذه المحادثة", handled_by_owner: "رددت عليها بنفسك", ai_unavailable: "الذكاء الاصطناعي غير متاح", ai_requires_plan: "تحتاج إلى خطة فيها ذكاء اصطناعي", ai_quota_exhausted: "انتهت حصة الذكاء الاصطناعي", empty_template: "نص الرد فارغ", no_matching_rule: "لا توجد قاعدة مطابقة", subscription_inactive: "الاشتراك منتهي", basic_plan_required: "لا توجد خطة فعّالة", responder_disabled: "المجيب متوقف من الإعدادات", comment_hidden: "تعليق مخفي", hide_failed: "تعذّر إخفاء التعليق", unsupported_content: "صورة أو صوت أو مرفق", plan_connection_limit: "حساب خارج حد الباقة", plan_replies_limit: "انتهت الردود الخاصة المجانية لهذا الشهر", private_reply_failed: "تعذّر إرسال الرسالة الخاصة", general_reply: "رد عام على تعليق", general_reply_once: "أخذ الرد العام من قبل على هذا المنشور", general_reply_ignored: "إيموجي أو شكر، بلا رد", order_link: "أُرسل رابط الطلب", booking_link: "أُرسل رابط الحجز", story_mention: "ذكرك في قصته", flow: "محادثة متعددة الخطوات", flow_done: "اكتملت محادثة متعددة الخطوات", follow_up: "متابعة", broadcast: "رسالة جماعية", opted_out: "طلب إيقاف الرسائل الجماعية" };
   return `
     ${errorBanner()}
     ${r.inbox.length === 0 ? uiEmpty("💬", "لم تصل رسائل بعد") : r.inbox.map((i) => {
