@@ -66,7 +66,7 @@ Retention: while the merchant's account is open and the channel connected; delet
 | Google Firebase | Push notifications | USA/EU | **to confirm** |
 | Meta (Facebook, Instagram, WhatsApp) | Channels; our app is a registered Meta app | USA/Ireland | Meta platform terms |
 | Telegram | Channel | Dubai/other | Telegram terms |
-| **AI providers currently enabled, in fallback order: Google Gemini, Google Gemma, Cloudflare Workers AI, Groq, OpenRouter, Z.ai GLM** (OpenRouter forwards to other model companies) | Replies, screening, translation, reading pictures, transcription | mostly USA; Z.ai is China-based | **no DPA signed; free tiers in some cases** |
+| **AI providers currently enabled, in fallback order: Google Gemini, Cloudflare Workers AI, Groq, Google Gemma, OpenRouter, Z.ai GLM** (OpenRouter forwards to other model companies) | Replies, screening, translation, reading pictures, transcription | mostly USA; Z.ai is China-based | **no DPA signed; free tiers in some cases** |
 | Stripe, PayPal | Card and PayPal payments | USA/EU | standard terms |
 | Email sending (SMTP provider) | Account emails | **to confirm** | **to confirm** |
 | OpenStreetMap (Overpass, Nominatim, Photon) | Map and place names | EU | public services; search text is sent |
@@ -119,7 +119,7 @@ The Impressum details; names and regions of the hosting and database services an
 
 **أدوارنا حسب فهمنا:** نحن المسؤول عن بيانات الحساب والفوترة والأمان، والتاجر هو المسؤول عن بيانات زبائنه ونحن المعالج. **لا يوجد اتفاقية معالجة مع التجّار، ولا موقّعة مع مزوّدينا.**
 
-**المزوّدون:** Render للاستضافة وNeon لقاعدة البيانات (المنطقة تحتاج تأكيدًا)، وGoogle Firebase للإشعارات، وMeta وTelegram للقنوات، ومزوّدو الذكاء المفعّلون حاليًا بترتيب الاحتياط: Google Gemini وGoogle Gemma وCloudflare Workers AI وGroq وOpenRouter وZ.ai GLM (غالبًا في أمريكا، وZ.ai في الصين)، وStripe وPayPal للدفع، ومزوّد بريد، وخدمات OpenStreetMap للخريطة.
+**المزوّدون:** Render للاستضافة وNeon لقاعدة البيانات (المنطقة تحتاج تأكيدًا)، وGoogle Firebase للإشعارات، وMeta وTelegram للقنوات، ومزوّدو الذكاء المفعّلون حاليًا بترتيب الاحتياط: Google Gemini وCloudflare Workers AI وGroq وGoogle Gemma وOpenRouter وZ.ai GLM (غالبًا في أمريكا، وZ.ai في الصين)، وStripe وPayPal للدفع، ومزوّد بريد، وخدمات OpenStreetMap للخريطة.
 
 **ما أنجزناه:** نصوص خصوصية وشروط وحذف بيانات بالعربية والإنكليزية (نسخة 2 كانون الأول 2026)، تشفير مفاتيح القنوات والملاحظات الطبية، أدوات تنزيل البيانات وحذف الحساب، حدود الطلبات، وشروط على التاجر تجاه زبائنه.
 

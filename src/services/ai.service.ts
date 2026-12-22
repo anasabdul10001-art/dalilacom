@@ -1,15 +1,16 @@
 // Replies written by an AI provider. The keys live only in the server environment — never in any client.
 // Providers are tried in order and the next one takes over when one fails; inside a provider, its next model is
 // tried before moving on (free quotas are usually per model, so a 429 on one model rarely means the next is out).
-// The chain is built on free tiers, best Arabic and most reliable first: Gemini Flash-Lite, Google Gemma (same key,
-// far bigger free daily quota), Cloudflare Workers AI, Groq, OpenRouter's free models, Requesty and Z.ai GLM Flash,
+// The chain is built on free tiers, fast and reliable first: Gemini Flash-Lite, Cloudflare Workers AI, Groq, then
+// Google Gemma (same key as Gemini, far bigger free daily quota but slow — live tests 2026-12-22 timed out at the
+// 12s cap — so it is the volume reserve, not an early link), OpenRouter's free models, Requesty and Z.ai GLM Flash,
 // then the other free tiers (Cerebras, SambaNova, Mistral, Together, Hugging Face),
 // then the cheap paid ones (DeepSeek, OpenAI), and Anthropic last as the paid safety net. NVIDIA NIM was removed:
 // its free tier is for prototyping only, not for serving real customers.
 import { prisma } from "../prisma";
 import { SUPPORTED_LANGUAGES } from "../lib/languages";
 
-const PROVIDER_IDS = ["gemini", "gemma", "cloudflare", "groq", "openrouter", "requesty", "zai", "cerebras", "sambanova", "mistral", "together", "huggingface", "deepseek", "openai", "anthropic"] as const;
+const PROVIDER_IDS = ["gemini", "cloudflare", "groq", "gemma", "openrouter", "requesty", "zai", "cerebras", "sambanova", "mistral", "together", "huggingface", "deepseek", "openai", "anthropic"] as const;
 type Provider = (typeof PROVIDER_IDS)[number];
 type ProviderUsage = { attempts: number; successes: number; failures: number };
 export type AiCallUsage = { provider: Provider; model: string; promptTokens: number | null; completionTokens: number | null };
@@ -44,16 +45,6 @@ const DEFAULT_ORDER: ProviderDef[] = [
     models: () => (process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]),
   },
   {
-    // Same Google key and endpoint as Gemini, but Gemma's free allowance is far bigger (~14,400 requests/day
-    // per model, checked 2026-12-22) — this is the volume workhorse once the Flash-Lite quotas are spent.
-    id: "gemma",
-    label: "Google Gemma",
-    keyEnv: "GEMINI_API_KEY",
-    kind: "openai",
-    url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-    models: () => (process.env.GEMMA_MODEL ? [process.env.GEMMA_MODEL] : ["gemma-4-31b-it", "gemma-4-26b-a4b-it"]),
-  },
-  {
     id: "cloudflare",
     label: "Cloudflare Workers AI",
     keyEnv: "CLOUDFLARE_API_KEY",
@@ -70,6 +61,17 @@ const DEFAULT_ORDER: ProviderDef[] = [
     url: "https://api.groq.com/openai/v1/chat/completions",
     // free quota is per model (100 requests/day each, checked 2026-12-22)
     models: () => (process.env.GROQ_MODEL ? [process.env.GROQ_MODEL] : ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"]),
+  },
+  {
+    // Same Google key and endpoint as Gemini, and Gemma's free allowance is far bigger (~14,400 requests/day
+    // per model, checked 2026-12-22), but it is slow: live panel tests timed out at the 12s cap and the smaller
+    // model answered 503 high demand. It sits after the fast providers as the volume reserve.
+    id: "gemma",
+    label: "Google Gemma",
+    keyEnv: "GEMINI_API_KEY",
+    kind: "openai",
+    url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    models: () => (process.env.GEMMA_MODEL ? [process.env.GEMMA_MODEL] : ["gemma-4-31b-it", "gemma-4-26b-a4b-it"]),
   },
   {
     id: "openrouter",
@@ -514,6 +516,9 @@ async function callProvider(def: ProviderDef, system: string, user: string, maxT
               model,
               max_tokens: /gpt-oss|deepseek-r1|qwq|qwen|gemma|thinking/i.test(model) ? Math.max(maxTokens, 400) : maxTokens,
               ...(/gpt-oss/i.test(model) && (def.id === "groq" || def.id === "openrouter") ? { reasoning_effort: "low" } : {}),
+              // Gemma 4 thinks by default and took 39.5s in a live panel test; "minimal" turns thinking off
+              // (the Gemini API's OpenAI-compatible endpoint maps reasoning_effort to Gemma's thinking level).
+              ...(def.id === "gemma" ? { reasoning_effort: "minimal" } : {}),
               messages: [
                 { role: "system", content: system },
                 { role: "user", content: image ? [{ type: "text", text: user }, { type: "image_url", image_url: { url: `data:${image.mime};base64,${image.data.toString("base64")}` } }] : user },
