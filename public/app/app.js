@@ -10248,7 +10248,7 @@ async function loadResponder() {
 function setRespTab(tab) { setSiteTab("responder", tab); }
 
 function respStatusBadge(st) {
-  const map = { TRIAL: ["info", "تجربة مجانية"], ACTIVE: ["success", "فعّالة"], EXPIRED: ["danger", "منتهية"], OFF: ["neutral", "غير مفعّلة"] };
+  const map = { TRIAL: ["info", "تجربة مجانية"], ACTIVE: ["success", "فعّالة"], FREE: ["success", "مجانية فعّالة"], EXPIRED: ["danger", "منتهية"], OFF: ["neutral", "غير مفعّلة"] };
   const [cls, label] = map[st] || ["neutral", st];
   return `<span class="badge ${cls}">${label}</span>`;
 }
@@ -10280,10 +10280,10 @@ function respOverview() {
   return `
     ${respPlanBanner(st)}
     <div class="card">
-      <div class="title-line"><strong>حالة الخدمة</strong>${respStatusBadge(st.status)}</div>
+      <div class="title-line"><strong>حالة الخدمة</strong>${respStatusBadge(st.onFreePlan ? "FREE" : st.status)}</div>
       ${stats}
       <p class="muted" style="margin-top:6px">${esc(endInfo)}</p>
-      ${st.status === "EXPIRED" ? `<div class="error-banner">انتهت المدة — الردود الآلية متوقفة. ادفع لتستمر الخدمة.</div>` : ""}
+      ${st.status === "EXPIRED" && !st.onFreePlan ? `<div class="error-banner">انتهت المدة — الردود الآلية متوقفة. ادفع لتستمر الخدمة.</div>` : ""}
       <p class="muted">رصيدك: <b>${esc(usd(st.balance))}</b> · ردود AI في هذه الفترة: ${st.aiRepliesUsed}/${st.aiReplyLimit}</p>
       ${errorBanner()}
       ${S._resp.notice ? `<p class="badge success">${esc(S._resp.notice)}</p>` : ""}

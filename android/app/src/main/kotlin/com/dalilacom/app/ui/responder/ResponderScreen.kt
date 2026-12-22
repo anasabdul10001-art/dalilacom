@@ -70,6 +70,7 @@ private val TAB_TITLES get() = listOf(AppStrings.get(R.string.s_90a91c96), AppSt
 private fun statusLabel(status: String) = when (status) {
     "TRIAL" -> AppStrings.get(R.string.s_4e387930)
     "ACTIVE" -> AppStrings.get(R.string.s_89a4c18a)
+    "FREE" -> AppStrings.get(R.string.responder_status_free)
     "EXPIRED" -> AppStrings.get(R.string.s_a6ed2a71)
     else -> AppStrings.get(R.string.s_439b0d4e)
 }

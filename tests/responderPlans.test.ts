@@ -54,7 +54,7 @@ async function owner() {
     await prisma.responderEntitlement.create({ data: { userId: id, planId: plan.id, status: "ACTIVE", source: "GRANT", periodEnd: new Date(Date.now() + 30 * 86400000) } as any });
     return plan;
   };
-  return { id, auth, say, connect, give };
+  return { id, email, auth, say, connect, give };
 }
 
 describe("The limits of a plan", () => {
@@ -82,6 +82,75 @@ describe("The free plan", () => {
     expect(status).toMatchObject({ onFreePlan: true, running: true, hasActivePlan: false });
     expect(status.planLimits.repliesPerMonth).toBe(2);
     await restoreFreePlan();
+  });
+
+  it("never reports Expired for a free account whose old paid period ended, and keeps answering", async () => {
+    const o = await owner();
+    await request(app).post("/responder/rules").set(o.auth).send({ name: "price", keywords: ["price"], replyTemplate: "Five dollars" });
+    // an old paid period that has ended: the legacy row reads EXPIRED, the free plan is what answers now
+    await prisma.responderSubscription.upsert({
+      where: { userId: o.id },
+      create: { userId: o.id, status: "EXPIRED", periodEnd: new Date(Date.now() - 86400000) },
+      update: { status: "EXPIRED", periodEnd: new Date(Date.now() - 86400000) },
+    });
+    const status = (await request(app).get("/responder/status").set(o.auth)).body;
+    expect(status).toMatchObject({ status: "FREE", subscriptionStatus: "EXPIRED", onFreePlan: true, running: true, privateReplyLimit: 100 });
+    const answer = await o.say("expired-free");
+    expect(answer.row).toMatchObject({ status: "SENT", reply: expect.stringContaining("Five dollars") });
+  });
+
+  it("gives an admin account the open plan permanently: unlimited, no end date, never Expired", async () => {
+    const o = await owner();
+    await prisma.user.update({ where: { id: o.id }, data: { role: "ADMIN" } });
+    await prisma.responderSubscription.upsert({
+      where: { userId: o.id },
+      create: { userId: o.id, status: "EXPIRED", periodEnd: new Date(Date.now() - 86400000) },
+      update: { status: "EXPIRED", periodEnd: new Date(Date.now() - 86400000) },
+    });
+    const status = (await request(app).get("/responder/status").set(o.auth)).body;
+    expect(status).toMatchObject({ status: "ACTIVE", running: true, onFreePlan: false, hasActivePlan: true, periodEnd: null, maxConnections: null, aiReplyLimit: 1000 });
+    expect(status.planLimits).toMatchObject({ rules: null, posts: null, repliesPerMonth: null });
+    expect(status.activePlans).toEqual([expect.objectContaining({ source: "ADMIN_PERMANENT", periodEnd: null })]);
+    // more rules than the free limit, and replies keep working
+    for (let i = 1; i <= 5; i++) {
+      expect((await request(app).post("/responder/rules").set(o.auth).send({ name: `r${i}`, keywords: [`k${i}`], replyTemplate: "x" })).status).toBe(201);
+    }
+    const again = (await request(app).get("/responder/status").set(o.auth)).body;
+    expect(again.status).toBe("ACTIVE");
+    expect(again.periodEnd).toBeNull();
+  });
+
+  it("applies an admin service grant: custom limits, permanent, then revoked back to free", async () => {
+    const o = await owner();
+    const admin = await owner();
+    await prisma.user.update({ where: { id: admin.id }, data: { role: "ADMIN" } });
+    const email = o.email;
+    // a non-admin cannot grant
+    const refused = await request(app).post("/admin/service-grants").set(o.auth).send({ userEmail: email, service: "RESPONDER_BASIC", permanent: true });
+    expect(refused.status).toBe(403);
+    // free, permanent, custom limits: 5 rules, 7 private replies, 2 connections, 50 AI
+    const created = await request(app).post("/admin/service-grants").set(admin.auth).send({
+      userEmail: email, service: "RESPONDER_BASIC", priceCents: 0, permanent: true,
+      limits: { rules: 5, posts: 9, repliesPerMonth: 7 }, maxConnections: 2, aiReplyLimit: 50, note: "test grant",
+    });
+    expect(created.status).toBe(201);
+    expect(created.body).toMatchObject({ permanent: true, endsAt: null, priceCents: 0, grantedBy: { id: admin.id } });
+    const status = (await request(app).get("/responder/status").set(o.auth)).body;
+    expect(status).toMatchObject({ running: true, onFreePlan: false, maxConnections: 2, aiReplyLimit: 50 });
+    expect(status.planLimits).toMatchObject({ rules: 5, posts: 9, repliesPerMonth: 7 });
+    for (let i = 1; i <= 5; i++) {
+      expect((await request(app).post("/responder/rules").set(o.auth).send({ name: `g${i}`, keywords: [`g${i}`], replyTemplate: "x" })).status).toBe(201);
+    }
+    expect((await request(app).post("/responder/rules").set(o.auth).send({ name: "g6", keywords: ["g6"], replyTemplate: "x" })).status).toBe(403);
+    // listed for the account, with who granted it
+    const listed = (await request(app).get(`/admin/service-grants?email=${encodeURIComponent(email)}`).set(admin.auth)).body;
+    expect(listed).toEqual([expect.objectContaining({ id: created.body.id, note: "test grant" })]);
+    // revoked: back to the free plan, never Expired
+    const revoked = await request(app).delete(`/admin/service-grants/${created.body.id}`).set(admin.auth);
+    expect(revoked.body).toMatchObject({ isActive: false });
+    expect(revoked.body.revokedAt).toBeTruthy();
+    const after = (await request(app).get("/responder/status").set(o.auth)).body;
+    expect(after).toMatchObject({ status: "FREE", onFreePlan: true, running: true });
   });
 
   it("shows the line of DALILACOM under the replies, and a paid plan that removes it does not", async () => {
