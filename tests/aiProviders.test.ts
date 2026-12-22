@@ -92,7 +92,7 @@ describe("Which providers exist and in what order", () => {
     const calls = stubProviders({ cloudflare: { status: 200, text: "ok" } });
     expect(await testProvider("cloudflare")).toMatchObject({ ok: true });
     expect(calls[0].url).toBe("https://api.cloudflare.com/client/v4/accounts/test-account-id/ai/v1/chat/completions");
-    expect(calls[0].body.model).toBe("@cf/qwen/qwen3-30b-a3b-fp8");
+    expect(calls[0].body.model).toBe("@cf/meta/llama-4-scout-17b-16e-instruct");
     expect(calls[0].body.max_tokens).toBeGreaterThanOrEqual(400); // Qwen thinks before answering
   });
 
@@ -137,7 +137,7 @@ describe("Talking to each provider", () => {
       expect(call.body.messages.map((m: { role: string }) => m.role)).toEqual(["system", "user"]);
     }
     expect(byProvider.gemini.body.model).toBe("gemini-test");
-    expect(byProvider.cloudflare.body.model).toBe("@cf/qwen/qwen3-30b-a3b-fp8");
+    expect(byProvider.cloudflare.body.model).toBe("@cf/meta/llama-4-scout-17b-16e-instruct");
     expect(byProvider.groq.body.model).toBe("qwen/qwen3.8-27b");
     expect(byProvider.groq.body.max_tokens).toBeGreaterThanOrEqual(400); // Qwen thinks before answering
     expect(byProvider.zai.body.model).toBe("glm-test");

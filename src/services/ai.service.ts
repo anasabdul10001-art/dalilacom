@@ -46,7 +46,7 @@ const DEFAULT_ORDER: ProviderDef[] = [
     extraEnv: ["CLOUDFLARE_ACCOUNT_ID"],
     kind: "openai",
     url: () => `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/ai/v1/chat/completions`,
-    model: () => process.env.CLOUDFLARE_MODEL || "@cf/qwen/qwen3-30b-a3b-fp8",
+    model: () => process.env.CLOUDFLARE_MODEL || "@cf/meta/llama-4-scout-17b-16e-instruct",
   },
   { id: "groq", label: "Groq", keyEnv: "GROQ_API_KEY", kind: "openai", url: "https://api.groq.com/openai/v1/chat/completions", model: () => process.env.GROQ_MODEL || "qwen/qwen3.8-27b" },
   {
