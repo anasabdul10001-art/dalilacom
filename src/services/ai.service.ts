@@ -2,8 +2,8 @@
 // Providers are tried in order and the next one takes over when one fails; inside a provider, its next model is
 // tried before moving on (free quotas are usually per model, so a 429 on one model rarely means the next is out).
 // The chain is built on free tiers, fast and reliable first: Gemini Flash-Lite, Cloudflare Workers AI, Groq, then
-// Google Gemma (same key as Gemini, far bigger free daily quota but slow — live tests 2026-12-22 timed out at the
-// 12s cap — so it is the volume reserve, not an early link), OpenRouter's free models, Requesty and Z.ai GLM Flash,
+// Google Gemma (same key as Gemini, far bigger free daily quota but slow even with thinking turned down, so it is
+// the volume reserve, not an early link), OpenRouter's free models, Requesty and Z.ai GLM Flash,
 // then the other free tiers (Cerebras, SambaNova, Mistral, Together, Hugging Face),
 // then the cheap paid ones (DeepSeek, OpenAI), and Anthropic last as the paid safety net. NVIDIA NIM was removed:
 // its free tier is for prototyping only, not for serving real customers.
@@ -22,8 +22,12 @@ interface ProviderDef {
   keyEnv: string;
   /** Extra environment variables that must also be set before the provider counts as configured (Cloudflare's account id). */
   extraEnv?: string[];
-  /** Everything but Anthropic speaks the OpenAI chat-completions shape, so one function serves them all. */
-  kind: "openai" | "anthropic";
+  /**
+   * Most providers speak the OpenAI chat-completions shape, so one function serves them. Anthropic has its own shape,
+   * and Gemma goes through Google's native generateContent: the OpenAI-compatible layer ignored reasoning_effort
+   * for Gemma, so its thinking ran at full length and live tests took ~40s (2026-12-22).
+   */
+  kind: "openai" | "anthropic" | "gemini-native";
   /** A function when the address itself comes from the environment (Cloudflare's account id is part of the URL). */
   url: string | (() => string);
   /** Models in fallback order. An env override replaces the list with that single model. */
@@ -63,14 +67,16 @@ const DEFAULT_ORDER: ProviderDef[] = [
     models: () => (process.env.GROQ_MODEL ? [process.env.GROQ_MODEL] : ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"]),
   },
   {
-    // Same Google key and endpoint as Gemini, and Gemma's free allowance is far bigger (~14,400 requests/day
-    // per model, checked 2026-12-22), but it is slow: live panel tests timed out at the 12s cap and the smaller
-    // model answered 503 high demand. It sits after the fast providers as the volume reserve.
+    // Same Google key as Gemini, and Gemma's free allowance is far bigger (~14,400 requests/day per model,
+    // checked 2026-12-22), but it is slow: live panel tests through the OpenAI-compatible endpoint timed out,
+    // answered 503 high demand, or took 39.5s thinking, and reasoning_effort:"minimal" changed nothing there.
+    // The native generateContent path below sends thinkingLevel MINIMAL, which Google honours for Gemma, and
+    // gets a 30s timeout. It still sits after the fast providers as the volume reserve.
     id: "gemma",
     label: "Google Gemma",
     keyEnv: "GEMINI_API_KEY",
-    kind: "openai",
-    url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    kind: "gemini-native",
+    url: "https://generativelanguage.googleapis.com/v1beta/models",
     models: () => (process.env.GEMMA_MODEL ? [process.env.GEMMA_MODEL] : ["gemma-4-31b-it", "gemma-4-26b-a4b-it"]),
   },
   {
@@ -496,14 +502,18 @@ async function errorDetail(res: { text?: () => Promise<string> }): Promise<strin
 async function callProvider(def: ProviderDef, system: string, user: string, maxTokens: number, image?: PhotoInput, timeoutMs?: number): Promise<ProviderAnswer | null> {
   const apiKey = process.env[def.keyEnv];
   if (!apiKey || !isConfigured(def)) return null;
+  const native = def.kind === "gemini-native";
+  if (native && image) return null; // Gemma is not in the vision list: text only, the next provider takes the picture
   recordAttempt(def.id);
   try {
     const anthropic = def.kind === "anthropic";
-    const send = (model: string) => fetch(providerUrl(def), {
+    const send = (model: string) => fetch(native ? `${providerUrl(def)}/${model}:generateContent` : providerUrl(def), {
       method: "POST",
       headers: anthropic
         ? { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" }
-        : { "content-type": "application/json", authorization: `Bearer ${apiKey}`, ...(def.headers?.() ?? {}) },
+        : native
+          ? { "content-type": "application/json", "x-goog-api-key": apiKey }
+          : { "content-type": "application/json", authorization: `Bearer ${apiKey}`, ...(def.headers?.() ?? {}) },
       body: JSON.stringify(
         anthropic
           ? {
@@ -512,20 +522,26 @@ async function callProvider(def: ProviderDef, system: string, user: string, maxT
               system,
               messages: [{ role: "user", content: image ? [{ type: "image", source: { type: "base64", media_type: image.mime, data: image.data.toString("base64") } }, { type: "text", text: user }] : user }],
             }
-          : {
-              model,
-              max_tokens: /gpt-oss|deepseek-r1|qwq|qwen|gemma|thinking/i.test(model) ? Math.max(maxTokens, 400) : maxTokens,
-              ...(/gpt-oss/i.test(model) && (def.id === "groq" || def.id === "openrouter") ? { reasoning_effort: "low" } : {}),
-              // Gemma 4 thinks by default and took 39.5s in a live panel test; "minimal" turns thinking off
-              // (the Gemini API's OpenAI-compatible endpoint maps reasoning_effort to Gemma's thinking level).
-              ...(def.id === "gemma" ? { reasoning_effort: "minimal" } : {}),
-              messages: [
-                { role: "system", content: system },
-                { role: "user", content: image ? [{ type: "text", text: user }, { type: "image_url", image_url: { url: `data:${image.mime};base64,${image.data.toString("base64")}` } }] : user },
-              ],
-            },
+          : native
+            ? {
+                systemInstruction: { parts: [{ text: system }] },
+                contents: [{ role: "user", parts: [{ text: user }] }],
+                // Gemma thinks before answering, so it gets the same token room as other thinking models, and
+                // thinkingLevel MINIMAL is the switch the OpenAI-compatible layer would not pass through.
+                generationConfig: { maxOutputTokens: Math.max(maxTokens, 400), thinkingConfig: { thinkingLevel: "MINIMAL" } },
+              }
+            : {
+                model,
+                max_tokens: /gpt-oss|deepseek-r1|qwq|qwen|gemma|thinking/i.test(model) ? Math.max(maxTokens, 400) : maxTokens,
+                ...(/gpt-oss/i.test(model) && (def.id === "groq" || def.id === "openrouter") ? { reasoning_effort: "low" } : {}),
+                messages: [
+                  { role: "system", content: system },
+                  { role: "user", content: image ? [{ type: "text", text: user }, { type: "image_url", image_url: { url: `data:${image.mime};base64,${image.data.toString("base64")}` } }] : user },
+                ],
+              },
       ),
-      signal: AbortSignal.timeout(timeoutMs ?? (image ? Math.max(AI_TIMEOUT_MS(), 25000) : AI_TIMEOUT_MS())),
+      // Gemma is slow even with thinking turned down, so it gets 30s unless AI_TIMEOUT_MS asks for more.
+      signal: AbortSignal.timeout(timeoutMs ?? Math.max(AI_TIMEOUT_MS(), image ? 25000 : 0, native ? 30000 : 0)),
     });
     // Try each model in turn: free quotas are per model, so a 429 (or a retired name, or an empty answer) on one
     // model says nothing about the next. A rejected key fails for every model, so that stops the loop at once.
@@ -540,7 +556,7 @@ async function callProvider(def: ProviderDef, system: string, user: string, maxT
         failure = { reason: detail ? `${classified.reason}: ${detail}` : classified.reason, cooldownMs: classified.cooldownMs };
         if (res.status === 401 || res.status === 403) break;
         if (!def.models().includes(usedModel) && res.status !== 404 && res.status !== 410 && res.status !== 400) break; // a discovered model failing some other way ends discovery
-        if ((res.status === 404 || res.status === 410) && !anthropic && i === candidates.length - 1) {
+        if ((res.status === 404 || res.status === 410) && !anthropic && !native && i === candidates.length - 1) {
           // every named model is gone: ask the provider which models this key may use, and remember one that answers
           for (const found of (await discoverModels(def, apiKey)).filter((m) => !candidates.includes(m))) candidates.push(found);
         }
@@ -549,14 +565,28 @@ async function callProvider(def: ProviderDef, system: string, user: string, maxT
       const body = (await res.json()) as {
         choices?: { message?: { content?: string } }[];
         content?: { type: string; text?: string }[];
+        candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
         usage?: { prompt_tokens?: number; completion_tokens?: number; input_tokens?: number; output_tokens?: number };
+        usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
       };
-      const text = (anthropic ? body.content?.find((c) => c.type === "text")?.text : body.choices?.[0]?.message?.content)?.trim();
+      // Native Gemma answers in parts, its thinking in parts marked thought: only the answer parts count,
+      // and an answer made of thinking alone is empty, so the next model gets its turn.
+      const text = (anthropic
+        ? body.content?.find((c) => c.type === "text")?.text
+        : native
+          ? (body.candidates?.[0]?.content?.parts ?? []).filter((p) => p.thought !== true).map((p) => p.text ?? "").join("")
+          : body.choices?.[0]?.message?.content
+      )?.trim();
       if (!text) { failure = { reason: "empty answer", cooldownMs: 0 }; continue; }
       if (!def.models().includes(usedModel)) discovered.set(def.id, usedModel);
       return {
         text: recordSuccess(def.id, text),
-        usage: { provider: def.id, model: usedModel, promptTokens: body.usage?.prompt_tokens ?? body.usage?.input_tokens ?? null, completionTokens: body.usage?.completion_tokens ?? body.usage?.output_tokens ?? null },
+        usage: {
+          provider: def.id,
+          model: usedModel,
+          promptTokens: body.usage?.prompt_tokens ?? body.usage?.input_tokens ?? body.usageMetadata?.promptTokenCount ?? null,
+          completionTokens: body.usage?.completion_tokens ?? body.usage?.output_tokens ?? body.usageMetadata?.candidatesTokenCount ?? null,
+        },
       };
     }
     return recordFailure(def.id, failure.reason, failure.cooldownMs);
