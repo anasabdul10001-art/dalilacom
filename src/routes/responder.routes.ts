@@ -487,6 +487,10 @@ const ruleSchema = z.object({
   postIds: z.array(z.string().min(1).max(100)).max(30).default([]),
   appliesTo: z.enum(["ALL", "COMMENT", "MESSAGE"]).default("ALL"),
   privateReply: z.string().max(1000).default(""),
+  // The general reply for unmatched comments on the rule's posts (owner 2026-12-22): on by default.
+  generalReplyEnabled: z.boolean().default(true),
+  generalReplyPublic: z.string().max(1000).default("أهلاً فيك 🌿 بعتنا لك التفاصيل على الخاص"),
+  generalReplyPrivate: z.string().max(1000).default("أهلاً {name}، شكراً لتعليقك. التفاصيل والسعر والطلب عند المحل — راسلنا هون على الصفحة ومنرد عليك بكل التفاصيل."),
   // Messenger and Instagram cut a button's title at 20 characters.
   buttons: z.array(z.string().trim().min(1).max(20)).max(3).default([]),
   priority: z.number().int().min(-1000).max(1000).default(0),
@@ -534,6 +538,9 @@ responderRouter.patch("/rules/:id", requireAuth, route(async (req, res) => {
     postIds: z.array(z.string().min(1).max(100)).max(30).optional(),
     appliesTo: z.enum(["ALL", "COMMENT", "MESSAGE"]).optional(),
     privateReply: z.string().max(1000).optional(),
+    generalReplyEnabled: z.boolean().optional(),
+    generalReplyPublic: z.string().max(1000).optional(),
+    generalReplyPrivate: z.string().max(1000).optional(),
     buttons: z.array(z.string().trim().min(1).max(20)).max(3).optional(),
     priority: z.number().int().min(-1000).max(1000).optional(),
     isActive: z.boolean().optional(),

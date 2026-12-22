@@ -21,6 +21,7 @@ import { routeToTeam } from "./responderTeam.service";
 import { emitIntegrationEvent } from "./responderIntegration.service";
 import { understandMedia } from "./responderMedia.service";
 import { knowledgeFor } from "./responderKnowledge.service";
+import { keywordMatches, deservesGeneralReply } from "../lib/generalReply";
 import { AWAY_EVERY_MS, isDirect, isStopRequest, isPaused, isWithinHours, noteCustomerMessage, rememberSent, WELCOME_AFTER_SILENCE_MS } from "./responderConversation.service";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -397,6 +398,7 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
     connectionId: connection.id,
     conversationRef: msg.conversationRef,
     authorName: msg.authorName,
+    authorRef: msg.authorId ?? null,
     message: msg.text,
     postId: msg.postId,
     externalId: msg.externalId,
@@ -599,15 +601,19 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
   const allowedPosts = postLimit === null ? null : new Set(
     [...rules].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime()).flatMap((r) => r.postIds).filter((v, i, all) => all.indexOf(v) === i).slice(0, postLimit),
   );
-  const normalizedMessage = normalizeText(msg.text);
-  const matches = (r: (typeof rules)[number]) =>
+  const inScope = (r: (typeof rules)[number]) =>
       (!r.channelId || r.channelId === connection.channelId) &&
       (r.appliesTo === "ALL" || (r.appliesTo === "COMMENT") === isComment) &&
       // A rule limited to specific posts only ever answers comments on those posts (never DMs or other posts).
-      (r.postIds.length === 0 || (!!msg.postId && r.postIds.includes(msg.postId) && (allowedPosts === null || allowedPosts.has(msg.postId)))) &&
-      r.keywords.some((k) => { const keyword = normalizeText(k); return keyword && normalizedMessage.includes(keyword); });
+      (r.postIds.length === 0 || (!!msg.postId && r.postIds.includes(msg.postId) && (allowedPosts === null || allowedPosts.has(msg.postId))));
+  const matches = (r: (typeof rules)[number]) => inScope(r) && r.keywords.some((k) => keywordMatches(msg.text, k));
   const rule = rules.find((r) => r.mode === "FIXED" && matches(r)) ?? rules.find(matches);
   const matchTracking = rule ? { matchedRuleId: rule.id } : { noMatchingRule: true };
+  // The general reply (owner 2026-12-22): a comment on a rule's posts matching no keyword still gets
+  // that rule's public answer and one private message — never for an emoji-only or thank-you comment.
+  const generalRule = !rule && isComment && deservesGeneralReply(msg.text)
+    ? rules.find((r) => r.generalReplyEnabled && inScope(r) && (r.generalReplyPublic.trim() || r.generalReplyPrivate.trim()))
+    : undefined;
 
   const writeWithAi = async (instructions: string): Promise<Awaited<ReturnType<typeof generateResponderReply>>> => {
     if (!hasAiPlan || !aiAvailable(noTraining) || !(await consumeAi(userId, aiLimit))) return null;
@@ -672,6 +678,46 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
       }
     }
     if (!reply && rule.mode === "AI" && hasAiPlan && sub.aiRepliesUsed >= aiLimit) heldBack = "ai_quota_exhausted";
+  } else if (isComment && !deservesGeneralReply(msg.text)) {
+    // An emoji or a thank-you is not a question: no general reply, and no fallback either.
+    return record({ status: "SKIPPED", intent: replyIntent, reason: "general_reply_ignored", ...matchTracking });
+  } else if (generalRule) {
+    // Once per person per post: the private general reply (and with it the public one) never repeats.
+    const authorRef = msg.authorId ?? `name:${msg.authorName}`;
+    const already = msg.postId
+      ? await prisma.responderInteraction.findFirst({
+          where: { userId, postId: msg.postId, reason: "general_reply", status: "SENT", privateReply: { not: null },
+                   OR: [{ authorRef }, ...(msg.authorId ? [] : [{ authorName: msg.authorName }])] },
+          select: { id: true },
+        })
+      : null;
+    if (already) return record({ status: "SKIPPED", intent: replyIntent, reason: "general_reply_once", matchedRuleId: generalRule.id });
+    const publicText = generalRule.generalReplyPublic.trim() ? withBadge(personalise(generalRule.generalReplyPublic)) : null;
+    const privateText = generalRule.generalReplyPrivate.trim() && driver.sendPrivateReply
+      ? withBadge(personalise(generalRule.generalReplyPrivate)) : null;
+    if (!publicText && privateText && privateQuotaExhausted) {
+      await notifyFreeQuota();
+      return record({ status: "NEEDS_REVIEW", intent: replyIntent, reason: "plan_replies_limit", matchedRuleId: generalRule.id });
+    }
+    if (publicText) {
+      try { await sendThroughConnection(connection, publicText, msg.conversationRef); }
+      catch (err) { return record({ status: "FAILED", intent: replyIntent, reply: publicText, reason: err instanceof Error ? err.message : "send_failed", matchedRuleId: generalRule.id }); }
+    }
+    // The general private reply counts in the plan's monthly private replies, and stops with them.
+    if (privateText && privateQuotaExhausted) {
+      await notifyFreeQuota();
+      return record({ status: "SENT", intent: replyIntent, reply: publicText, reason: "plan_replies_limit", matchedRuleId: generalRule.id });
+    }
+    if (privateText) {
+      try {
+        await sendPrivately(connection, privateText, msg.conversationRef);
+        return record({ status: "SENT", intent: replyIntent, reply: publicText, privateReply: privateText, reason: "general_reply", matchedRuleId: generalRule.id });
+      } catch (err) {
+        console.warn("General private reply failed:", err instanceof Error ? err.message : err);
+        return record({ status: publicText ? "SENT" : "FAILED", intent: replyIntent, reply: publicText, reason: publicText ? "private_reply_failed" : err instanceof Error ? err.message : "send_failed", matchedRuleId: generalRule.id });
+      }
+    }
+    return record({ status: "SENT", intent: replyIntent, reply: publicText, reason: "general_reply", matchedRuleId: generalRule.id });
   } else if (offer) {
     // No rule of the owner's covers it: the link answers, ahead of the general fallback (and without using the AI quota).
     reply = offer.text;
