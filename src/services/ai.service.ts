@@ -1,11 +1,13 @@
 // Replies written by an AI provider. The keys live only in the server environment — never in any client.
-// Providers are tried in order and the next one takes over when one fails: Groq first (fast and free), then the other
-// free tiers (Cerebras, SambaNova, Gemini, OpenRouter, Mistral, NVIDIA NIM, Together, Hugging Face), then the cheap
-// paid ones (DeepSeek, OpenAI), and Anthropic last as the paid safety net.
+// Providers are tried in order and the next one takes over when one fails. The chain is built on free tiers,
+// best Arabic and most reliable first: Gemini Flash-Lite, Cloudflare Workers AI, Groq (Qwen), OpenRouter's free
+// models and Z.ai GLM Flash, then the other free tiers (Cerebras, SambaNova, Mistral, Together, Hugging Face),
+// then the cheap paid ones (DeepSeek, OpenAI), and Anthropic last as the paid safety net. NVIDIA NIM was removed:
+// its free tier is for prototyping only, not for serving real customers.
 import { prisma } from "../prisma";
 import { SUPPORTED_LANGUAGES } from "../lib/languages";
 
-const PROVIDER_IDS = ["groq", "cerebras", "sambanova", "gemini", "openrouter", "mistral", "nvidia", "together", "huggingface", "deepseek", "openai", "anthropic"] as const;
+const PROVIDER_IDS = ["gemini", "cloudflare", "groq", "openrouter", "zai", "cerebras", "sambanova", "mistral", "together", "huggingface", "deepseek", "openai", "anthropic"] as const;
 type Provider = (typeof PROVIDER_IDS)[number];
 type ProviderUsage = { attempts: number; successes: number; failures: number };
 export type AiCallUsage = { provider: Provider; model: string; promptTokens: number | null; completionTokens: number | null };
@@ -15,18 +17,20 @@ interface ProviderDef {
   id: Provider;
   label: string;
   keyEnv: string;
+  /** Extra environment variables that must also be set before the provider counts as configured (Cloudflare's account id). */
+  extraEnv?: string[];
   /** Everything but Anthropic speaks the OpenAI chat-completions shape, so one function serves them all. */
   kind: "openai" | "anthropic";
-  url: string;
+  /** A function when the address itself comes from the environment (Cloudflare's account id is part of the URL). */
+  url: string | (() => string);
   model: () => string;
   headers?: () => Record<string, string>;
 }
 
+const providerUrl = (def: ProviderDef): string => (typeof def.url === "function" ? def.url() : def.url);
+
 /** Models change often on free tiers, so each one can be swapped from the environment without a deploy of code. */
 const DEFAULT_ORDER: ProviderDef[] = [
-  { id: "groq", label: "Groq", keyEnv: "GROQ_API_KEY", kind: "openai", url: "https://api.groq.com/openai/v1/chat/completions", model: () => process.env.GROQ_MODEL || "llama-3.3-70b-versatile" },
-  { id: "cerebras", label: "Cerebras", keyEnv: "CEREBRAS_API_KEY", kind: "openai", url: "https://api.cerebras.ai/v1/chat/completions", model: () => process.env.CEREBRAS_MODEL || "llama-3.3-70b" },
-  { id: "sambanova", label: "SambaNova", keyEnv: "SAMBANOVA_API_KEY", kind: "openai", url: "https://api.sambanova.ai/v1/chat/completions", model: () => process.env.SAMBANOVA_MODEL || "Meta-Llama-3.3-70B-Instruct" },
   {
     id: "gemini",
     label: "Google Gemini",
@@ -36,6 +40,16 @@ const DEFAULT_ORDER: ProviderDef[] = [
     model: () => process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
   },
   {
+    id: "cloudflare",
+    label: "Cloudflare Workers AI",
+    keyEnv: "CLOUDFLARE_API_KEY",
+    extraEnv: ["CLOUDFLARE_ACCOUNT_ID"],
+    kind: "openai",
+    url: () => `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/ai/v1/chat/completions`,
+    model: () => process.env.CLOUDFLARE_MODEL || "@cf/qwen/qwen3-30b-a3b-fp8",
+  },
+  { id: "groq", label: "Groq", keyEnv: "GROQ_API_KEY", kind: "openai", url: "https://api.groq.com/openai/v1/chat/completions", model: () => process.env.GROQ_MODEL || "qwen/qwen3.8-27b" },
+  {
     id: "openrouter",
     label: "OpenRouter",
     keyEnv: "OPENROUTER_API_KEY",
@@ -44,15 +58,10 @@ const DEFAULT_ORDER: ProviderDef[] = [
     model: () => process.env.OPENROUTER_MODEL || "meta-llama/llama-3.3-70b-instruct:free",
     headers: () => ({ "HTTP-Referer": process.env.PUBLIC_BASE_URL || "https://dalilacom-api.onrender.com", "X-Title": "Dalilacom" }),
   },
+  { id: "zai", label: "Z.ai GLM", keyEnv: "ZAI_API_KEY", kind: "openai", url: "https://api.z.ai/api/paas/v4/chat/completions", model: () => process.env.ZAI_MODEL || "glm-4.7-flash" },
+  { id: "cerebras", label: "Cerebras", keyEnv: "CEREBRAS_API_KEY", kind: "openai", url: "https://api.cerebras.ai/v1/chat/completions", model: () => process.env.CEREBRAS_MODEL || "llama-3.3-70b" },
+  { id: "sambanova", label: "SambaNova", keyEnv: "SAMBANOVA_API_KEY", kind: "openai", url: "https://api.sambanova.ai/v1/chat/completions", model: () => process.env.SAMBANOVA_MODEL || "Meta-Llama-3.3-70B-Instruct" },
   { id: "mistral", label: "Mistral", keyEnv: "MISTRAL_API_KEY", kind: "openai", url: "https://api.mistral.ai/v1/chat/completions", model: () => process.env.MISTRAL_MODEL || "mistral-small-latest" },
-  {
-    id: "nvidia",
-    label: "NVIDIA NIM",
-    keyEnv: "NVIDIA_API_KEY",
-    kind: "openai",
-    url: "https://integrate.api.nvidia.com/v1/chat/completions",
-    model: () => process.env.NVIDIA_MODEL || "meta/llama-3.3-70b-instruct",
-  },
   { id: "together", label: "Together AI", keyEnv: "TOGETHER_API_KEY", kind: "openai", url: "https://api.together.xyz/v1/chat/completions", model: () => process.env.TOGETHER_MODEL || "meta-llama/Llama-3.3-70B-Instruct-Turbo" },
   { id: "huggingface", label: "Hugging Face", keyEnv: "HUGGINGFACE_API_KEY", kind: "openai", url: "https://router.huggingface.co/v1/chat/completions", model: () => process.env.HUGGINGFACE_MODEL || "meta-llama/Llama-3.3-70B-Instruct" },
   { id: "deepseek", label: "DeepSeek", keyEnv: "DEEPSEEK_API_KEY", kind: "openai", url: "https://api.deepseek.com/chat/completions", model: () => process.env.DEEPSEEK_MODEL || "deepseek-chat" },
@@ -70,7 +79,7 @@ function orderedProviders(): ProviderDef[] {
   return [...new Set([...first, ...DEFAULT_ORDER])];
 }
 
-const isConfigured = (def: ProviderDef) => Boolean(process.env[def.keyEnv]);
+const isConfigured = (def: ProviderDef) => Boolean(process.env[def.keyEnv]) && (def.extraEnv ?? []).every((name) => Boolean(process.env[name]));
 
 /**
  * Providers whose terms say API input is not used to train models. Google's "Limited Use" rules forbid passing YouTube data
@@ -117,7 +126,7 @@ export function aiProviderStatus(): {
     lastError: lastError.get(def.id) ?? null,
   }));
   return {
-    groqConfigured: isConfigured(DEFAULT_ORDER[0]),
+    groqConfigured: isConfigured(DEFAULT_ORDER.find((def) => def.id === "groq")!),
     anthropicConfigured: Boolean(process.env.ANTHROPIC_API_KEY),
     activeProvider: providers.find((x) => x.configured)?.id ?? null,
     providers,
@@ -418,7 +427,7 @@ function classifyStatus(status: number, retryAfter: string | null): { reason: st
 /** The text models this key may really use, best first (up to eight), read from the provider's own model list. */
 async function discoverModels(def: ProviderDef, apiKey: string): Promise<string[]> {
   try {
-    const res = await fetch(def.url.replace(/\/chat\/completions$/, "/models"), { headers: { authorization: `Bearer ${apiKey}`, ...(def.headers?.() ?? {}) }, signal: AbortSignal.timeout(8000) });
+    const res = await fetch(providerUrl(def).replace(/\/chat\/completions$/, "/models"), { headers: { authorization: `Bearer ${apiKey}`, ...(def.headers?.() ?? {}) }, signal: AbortSignal.timeout(8000) });
     if (!res.ok) return [];
     const body = (await res.json()) as { data?: { id?: unknown }[] };
     const ids = (body.data ?? []).map((m) => (typeof m.id === "string" ? m.id.replace(/^models\//, "") : "")).filter((id) => id && !/(embed|whisper|tts|guard|moderation|image|audio|safeguard|ocr|rerank|vision|-vl|reward|nemoretriever|parse|clip)/i.test(id));
@@ -453,11 +462,11 @@ async function errorDetail(res: { text?: () => Promise<string> }): Promise<strin
 /** One provider, one attempt. Never throws: a failure is recorded and the next provider gets its turn. */
 async function callProvider(def: ProviderDef, system: string, user: string, maxTokens: number, image?: PhotoInput, timeoutMs?: number): Promise<ProviderAnswer | null> {
   const apiKey = process.env[def.keyEnv];
-  if (!apiKey) return null;
+  if (!apiKey || !isConfigured(def)) return null;
   recordAttempt(def.id);
   try {
     const anthropic = def.kind === "anthropic";
-    const send = (model: string) => fetch(def.url, {
+    const send = (model: string) => fetch(providerUrl(def), {
       method: "POST",
       headers: anthropic
         ? { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" }
@@ -472,7 +481,7 @@ async function callProvider(def: ProviderDef, system: string, user: string, maxT
             }
           : {
               model,
-              max_tokens: /gpt-oss|deepseek-r1|qwq|thinking/i.test(model) ? Math.max(maxTokens, 400) : maxTokens,
+              max_tokens: /gpt-oss|deepseek-r1|qwq|qwen|thinking/i.test(model) ? Math.max(maxTokens, 400) : maxTokens,
               ...(/gpt-oss/i.test(model) && (def.id === "groq" || def.id === "openrouter") ? { reasoning_effort: "low" } : {}),
               messages: [
                 { role: "system", content: system },

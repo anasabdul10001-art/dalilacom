@@ -31,21 +31,26 @@ services:
         value: "https://dalilacom-api.onrender.com"
       - key: ANTHROPIC_API_KEY
         sync: false
-      # Tried before Anthropic (see src/services/ai.service.ts). Leave unset to keep using Anthropic only.
-      - key: GROQ_API_KEY
-        sync: false
-      # More free providers, tried in order when the one before fails (src/services/ai.service.ts). All optional.
-      - key: CEREBRAS_API_KEY
-        sync: false
+      # Free providers, tried in this order before Anthropic (see src/services/ai.service.ts). All optional;
+      # leave unset to keep using Anthropic only.
       - key: GEMINI_API_KEY
+        sync: false
+      # Cloudflare Workers AI needs both the token and the account id.
+      - key: CLOUDFLARE_API_KEY
+        sync: false
+      - key: CLOUDFLARE_ACCOUNT_ID
+        sync: false
+      - key: GROQ_API_KEY
         sync: false
       - key: OPENROUTER_API_KEY
         sync: false
-      - key: MISTRAL_API_KEY
+      - key: ZAI_API_KEY
         sync: false
-      - key: NVIDIA_API_KEY
+      - key: CEREBRAS_API_KEY
         sync: false
       - key: SAMBANOVA_API_KEY
+        sync: false
+      - key: MISTRAL_API_KEY
         sync: false
       - key: TOGETHER_API_KEY
         sync: false
@@ -167,21 +172,26 @@ services:
         sync: false
       - key: ANTHROPIC_API_KEY
         sync: false
-      # Tried before Anthropic (see src/services/ai.service.ts). Leave unset to keep using Anthropic only.
-      - key: GROQ_API_KEY
-        sync: false
-      # More free providers, tried in order when the one before fails (src/services/ai.service.ts). All optional.
-      - key: CEREBRAS_API_KEY
-        sync: false
+      # Free providers, tried in this order before Anthropic (see src/services/ai.service.ts). All optional;
+      # leave unset to keep using Anthropic only.
       - key: GEMINI_API_KEY
+        sync: false
+      # Cloudflare Workers AI needs both the token and the account id.
+      - key: CLOUDFLARE_API_KEY
+        sync: false
+      - key: CLOUDFLARE_ACCOUNT_ID
+        sync: false
+      - key: GROQ_API_KEY
         sync: false
       - key: OPENROUTER_API_KEY
         sync: false
-      - key: MISTRAL_API_KEY
+      - key: ZAI_API_KEY
         sync: false
-      - key: NVIDIA_API_KEY
+      - key: CEREBRAS_API_KEY
         sync: false
       - key: SAMBANOVA_API_KEY
+        sync: false
+      - key: MISTRAL_API_KEY
         sync: false
       - key: TOGETHER_API_KEY
         sync: false
