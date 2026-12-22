@@ -1,13 +1,15 @@
 // Replies written by an AI provider. The keys live only in the server environment — never in any client.
-// Providers are tried in order and the next one takes over when one fails. The chain is built on free tiers,
-// best Arabic and most reliable first: Gemini Flash-Lite, Cloudflare Workers AI, Groq (Qwen), OpenRouter's free
-// models and Z.ai GLM Flash, then the other free tiers (Cerebras, SambaNova, Mistral, Together, Hugging Face),
+// Providers are tried in order and the next one takes over when one fails; inside a provider, its next model is
+// tried before moving on (free quotas are usually per model, so a 429 on one model rarely means the next is out).
+// The chain is built on free tiers, best Arabic and most reliable first: Gemini Flash-Lite, Google Gemma (same key,
+// far bigger free daily quota), Cloudflare Workers AI, Groq, OpenRouter's free models, Requesty and Z.ai GLM Flash,
+// then the other free tiers (Cerebras, SambaNova, Mistral, Together, Hugging Face),
 // then the cheap paid ones (DeepSeek, OpenAI), and Anthropic last as the paid safety net. NVIDIA NIM was removed:
 // its free tier is for prototyping only, not for serving real customers.
 import { prisma } from "../prisma";
 import { SUPPORTED_LANGUAGES } from "../lib/languages";
 
-const PROVIDER_IDS = ["gemini", "cloudflare", "groq", "openrouter", "zai", "cerebras", "sambanova", "mistral", "together", "huggingface", "deepseek", "openai", "anthropic"] as const;
+const PROVIDER_IDS = ["gemini", "gemma", "cloudflare", "groq", "openrouter", "requesty", "zai", "cerebras", "sambanova", "mistral", "together", "huggingface", "deepseek", "openai", "anthropic"] as const;
 type Provider = (typeof PROVIDER_IDS)[number];
 type ProviderUsage = { attempts: number; successes: number; failures: number };
 export type AiCallUsage = { provider: Provider; model: string; promptTokens: number | null; completionTokens: number | null };
@@ -23,7 +25,8 @@ interface ProviderDef {
   kind: "openai" | "anthropic";
   /** A function when the address itself comes from the environment (Cloudflare's account id is part of the URL). */
   url: string | (() => string);
-  model: () => string;
+  /** Models in fallback order. An env override replaces the list with that single model. */
+  models: () => string[];
   headers?: () => Record<string, string>;
 }
 
@@ -37,7 +40,18 @@ const DEFAULT_ORDER: ProviderDef[] = [
     keyEnv: "GEMINI_API_KEY",
     kind: "openai",
     url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-    model: () => process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+    // free quota is per model (~500 requests/day each), so the second Flash-Lite is a second allowance
+    models: () => (process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]),
+  },
+  {
+    // Same Google key and endpoint as Gemini, but Gemma's free allowance is far bigger (~14,400 requests/day
+    // per model, checked 2026-12-22) — this is the volume workhorse once the Flash-Lite quotas are spent.
+    id: "gemma",
+    label: "Google Gemma",
+    keyEnv: "GEMINI_API_KEY",
+    kind: "openai",
+    url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    models: () => (process.env.GEMMA_MODEL ? [process.env.GEMMA_MODEL] : ["gemma-4-31b-it", "gemma-4-26b-a4b-it"]),
   },
   {
     id: "cloudflare",
@@ -46,27 +60,44 @@ const DEFAULT_ORDER: ProviderDef[] = [
     extraEnv: ["CLOUDFLARE_ACCOUNT_ID"],
     kind: "openai",
     url: () => `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/ai/v1/chat/completions`,
-    model: () => process.env.CLOUDFLARE_MODEL || "@cf/meta/llama-4-scout-17b-16e-instruct",
+    models: () => [process.env.CLOUDFLARE_MODEL || "@cf/meta/llama-4-scout-17b-16e-instruct"],
   },
-  { id: "groq", label: "Groq", keyEnv: "GROQ_API_KEY", kind: "openai", url: "https://api.groq.com/openai/v1/chat/completions", model: () => process.env.GROQ_MODEL || "qwen/qwen3.8-27b" },
+  {
+    id: "groq",
+    label: "Groq",
+    keyEnv: "GROQ_API_KEY",
+    kind: "openai",
+    url: "https://api.groq.com/openai/v1/chat/completions",
+    // free quota is per model (100 requests/day each, checked 2026-12-22)
+    models: () => (process.env.GROQ_MODEL ? [process.env.GROQ_MODEL] : ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"]),
+  },
   {
     id: "openrouter",
     label: "OpenRouter",
     keyEnv: "OPENROUTER_API_KEY",
     kind: "openai",
     url: "https://openrouter.ai/api/v1/chat/completions",
-    model: () => process.env.OPENROUTER_MODEL || "meta-llama/llama-3.3-70b-instruct:free",
+    models: () => [process.env.OPENROUTER_MODEL || "meta-llama/llama-3.3-70b-instruct:free"],
     headers: () => ({ "HTTP-Referer": process.env.PUBLIC_BASE_URL || "https://dalilacom-api.onrender.com", "X-Title": "Dalilacom" }),
   },
-  { id: "zai", label: "Z.ai GLM", keyEnv: "ZAI_API_KEY", kind: "openai", url: "https://api.z.ai/api/paas/v4/chat/completions", model: () => process.env.ZAI_MODEL || "glm-4.7-flash" },
-  { id: "cerebras", label: "Cerebras", keyEnv: "CEREBRAS_API_KEY", kind: "openai", url: "https://api.cerebras.ai/v1/chat/completions", model: () => process.env.CEREBRAS_MODEL || "llama-3.3-70b" },
-  { id: "sambanova", label: "SambaNova", keyEnv: "SAMBANOVA_API_KEY", kind: "openai", url: "https://api.sambanova.ai/v1/chat/completions", model: () => process.env.SAMBANOVA_MODEL || "Meta-Llama-3.3-70B-Instruct" },
-  { id: "mistral", label: "Mistral", keyEnv: "MISTRAL_API_KEY", kind: "openai", url: "https://api.mistral.ai/v1/chat/completions", model: () => process.env.MISTRAL_MODEL || "mistral-small-latest" },
-  { id: "together", label: "Together AI", keyEnv: "TOGETHER_API_KEY", kind: "openai", url: "https://api.together.xyz/v1/chat/completions", model: () => process.env.TOGETHER_MODEL || "meta-llama/Llama-3.3-70B-Instruct-Turbo" },
-  { id: "huggingface", label: "Hugging Face", keyEnv: "HUGGINGFACE_API_KEY", kind: "openai", url: "https://router.huggingface.co/v1/chat/completions", model: () => process.env.HUGGINGFACE_MODEL || "meta-llama/Llama-3.3-70B-Instruct" },
-  { id: "deepseek", label: "DeepSeek", keyEnv: "DEEPSEEK_API_KEY", kind: "openai", url: "https://api.deepseek.com/chat/completions", model: () => process.env.DEEPSEEK_MODEL || "deepseek-chat" },
-  { id: "openai", label: "OpenAI", keyEnv: "OPENAI_API_KEY", kind: "openai", url: "https://api.openai.com/v1/chat/completions", model: () => process.env.OPENAI_MODEL || "gpt-4o-mini" },
-  { id: "anthropic", label: "Anthropic Claude", keyEnv: "ANTHROPIC_API_KEY", kind: "anthropic", url: "https://api.anthropic.com/v1/messages", model: () => process.env.RESPONDER_AI_MODEL ?? "claude-haiku-4-5-20251001" },
+  {
+    // 200 free requests/day, no card (checked 2026-12-22). Code only until its key is created and set.
+    id: "requesty",
+    label: "Requesty",
+    keyEnv: "REQUESTY_API_KEY",
+    kind: "openai",
+    url: "https://router.requesty.ai/v1/chat/completions",
+    models: () => [process.env.REQUESTY_MODEL || "google/gemma-4-31b-it"],
+  },
+  { id: "zai", label: "Z.ai GLM", keyEnv: "ZAI_API_KEY", kind: "openai", url: "https://api.z.ai/api/paas/v4/chat/completions", models: () => [process.env.ZAI_MODEL || "glm-4.7-flash"] },
+  { id: "cerebras", label: "Cerebras", keyEnv: "CEREBRAS_API_KEY", kind: "openai", url: "https://api.cerebras.ai/v1/chat/completions", models: () => [process.env.CEREBRAS_MODEL || "gpt-oss-120b"] },
+  { id: "sambanova", label: "SambaNova", keyEnv: "SAMBANOVA_API_KEY", kind: "openai", url: "https://api.sambanova.ai/v1/chat/completions", models: () => [process.env.SAMBANOVA_MODEL || "gpt-oss-120b"] },
+  { id: "mistral", label: "Mistral", keyEnv: "MISTRAL_API_KEY", kind: "openai", url: "https://api.mistral.ai/v1/chat/completions", models: () => [process.env.MISTRAL_MODEL || "mistral-small-latest"] },
+  { id: "together", label: "Together AI", keyEnv: "TOGETHER_API_KEY", kind: "openai", url: "https://api.together.xyz/v1/chat/completions", models: () => [process.env.TOGETHER_MODEL || "meta-llama/Llama-3.3-70B-Instruct-Turbo"] },
+  { id: "huggingface", label: "Hugging Face", keyEnv: "HUGGINGFACE_API_KEY", kind: "openai", url: "https://router.huggingface.co/v1/chat/completions", models: () => [process.env.HUGGINGFACE_MODEL || "meta-llama/Llama-3.3-70B-Instruct"] },
+  { id: "deepseek", label: "DeepSeek", keyEnv: "DEEPSEEK_API_KEY", kind: "openai", url: "https://api.deepseek.com/chat/completions", models: () => [process.env.DEEPSEEK_MODEL || "deepseek-chat"] },
+  { id: "openai", label: "OpenAI", keyEnv: "OPENAI_API_KEY", kind: "openai", url: "https://api.openai.com/v1/chat/completions", models: () => [process.env.OPENAI_MODEL || "gpt-4o-mini"] },
+  { id: "anthropic", label: "Anthropic Claude", keyEnv: "ANTHROPIC_API_KEY", kind: "anthropic", url: "https://api.anthropic.com/v1/messages", models: () => [process.env.RESPONDER_AI_MODEL ?? "claude-haiku-4-5-20251001"] },
 ];
 
 /** AI_PROVIDER_ORDER="gemini,groq" puts those first (others keep their place after them); unknown names are ignored. */
@@ -120,7 +151,7 @@ export function aiProviderStatus(): {
   const providers = orderedProviders().map((def) => ({
     id: def.id,
     label: def.label,
-    model: discovered.get(def.id) ?? def.model(),
+    model: discovered.get(def.id) ?? def.models()[0],
     configured: isConfigured(def),
     cooldownSeconds: Math.max(0, Math.ceil(((cooldownUntil.get(def.id) ?? 0) - now) / 1000)),
     lastError: lastError.get(def.id) ?? null,
@@ -459,7 +490,7 @@ async function errorDetail(res: { text?: () => Promise<string> }): Promise<strin
   }
 }
 
-/** One provider, one attempt. Never throws: a failure is recorded and the next provider gets its turn. */
+/** One provider, its models in turn. Never throws: a failure is recorded and the next provider gets its turn. */
 async function callProvider(def: ProviderDef, system: string, user: string, maxTokens: number, image?: PhotoInput, timeoutMs?: number): Promise<ProviderAnswer | null> {
   const apiKey = process.env[def.keyEnv];
   if (!apiKey || !isConfigured(def)) return null;
@@ -481,7 +512,7 @@ async function callProvider(def: ProviderDef, system: string, user: string, maxT
             }
           : {
               model,
-              max_tokens: /gpt-oss|deepseek-r1|qwq|qwen|thinking/i.test(model) ? Math.max(maxTokens, 400) : maxTokens,
+              max_tokens: /gpt-oss|deepseek-r1|qwq|qwen|gemma|thinking/i.test(model) ? Math.max(maxTokens, 400) : maxTokens,
               ...(/gpt-oss/i.test(model) && (def.id === "groq" || def.id === "openrouter") ? { reasoning_effort: "low" } : {}),
               messages: [
                 { role: "system", content: system },
@@ -491,34 +522,39 @@ async function callProvider(def: ProviderDef, system: string, user: string, maxT
       ),
       signal: AbortSignal.timeout(timeoutMs ?? (image ? Math.max(AI_TIMEOUT_MS(), 25000) : AI_TIMEOUT_MS())),
     });
-    let usedModel = discovered.get(def.id) ?? def.model();
-    let res = await send(usedModel);
-    if ((res.status === 404 || res.status === 410) && !anthropic) {
-      // the model we asked for is gone: try the ones the provider says this key can use, and remember the first that answers
-      const current = discovered.get(def.id) ?? def.model();
-      for (const found of (await discoverModels(def, apiKey)).filter((m) => m !== current)) {
-        const retry = await send(found);
-        if (retry.ok) { discovered.set(def.id, found); usedModel = found; }
-        res = retry;
-        if (retry.ok || (retry.status !== 404 && retry.status !== 410 && retry.status !== 400)) break;
+    // Try each model in turn: free quotas are per model, so a 429 (or a retired name, or an empty answer) on one
+    // model says nothing about the next. A rejected key fails for every model, so that stops the loop at once.
+    const candidates = [...new Set([discovered.get(def.id), ...def.models()].filter((m): m is string => !!m))];
+    let failure: { reason: string; cooldownMs: number } = { reason: "empty answer", cooldownMs: 0 };
+    for (let i = 0; i < candidates.length; i++) {
+      const usedModel = candidates[i];
+      const res = await send(usedModel);
+      if (!res.ok) {
+        const classified = classifyStatus(res.status, res.headers?.get?.("retry-after") ?? null);
+        const detail = await errorDetail(res);
+        failure = { reason: detail ? `${classified.reason}: ${detail}` : classified.reason, cooldownMs: classified.cooldownMs };
+        if (res.status === 401 || res.status === 403) break;
+        if (!def.models().includes(usedModel) && res.status !== 404 && res.status !== 410 && res.status !== 400) break; // a discovered model failing some other way ends discovery
+        if ((res.status === 404 || res.status === 410) && !anthropic && i === candidates.length - 1) {
+          // every named model is gone: ask the provider which models this key may use, and remember one that answers
+          for (const found of (await discoverModels(def, apiKey)).filter((m) => !candidates.includes(m))) candidates.push(found);
+        }
+        continue;
       }
+      const body = (await res.json()) as {
+        choices?: { message?: { content?: string } }[];
+        content?: { type: string; text?: string }[];
+        usage?: { prompt_tokens?: number; completion_tokens?: number; input_tokens?: number; output_tokens?: number };
+      };
+      const text = (anthropic ? body.content?.find((c) => c.type === "text")?.text : body.choices?.[0]?.message?.content)?.trim();
+      if (!text) { failure = { reason: "empty answer", cooldownMs: 0 }; continue; }
+      if (!def.models().includes(usedModel)) discovered.set(def.id, usedModel);
+      return {
+        text: recordSuccess(def.id, text),
+        usage: { provider: def.id, model: usedModel, promptTokens: body.usage?.prompt_tokens ?? body.usage?.input_tokens ?? null, completionTokens: body.usage?.completion_tokens ?? body.usage?.output_tokens ?? null },
+      };
     }
-    if (!res.ok) {
-      const failure = classifyStatus(res.status, res.headers?.get?.("retry-after") ?? null);
-      const detail = await errorDetail(res);
-      return recordFailure(def.id, detail ? `${failure.reason}: ${detail}` : failure.reason, failure.cooldownMs);
-    }
-    const body = (await res.json()) as {
-      choices?: { message?: { content?: string } }[];
-      content?: { type: string; text?: string }[];
-      usage?: { prompt_tokens?: number; completion_tokens?: number; input_tokens?: number; output_tokens?: number };
-    };
-    const text = (anthropic ? body.content?.find((c) => c.type === "text")?.text : body.choices?.[0]?.message?.content)?.trim();
-    if (!text) return recordFailure(def.id, "empty answer", 0);
-    return {
-      text: recordSuccess(def.id, text),
-      usage: { provider: def.id, model: usedModel, promptTokens: body.usage?.prompt_tokens ?? body.usage?.input_tokens ?? null, completionTokens: body.usage?.completion_tokens ?? body.usage?.output_tokens ?? null },
-    };
+    return recordFailure(def.id, failure.reason, failure.cooldownMs);
   } catch (err) {
     const timedOut = err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError");
     return recordFailure(def.id, timedOut ? "timed out" : "unreachable", 30 * 1000);
