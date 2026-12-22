@@ -1,5 +1,6 @@
 import { prisma } from "../prisma";
 import { getSettings } from "./settings.service";
+import { activeServiceGrants } from "./serviceGrant.service";
 import { DEFAULT_FREE_PLAN, type FreeResponderPlan, RESPONDER_OPEN_PLAN, type ResponderLimits, UNLIMITED } from "../lib/responderLimits";
 
 /**
@@ -111,17 +112,29 @@ export async function ensureAdminPermanentEntitlement(userId: string) {
 
 export async function responderAccess(userId: string): Promise<ResponderAccess> {
   await ensureAdminPermanentEntitlement(userId);
-  const entitlements = await activeEntitlements(userId);
-  if (entitlements.length) {
+  const [entitlements, grants] = await Promise.all([activeEntitlements(userId), activeServiceGrants(userId, "RESPONDER_BASIC")]);
+  if (entitlements.length || grants.length) {
     const ai = entitlements.filter((e) => e.plan.includesAi);
+    // An administrative grant carries its own limits (null = full features) and connection count;
+    // together with any paid plan, the account gets the most each of them gives.
+    const grantLimits = grants.map((g) => limitsOfPlan(g.limits));
+    const connectionCaps = [
+      ...entitlements.map((e) => e.plan.maxConnections),
+      ...grants.map((g) => g.maxConnections),
+    ];
+    const aiLimit = Math.max(
+      ai.length ? Math.max(...ai.map((e) => e.plan.aiReplyLimit || 0)) : 0,
+      ...grants.map((g) => g.aiReplyLimit ?? RESPONDER_OPEN_PLAN.aiReplyLimit),
+      0,
+    );
     return {
       allowed: true,
       free: false,
-      limits: mergeLimits(entitlements.map((e) => limitsOfPlan(e.plan.limits))),
-      maxConnections: entitlements.some((e) => e.plan.maxConnections === null) ? null : Math.max(...entitlements.map((e) => e.plan.maxConnections!)),
-      hasAi: ai.length > 0,
-      aiLimit: ai.length ? Math.max(...ai.map((e) => e.plan.aiReplyLimit || 0)) : 0,
-      removesBadge: entitlements.some((e) => e.plan.removesBadge),
+      limits: mergeLimits([...entitlements.map((e) => limitsOfPlan(e.plan.limits)), ...grantLimits]),
+      maxConnections: connectionCaps.some((v) => v === null) ? null : Math.max(...(connectionCaps as number[])),
+      hasAi: ai.length > 0 || grants.length > 0,
+      aiLimit,
+      removesBadge: entitlements.some((e) => e.plan.removesBadge) || grants.length > 0,
       entitlements,
     };
   }
