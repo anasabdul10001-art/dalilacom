@@ -151,6 +151,9 @@ data class RuleDto(
     val privateReply: String = "",
     val buttons: List<String> = emptyList(),
     val replyVariants: List<String> = emptyList(),
+    val generalReplyEnabled: Boolean = true,
+    val generalReplyPublic: String = "",
+    val generalReplyPrivate: String = "",
 )
 
 /** Ready-made rules by kind of business, already in the app's language. */
@@ -174,6 +177,9 @@ data class CreateRuleRequest(
     val privateReply: String,
     val buttons: List<String>,
     val replyVariants: List<String>,
+    val generalReplyEnabled: Boolean,
+    val generalReplyPublic: String,
+    val generalReplyPrivate: String,
 )
 
 @Serializable

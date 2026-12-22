@@ -511,10 +511,16 @@ private fun RulesTab(state: ResponderUiState, viewModel: ResponderViewModel) {
     var editingId by remember { mutableStateOf<String?>(null) }
     var appliesTo by remember { mutableStateOf("ALL") }
     var privateReply by remember { mutableStateOf("") }
+    val generalPublicDefault = stringResource(R.string.responder_general_public_default)
+    val generalPrivateDefault = stringResource(R.string.responder_general_private_default)
+    var generalOn by remember { mutableStateOf(true) }
+    var generalPublic by remember { mutableStateOf(generalPublicDefault) }
+    var generalPrivate by remember { mutableStateOf(generalPrivateDefault) }
     var buttons by remember { mutableStateOf("") }
     var variants by remember { mutableStateOf("") }
     fun clearForm() {
         editingId = null; name = ""; keywords = ""; template = ""; instructions = ""; priority = "0"; appliesTo = "ALL"; privateReply = ""; buttons = ""; variants = ""; mode = "FIXED"
+        generalOn = true; generalPublic = generalPublicDefault; generalPrivate = generalPrivateDefault
     }
     val separator = stringResource(R.string.list_separator)
 
@@ -563,6 +569,15 @@ private fun RulesTab(state: ResponderUiState, viewModel: ResponderViewModel) {
     }
     OutlinedTextField(variants, { variants = it }, label = { Text(stringResource(R.string.responder_variants)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
     OutlinedTextField(privateReply, { privateReply = it.take(1000) }, label = { Text(stringResource(R.string.responder_private_reply)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.responder_general_title), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+        Switch(checked = generalOn, onCheckedChange = { generalOn = it })
+    }
+    Text(stringResource(R.string.responder_general_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+    if (generalOn) {
+        OutlinedTextField(generalPublic, { generalPublic = it.take(1000) }, label = { Text(stringResource(R.string.responder_general_public)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+        OutlinedTextField(generalPrivate, { generalPrivate = it.take(1000) }, label = { Text(stringResource(R.string.responder_general_private)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+    }
     OutlinedTextField(buttons, { buttons = it }, label = { Text(stringResource(R.string.responder_buttons)) }, modifier = Modifier.fillMaxWidth())
     Text(stringResource(R.string.responder_buttons_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
     val socialConnections = state.connections.filter { it.supportsPosts }
@@ -625,7 +640,7 @@ private fun RulesTab(state: ResponderUiState, viewModel: ResponderViewModel) {
         AppButton(
             onClick = {
                 val id = editingId
-                val extras = RuleExtras(appliesTo, privateReply, buttons, variants)
+                val extras = RuleExtras(appliesTo, privateReply, buttons, variants, generalOn, generalPublic, generalPrivate)
                 if (id != null) {
                     viewModel.updateRule(id, name, keywords, mode, template, instructions, priority.toIntOrNull() ?: 0, extras) { clearForm() }
                 } else {
@@ -659,6 +674,7 @@ private fun RulesTab(state: ResponderUiState, viewModel: ResponderViewModel) {
                 if (rule.appliesTo != "ALL") Text(stringResource(if (rule.appliesTo == "COMMENT") R.string.responder_applies_comments else R.string.responder_applies_messages), style = MaterialTheme.typography.bodySmall)
                 if (rule.replyVariants.isNotEmpty()) Text(stringResource(R.string.responder_variants_value, rule.replyVariants.joinToString(" | ")), style = MaterialTheme.typography.bodySmall)
                 if (rule.privateReply.isNotBlank()) Text(stringResource(R.string.responder_private_value, rule.privateReply), style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(if (rule.generalReplyEnabled) R.string.responder_general_on else R.string.responder_general_off), style = MaterialTheme.typography.bodySmall)
                 if (rule.buttons.isNotEmpty()) Text(stringResource(R.string.responder_buttons_value, rule.buttons.joinToString(" · ")), style = MaterialTheme.typography.bodySmall)
                 Row {
                     AppTextButton(onClick = {
@@ -671,6 +687,9 @@ private fun RulesTab(state: ResponderUiState, viewModel: ResponderViewModel) {
                         priority = rule.priority.toString()
                         appliesTo = rule.appliesTo
                         privateReply = rule.privateReply
+                        generalOn = rule.generalReplyEnabled
+                        generalPublic = rule.generalReplyPublic
+                        generalPrivate = rule.generalReplyPrivate
                         buttons = rule.buttons.joinToString(separator)
                         variants = rule.replyVariants.joinToString("\n")
                         viewModel.selectPosts(rule.postIds)
