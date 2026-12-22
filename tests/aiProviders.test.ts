@@ -5,8 +5,8 @@ import { prisma } from "../src/prisma";
 import { aiAvailable, aiProviderStatus, aiUsage, classifyIntent, generateReply, generateResponderReply, resetAiProviderState, testProvider } from "../src/services/ai.service";
 import { uniqueEmail } from "./helpers";
 
-const KEYS = ["GROQ_API_KEY", "CEREBRAS_API_KEY", "GEMINI_API_KEY", "OPENROUTER_API_KEY", "MISTRAL_API_KEY", "NVIDIA_API_KEY", "SAMBANOVA_API_KEY", "TOGETHER_API_KEY", "HUGGINGFACE_API_KEY", "DEEPSEEK_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY"];
-const MODELS = ["CEREBRAS_MODEL", "GEMINI_MODEL", "OPENROUTER_MODEL", "MISTRAL_MODEL", "NVIDIA_MODEL", "SAMBANOVA_MODEL", "TOGETHER_MODEL", "HUGGINGFACE_MODEL", "DEEPSEEK_MODEL", "OPENAI_MODEL", "AI_PROVIDER_ORDER", "AI_TIMEOUT_MS"];
+const KEYS = ["GEMINI_API_KEY", "CLOUDFLARE_API_KEY", "CLOUDFLARE_ACCOUNT_ID", "GROQ_API_KEY", "OPENROUTER_API_KEY", "ZAI_API_KEY", "CEREBRAS_API_KEY", "SAMBANOVA_API_KEY", "MISTRAL_API_KEY", "TOGETHER_API_KEY", "HUGGINGFACE_API_KEY", "DEEPSEEK_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY"];
+const MODELS = ["GEMINI_MODEL", "CLOUDFLARE_MODEL", "GROQ_MODEL", "OPENROUTER_MODEL", "ZAI_MODEL", "CEREBRAS_MODEL", "SAMBANOVA_MODEL", "MISTRAL_MODEL", "TOGETHER_MODEL", "HUGGINGFACE_MODEL", "DEEPSEEK_MODEL", "OPENAI_MODEL", "AI_PROVIDER_ORDER", "AI_TIMEOUT_MS"];
 
 beforeEach(() => {
   resetAiProviderState();
@@ -25,13 +25,14 @@ const withKeys = (...ids: string[]) => ids.forEach((id) => (process.env[`${id}_A
 
 type Reply = { status: number; text?: string; headers?: Record<string, string>; throws?: Error; hang?: boolean };
 const HOSTS: Record<string, string> = {
-  "api.groq.com": "groq",
-  "api.cerebras.ai": "cerebras",
   "generativelanguage.googleapis.com": "gemini",
+  "api.cloudflare.com": "cloudflare",
+  "api.groq.com": "groq",
   "openrouter.ai": "openrouter",
-  "api.mistral.ai": "mistral",
-  "integrate.api.nvidia.com": "nvidia",
+  "api.z.ai": "zai",
+  "api.cerebras.ai": "cerebras",
   "api.sambanova.ai": "sambanova",
+  "api.mistral.ai": "mistral",
   "api.together.xyz": "together",
   "router.huggingface.co": "huggingface",
   "api.deepseek.com": "deepseek",
@@ -68,7 +69,7 @@ describe("Which providers exist and in what order", () => {
   it("lists every provider with the free ones before Anthropic, and reports the first configured as active", () => {
     expect(aiAvailable()).toBe(false);
     expect(aiProviderStatus().activeProvider).toBeNull();
-    expect(aiProviderStatus().providers.map((p) => p.id)).toEqual(["groq", "cerebras", "sambanova", "gemini", "openrouter", "mistral", "nvidia", "together", "huggingface", "deepseek", "openai", "anthropic"]);
+    expect(aiProviderStatus().providers.map((p) => p.id)).toEqual(["gemini", "cloudflare", "groq", "openrouter", "zai", "cerebras", "sambanova", "mistral", "together", "huggingface", "deepseek", "openai", "anthropic"]);
 
     withKeys("MISTRAL", "ANTHROPIC");
     expect(aiAvailable()).toBe(true);
@@ -79,18 +80,34 @@ describe("Which providers exist and in what order", () => {
     expect(status.providers.filter((p) => p.configured).map((p) => p.id)).toEqual(["mistral", "anthropic"]);
   });
 
+  it("does not count Cloudflare as configured until its account id is set too", async () => {
+    withKeys("CLOUDFLARE");
+    expect(aiAvailable()).toBe(false);
+    expect(aiProviderStatus().providers.find((p) => p.id === "cloudflare")!.configured).toBe(false);
+    expect(await testProvider("cloudflare")).toEqual({ ok: false, reason: "no key set", ms: 0 });
+
+    process.env.CLOUDFLARE_ACCOUNT_ID = "test-account-id";
+    expect(aiAvailable()).toBe(true);
+    expect(aiProviderStatus().activeProvider).toBe("cloudflare");
+    const calls = stubProviders({ cloudflare: { status: 200, text: "ok" } });
+    expect(await testProvider("cloudflare")).toMatchObject({ ok: true });
+    expect(calls[0].url).toBe("https://api.cloudflare.com/client/v4/accounts/test-account-id/ai/v1/chat/completions");
+    expect(calls[0].body.model).toBe("@cf/qwen/qwen3-30b-a3b-fp8");
+    expect(calls[0].body.max_tokens).toBeGreaterThanOrEqual(400); // Qwen thinks before answering
+  });
+
   it("lets AI_PROVIDER_ORDER move providers to the front", async () => {
     withKeys("GROQ", "GEMINI");
-    process.env.AI_PROVIDER_ORDER = "gemini";
+    process.env.AI_PROVIDER_ORDER = "groq"; // Gemini is first by default; the override moves Groq ahead of it
     const calls = stubProviders({ gemini: { status: 200 }, groq: { status: 200 } });
     await classifyIntent("hello");
-    expect(order(calls)).toEqual(["gemini"]);
+    expect(order(calls)).toEqual(["groq"]);
   });
 });
 
 describe("Talking to each provider", () => {
   it("sends YouTube comments only to providers that do not train on them", async () => {
-    withKeys("GEMINI", "NVIDIA", "OPENROUTER");
+    withKeys("GEMINI", "ZAI", "OPENROUTER");
     expect(aiAvailable()).toBe(true);
     expect(aiAvailable(true)).toBe(false);
     withKeys("GROQ");
@@ -101,24 +118,29 @@ describe("Talking to each provider", () => {
   });
 
   it("sends the right request to every OpenAI-compatible provider, with its own key and model", async () => {
-    withKeys("GROQ", "CEREBRAS", "GEMINI", "OPENROUTER", "MISTRAL", "NVIDIA");
+    withKeys("GEMINI", "CLOUDFLARE", "GROQ", "OPENROUTER", "ZAI", "CEREBRAS");
+    process.env.CLOUDFLARE_ACCOUNT_ID = "test-account-id";
     process.env.GEMINI_MODEL = "gemini-test";
-    process.env.NVIDIA_MODEL = "nvidia/test-model";
+    process.env.ZAI_MODEL = "glm-test";
     // everyone but the last one refuses, so one call walks the whole chain
-    const calls = stubProviders({ groq: { status: 500 }, cerebras: { status: 500 }, gemini: { status: 500 }, openrouter: { status: 500 }, mistral: { status: 500 }, nvidia: { status: 200, text: " other " } });
+    const calls = stubProviders({ gemini: { status: 500 }, cloudflare: { status: 500 }, groq: { status: 500 }, openrouter: { status: 500 }, zai: { status: 500 }, cerebras: { status: 200, text: " other " } });
 
     expect(await classifyIntent("hi")).toBe("other");
-    expect(order(calls)).toEqual(["groq", "cerebras", "gemini", "openrouter", "mistral", "nvidia"]);
+    expect(order(calls)).toEqual(["gemini", "cloudflare", "groq", "openrouter", "zai", "cerebras"]);
     const byProvider = Object.fromEntries(calls.map((c) => [c.provider, c]));
-    expect(byProvider.groq.url).toBe("https://api.groq.com/openai/v1/chat/completions");
     expect(byProvider.gemini.url).toBe("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions");
-    expect(byProvider.nvidia.url).toBe("https://integrate.api.nvidia.com/v1/chat/completions");
+    expect(byProvider.cloudflare.url).toBe("https://api.cloudflare.com/client/v4/accounts/test-account-id/ai/v1/chat/completions");
+    expect(byProvider.groq.url).toBe("https://api.groq.com/openai/v1/chat/completions");
+    expect(byProvider.zai.url).toBe("https://api.z.ai/api/paas/v4/chat/completions");
     for (const call of calls) {
       expect((call.init.headers as Record<string, string>).authorization).toBe(`Bearer test-${call.provider}-key`);
       expect(call.body.messages.map((m: { role: string }) => m.role)).toEqual(["system", "user"]);
     }
     expect(byProvider.gemini.body.model).toBe("gemini-test");
-    expect(byProvider.nvidia.body.model).toBe("nvidia/test-model");
+    expect(byProvider.cloudflare.body.model).toBe("@cf/qwen/qwen3-30b-a3b-fp8");
+    expect(byProvider.groq.body.model).toBe("qwen/qwen3.8-27b");
+    expect(byProvider.groq.body.max_tokens).toBeGreaterThanOrEqual(400); // Qwen thinks before answering
+    expect(byProvider.zai.body.model).toBe("glm-test");
     expect((byProvider.openrouter.init.headers as Record<string, string>)["X-Title"]).toBe("Dalilacom");
   });
 
@@ -163,7 +185,7 @@ describe("Talking to each provider", () => {
     withKeys("GROQ");
     stubProviders({ groq: { status: 200, text: JSON.stringify({ reply: "وصلت رسالتك", complaint: true, handoff: true }) } });
     const result = await generateResponderReply({ message: "my delivery never came" });
-    expect(result).toMatchObject({ reply: "وصلت رسالتك", complaint: true, handoff: true, provider: "groq", model: "llama-3.3-70b-versatile", promptTokens: 12, completionTokens: 7 });
+    expect(result).toMatchObject({ reply: "وصلت رسالتك", complaint: true, handoff: true, provider: "groq", model: "qwen/qwen3.8-27b", promptTokens: 12, completionTokens: 7 });
   });
 });
 
@@ -194,11 +216,11 @@ describe("When the model we asked for is gone", () => {
       }
       const model = JSON.parse(String(init.body)).model;
       asked.push(model);
-      if (model === "llama-3.3-70b-versatile") return { ok: false, status: 404, headers: { get: () => null }, text: async () => "model does not exist" };
+      if (model === "qwen/qwen3.8-27b") return { ok: false, status: 404, headers: { get: () => null }, text: async () => "model does not exist" };
       return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({ choices: [{ message: { content: "ok" } }] }) };
     });
     expect(await testProvider("groq")).toMatchObject({ ok: true });
-    expect(asked).toEqual(["llama-3.3-70b-versatile", "openai/gpt-oss-120b"]);
+    expect(asked).toEqual(["qwen/qwen3.8-27b", "openai/gpt-oss-120b"]);
     expect(aiProviderStatus().providers.find((p) => p.id === "groq")!.model).toBe("openai/gpt-oss-120b");
 
     asked.length = 0;
@@ -209,7 +231,7 @@ describe("When the model we asked for is gone", () => {
 
 describe("Models that are retired or that think before answering", () => {
   it("steps past retired models (410) to one that answers, and gives a thinking model room to answer", async () => {
-    withKeys("NVIDIA", "GROQ");
+    withKeys("TOGETHER", "GROQ");
     const sent: Record<string, any>[] = [];
     vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
       if (String(url).endsWith("/models")) {
@@ -217,11 +239,11 @@ describe("Models that are retired or that think before answering", () => {
       }
       const body = JSON.parse(String(init.body));
       sent.push(body);
-      if (body.model === "meta/llama-3.3-70b-instruct" || body.model === "meta/llama-3.1-70b-instruct") return { ok: false, status: 410, headers: { get: () => null }, text: async () => "end of life" };
+      if (body.model === "meta-llama/Llama-3.3-70B-Instruct-Turbo" || body.model === "meta/llama-3.1-70b-instruct") return { ok: false, status: 410, headers: { get: () => null }, text: async () => "end of life" };
       return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({ choices: [{ message: { content: "ok" } }] }) };
     });
-    expect(await testProvider("nvidia")).toMatchObject({ ok: true });
-    expect(sent.map((b) => b.model)).toEqual(["meta/llama-3.3-70b-instruct", "openai/gpt-oss-120b"]);
+    expect(await testProvider("together")).toMatchObject({ ok: true });
+    expect(sent.map((b) => b.model)).toEqual(["meta-llama/Llama-3.3-70B-Instruct-Turbo", "openai/gpt-oss-120b"]);
     const thinking = sent[1];
     expect(thinking.max_tokens).toBeGreaterThanOrEqual(400); // a reasoning model spends tokens thinking first
     expect(thinking.reasoning_effort).toBeUndefined(); // only asked of Groq and OpenRouter
@@ -245,33 +267,34 @@ describe("Trying one provider on its own", () => {
 
 describe("When a provider fails", () => {
   it("moves on for every kind of failure — 429, 401, 500, an empty answer, a dead connection and a timeout", async () => {
-    withKeys("GROQ", "CEREBRAS", "GEMINI", "OPENROUTER", "MISTRAL", "NVIDIA", "ANTHROPIC");
+    withKeys("GEMINI", "CLOUDFLARE", "GROQ", "OPENROUTER", "ZAI", "CEREBRAS", "ANTHROPIC");
+    process.env.CLOUDFLARE_ACCOUNT_ID = "test-account-id";
     process.env.AI_TIMEOUT_MS = "40";
     const start = aiUsage(); // counters live for the whole process: compare with where they stood
     const calls = stubProviders({
-      groq: { status: 429 },
-      cerebras: { status: 401 },
-      gemini: { status: 500 },
+      gemini: { status: 429 },
+      cloudflare: { status: 401 },
+      groq: { status: 500 },
       openrouter: { status: 200, text: "   " },
-      mistral: { status: 0, throws: new Error("socket hang up") },
-      nvidia: { status: 0, hang: true },
+      zai: { status: 0, throws: new Error("socket hang up") },
+      cerebras: { status: 0, hang: true },
       anthropic: { status: 200, text: "praise" },
     });
     expect(await classifyIntent("thanks!")).toBe("praise");
-    expect(order(calls)).toEqual(["groq", "cerebras", "gemini", "openrouter", "mistral", "nvidia", "anthropic"]);
+    expect(order(calls)).toEqual(["gemini", "cloudflare", "groq", "openrouter", "zai", "cerebras", "anthropic"]);
 
     const reasons = Object.fromEntries(aiProviderStatus().providers.map((p) => [p.id, p.lastError]));
     expect(reasons).toMatchObject({
-      groq: "rate limited (429)",
-      cerebras: "key rejected (401)",
-      gemini: "provider error (500)",
+      gemini: "rate limited (429)",
+      cloudflare: "key rejected (401)",
+      groq: "provider error (500)",
       openrouter: "empty answer",
-      mistral: "unreachable",
-      nvidia: "timed out",
+      zai: "unreachable",
+      cerebras: "timed out",
       anthropic: null,
     });
     const used = aiUsage();
-    for (const id of ["groq", "cerebras", "gemini", "openrouter", "mistral", "nvidia"] as const) {
+    for (const id of ["gemini", "cloudflare", "groq", "openrouter", "zai", "cerebras"] as const) {
       expect(used[id]).toEqual({ attempts: start[id].attempts + 1, failures: start[id].failures + 1, successes: start[id].successes });
     }
     expect(used.anthropic).toEqual({ attempts: start.anthropic.attempts + 1, failures: start.anthropic.failures, successes: start.anthropic.successes + 1 });
@@ -319,7 +342,7 @@ describe("When a provider fails", () => {
 describe("Every switch is recorded in the database and shown to the admin", () => {
   it("counts each provider's attempt durably, and GET /admin/ai-status lists them all", async () => {
     withKeys("GROQ", "GEMINI");
-    stubProviders({ groq: { status: 500 }, gemini: { status: 200, text: "complaint" } });
+    stubProviders({ gemini: { status: 500 }, groq: { status: 200, text: "complaint" } });
     const read = (provider: string) => prisma.aiProviderUsage.findUnique({ where: { provider } });
     // earlier tests' counter writes are fire-and-forget: let them land before taking the starting point
     await new Promise((r) => setTimeout(r, 400));
@@ -327,11 +350,11 @@ describe("Every switch is recorded in the database and shown to the admin", () =
     await classifyIntent("this is broken");
     for (let i = 0; i < 60; i++) {
       const [g, q] = [await read("gemini"), await read("groq")];
-      if ((g?.successes ?? 0) > (before.gemini?.successes ?? 0) && (q?.failures ?? 0) > (before.groq?.failures ?? 0)) break;
+      if ((g?.failures ?? 0) > (before.gemini?.failures ?? 0) && (q?.successes ?? 0) > (before.groq?.successes ?? 0)) break;
       await new Promise((r) => setTimeout(r, 50));
     }
-    expect((await read("groq"))!.failures).toBeGreaterThan(before.groq?.failures ?? 0);
-    expect((await read("gemini"))!.successes).toBeGreaterThan(before.gemini?.successes ?? 0);
+    expect((await read("gemini"))!.failures).toBeGreaterThan(before.gemini?.failures ?? 0);
+    expect((await read("groq"))!.successes).toBeGreaterThan(before.groq?.successes ?? 0);
 
     const email = uniqueEmail("aiprovadmin");
     await request(app).post("/auth/register").send({ email, password: "correct-horse-battery-staple", fullName: "AI Admin" });
@@ -339,10 +362,10 @@ describe("Every switch is recorded in the database and shown to the admin", () =
     const login = await request(app).post("/auth/login").send({ email, password: "correct-horse-battery-staple" });
     const res = await request(app).get("/admin/ai-status").set("Authorization", `Bearer ${login.body.token}`);
     expect(res.status).toBe(200);
-    expect(res.body.providers.map((p: { id: string }) => p.id)).toEqual(["groq", "cerebras", "sambanova", "gemini", "openrouter", "mistral", "nvidia", "together", "huggingface", "deepseek", "openai", "anthropic"]);
-    expect(res.body.providers.find((p: { id: string }) => p.id === "groq")).toMatchObject({ configured: true, lastError: "provider error (500)" });
-    expect(Object.keys(res.body.usage).sort()).toEqual(["anthropic", "cerebras", "deepseek", "gemini", "groq", "huggingface", "lastProvider", "lastUsedAt", "mistral", "nvidia", "openai", "openrouter", "sambanova", "together"]);
-    expect(res.body.usageTotals.gemini.successes).toBeGreaterThan(0);
+    expect(res.body.providers.map((p: { id: string }) => p.id)).toEqual(["gemini", "cloudflare", "groq", "openrouter", "zai", "cerebras", "sambanova", "mistral", "together", "huggingface", "deepseek", "openai", "anthropic"]);
+    expect(res.body.providers.find((p: { id: string }) => p.id === "gemini")).toMatchObject({ configured: true, lastError: "provider error (500)" });
+    expect(Object.keys(res.body.usage).sort()).toEqual(["anthropic", "cerebras", "cloudflare", "deepseek", "gemini", "groq", "huggingface", "lastProvider", "lastUsedAt", "mistral", "openai", "openrouter", "sambanova", "together", "zai"]);
+    expect(res.body.usageTotals.groq.successes).toBeGreaterThan(0);
     expect(JSON.stringify(res.body)).not.toContain("test-groq-key");
   });
 });
