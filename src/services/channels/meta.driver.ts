@@ -294,7 +294,7 @@ export function parseMetaWebhook(body: any): MetaEvent[] {
     }
 
     for (const m of entry.messaging ?? []) {
-      if (m.message?.is_echo || !m.sender?.id || String(m.sender.id) === accountId) continue;
+      if (m.message?.is_echo || m.message?.is_deleted || !m.sender?.id || String(m.sender.id) === accountId) continue;
       // A tapped menu button or ice breaker arrives as a postback: its title is what the customer "said".
       const text: string | undefined = m.message?.text || m.postback?.title;
       // Instagram: someone answering a story of the account, or a story that mentions it (an attachment, no text)
@@ -321,6 +321,15 @@ export function parseMetaWebhook(body: any): MetaEvent[] {
   return events;
 }
 
+/** Direct messages the customer deleted ("unsent"): what was kept of them has to go. */
+export function parseMetaDeletions(body: any): { accountId: string; externalId: string }[] {
+  if (body?.object !== "page" && body?.object !== "instagram") return [];
+  return (body.entry ?? []).flatMap((entry: any) =>
+    (entry.messaging ?? [])
+      .filter((m: any) => m.message?.is_deleted === true && m.message.mid)
+      .map((m: any) => ({ accountId: String(entry.id), externalId: String(m.message.mid) })));
+}
+
 export interface MetaEcho {
   accountId: string;
   conversationRef: string; // the customer the Page wrote to
@@ -338,7 +347,7 @@ export function parseMetaEchoes(body: any, ourAppId: string | undefined): MetaEc
   if (!ourAppId || (body?.object !== "page" && body?.object !== "instagram")) return echoes;
   for (const entry of body.entry ?? []) {
     for (const m of entry.messaging ?? []) {
-      if (!m.message?.is_echo || !m.recipient?.id || String(m.message.app_id ?? "") === ourAppId) continue;
+      if (!m.message?.is_echo || m.message.is_deleted || !m.recipient?.id || String(m.message.app_id ?? "") === ourAppId) continue;
       echoes.push({ accountId: String(entry.id), conversationRef: `dm:${m.recipient.id}`, text: String(m.message.text ?? ""), externalId: m.message.mid ? String(m.message.mid) : undefined });
     }
   }

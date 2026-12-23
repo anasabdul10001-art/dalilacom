@@ -204,6 +204,7 @@
     <string name="responder_auto_story" formatted="false">Instagram स्टोरी में आपका ज़िक्र करने वाले को जवाब ({name} = ग्राहक का नाम)</string>
     <string name="responder_auto_story_help" formatted="false">हर ज़िक्र पर एक बार भेजा जाता है और आपके जवाब की ज़रूरत नहीं। बंद करने के लिए खाली छोड़ें। आपकी स्टोरी के जवाब में लोग जो लिखें, वह बातचीत में ↩ के निशान के साथ दिखता है।</string>
     <string name="responder_reason_story" formatted="false">स्टोरी में आपका ज़िक्र किया</string>
+    <string name="responder_reason_deleted" formatted="false">ग्राहक ने अपना संदेश हटा दिया</string>
     <string name="responder_free_title" formatted="false">आप सीमित मुफ़्त प्लान पर हैं</string>
     <string name="responder_free_replies">हर महीने अपने आप जवाब: %1$d</string>
     <string name="responder_free_rules">नियमों की संख्या: %1$d</string>

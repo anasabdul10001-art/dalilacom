@@ -9,7 +9,7 @@ import { getSubscription, sendThroughConnection } from "../services/responder.se
 import { PLAN_LIMIT_MESSAGE, responderAccess } from "../services/responderPlan.service";
 import { assignConversation, staffNames, supportStaff } from "../services/responderTeam.service";
 import { MAX_BROADCASTS_PER_DAY, previewBroadcast, sendBroadcast } from "../services/responderBroadcast.service";
-import { isPaused, PAUSE_FOREVER, pauseAfterOwnerWrote, replyWindowEnds, settleWaiting } from "../services/responderConversation.service";
+import { isPaused, messageFor, PAUSE_FOREVER, pauseAfterOwnerWrote, replyWindowEnds, settleWaiting } from "../services/responderConversation.service";
 import { resolveLanguage } from "../lib/languages";
 import { translateText } from "../i18n";
 
@@ -86,7 +86,7 @@ responderConversationRouter.get("/conversations", requireAuth, route(async (req,
       return {
         ...view(c, resolveLanguage(req)),
         assignedName: c.assignedStaffId ? names.get(c.assignedStaffId) ?? null : null,
-        preview: (row ? (row.byOwner ? row.reply ?? "" : row.message) : "").slice(0, 120),
+        preview: (row ? (row.byOwner ? row.reply ?? "" : messageFor(row.message, resolveLanguage(req))) : "").slice(0, 120),
         waiting: waiting.find((w) => same(w, c))?._count._all ?? 0,
       };
     }),
@@ -124,7 +124,7 @@ responderConversationRouter.get("/conversations/:id", requireAuth, route(async (
   res.json({
     ...view(contact, resolveLanguage(req)),
     assignedName: contact.assignedStaffId ? names.get(contact.assignedStaffId) ?? null : null,
-    messages: messages.reverse().map(({ staffId, ...m }) => ({ ...m, staffName: staffId ? names.get(staffId) ?? null : null })),
+    messages: messages.reverse().map(({ staffId, ...m }) => ({ ...m, message: messageFor(m.message, resolveLanguage(req)), staffName: staffId ? names.get(staffId) ?? null : null })),
   });
 }));
 

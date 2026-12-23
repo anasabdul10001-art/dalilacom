@@ -169,6 +169,7 @@ export const pack: LanguagePack = {
       "أهلاً {name}، اكتب لنا تفاصيل طلبك وسيتابع معك أحد أعضاء الفريق.": "Bonjour {name}, donnez-nous les détails de votre commande et une personne de notre équipe s'en occupera.",
       "وصلت إلى حد باقتك من الحسابات المربوطة من هذا النوع. احذف حساباً أو اختر باقة أكبر": "Vous avez atteint la limite de comptes connectés de ce type dans votre offre. Supprimez-en un ou choisissez une offre plus grande",
       "[مرفق بلا نص]": "[Pièce jointe sans texte]",
+      "[رسالة محذوفة]": "[Message supprimé]",
       "حدث خطأ غير متوقع": "Une erreur inattendue s'est produite",
       "الملف كبير جدًا": "Le fichier est trop volumineux",
       "طلب غير صالح": "Demande invalide",

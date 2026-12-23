@@ -3,7 +3,7 @@ import { ChannelConnection, ResponderStatus, ResponderSubscription, Role, Servic
 import { prisma } from "../prisma";
 import { decryptJson } from "./crypto.service";
 import { drivers } from "./channels";
-import { IncomingMessage } from "./channels/types";
+import { DELETED_TEXT, IncomingMessage } from "./channels/types";
 import { aiAvailable, generateResponderReply, type AiCallUsage } from "./ai.service";
 import { adjustBalance } from "./wallet.service";
 import { getSettings } from "./settings.service";
@@ -384,7 +384,7 @@ async function factsFor(connection: ConnectionWithChannel, sub: ResponderSubscri
 /** The last few turns of this conversation (within a day), oldest first. */
 async function historyFor(connectionId: string, conversationRef: string): Promise<{ customer: string; reply?: string | null }[]> {
   const rows = await prisma.responderInteraction.findMany({
-    where: { connectionId, conversationRef, createdAt: { gte: new Date(Date.now() - DAY) } },
+    where: { connectionId, conversationRef, message: { not: DELETED_TEXT }, createdAt: { gte: new Date(Date.now() - DAY) } },
     orderBy: { createdAt: "desc" },
     take: 6,
     select: { message: true, reply: true },
@@ -406,6 +406,11 @@ export async function handleIncoming(connection: ConnectionWithChannel, msg: Inc
   const work = answerIncoming(connection, msg).finally(() => inFlight.delete(key));
   inFlight.set(key, work);
   return work;
+}
+
+/** Resolves once a message being answered right now is done with (at once when it is not). */
+export async function waitForAnswer(connectionId: string, externalId: string): Promise<void> {
+  await inFlight.get(`${connectionId}:${externalId}`)?.catch(() => undefined);
 }
 
 /** One of the rule's wordings, at random: the same public reply under many comments looks copied, and Facebook treats that as spam. */

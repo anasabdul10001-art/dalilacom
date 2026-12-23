@@ -204,6 +204,7 @@
     <string name="responder_auto_story" formatted="false">Réponse à une personne qui vous mentionne dans sa story Instagram ({name} = nom du client)</string>
     <string name="responder_auto_story_help" formatted="false">Elle part une fois par mention et ne vous demande rien. Laissez vide pour la désactiver. Ce que quelqu\'un écrit en réponse à votre story apparaît dans la conversation avec le signe ↩.</string>
     <string name="responder_reason_story" formatted="false">Vous a mentionné dans une story</string>
+    <string name="responder_reason_deleted" formatted="false">Le client a supprimé son message</string>
     <string name="responder_free_title" formatted="false">Vous utilisez l\'offre gratuite limitée</string>
     <string name="responder_free_replies">Réponses automatiques par mois : %1$d</string>
     <string name="responder_free_rules">Nombre de règles : %1$d</string>

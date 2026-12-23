@@ -5,6 +5,7 @@ import { detectCustomerLanguage } from "../lib/customerLanguage";
 import { isPaused, isWithinHours, replyWindowEnds } from "./responderConversation.service";
 import { getSubscription, sendThroughConnection } from "./responder.service";
 import { responderAccess } from "./responderPlan.service";
+import { DELETED_TEXT } from "./channels/types";
 
 /**
  * A follow-up: a customer who got an answer and then went quiet hears from the responder once, after the hours the owner chose.
@@ -29,7 +30,7 @@ async function followUpText(sub: ResponderSubscription, contact: { connectionId:
   const own = sub.followUpMessage?.trim();
   if (own) return own.replaceAll("{name}", contact.name || contact.authorName);
   const last = await prisma.responderInteraction.findFirst({
-    where: { connectionId: contact.connectionId, conversationRef: contact.conversationRef, byOwner: false, NOT: { message: "" } },
+    where: { connectionId: contact.connectionId, conversationRef: contact.conversationRef, byOwner: false, message: { notIn: ["", DELETED_TEXT] } },
     orderBy: { createdAt: "desc" },
     select: { message: true },
   });

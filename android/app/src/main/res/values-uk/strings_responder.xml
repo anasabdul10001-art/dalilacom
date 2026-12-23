@@ -204,6 +204,7 @@
     <string name="responder_auto_story" formatted="false">Відповідь тому, хто згадав вас у своїй історії в Instagram ({name} = ім\'я клієнта)</string>
     <string name="responder_auto_story_help" formatted="false">Надсилається один раз на кожну згадку й не потребує вашої відповіді. Залиште порожнім, щоб вимкнути. Те, що пишуть у відповідь на вашу історію, з\'являється в діалозі з позначкою ↩.</string>
     <string name="responder_reason_story" formatted="false">Згадав вас в історії</string>
+    <string name="responder_reason_deleted" formatted="false">Клієнт видалив своє повідомлення</string>
     <string name="responder_free_title" formatted="false">Ви на обмеженому безкоштовному тарифі</string>
     <string name="responder_free_replies">Автовідповідей на місяць: %1$d</string>
     <string name="responder_free_rules">Кількість правил: %1$d</string>

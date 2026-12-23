@@ -204,6 +204,7 @@
     <string name="responder_auto_story" formatted="false">Respuesta a quien te menciona en su historia de Instagram ({name} = el nombre del cliente)</string>
     <string name="responder_auto_story_help" formatted="false">Se envía una vez por mención y no necesita que respondas. Déjalo vacío para desactivarlo. Lo que alguien escribe en respuesta a tu historia aparece en la conversación con la marca ↩.</string>
     <string name="responder_reason_story" formatted="false">Te mencionó en una historia</string>
+    <string name="responder_reason_deleted" formatted="false">El cliente eliminó su mensaje</string>
     <string name="responder_free_title" formatted="false">Estás en el plan gratis limitado</string>
     <string name="responder_free_replies">Respuestas automáticas al mes: %1$d</string>
     <string name="responder_free_rules">Número de reglas: %1$d</string>

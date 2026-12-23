@@ -170,6 +170,7 @@ export const pack: LanguagePack = {
       "أهلاً {name}، اكتب لنا تفاصيل طلبك وسيتابع معك أحد أعضاء الفريق.": "Merhaba {name}, siparişinizin ayrıntılarını yazın, ekibimizden biri sizinle ilgilenecek.",
       "وصلت إلى حد باقتك من الحسابات المربوطة من هذا النوع. احذف حساباً أو اختر باقة أكبر": "Paketinizin bu türdeki bağlı hesap sınırına ulaştınız. Birini silin veya daha büyük bir paket seçin",
       "[مرفق بلا نص]": "[Metinsiz ek]",
+      "[رسالة محذوفة]": "[Silinen mesaj]",
       "حدث خطأ غير متوقع": "Beklenmeyen bir hata oluştu",
       "الملف كبير جدًا": "Dosya çok büyük",
       "طلب غير صالح": "Geçersiz istek",

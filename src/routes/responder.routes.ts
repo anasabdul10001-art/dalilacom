@@ -28,7 +28,7 @@ import { transcriptionAvailable, visionAvailable } from "../services/ai.service"
 import { PLAN_LIMIT_MESSAGE, privateRepliesThisMonth, responderAccess } from "../services/responderPlan.service";
 import { DEFAULT_GENERAL_REPLY_PRIVATE, DEFAULT_GENERAL_REPLY_PUBLIC } from "../lib/generalReply";
 import { linkAbilities } from "../services/responderLinks.service";
-import { isDirect, isTimezone, pauseAfterOwnerWrote } from "../services/responderConversation.service";
+import { isDirect, isTimezone, messageFor, pauseAfterOwnerWrote } from "../services/responderConversation.service";
 import { isMetaDriver, META_NOT_OPEN_MESSAGE, META_WHATSAPP_NOT_OPEN_MESSAGE, metaOpenFor } from "../lib/metaAccess";
 import { whatsappBlockedFor } from "../lib/whatsappAvailability";
 import { WHATSAPP_RESTRICTED_MESSAGE } from "../services/channels/whatsapp.driver";
@@ -574,7 +574,7 @@ responderRouter.get("/inbox", requireAuth, route(async (req, res) => {
     orderBy: { createdAt: "desc" },
     take: 100,
   });
-  res.json(list.map((i) => ({ ...i, channel: translateText(i.connection.channel.name, resolveLanguage(req)), connection: undefined })));
+  res.json(list.map((i) => ({ ...i, message: messageFor(i.message, resolveLanguage(req)), channel: translateText(i.connection.channel.name, resolveLanguage(req)), connection: undefined })));
 }));
 
 // A person answers a message the responder held back (complaints, failed sends, AI unavailable).

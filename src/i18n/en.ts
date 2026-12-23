@@ -173,6 +173,7 @@ export const en: LanguagePack = {
     "أهلاً {name}، اكتب لنا تفاصيل طلبك وسيتابع معك أحد أعضاء الفريق.": "Hi {name}, tell us the details of your order and a member of our team will follow up with you.",
     "وصلت إلى حد باقتك من الحسابات المربوطة من هذا النوع. احذف حساباً أو اختر باقة أكبر": "You have reached your plan’s limit of connected accounts of this kind. Delete one or choose a bigger plan",
     "[مرفق بلا نص]": "[Attachment without text]",
+    "[رسالة محذوفة]": "[Deleted message]",
     // ---- generic / server ----
     "حدث خطأ غير متوقع": "An unexpected error occurred",
     "الملف كبير جدًا": "The file is too large",

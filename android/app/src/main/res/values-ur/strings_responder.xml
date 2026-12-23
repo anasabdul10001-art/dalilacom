@@ -204,6 +204,7 @@
     <string name="responder_auto_story" formatted="false">Instagram اسٹوری میں آپ کا ذکر کرنے والے کو جواب ({name} = گاہک کا نام)</string>
     <string name="responder_auto_story_help" formatted="false">ہر ذکر پر ایک بار بھیجا جاتا ہے اور آپ کے جواب کی ضرورت نہیں۔ بند کرنے کے لیے خالی چھوڑ دیں۔ آپ کی اسٹوری کے جواب میں لوگ جو لکھیں وہ گفتگو میں ↩ کے نشان کے ساتھ دکھتا ہے۔</string>
     <string name="responder_reason_story" formatted="false">اسٹوری میں آپ کا ذکر کیا</string>
+    <string name="responder_reason_deleted" formatted="false">گاہک نے اپنا پیغام حذف کر دیا</string>
     <string name="responder_free_title" formatted="false">آپ محدود مفت پلان پر ہیں</string>
     <string name="responder_free_replies">ہر ماہ خودکار جوابات: %1$d</string>
     <string name="responder_free_rules">قواعد کی تعداد: %1$d</string>

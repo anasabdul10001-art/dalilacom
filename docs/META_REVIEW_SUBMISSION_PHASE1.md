@@ -146,6 +146,9 @@ Not part of this submission. Also needed then: reviewer and video steps for an I
 
 - [ ] Instagram webhook: add the callback URL `https://dalilacom.com/hooks/meta` with the verify token (the owner types it),
       then subscribe `messages` and `comments`. On 2026-11-28 the Instagram settings showed no callback URL.
+- [x] A message the customer unsends (`is_deleted` in the `messages` webhook) is erased from storage: conversation, inbox,
+      notifications, and the phone, email and flow answers read from it (`src/services/responderUnsend.service.ts`).
+      Still to be tried with a real Instagram message.
 - [ ] An Instagram professional account linked to the test Page.
 
 ### 8. instagram_basic

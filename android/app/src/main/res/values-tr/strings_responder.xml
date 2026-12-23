@@ -205,6 +205,7 @@
     <string name="responder_auto_story" formatted="false">Instagram hikâyesinde sizden bahseden kişiye yanıt verin ({name} = müşterinin adı)</string>
     <string name="responder_auto_story_help" formatted="false">Her bahsetme için bir kez gönderilir ve sizden yanıt gerektirmez. Kapatmak için boş bırakın. Hikâyenize yanıt olarak yazılanlar sohbette ↩ işaretiyle görünür.</string>
     <string name="responder_reason_story" formatted="false">Hikâyesinde sizden bahsetti</string>
+    <string name="responder_reason_deleted" formatted="false">Müşteri mesajını sildi</string>
     <string name="responder_free_title" formatted="false">Sınırlı ücretsiz pakettesiniz</string>
     <string name="responder_free_replies">Aylık otomatik yanıt: %1$d</string>
     <string name="responder_free_rules">Kural sayısı: %1$d</string>

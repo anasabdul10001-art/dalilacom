@@ -2,6 +2,8 @@ import { ChannelConnection, ResponderContact, SocialChannel } from "@prisma/clie
 import { prisma } from "../prisma";
 import { isStopRequest } from "../lib/stopWords";
 import { emitIntegrationEvent } from "./responderIntegration.service";
+import { DELETED_TEXT, STORY_MENTION_TEXT, UNSUPPORTED_TEXT } from "./channels/types";
+import { translateText } from "../i18n";
 
 /**
  * The people who write to the connected accounts: taking a conversation over from the responder, what is known about
@@ -29,6 +31,10 @@ export function replyWindowEnds(driver: string, lastCustomerAt: Date | null): Da
   return new Date((lastCustomerAt?.getTime() ?? 0) + META_WINDOW_MS);
 }
 
+
+const PLACEHOLDERS = new Set([DELETED_TEXT, STORY_MENTION_TEXT, UNSUPPORTED_TEXT]);
+/** A stored message as the reader sees it: only our own placeholders are translated, never what a customer wrote. */
+export const messageFor = (message: string, lang: string): string => (PLACEHOLDERS.has(message) ? translateText(message, lang) : message);
 
 /* ---------------- what the customer tells about themselves ---------------- */
 
