@@ -1,9 +1,13 @@
-import { describe, it, expect, afterAll } from "vitest";
+import { ensureWorldCountries } from "../src/services/worldGeo.service";
+import { describe, it, expect, afterAll, beforeAll } from "vitest";
 import request from "supertest";
 import { app } from "../src/server";
 import { prisma } from "../src/prisma";
 import { creditsChargeFor, taxRateFor } from "../src/services/plan.service";
 import { uniqueEmail } from "./helpers";
+
+// real country rows first: a bare one made here would leave the other files a country without its names
+beforeAll(async () => { await ensureWorldCountries(); });
 
 afterAll(async () => {
   await prisma.$disconnect();
