@@ -97,6 +97,11 @@ private fun reasonText(reason: String?): Int? = when (reason) {
     "youtube_daily_limit" -> R.string.responder_reason_yt_limit
     "plan_connection_limit" -> R.string.responder_reason_limit
     "private_reply_failed" -> R.string.responder_reason_private_failed
+    "plan_replies_limit" -> R.string.responder_reason_plan_replies
+    "general_reply" -> R.string.responder_reason_general
+    "general_reply_public" -> R.string.responder_reason_general_public
+    "general_reply_once" -> R.string.responder_reason_general_once
+    "general_reply_ignored" -> R.string.responder_reason_general_ignored
     "paused" -> R.string.responder_reason_paused
     "handled_by_owner" -> R.string.responder_reason_handled
     "story_mention" -> R.string.responder_reason_story
@@ -185,7 +190,7 @@ fun ResponderScreen(
 
             when (state.tab) {
                 0 -> {
-                    OverviewTab(state.status, state.stats, state.plans, state.isBusy, onChoosePlan = viewModel::choosePlan, onSaveProfile = viewModel::saveProfile)
+                    OverviewTab(state.status, state.stats, state.plans, state.isBusy, onChoosePlan = viewModel::choosePlan, onSaveProfile = viewModel::saveProfile, onPower = viewModel::setPower)
                     state.status?.let {
                         Spacer(Modifier.height(16.dp))
                         if (it.hasShop) {
@@ -227,6 +232,7 @@ private fun OverviewTab(
     busy: Boolean,
     onChoosePlan: (ResponderPlanDto, String?) -> Unit,
     onSaveProfile: (String, String, String, String, String) -> Unit,
+    onPower: (Boolean) -> Unit,
 ) {
     if (status == null) {
         Text(AppStrings.get(R.string.s_8c818f60))
@@ -244,7 +250,7 @@ private fun OverviewTab(
         }
     }
     Spacer(Modifier.height(12.dp))
-    if (!status.running) {
+    if (!status.running && status.enabled) {
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
                 Text(AppStrings.get(R.string.responder_no_active_plan), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -257,6 +263,14 @@ private fun OverviewTab(
             Text(AppStrings.get(R.string.fmt_status, statusLabel(status.status)), style = MaterialTheme.typography.titleMedium)
             val until = (if (status.status == "TRIAL") status.trialEndsAt else status.periodEnd)?.take(10)
             if (until != null && status.running) Text(AppStrings.get(R.string.fmt_ends_on, until))
+            else if (status.status == "ACTIVE" && !status.onFreePlan) Text(stringResource(R.string.responder_permanent))
+            if (status.running || !status.enabled) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.responder_power_title), Modifier.weight(1f))
+                    Switch(checked = status.enabled, onCheckedChange = onPower, enabled = !busy)
+                }
+                Text(stringResource(if (status.enabled) R.string.responder_power_help else R.string.responder_power_off), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             Text(AppStrings.get(R.string.fmt_your_balance, com.dalilacom.app.data.network.Usd.text(status.balance)))
             if (status.aiReplyLimit > 0) Text(AppStrings.get(R.string.fmt_ai_replies, status.aiRepliesUsed, status.aiReplyLimit))
             if (stats != null && status.running) Text(AppStrings.get(R.string.fmt_responder_stats, stats.sent, stats.needsReview, stats.failed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -675,7 +689,7 @@ private fun RulesTab(state: ResponderUiState, viewModel: ResponderViewModel) {
                 if (rule.appliesTo != "ALL") Text(stringResource(if (rule.appliesTo == "COMMENT") R.string.responder_applies_comments else R.string.responder_applies_messages), style = MaterialTheme.typography.bodySmall)
                 if (rule.replyVariants.isNotEmpty()) Text(stringResource(R.string.responder_variants_value, rule.replyVariants.joinToString(" | ")), style = MaterialTheme.typography.bodySmall)
                 if (rule.privateReply.isNotBlank()) Text(stringResource(R.string.responder_private_value, rule.privateReply), style = MaterialTheme.typography.bodySmall)
-                Text(stringResource(if (rule.generalReplyEnabled) R.string.responder_general_on else R.string.responder_general_off), style = MaterialTheme.typography.bodySmall)
+                if (rule.postIds.isNotEmpty()) Text(stringResource(if (rule.generalReplyEnabled) R.string.responder_general_on else R.string.responder_general_off), style = MaterialTheme.typography.bodySmall)
                 if (rule.buttons.isNotEmpty()) Text(stringResource(R.string.responder_buttons_value, rule.buttons.joinToString(" · ")), style = MaterialTheme.typography.bodySmall)
                 Row {
                     AppTextButton(onClick = {

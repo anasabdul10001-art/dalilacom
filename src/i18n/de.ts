@@ -3,6 +3,24 @@ import type { LanguagePack } from "./index";
 /** Deutsch — translation pack of the server texts. Keys are the Arabic source texts. */
 export const pack: LanguagePack = {
   phrases: {
+    "المفتوحة": "Offen",
+    "ردود قواعد وخاص بلا حد، قواعد ومنشورات بلا حد، و1000 رد ذكاء اصطناعي بالشهر": "Unbegrenzte Regel- und Privatantworten, unbegrenzte Regeln und Beiträge und 1000 KI-Antworten im Monat",
+    "ردود قواعد وردود خاصة بلا حد": "Unbegrenzte Regelantworten und private Antworten",
+    "قواعد كلمات مفتاحية بلا حد": "Unbegrenzte Stichwortregeln",
+    "منشورات بلا حد": "Unbegrenzte Beiträge",
+    "1000 رد ذكاء اصطناعي بالشهر": "1000 KI-Antworten im Monat",
+    "رد ترحيبي": "Begrüßungsantwort",
+    "سعر, السعر, بكم, كم, قديش, ثمن, تكلفة, .": "preis, wie viel, kosten, .",
+    "أهلاً بك 🌿 أرسلنا لك التفاصيل على الخاص": "Hallo 🌿 Wir haben Ihnen die Details privat geschickt",
+    "أهلاً {name}، شكراً لتعليقك. التفاصيل والسعر والطلب عند المحل. راسلنا هنا على الصفحة وسنرد عليك بكل التفاصيل.": "Hallo {name}, danke für Ihren Kommentar. Details, Preis und Bestellung gibt es beim Geschäft. Schreiben Sie uns hier auf der Seite, wir antworten mit allen Details.",
+    "أهلاً بك، شكراً لتعليقك. راسلنا على الصفحة وسنرد عليك بكل التفاصيل.": "Hallo, danke für Ihren Kommentar. Schreiben Sie uns auf der Seite, wir antworten mit allen Details.",
+    "الخطة لا تنتمي لهذه الخدمة": "Der Tarif gehört nicht zu diesem Dienst",
+    "تم تفعيل خدمة لك": "Ein Dienst wurde für Sie aktiviert",
+    "فعّلت الإدارة خدمة لحسابك بشكل دائم.": "Die Verwaltung hat einen Dienst dauerhaft für Ihr Konto aktiviert.",
+    "رصيد الحساب لا يكفي للسعر الخاص": "Das Guthaben reicht für den Sonderpreis nicht aus",
+    "المنحة غير موجودة": "Die Zuteilung wurde nicht gefunden",
+    "انتهت ردودك الخاصة المجانية لهذا الشهر": "Ihre kostenlosen privaten Antworten dieses Monats sind aufgebraucht",
+    "لا توجد باقة فعّالة لهذه الخدمة. أضف باقة أولًا.": "Für diesen Dienst gibt es keinen aktiven Tarif. Fügen Sie zuerst einen hinzu.",
     "صفحة أو حساب واحد": "Eine Seite oder ein Konto",
     "ردود ثابتة بلا حد": "Unbegrenzte feste Antworten",
     "محادثتان متعددتا الخطوات": "Zwei mehrstufige Gespräche",
@@ -857,6 +875,9 @@ export const pack: LanguagePack = {
     "تعذّر فتح حساب البائع الآن": "Das Verkäuferkonto konnte jetzt nicht eröffnet werden",
   },
   patterns: [
+    [/^تم منحك خطة «(.+)» بشكل دائم\.$/s, "Sie haben den Tarif „$1“ dauerhaft erhalten."],
+    [/^فعّلت الإدارة خدمة لحسابك لمدة (\d+) يومًا\.$/, "Die Verwaltung hat einen Dienst für $1 Tage für Ihr Konto aktiviert."],
+    [/^استخدمت (\d+) رد خاص في الباقة المجانية، فتوقّف الرد الخاص\. رقِّ إلى الباقة المفتوحة \(2\$\/شهر\) لردود خاصة وقواعد ومنشورات بلا حد و1000 رد ذكاء اصطناعي بالشهر\.$/, "Sie haben die $1 privaten Antworten des kostenlosen Tarifs genutzt, private Antworten sind gestoppt. Mit dem offenen Tarif (2 USD im Monat) erhalten Sie unbegrenzte private Antworten, Regeln und Beiträge sowie 1000 KI-Antworten im Monat."],
     // ---- sentences with a name or a number inside: notifications and the lines the server writes in the accounts ----
     [/^السبب: (.+)\. تم إرجاع المبلغ إلى محفظتك\.$/s, "Grund: $1. Das Geld wurde Ihrer Wallet gutgeschrieben."],
     [/^مرتجع فاتورة بيع #(\d+)(.*)$/s, "Rückgabe zur Verkaufsrechnung #$1$2"],

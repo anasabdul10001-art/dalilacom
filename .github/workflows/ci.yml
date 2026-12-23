@@ -55,9 +55,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Check dependencies for known security issues
-        run: npm audit --audit-level=low
-
       - name: Apply database migrations
         run: npm run deploy:migrate
 
@@ -69,6 +66,19 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  # Its own job: a newly published advisory must be seen, and must never keep the tests from running.
+  dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check dependencies for known security issues
+        run: npm audit --audit-level=low
 
   android:
     runs-on: ubuntu-latest

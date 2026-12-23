@@ -1374,13 +1374,18 @@
     <string name="landing_browse">Browse shops and offers</string>
     <string name="landing_free">10 products free · AI reads your product photo</string>
     <string name="landing_c1_t">Your page and store</string>
-    <string name="landing_c1_d">A full shop page with your address and contact details, and a store for your products and offers. Photograph a product and AI writes its title and description.</string>
     <string name="landing_c2_t">Accounting and staff</string>
-    <string name="landing_c2_d">Sales, expenses, staff attendance, leave and payroll, from the same app with no scattered notebooks.</string>
     <string name="landing_c3_t">Auto-responder and messages</string>
-    <string name="landing_c3_d">Automatic replies on social media, plus messages and notifications that reach your customers with every new offer.</string>
     <string name="landing_c4_t">Your city customers</string>
-    <string name="landing_c4_d">People search for nearby shops and offers, and your business is right in front of them in their city.</string>
     <string name="filter_unread">Unread</string>
     <string name="filter_unread_none">No unread messages</string>
+    <string name="landing_d0">Dalilacom is one platform for your whole business: a page and online store, your address and contact details, accounting and staff, an auto-responder for your customers, and messages that bring them your offers. Create your free account and start today.</string>
+    <string name="landing_d1">Your page shows your shop\'s name, address, hours and links, and your store shows your products and offers. The first 10 products are free every month, and a photo is enough: AI reads it and writes the title, description and category; you check, set the price and publish.</string>
+    <string name="landing_d2">Accounting inside the same app: sales, expenses and invoices, plus staff attendance, leave and payroll. All your numbers in one place, with no scattered notebooks and no other programs.</string>
+    <string name="landing_d3">The auto-responder answers your customers\' social media messages by itself: prices, address and opening hours, even while you are busy or asleep. You can also send your customers messages and notifications with every new offer.</string>
+    <string name="landing_d4">People in your city look for nearby shops and offers on the map. Your business appears with its address and offers, and a customer reaches you by call or directions in one tap.</string>
+    <string name="theme_toggle">Switch light or dark look</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="city_suggest">Aleppo</string>
 </resources>

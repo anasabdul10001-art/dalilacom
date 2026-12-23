@@ -40,7 +40,7 @@ import { approveSuggestion, listSuggestions, mergeSuggestion, rejectSuggestion }
 import { extendTrials } from "../services/trialExtend.service";
 import { grantPermanentResponderEntitlement, grantResponderEntitlement, RESPONDER_LEGACY_PLAN_ID, RESPONDER_SERVICES } from "../services/responder.service";
 import { createSuggestedPlans } from "../services/responderPlan.service";
-import { createServiceGrant } from "../services/serviceGrant.service";
+import { createServiceGrant, syncGrantAccess } from "../services/serviceGrant.service";
 import { decryptJson } from "../services/crypto.service";
 import { drivers } from "../services/channels";
 
@@ -872,6 +872,15 @@ adminRouter.get("/responder/grant-plans", route(async (_req, res) => {
   }));
 }));
 
+/** The plans of every service, for the grant form (it shows the ones of the chosen service). */
+adminRouter.get("/service-grants/plans", route(async (_req, res) => {
+  res.json(await prisma.servicePlan.findMany({
+    where: { isActive: true, service: { in: ["RESPONDER_BASIC", "MERCHANT_ACCOUNT", "ACCOUNTING", "HR", "MEMBERSHIP"] } },
+    select: { id: true, name: true, service: true, durationDays: true },
+    orderBy: [{ service: "asc" }, { sortOrder: "asc" }, { name: "asc" }],
+  }));
+}));
+
 adminRouter.post("/responder/grant", route(async (req, res) => {
   const parsed = z.object({ userEmail: z.string().email().transform((value) => value.trim().toLowerCase()), planId: z.string().uuid(), days: z.number().int().positive().max(3650).optional(), permanent: z.boolean().optional() }).refine((v) => v.permanent || v.days, { message: "days or permanent is required" }).safeParse(req.body);
   if (!parsed.success) return sendValidationError(res, parsed.error);
@@ -972,7 +981,8 @@ adminRouter.patch("/service-grants/:id", route(async (req, res) => {
   const existing = await prisma.serviceGrant.findUnique({ where: { id: req.params.id } });
   if (!existing) return sendError(res, 404, "NOT_FOUND", "المنحة غير موجودة");
   const permanent = parsed.data.permanent ?? existing.permanent;
-  const grant = await prisma.serviceGrant.update({
+  const grant = await prisma.$transaction(async (tx) => {
+    const updated = await tx.serviceGrant.update({
     where: { id: existing.id },
     data: {
       ...(parsed.data.isActive !== undefined ? { isActive: parsed.data.isActive, revokedAt: parsed.data.isActive ? null : existing.revokedAt } : {}),
@@ -986,16 +996,23 @@ adminRouter.patch("/service-grants/:id", route(async (req, res) => {
     },
     include: grantInclude,
   });
+    await syncGrantAccess(tx, updated, existing);
+    return updated;
+  });
   res.json(grant);
 }));
 
 adminRouter.delete("/service-grants/:id", route(async (req, res) => {
   const existing = await prisma.serviceGrant.findUnique({ where: { id: req.params.id } });
   if (!existing) return sendError(res, 404, "NOT_FOUND", "المنحة غير موجودة");
-  const grant = await prisma.serviceGrant.update({
+  const grant = await prisma.$transaction(async (tx) => {
+    const updated = await tx.serviceGrant.update({
     where: { id: existing.id },
     data: { isActive: false, revokedAt: new Date(), revokedById: req.user!.id },
     include: grantInclude,
+  });
+    await syncGrantAccess(tx, updated, existing);
+    return updated;
   });
   res.json(grant);
 }));

@@ -2166,8 +2166,18 @@ async function loadResponderAdmin() {
 async function loadResponderGrantPlans() {
   const { ok, data } = await api('GET', '/admin/responder/grant-plans');
   if (!ok) return;
-  const select = document.getElementById('rg-plan');
-  select.innerHTML = '<option value="">— اختر خطة —</option>' + data.map(p => `<option value="${p.id}">${esc(p.name)}${p.includesAi ? ' · ذكاء اصطناعي' : ' · ردود ثابتة'}${p.isActive ? '' : ' · خطة قديمة'}</option>`).join('');
+  const others = await api('GET', '/admin/service-grants/plans');
+  window._grantPlans = [...data.map(p => ({ ...p, service: 'RESPONDER_BASIC' })), ...(others.ok ? others.data.filter(p => p.service !== 'RESPONDER_BASIC') : [])];
+  showGrantPlans();
+}
+/** Only the plans of the chosen service; the reply limits belong to the responder alone. */
+function showGrantPlans() {
+  const service = document.getElementById('rg-service').value;
+  const responder = service === 'RESPONDER_BASIC';
+  document.querySelectorAll('.rg-responder').forEach(el => { el.style.display = responder ? '' : 'none'; });
+  const plans = (window._grantPlans || []).filter(p => p.service === service);
+  const first = responder || service === 'ACCOUNTING' || service === 'HR' ? '— بلا خطة —' : '— أول باقة فعّالة —';
+  document.getElementById('rg-plan').innerHTML = `<option value="">${first}</option>` + plans.map(p => !responder ? `<option value="${p.id}">${esc(p.name)}</option>` : p => `<option value="${p.id}">${esc(p.name)}${p.includesAi ? ' · ذكاء اصطناعي' : ' · ردود ثابتة'}${p.isActive ? '' : ' · خطة قديمة'}</option>`).join('');
 }
 const GRANT_SERVICE_NAMES = { RESPONDER_BASIC: 'المجيب الآلي', MERCHANT_ACCOUNT: 'المتجر', ACCOUNTING: 'المحاسبة', HR: 'الموارد البشرية', MEMBERSHIP: 'العضوية' };
 function grantOptInt(id) {
@@ -2178,7 +2188,9 @@ async function grantService() {
   const msg = document.getElementById('rg-msg');
   const permanent = document.getElementById('rg-permanent').checked;
   const days = Number(document.getElementById('rg-days').value);
+  const responder = document.getElementById('rg-service').value === 'RESPONDER_BASIC';
   const limits = {};
+  if (!responder) ['rg-rules', 'rg-posts', 'rg-replies', 'rg-conn', 'rg-ai'].forEach(id => { document.getElementById(id).value = ''; });
   const rules = grantOptInt('rg-rules'); if (rules !== null) limits.rules = rules;
   const posts = grantOptInt('rg-posts'); if (posts !== null) limits.posts = posts;
   const replies = grantOptInt('rg-replies'); if (replies !== null) limits.repliesPerMonth = replies;
@@ -2213,18 +2225,20 @@ async function loadServiceGrants() {
       <strong>${esc(GRANT_SERVICE_NAMES[g.service] || g.service)}</strong> — ${esc(g.user.email)} · ${state}
       <div class="muted">السعر: ${g.priceCents ? '$' + (g.priceCents / 100) : 'مجاني'} · ${esc(limits)}${g.maxConnections !== null ? ' · قنوات: ' + g.maxConnections : ' · قنوات مفتوحة'}${g.aiReplyLimit !== null ? ' · ذكاء: ' + g.aiReplyLimit : ''}</div>
       <div class="muted">منحها ${esc(g.grantedBy ? g.grantedBy.email : 'الإدارة')} في ${String(g.createdAt).slice(0, 10)}${g.note ? ' · ' + esc(g.note) : ''}</div>
-      <button onclick="toggleServiceGrant('${g.id}', ${g.isActive ? 'false' : 'true'})">${g.isActive ? 'إيقاف' : 'تفعيل'}</button>
-      <button onclick="revokeServiceGrant('${g.id}')">إلغاء المنحة</button>
+      ${g.revokedAt ? '' : `<button onclick="toggleServiceGrant('${g.id}', ${g.isActive ? 'false' : 'true'})">${g.isActive ? 'إيقاف' : 'تفعيل'}</button>
+      <button onclick="revokeServiceGrant('${g.id}')">إلغاء المنحة</button>`}
     </div>`;
   }).join('');
 }
 async function toggleServiceGrant(id, isActive) {
-  await api('PATCH', '/admin/service-grants/' + id, { isActive });
+  const { ok, data } = await api('PATCH', '/admin/service-grants/' + id, { isActive });
+  if (!ok) alert(errText(data, 'تعذّر تعديل المنحة'));
   loadServiceGrants();
 }
 async function revokeServiceGrant(id) {
-  if (!confirm('إلغاء هذه المنحة نهائيًا؟')) return;
-  await api('DELETE', '/admin/service-grants/' + id);
+  if (!confirm('إلغاء هذه المنحة نهائيًا؟ ستتوقف الخدمة عن الحساب فورًا، ولا يُعاد السعر الخاص المدفوع تلقائيًا.')) return;
+  const { ok, data } = await api('DELETE', '/admin/service-grants/' + id);
+  if (!ok) alert(errText(data, 'تعذّر إلغاء المنحة'));
   loadServiceGrants();
 }
 /** A number box where empty means "no limit". */

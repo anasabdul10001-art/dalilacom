@@ -26,6 +26,7 @@ import { responderIntegrationRouter } from "./responderIntegration.routes";
 import { richStats } from "../services/responderStats.service";
 import { transcriptionAvailable, visionAvailable } from "../services/ai.service";
 import { PLAN_LIMIT_MESSAGE, privateRepliesThisMonth, responderAccess } from "../services/responderPlan.service";
+import { DEFAULT_GENERAL_REPLY_PRIVATE, DEFAULT_GENERAL_REPLY_PUBLIC } from "../lib/generalReply";
 import { linkAbilities } from "../services/responderLinks.service";
 import { isDirect, isTimezone, pauseAfterOwnerWrote } from "../services/responderConversation.service";
 import { isMetaDriver, META_NOT_OPEN_MESSAGE, META_WHATSAPP_NOT_OPEN_MESSAGE, metaOpenFor } from "../lib/metaAccess";
@@ -493,8 +494,8 @@ const ruleSchema = z.object({
   privateReply: z.string().max(1000).default(""),
   // The general reply for unmatched comments on the rule's posts (owner 2026-12-22): on by default.
   generalReplyEnabled: z.boolean().default(true),
-  generalReplyPublic: z.string().max(1000).default("أهلاً فيك 🌿 بعتنا لك التفاصيل على الخاص"),
-  generalReplyPrivate: z.string().max(1000).default("أهلاً {name}، شكراً لتعليقك. التفاصيل والسعر والطلب عند المحل — راسلنا هون على الصفحة ومنرد عليك بكل التفاصيل."),
+  generalReplyPublic: z.string().max(1000).default(DEFAULT_GENERAL_REPLY_PUBLIC),
+  generalReplyPrivate: z.string().max(1000).default(DEFAULT_GENERAL_REPLY_PRIVATE),
   // Messenger and Instagram cut a button's title at 20 characters.
   buttons: z.array(z.string().trim().min(1).max(20)).max(3).default([]),
   priority: z.number().int().min(-1000).max(1000).default(0),

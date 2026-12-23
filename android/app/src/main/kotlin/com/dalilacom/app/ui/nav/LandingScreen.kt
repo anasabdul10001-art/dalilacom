@@ -103,7 +103,7 @@ internal fun LandingScreen(
                         BrandMark(Modifier.height(34.dp))
                         Spacer(Modifier.weight(1f))
                         Text(
-                            if (isDark) "☀️ العادي" else "🌙 المظلم",
+                            stringResource(if (isDark) R.string.theme_light else R.string.theme_dark),
                             color = Cream, fontSize = 14.sp, fontWeight = FontWeight.Bold,
                             modifier = Modifier.clip(RoundedCornerShape(999.dp))
                                 .background(Color(0x8C140D08))

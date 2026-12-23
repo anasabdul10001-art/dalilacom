@@ -78,10 +78,10 @@ async function running(prefix: string, role: "CUSTOMER" | "MERCHANT" = "CUSTOMER
   const connection = await prisma.channelConnection.findUniqueOrThrow({ where: { id: connected.body.id } });
   return { ...owner, channelId: channel.id, connectionId: connection.id, hook: `/hooks/${connection.hookToken}` };
 }
-async function responderPlan(name: string, options: { trialDays?: number; includesAi?: boolean; aiReplyLimit?: number; removesBadge?: boolean } = {}) {
+async function responderPlan(name: string, options: { trialDays?: number; includesAi?: boolean; aiReplyLimit?: number; removesBadge?: boolean; priceCents?: number } = {}) {
   return prisma.servicePlan.create({ data: {
     service: "RESPONDER_BASIC", name, durationDays: 30, trialDays: options.trialDays ?? 0,
-    priceCents: 0, currency: "USD", priceCredits: 0, includesAi: options.includesAi ?? false,
+    priceCents: options.priceCents ?? 0, currency: "USD", priceCredits: 0, includesAi: options.includesAi ?? false,
     aiReplyLimit: options.aiReplyLimit ?? 0, removesBadge: options.removesBadge ?? false, isActive: true,
   } });
 }
@@ -91,6 +91,10 @@ const rule = (owner: { auth: Record<string, string> }, body: object) =>
   request(app).post("/responder/rules").set(owner.auth).send({ name: "rule", keywords: ["سعر"], mode: "FIXED", replyTemplate: "أهلًا {name}، السعر 10", ...body });
 const inbox = (owner: { auth: Record<string, string> }, status?: string) => request(app).get("/responder/inbox").set(owner.auth).query(status ? { status } : {});
 const notices = (userId: string) => prisma.notification.findMany({ where: { userId, type: "SYSTEM" }, orderBy: { createdAt: "asc" } });
+
+/** Plans put on offer by a test: switched off at the end, so the catalogue the other files read keeps its one plan. */
+const offered: string[] = [];
+afterAll(async () => { await prisma.servicePlan.updateMany({ where: { id: { in: offered } }, data: { isActive: false } }); });
 
 describe("Starting and paying for the responder", () => {
   it("starts the selected plan's trial in the account status after the account already had a subscription row", async () => {
@@ -114,8 +118,9 @@ describe("Starting and paying for the responder", () => {
     expect((await request(app).get("/responder/status").set(owner.auth)).body).toMatchObject({ status: "TRIAL", running: true, trialAvailable: false });
 
     await prisma.responderSubscription.update({ where: { userId: owner.id }, data: { trialEndsAt: new Date(Date.now() - 1000) } });
+    await prisma.responderEntitlement.updateMany({ where: { userId: owner.id }, data: { trialEndsAt: new Date(Date.now() - 1000) } }); // the plan's own trial has the same end
     const after = await request(app).get("/responder/status").set(owner.auth);
-    expect(after.body).toMatchObject({ status: "EXPIRED", running: false });
+    expect(after.body).toMatchObject({ status: "EXPIRED", running: false }); // the free plan is off in this file
     // the owner is told once that it stopped
     expect((await notices(owner.id)).filter((n) => n.title.includes("انتهت تجربة"))).toHaveLength(1);
     await request(app).get("/responder/status").set(owner.auth);
@@ -432,7 +437,7 @@ describe("When no rule matches: the fallback", () => {
     process.env.GROQ_API_KEY = "test-groq-key";
     aiAnswer = JSON.stringify({ reply: "رد من الذكاء", complaint: false, handoff: false });
     try {
-      await saveSettings({ responder: { ...before.responder, monthlyAiReplyLimit: 1 }, aiModelPrices: [{ provider: "groq", model: "llama-3.3-70b-versatile", inputUsdPerMillion: 1, outputUsdPerMillion: 2 }] });
+      await saveSettings({ responder: { ...before.responder, monthlyAiReplyLimit: 1 }, aiModelPrices: [{ provider: "groq", model: "qwen/qwen3.8-27b", inputUsdPerMillion: 1, outputUsdPerMillion: 2 }] });
       await prisma.servicePlan.update({ where: { id: "00000000-0000-4000-8000-000000000001" }, data: { aiReplyLimit: 1 } });
       await rule(owner, { keywords: ["سؤال"], mode: "AI", replyTemplate: "رد ثابت" });
       await customerSays(owner.hook, "عندي سؤال", "q1");
@@ -441,7 +446,7 @@ describe("When no rule matches: the fallback", () => {
       expect(await prisma.responderAiCall.count({ where: { userId: owner.id } })).toBe(1);
       expect(aiCalls).toHaveLength(1); // one request writes the answer and checks for a complaint
       const logged = await prisma.responderAiCall.findFirstOrThrow({ where: { userId: owner.id } });
-      expect(logged).toMatchObject({ provider: "groq", model: "llama-3.3-70b-versatile", promptTokens: 10, completionTokens: 5 });
+      expect(logged).toMatchObject({ provider: "groq", model: "qwen/qwen3.8-27b", promptTokens: 10, completionTokens: 5 });
       expect(logged.estimatedCostUsd?.toString()).toBe("0.00002");
       expect((await notices(owner.id)).filter((n) => n.data?.reason === "ai_quota_80")).toHaveLength(1);
       expect((await notices(owner.id)).filter((n) => n.data?.reason === "ai_quota_100")).toHaveLength(1);
@@ -498,7 +503,8 @@ describe("Plan access, permanent fixed replies and admin grants", () => {
   });
 
   it("allows one trial per account and plan, including after that trial expires", async () => {
-    const plan = await responderPlan("تجربة حسب الخطة", { trialDays: 7 });
+    const plan = await responderPlan("تجربة حسب الخطة", { trialDays: 7, priceCents: 200 }); // only the $2 a month plan is offered
+    offered.push(plan.id);
     const owner = await account("resptrialplan");
     const before = await request(app).get("/responder/plans").set(owner.auth);
     expect(before.body).toContainEqual(expect.objectContaining({ id: plan.id, trialAvailable: true, trialDays: 7 }));
@@ -518,9 +524,10 @@ describe("Plan access, permanent fixed replies and admin grants", () => {
   it("charges the unified catalogue price and applies an active paid-period offer", async () => {
     const plan = await prisma.servicePlan.create({ data: {
       service: "RESPONDER_BASIC", name: "خطة شراء الاختبار", durationDays: 30, trialDays: 0,
-      priceCents: 500, currency: "USD", priceCredits: 250, includesAi: true, aiReplyLimit: 10, isActive: true,
+      priceCents: 200, currency: "USD", priceCredits: 250, includesAi: true, aiReplyLimit: 10, isActive: true,
     } });
     const offer = await prisma.planOffer.create({ data: { planId: plan.id, paidPeriods: 2, bonusDays: 5, text: "ادفع فترتين وخذ خمسة أيام" } });
+    offered.push(plan.id);
     const owner = await account("respcatalogpurchase");
     await credit(owner.id, 500);
     const before = Date.now();

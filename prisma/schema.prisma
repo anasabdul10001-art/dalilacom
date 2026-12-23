@@ -1898,6 +1898,9 @@ model ServiceGrant {
   endsAt         DateTime? // null when permanent
   isActive       Boolean     @default(true)
   note           String?
+  // The shop plan the account had before the grant (MERCHANT_ACCOUNT only), put back when the grant is revoked.
+  previousPlanId String?
+  previousEndsAt DateTime?
   grantedById    String?
   revokedAt      DateTime?
   revokedById    String?
@@ -1931,8 +1934,8 @@ model ResponderRule {
   // The general reply (owner 2026-12-22): a comment on this rule's posts matching no keyword still gets
   // this public answer and one private message (once per person per post; emoji/thank-yous excluded).
   generalReplyEnabled Boolean @default(true)
-  generalReplyPublic  String  @default("أهلاً فيك 🌿 بعتنا لك التفاصيل على الخاص")
-  generalReplyPrivate String  @default("أهلاً {name}، شكراً لتعليقك. التفاصيل والسعر والطلب عند المحل — راسلنا هون على الصفحة ومنرد عليك بكل التفاصيل.")
+  generalReplyPublic  String  @default("أهلاً بك 🌿 أرسلنا لك التفاصيل على الخاص")
+  generalReplyPrivate String  @default("أهلاً {name}، شكراً لتعليقك. التفاصيل والسعر والطلب عند المحل. راسلنا هنا على الصفحة وسنرد عليك بكل التفاصيل.")
   buttons        String[]      @default([]) // direct messages only: quick-reply buttons under the answer
   channelId      String? // null = applies to every connected channel
   postIds        String[]      @default([]) // empty = any message/post; otherwise only comments on these posts (Facebook/Instagram)

@@ -105,7 +105,7 @@ export async function ensureAdminPermanentEntitlement(userId: string) {
   await prisma.responderSubscription.upsert({
     where: { userId },
     create: { userId, status: "ACTIVE", periodEnd: null, enabled: true },
-    update: { status: "ACTIVE", periodEnd: null, enabled: true, expiryNoticeFor: null },
+    update: { status: "ACTIVE", periodEnd: null, expiryNoticeFor: null }, // never the on/off switch: the owner may pause it
   });
   return entitlement;
 }

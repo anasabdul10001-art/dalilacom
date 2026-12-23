@@ -226,4 +226,25 @@
     <string name="responder_yt_done" formatted="false">YouTube kanalı bağlandı</string>
     <string name="responder_yt_failed" formatted="false">YouTube kanalı bağlanamadı</string>
     <string name="responder_reason_yt_limit" formatted="false">Kanal günlük YouTube yanıt sınırına ulaştı</string>
+    <string name="responder_free_welcome">Karşılama yanıtı</string>
+    <string name="responder_general_title">Diğer yorumlara genel yanıt</string>
+    <string name="responder_general_help">Yalnızca bu kural için gönderi seçtiğinizde çalışır: bu gönderilerdeki diğer her yorum herkese açık yanıtı ve bir özel mesaj alır (gönderi başına kişi başı bir kez; emoji ve teşekkürlere yanıt yok).</string>
+    <string name="responder_general_public">Genel herkese açık yanıt</string>
+    <string name="responder_general_private">Genel özel mesaj</string>
+    <string name="responder_general_public_default">Merhaba 🌿 Ayrıntıları size özel mesajla gönderdik</string>
+    <string name="responder_general_private_default">Merhaba {name}, yorumunuz için teşekkürler. Ayrıntılar, fiyat ve sipariş mağazadadır. Bize buradan, sayfadan yazın, tüm ayrıntılarla yanıtlayalım.</string>
+    <string name="responder_general_on">Diğer yorumlara genel yanıt: açık</string>
+    <string name="responder_general_off">Diğer yorumlara genel yanıt: kapalı</string>
+    <string name="responder_status_free">Ücretsiz paket etkin</string>
+    <string name="responder_free_posts">Gönderi sayısı: %1$d</string>
+    <string name="responder_free_private_used">Bu ay %2$d özel yanıttan %1$d tanesini kullandınız</string>
+    <string name="responder_reason_plan_replies">Bu ayın ücretsiz özel yanıtları bitti</string>
+    <string name="responder_reason_general">Yoruma genel yanıt</string>
+    <string name="responder_reason_general_public">Yalnızca genel herkese açık yanıt; özel mesaj gönderilmedi</string>
+    <string name="responder_reason_general_once">Bu gönderide genel yanıtı zaten aldı</string>
+    <string name="responder_reason_general_ignored">Emoji veya teşekkür, yanıt yok</string>
+    <string name="responder_power_title">Otomatik yanıtlayıcı açık</string>
+    <string name="responder_power_help">Tüm mesaj ve yorumlara yanıtı durdurmak için kapatın. Kanallarınız ve kurallarınız saklanır.</string>
+    <string name="responder_power_off">Otomatik yanıtlayıcı kapalı ve kimseye yanıt vermiyor.</string>
+    <string name="responder_permanent">Abonelik süresizdir, bitiş tarihi yoktur</string>
 </resources>

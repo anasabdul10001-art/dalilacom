@@ -15,6 +15,7 @@ const IG_ID = String(Date.now() + 1).slice(-10);
 const TOKEN = "EAAB" + "x".repeat(40);
 
 const calls: { url: string; method: string; headers: Record<string, string>; body: any }[] = [];
+let privateFails = false; // the platform refuses private messages
 const fetchStub = vi.fn(async (url: string, init?: any) => {
   const body = init?.body ? JSON.parse(init.body) : undefined;
   calls.push({ url, method: init?.method ?? "GET", headers: init?.headers ?? {}, body });
@@ -24,6 +25,7 @@ const fetchStub = vi.fn(async (url: string, init?: any) => {
   if (url.includes("/media?")) {
     return new Response(JSON.stringify({ data: [{ id: "ig_media_1", caption: "صورة جديدة", timestamp: "2026-10-01T10:00:00+0000", permalink: "https://instagram.com/p/1" }] }));
   }
+  if (privateFails && init?.method === "POST" && url.endsWith("/messages")) return new Response(JSON.stringify({ error: { message: "refused" } }), { status: 400 });
   if (init?.method === "POST") return new Response(JSON.stringify({ id: "ok", success: true }));
   const id = url.split("?")[0].split("/").pop();
   return new Response(JSON.stringify({ id }));
@@ -143,6 +145,43 @@ describe("Facebook comments and post targeting", () => {
     expect(item?.status).toBe("NEEDS_REVIEW");
   });
 
+  describe("the general reply to a comment that matches no rule", () => {
+    const ask = async (user: string, message = "في مقاسات كبيرة؟") => {
+      const event = commentEvent({ message, from: { id: user, name: "ليلى" } });
+      const id = (event.entry[0].changes[0].value as any).comment_id;
+      const before = calls.length;
+      await deliver(event);
+      const sent = calls.slice(before).filter((c) => c.method === "POST");
+      return { item: await prisma.responderInteraction.findFirst({ where: { userId, externalId: id } }), open: sent.find((c) => c.url.endsWith(`/${id}/comments`)), direct: sent.find((c) => c.url.endsWith("/messages")) };
+    };
+
+    it("answers in public and privately on the rule's own post, once per person", async () => {
+      const first = await ask("general_1");
+      expect(first.direct).toBeTruthy();
+      expect(first.open!.body.message).toContain("أرسلنا لك التفاصيل على الخاص");
+      expect(first.item).toMatchObject({ status: "SENT", reason: "general_reply" });
+      const again = await ask("general_1");
+      expect(again.open).toBeUndefined();
+      expect(again.direct).toBeUndefined();
+      expect(again.item).toMatchObject({ status: "SKIPPED", reason: "general_reply_once" });
+    });
+
+    it("does not say a private message was sent when it was refused, and still answers only once", async () => {
+      privateFails = true;
+      try {
+        const first = await ask("general_2");
+        expect(first.open!.body.message).toBeTruthy();
+        expect(first.open!.body.message).not.toContain("الخاص");
+        expect(first.item).toMatchObject({ status: "SENT", reason: "general_reply_public", privateReply: null });
+        expect((await ask("general_2")).open).toBeUndefined();
+      } finally { privateFails = false; }
+    });
+
+    it("stays quiet for a thank-you", async () => {
+      expect((await ask("general_3", "شكراً")).open).toBeUndefined();
+    });
+  });
+
   it("ignores the page's own comments and replies to comments", async () => {
     const before = calls.length;
     await deliver(commentEvent({ from: { id: PAGE_ID, name: "Page" } }));
@@ -153,7 +192,7 @@ describe("Facebook comments and post targeting", () => {
   it("answers a Messenger DM with a general rule via the messages endpoint", async () => {
     const mid = `m_${crypto.randomUUID()}`;
     await deliver({ object: "page", entry: [{ id: PAGE_ID, messaging: [{ sender: { id: "user_9" }, recipient: { id: PAGE_ID }, message: { mid, text: "وين الموقع؟" } }] }] });
-    const send = calls.find((c) => c.url.endsWith(`/${PAGE_ID}/messages`));
+    const send = calls.filter((c) => c.url.endsWith(`/${PAGE_ID}/messages`)).at(-1); // the newest: private replies to comments use it too
     expect(send).toBeTruthy();
     expect(send!.body.recipient.id).toBe("user_9");
     expect(send!.body.message.text).toBe("نحن بالشام");

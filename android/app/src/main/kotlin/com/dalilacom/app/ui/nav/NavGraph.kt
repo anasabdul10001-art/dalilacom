@@ -171,7 +171,7 @@ fun DalilacomNavGraph(
             ) {
                 androidx.compose.material3.Icon(
                     if (darkTop) Icons.Filled.LightMode else Icons.Filled.DarkMode,
-                    contentDescription = "الوضع المظلم / العادي",
+                    contentDescription = androidx.compose.ui.res.stringResource(com.dalilacom.app.R.string.theme_toggle),
                     tint = androidx.compose.ui.graphics.Color.White,
                 )
             }

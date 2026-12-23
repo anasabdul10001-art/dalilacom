@@ -1,9 +1,13 @@
-import { describe, it, expect, afterAll } from "vitest";
+import { describe, it, expect, afterAll, beforeAll } from "vitest";
 import request from "supertest";
 import { app } from "../src/server";
 import { prisma } from "../src/prisma";
 import { uniqueEmail } from "./helpers";
+import { seedCategories } from "../prisma/categories.seed";
 import { guessShopCategory } from "../src/services/shopCategoryGuess.service";
+
+// the professions come with the seed, not with the migrations: an empty database has none
+beforeAll(async () => { await seedCategories(prisma); }, 120_000);
 
 afterAll(async () => {
   await prisma.$disconnect();

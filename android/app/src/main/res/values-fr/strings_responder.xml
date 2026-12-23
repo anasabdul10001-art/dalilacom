@@ -225,4 +225,25 @@
     <string name="responder_yt_done" formatted="false">Chaîne YouTube connectée</string>
     <string name="responder_yt_failed" formatted="false">Impossible de connecter la chaîne YouTube</string>
     <string name="responder_reason_yt_limit" formatted="false">La chaîne a atteint sa limite quotidienne de réponses YouTube</string>
+    <string name="responder_free_welcome">Réponse de bienvenue</string>
+    <string name="responder_general_title">Réponse générale aux autres commentaires</string>
+    <string name="responder_general_help">Ne fonctionne que si vous choisissez des publications pour cette règle : tout autre commentaire y reçoit la réponse publique et un message privé (une fois par personne et par publication ; pas de réponse aux emojis ni aux remerciements).</string>
+    <string name="responder_general_public">Réponse publique générale</string>
+    <string name="responder_general_private">Message privé général</string>
+    <string name="responder_general_public_default">Bonjour 🌿 Nous vous avons envoyé les détails en message privé</string>
+    <string name="responder_general_private_default">Bonjour {name}, merci pour votre commentaire. Les détails, le prix et la commande sont à la boutique. Écrivez-nous ici sur la page et nous vous répondrons avec tous les détails.</string>
+    <string name="responder_general_on">Réponse générale aux autres commentaires : activée</string>
+    <string name="responder_general_off">Réponse générale aux autres commentaires : désactivée</string>
+    <string name="responder_status_free">Offre gratuite active</string>
+    <string name="responder_free_posts">Nombre de publications : %1$d</string>
+    <string name="responder_free_private_used">Vous avez utilisé %1$d réponses privées sur %2$d ce mois-ci</string>
+    <string name="responder_reason_plan_replies">Les réponses privées gratuites de ce mois sont épuisées</string>
+    <string name="responder_reason_general">Réponse générale à un commentaire</string>
+    <string name="responder_reason_general_public">Réponse publique générale seulement ; aucun message privé envoyé</string>
+    <string name="responder_reason_general_once">A déjà reçu la réponse générale sur cette publication</string>
+    <string name="responder_reason_general_ignored">Emoji ou remerciement, pas de réponse</string>
+    <string name="responder_power_title">Répondeur automatique activé</string>
+    <string name="responder_power_help">Désactivez-le pour ne plus répondre aux messages ni aux commentaires. Vos canaux et règles sont conservés.</string>
+    <string name="responder_power_off">Le répondeur automatique est désactivé et ne répond à personne.</string>
+    <string name="responder_permanent">L\'abonnement est permanent, sans date de fin</string>
 </resources>

@@ -153,6 +153,16 @@ describe("The free plan", () => {
     expect(after).toMatchObject({ status: "FREE", onFreePlan: true, running: true });
   });
 
+  it("an administrator can pause his own responder and it stays paused", async () => {
+    const o = await owner();
+    await prisma.user.update({ where: { id: o.id }, data: { role: "ADMIN" } });
+    expect((await request(app).get("/responder/status").set(o.auth)).body).toMatchObject({ enabled: true, running: true });
+    expect((await request(app).patch("/responder/profile").set(o.auth).send({ enabled: false })).body.enabled).toBe(false);
+    for (let i = 0; i < 2; i++) expect((await request(app).get("/responder/status").set(o.auth)).body).toMatchObject({ enabled: false, running: false });
+    await request(app).patch("/responder/profile").set(o.auth).send({ enabled: true });
+    expect((await request(app).get("/responder/status").set(o.auth)).body).toMatchObject({ enabled: true, running: true });
+  });
+
   it("shows the line of DALILACOM under the replies, and a paid plan that removes it does not", async () => {
     const o = await owner();
     await request(app).post("/responder/rules").set(o.auth).send({ name: "price", keywords: ["price"], replyTemplate: "Five dollars" });

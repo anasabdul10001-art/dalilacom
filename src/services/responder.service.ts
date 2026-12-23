@@ -21,7 +21,7 @@ import { routeToTeam } from "./responderTeam.service";
 import { emitIntegrationEvent } from "./responderIntegration.service";
 import { understandMedia } from "./responderMedia.service";
 import { knowledgeFor } from "./responderKnowledge.service";
-import { keywordMatches, deservesGeneralReply } from "../lib/generalReply";
+import { keywordMatches, deservesGeneralReply, claimsPrivateMessage, GENERAL_REPLY_PUBLIC_ONLY } from "../lib/generalReply";
 import { AWAY_EVERY_MS, isDirect, isStopRequest, isPaused, isWithinHours, noteCustomerMessage, rememberSent, WELCOME_AFTER_SILENCE_MS } from "./responderConversation.service";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -140,10 +140,10 @@ export async function getSubscription(userId: string): Promise<ResponderSubscrip
     select: { id: true },
   });
   if (permanent) {
-    if (sub.status !== "ACTIVE" || sub.periodEnd !== null || !sub.enabled) {
+    if (sub.status !== "ACTIVE" || sub.periodEnd !== null) {
       sub = await prisma.responderSubscription.update({
         where: { userId },
-        data: { status: "ACTIVE", periodEnd: null, enabled: true, expiryNoticeFor: null },
+        data: { status: "ACTIVE", periodEnd: null, expiryNoticeFor: null }, // the owner's own on/off switch is left alone
       });
     }
     return sub;
@@ -634,8 +634,9 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
   const matchTracking = rule ? { matchedRuleId: rule.id } : { noMatchingRule: true };
   // The general reply (owner 2026-12-22): a comment on a rule's posts matching no keyword still gets
   // that rule's public answer and one private message — never for an emoji-only or thank-you comment.
+  // Only a rule with chosen posts has "its posts": a rule for every post would answer every comment on the page.
   const generalRule = !rule && isComment && deservesGeneralReply(msg.text)
-    ? rules.find((r) => r.generalReplyEnabled && inScope(r) && (r.generalReplyPublic.trim() || r.generalReplyPrivate.trim()))
+    ? rules.find((r) => r.generalReplyEnabled && r.postIds.length > 0 && inScope(r) && (r.generalReplyPublic.trim() || r.generalReplyPrivate.trim()))
     : undefined;
 
   const writeWithAi = async (instructions: string): Promise<Awaited<ReturnType<typeof generateResponderReply>>> => {
@@ -705,42 +706,49 @@ async function answerIncoming(connection: ConnectionWithChannel, msg: IncomingMe
     // An emoji or a thank-you is not a question: no general reply, and no fallback either.
     return record({ status: "SKIPPED", intent: replyIntent, reason: "general_reply_ignored", ...matchTracking });
   } else if (generalRule) {
-    // Once per person per post: the private general reply (and with it the public one) never repeats.
+    // Once per person per post, whether or not the private message could go out.
     const authorRef = msg.authorId ?? `name:${msg.authorName}`;
     const already = msg.postId
       ? await prisma.responderInteraction.findFirst({
-          where: { userId, postId: msg.postId, reason: "general_reply", status: "SENT", privateReply: { not: null },
+          where: { userId, postId: msg.postId, reason: { in: ["general_reply", "general_reply_public"] }, status: "SENT",
                    OR: [{ authorRef }, ...(msg.authorId ? [] : [{ authorName: msg.authorName }])] },
           select: { id: true },
         })
       : null;
     if (already) return record({ status: "SKIPPED", intent: replyIntent, reason: "general_reply_once", matchedRuleId: generalRule.id });
-    const publicText = generalRule.generalReplyPublic.trim() ? withBadge(personalise(generalRule.generalReplyPublic)) : null;
-    const privateText = generalRule.generalReplyPrivate.trim() && driver.sendPrivateReply
-      ? withBadge(personalise(generalRule.generalReplyPrivate)) : null;
-    if (!publicText && privateText && privateQuotaExhausted) {
-      await notifyFreeQuota();
-      return record({ status: "NEEDS_REVIEW", intent: replyIntent, reason: "plan_replies_limit", matchedRuleId: generalRule.id });
-    }
-    if (publicText) {
-      try { await sendThroughConnection(connection, publicText, msg.conversationRef); }
-      catch (err) { return record({ status: "FAILED", intent: replyIntent, reply: publicText, reason: err instanceof Error ? err.message : "send_failed", matchedRuleId: generalRule.id }); }
-    }
+    const wantsPrivate = !!generalRule.generalReplyPrivate.trim() && !!driver.sendPrivateReply;
+    let privateText: string | null = null;
+    let privateError: string | null = null;
     // The general private reply counts in the plan's monthly private replies, and stops with them.
-    if (privateText && privateQuotaExhausted) {
+    if (wantsPrivate && privateQuotaExhausted) {
       await notifyFreeQuota();
-      return record({ status: "SENT", intent: replyIntent, reply: publicText, reason: "plan_replies_limit", matchedRuleId: generalRule.id });
-    }
-    if (privateText) {
+    } else if (wantsPrivate) {
+      const text = withBadge(personalise(generalRule.generalReplyPrivate));
       try {
-        await sendPrivately(connection, privateText, msg.conversationRef);
-        return record({ status: "SENT", intent: replyIntent, reply: publicText, privateReply: privateText, reason: "general_reply", matchedRuleId: generalRule.id });
+        await sendPrivately(connection, text, msg.conversationRef);
+        privateText = text;
       } catch (err) {
-        console.warn("General private reply failed:", err instanceof Error ? err.message : err);
-        return record({ status: publicText ? "SENT" : "FAILED", intent: replyIntent, reply: publicText, reason: publicText ? "private_reply_failed" : err instanceof Error ? err.message : "send_failed", matchedRuleId: generalRule.id });
+        privateError = err instanceof Error ? err.message : "send_failed";
+        console.warn("General private reply failed:", privateError);
       }
     }
-    return record({ status: "SENT", intent: replyIntent, reply: publicText, reason: "general_reply", matchedRuleId: generalRule.id });
+    // The public answer goes second, so it says a private message was sent only when one really was.
+    let publicWording = generalRule.generalReplyPublic.trim();
+    if (!privateText && claimsPrivateMessage(publicWording)) publicWording = translateText(GENERAL_REPLY_PUBLIC_ONLY, customerLanguage);
+    const publicText = publicWording ? withBadge(personalise(publicWording)) : null;
+    if (publicText) {
+      try {
+        await sendThroughConnection(connection, publicText, msg.conversationRef);
+      } catch (err) {
+        if (!privateText) return record({ status: "FAILED", intent: replyIntent, reply: publicText, reason: err instanceof Error ? err.message : "send_failed", matchedRuleId: generalRule.id });
+        console.warn("General public reply failed:", err instanceof Error ? err.message : err);
+        return record({ status: "SENT", intent: replyIntent, privateReply: privateText, reason: "general_reply", matchedRuleId: generalRule.id });
+      }
+    }
+    if (!publicText && !privateText) {
+      return record({ status: privateError ? "FAILED" : "NEEDS_REVIEW", intent: replyIntent, reason: privateError ?? "plan_replies_limit", matchedRuleId: generalRule.id });
+    }
+    return record({ status: "SENT", intent: replyIntent, reply: publicText, ...(privateText ? { privateReply: privateText } : {}), reason: privateText ? "general_reply" : "general_reply_public", matchedRuleId: generalRule.id });
   } else if (offer) {
     // No rule of the owner's covers it: the link answers, ahead of the general fallback (and without using the AI quota).
     reply = offer.text;
