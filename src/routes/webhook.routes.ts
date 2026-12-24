@@ -4,11 +4,12 @@ import { prisma } from "../prisma";
 import { sendError } from "../lib/apiError";
 import { decryptJson } from "../services/crypto.service";
 import { drivers } from "../services/channels";
-import { fetchMetaSenderName, parseMetaEchoes, parseMetaWebhook, verifyMetaSignature } from "../services/channels/meta.driver";
+import { fetchMetaSenderName, parseMetaDeletions, parseMetaEchoes, parseMetaWebhook, verifyMetaSignature } from "../services/channels/meta.driver";
 import { noteOwnerEcho } from "../services/responderConversation.service";
 import { metaAppId } from "../services/metaOAuth.service";
 import { parseWhatsappWebhook } from "../services/channels/whatsapp.driver";
 import { handleIncoming } from "../services/responder.service";
+import { forgetDeletedMessage, wasDeleted } from "../services/responderUnsend.service";
 
 export const webhookRouter = Router();
 
@@ -44,7 +45,16 @@ webhookRouter.post("/meta", route(async (req, res) => {
       console.error("Meta echo failed:", err instanceof Error ? err.message : err);
     }
   }
+  // Before the messages: one that is already taken back is not answered.
+  for (const deletion of whatsapp ? [] : parseMetaDeletions(req.body)) {
+    try {
+      await forgetDeletedMessage(deletion);
+    } catch (err) {
+      console.error("Meta message deletion failed:", err instanceof Error ? err.message : err);
+    }
+  }
   for (const event of whatsapp ? parseWhatsappWebhook(req.body) : parseMetaWebhook(req.body)) {
+    if (wasDeleted(event.accountId, event.message.externalId)) continue;
     try {
       const connection = await prisma.channelConnection.findFirst({
         where: {

@@ -30,6 +30,8 @@ export interface MediaRef {
 export const UNSUPPORTED_TEXT = "[مرفق بلا نص]";
 /** What stands for a story that mentions the account (it has no text of its own). */
 export const STORY_MENTION_TEXT = "[ذكر في قصة]";
+/** What stays in place of a message its author deleted. */
+export const DELETED_TEXT = "[رسالة محذوفة]";
 
 export interface PostSummary {
   id: string;

@@ -6,6 +6,8 @@ import kotlinx.serialization.Serializable
 data class ResponderStatusDto(
     val status: String,
     val running: Boolean,
+    /** The owner's own on/off switch. */
+    val enabled: Boolean = true,
     val trialAvailable: Boolean = false,
     val trialDays: Int = 0,
     val trialEndsAt: String? = null,

@@ -65,6 +65,7 @@ class ResponderRepository(private val api: ApiService) {
     suspend fun setStoreFacts(on: Boolean) = call(AppStrings.get(R.string.s_98bd1e1e)) { api.saveResponderStoreFacts(com.dalilacom.app.data.network.StoreFactsRequest(on)) }
     suspend fun setOrderLinks(orders: Boolean, booking: Boolean) = call(AppStrings.get(R.string.s_98bd1e1e)) { api.saveResponderLinks(com.dalilacom.app.data.network.ResponderLinksRequest(orders, booking)) }
     suspend fun conversations(q: String?, tag: String?, assigned: String?) = call(AppStrings.get(R.string.responder_chat_load_failed)) { api.getConversations(q, tag, assigned) }
+    suspend fun setPower(on: Boolean) = call(AppStrings.get(R.string.s_98bd1e1e)) { api.saveResponderPower(com.dalilacom.app.data.network.ResponderPowerRequest(on)) }
     suspend fun setMediaUnderstanding(on: Boolean) = call(AppStrings.get(R.string.s_98bd1e1e)) { api.saveResponderMedia(com.dalilacom.app.data.network.MediaUnderstandingRequest(on)) }
     /** The free days of the launch offer, for the store tile (null when the server cannot say). */
     suspend fun offerDays(): Int? = runCatching { api.getResponderOffer().body()?.trialDays }.getOrNull()

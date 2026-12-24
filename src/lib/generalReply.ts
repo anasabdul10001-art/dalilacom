@@ -5,11 +5,20 @@
  */
 
 /** Default wording of the «السؤال عن السعر» template keywords, dot included («علّق بنقطة»). */
-export const PRICE_KEYWORDS = ["سعر", "السعر", "بكم", "كم", "قديش", "ثمن", "تكلفة", "."];
+export const PRICE_KEYWORDS = ["سعر", "السعر", "بكم", "كم", "قديش", "ثمن", "تكلفة", "."]; // i18n-words
 
-export const DEFAULT_GENERAL_REPLY_PUBLIC = "أهلاً فيك 🌿 بعتنا لك التفاصيل على الخاص";
+export const DEFAULT_GENERAL_REPLY_PUBLIC = "أهلاً بك 🌿 أرسلنا لك التفاصيل على الخاص";
 export const DEFAULT_GENERAL_REPLY_PRIVATE =
-  "أهلاً {name}، شكراً لتعليقك. التفاصيل والسعر والطلب عند المحل — راسلنا هون على الصفحة ومنرد عليك بكل التفاصيل.";
+  "أهلاً {name}، شكراً لتعليقك. التفاصيل والسعر والطلب عند المحل. راسلنا هنا على الصفحة وسنرد عليك بكل التفاصيل.";
+
+/** Said in public when no private message went out: it must not claim that one was sent. */
+export const GENERAL_REPLY_PUBLIC_ONLY = "أهلاً بك، شكراً لتعليقك. راسلنا على الصفحة وسنرد عليك بكل التفاصيل.";
+
+/** Words that say "we wrote to you privately", in the languages of the platform. */
+const CLAIMS_PRIVATE = /الخاص(?!\p{L})|رسال[ةه] خاص|نجی پیغام|privat|inbox|\bdms?\b|direct message|личн|приват|özel mesaj|privé|निजी संदेश/iu; // i18n-words
+
+/** Whether the owner's public wording promises a private message (then it is only true once one was sent). */
+export const claimsPrivateMessage = (text: string): boolean => CLAIMS_PRIVATE.test(text);
 
 /** Same folding the rest of the responder matching uses: no diacritics, unified letters, punctuation to spaces. */
 export function normalizeForMatch(input: string): string {
@@ -48,7 +57,7 @@ export function isEmojiOnly(text: string): boolean {
   return !/[\p{L}\p{N}]/u.test(trimmed);
 }
 
-const THANKS = ["شكرا", "شكراً", "يسلمو", "يعطيك العافية", "يعطيكم العافية", "تمام", "اوك", "ok", "okay", "مشكور", "مشكورين", "الله يعطيك العافية"];
+const THANKS = ["شكرا", "شكراً", "يسلمو", "يعطيك العافية", "يعطيكم العافية", "تمام", "اوك", "ok", "okay", "مشكور", "مشكورين", "الله يعطيك العافية"]; // i18n-words
 
 /** A short thank-you/acknowledgement with nothing asked: «شكراً», «تمام 🙏», «ok». */
 export function isThanksOnly(text: string): boolean {
@@ -56,7 +65,7 @@ export function isThanksOnly(text: string): boolean {
   if (!normalized) return false;
   return THANKS.some((word) => {
     const w = normalizeForMatch(word);
-    return normalized === w || normalized === `${w} كتير` || normalized === `${w} كثير`;
+    return normalized === w || normalized === `${w} كتير` || normalized === `${w} كثير`; // i18n-words
   });
 }
 

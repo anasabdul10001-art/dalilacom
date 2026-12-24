@@ -204,6 +204,7 @@
     <string name="responder_auto_story" formatted="false">Ответ тому, кто упомянул вас в своей истории в Instagram ({name} = имя клиента)</string>
     <string name="responder_auto_story_help" formatted="false">Отправляется один раз на каждое упоминание и не требует вашего ответа. Оставьте пустым, чтобы отключить. То, что пишут в ответ на вашу историю, появляется в диалоге с пометкой ↩.</string>
     <string name="responder_reason_story" formatted="false">Упомянул вас в истории</string>
+    <string name="responder_reason_deleted" formatted="false">Клиент удалил своё сообщение</string>
     <string name="responder_free_title" formatted="false">Вы на ограниченном бесплатном тарифе</string>
     <string name="responder_free_replies">Автоответов в месяц: %1$d</string>
     <string name="responder_free_rules">Количество правил: %1$d</string>
@@ -225,4 +226,25 @@
     <string name="responder_yt_done" formatted="false">Канал YouTube подключён</string>
     <string name="responder_yt_failed" formatted="false">Не удалось подключить канал YouTube</string>
     <string name="responder_reason_yt_limit" formatted="false">Канал достиг дневного лимита ответов на YouTube</string>
+    <string name="responder_free_welcome">Приветственный ответ</string>
+    <string name="responder_general_title">Общий ответ на остальные комментарии</string>
+    <string name="responder_general_help">Работает, только если для правила выбраны публикации: любой другой комментарий под ними получает публичный ответ и одно личное сообщение (один раз на человека под публикацией; без ответа на эмодзи и благодарности).</string>
+    <string name="responder_general_public">Общий публичный ответ</string>
+    <string name="responder_general_private">Общее личное сообщение</string>
+    <string name="responder_general_public_default">Здравствуйте 🌿 Мы отправили вам подробности в личные сообщения</string>
+    <string name="responder_general_private_default">Здравствуйте, {name}! Спасибо за комментарий. Подробности, цена и заказ — в магазине. Напишите нам здесь, на странице, и мы ответим на все вопросы.</string>
+    <string name="responder_general_on">Общий ответ на остальные комментарии: включён</string>
+    <string name="responder_general_off">Общий ответ на остальные комментарии: выключен</string>
+    <string name="responder_status_free">Бесплатный тариф активен</string>
+    <string name="responder_free_posts">Количество публикаций: %1$d</string>
+    <string name="responder_free_private_used">В этом месяце использовано личных ответов: %1$d из %2$d</string>
+    <string name="responder_reason_plan_replies">Бесплатные личные ответы на этот месяц закончились</string>
+    <string name="responder_reason_general">Общий ответ на комментарий</string>
+    <string name="responder_reason_general_public">Только общий публичный ответ; личное сообщение не отправлено</string>
+    <string name="responder_reason_general_once">Уже получил общий ответ под этой публикацией</string>
+    <string name="responder_reason_general_ignored">Эмодзи или благодарность, без ответа</string>
+    <string name="responder_power_title">Автоответчик включён</string>
+    <string name="responder_power_help">Выключите, чтобы прекратить ответы на все сообщения и комментарии. Каналы и правила сохранятся.</string>
+    <string name="responder_power_off">Автоответчик выключен и никому не отвечает.</string>
+    <string name="responder_permanent">Подписка бессрочная, без даты окончания</string>
 </resources>

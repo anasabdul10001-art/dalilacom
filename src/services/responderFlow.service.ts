@@ -137,5 +137,5 @@ async function finishRun(run: ResponderFlowRun & { flow: ResponderFlow }, steps:
     flow: run.flow.name, name: fill.name || contact.name || run.authorName, phone: fill.phone || contact.phone, email: fill.email || contact.email, channel: channelName, answers,
   });
   const body = answers.map((a) => `${a.question}: ${a.answer}`).join("\n");
-  await notify({ userId: run.userId, type: "SYSTEM", title: run.flow.name, body: `${run.authorName}\n${body}`.slice(0, 900), data: { kind: "RESPONDER", reason: "flow_done" }, email: false }).catch(() => undefined);
+  await notify({ userId: run.userId, type: "SYSTEM", title: run.flow.name, body: `${run.authorName}\n${body}`.slice(0, 900), data: { kind: "RESPONDER", reason: "flow_done", flowConversationRef: run.conversationRef }, email: false }).catch(() => undefined);
 }

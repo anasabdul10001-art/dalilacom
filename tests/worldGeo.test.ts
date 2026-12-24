@@ -16,7 +16,7 @@ describe("World library", () => {
     await ensureWorldCountries();
     expect(await prisma.country.count({ where: { isoCode2: { in: WORLD_COUNTRIES.map((c) => c.iso2) } } })).toBe(WORLD_COUNTRIES.length);
     expect((await prisma.country.findUnique({ where: { isoCode2: "DE" } }))?.currencyCode).toBe("XYZ");
-    expect((await prisma.country.findUnique({ where: { isoCode2: "FR" } }))?.nameArabic).toBeTruthy();
+    expect((await prisma.country.findUnique({ where: { isoCode2: "BT" } }))?.nameArabic).toBeTruthy(); // a country no other test file creates
     await prisma.country.update({ where: { isoCode2: "DE" }, data: { currencyCode: "EUR" } });
     const list = await request(app).get("/geo/countries");
     expect(list.body.length).toBeGreaterThan(240);

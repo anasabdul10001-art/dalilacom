@@ -23,6 +23,7 @@ async function shop(country: string | null, name: string, place: { cityId?: stri
 }
 
 beforeAll(async () => {
+  await prisma.country.upsert({ where: { isoCode2: "DE" }, update: {}, create: { name: "Germany", isoCode2: "DE", currencyCode: "EUR" } }); // an account may only choose a known country
   syProduct = await shop("SY", `سوري ${tag}`);
   deProduct = await shop("DE", `German ${tag}`);
   noCountryProduct = await shop(null, `بلا بلد ${tag}`);

@@ -16,7 +16,7 @@ async function account(prefix: string, body: Record<string, unknown> = {}) {
   expect((await request(app).post("/auth/register").send({ email, password, fullName: prefix, ...body })).status).toBe(201);
   return prisma.user.findUniqueOrThrow({ where: { email } });
 }
-/** An agent over a rep (30% and 20%), and a customer the rep brought. */
+/** An agent (20%) over a rep, and a customer the rep brought. The rep earns $1 for the first month and $0.5 for each renewal. */
 async function team() {
   const code = () => crypto.randomUUID().slice(0, 6).toUpperCase();
   const agent = await account("dpagent");
@@ -43,9 +43,9 @@ describe("a plan paid directly earns the rep and the agent their share", () => {
     const payment = await prisma.bankTransferPayment.create({ data: { userId: customer.id, planId, code: `DL-${crypto.randomUUID().slice(0, 6)}`, amountCents: 2000, currency: "USD" } });
     expect(await balances()).toEqual([0, 0]);
     await approveBankTransfer(payment.id);
-    expect(await balances()).toEqual([600, 400]);
+    expect(await balances()).toEqual([100, 400]);
     await expect(approveBankTransfer(payment.id)).rejects.toThrow();
-    expect(await balances()).toEqual([600, 400]);
+    expect(await balances()).toEqual([100, 400]);
   });
 
   it("by card: the paid invoice earns once, and each renewal earns again", async () => {
@@ -63,11 +63,11 @@ describe("a plan paid directly earns the rep and the agent their share", () => {
     await send("checkout.session.completed", { client_reference_id: sub.id, subscription: external, payment_status: "paid" });
     await send("invoice.paid", invoice(`in_1_${sub.id}`));
     await send("invoice.paid", invoice(`in_1_${sub.id}`));
-    expect(await balances()).toEqual([600, 400]);
+    expect(await balances()).toEqual([100, 400]);
     await send("invoice.paid", invoice(`in_2_${sub.id}`));
-    expect(await balances()).toEqual([1200, 800]);
+    expect(await balances()).toEqual([150, 800]);
     await send("invoice.paid", invoice(`in_1_${sub.id}`)); // an old notice delivered again
-    expect(await balances()).toEqual([1200, 800]);
+    expect(await balances()).toEqual([150, 800]);
   });
 
   it("by PayPal, once", async () => {
@@ -81,6 +81,6 @@ describe("a plan paid directly earns the rep and the agent their share", () => {
       : json({ status: "COMPLETED", purchase_units: [{ payments: { captures: [{ id: `CAP_${sub.id}`, status: "COMPLETED", custom_id: sub.id, amount: { currency_code: "USD", value: "20.00" } }] } }] })));
     expect(await settlePaypalOrder(orderId)).toBe("paid");
     expect(await settlePaypalOrder(orderId)).toBe("paid");
-    expect(await balances()).toEqual([600, 400]);
+    expect(await balances()).toEqual([100, 400]);
   });
 });

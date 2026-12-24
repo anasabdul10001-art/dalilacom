@@ -204,6 +204,7 @@
     <string name="responder_auto_story" formatted="false">Відповідь тому, хто згадав вас у своїй історії в Instagram ({name} = ім\'я клієнта)</string>
     <string name="responder_auto_story_help" formatted="false">Надсилається один раз на кожну згадку й не потребує вашої відповіді. Залиште порожнім, щоб вимкнути. Те, що пишуть у відповідь на вашу історію, з\'являється в діалозі з позначкою ↩.</string>
     <string name="responder_reason_story" formatted="false">Згадав вас в історії</string>
+    <string name="responder_reason_deleted" formatted="false">Клієнт видалив своє повідомлення</string>
     <string name="responder_free_title" formatted="false">Ви на обмеженому безкоштовному тарифі</string>
     <string name="responder_free_replies">Автовідповідей на місяць: %1$d</string>
     <string name="responder_free_rules">Кількість правил: %1$d</string>
@@ -225,4 +226,25 @@
     <string name="responder_yt_done" formatted="false">Канал YouTube підключено</string>
     <string name="responder_yt_failed" formatted="false">Не вдалося підключити канал YouTube</string>
     <string name="responder_reason_yt_limit" formatted="false">Канал досяг денного ліміту відповідей на YouTube</string>
+    <string name="responder_free_welcome">Вітальна відповідь</string>
+    <string name="responder_general_title">Загальна відповідь на інші коментарі</string>
+    <string name="responder_general_help">Працює, лише якщо для правила вибрано публікації: будь-який інший коментар під ними отримує публічну відповідь і одне приватне повідомлення (один раз на людину під публікацією; без відповіді на емодзі й подяки).</string>
+    <string name="responder_general_public">Загальна публічна відповідь</string>
+    <string name="responder_general_private">Загальне приватне повідомлення</string>
+    <string name="responder_general_public_default">Вітаємо 🌿 Ми надіслали вам подробиці в приватні повідомлення</string>
+    <string name="responder_general_private_default">Вітаємо, {name}! Дякуємо за коментар. Подробиці, ціна й замовлення — у магазині. Напишіть нам тут, на сторінці, і ми відповімо на всі запитання.</string>
+    <string name="responder_general_on">Загальна відповідь на інші коментарі: увімкнено</string>
+    <string name="responder_general_off">Загальна відповідь на інші коментарі: вимкнено</string>
+    <string name="responder_status_free">Безкоштовний тариф активний</string>
+    <string name="responder_free_posts">Кількість публікацій: %1$d</string>
+    <string name="responder_free_private_used">Цього місяця використано приватних відповідей: %1$d з %2$d</string>
+    <string name="responder_reason_plan_replies">Безкоштовні приватні відповіді на цей місяць закінчилися</string>
+    <string name="responder_reason_general">Загальна відповідь на коментар</string>
+    <string name="responder_reason_general_public">Лише загальна публічна відповідь; приватне повідомлення не надіслано</string>
+    <string name="responder_reason_general_once">Уже отримав загальну відповідь під цією публікацією</string>
+    <string name="responder_reason_general_ignored">Емодзі або подяка, без відповіді</string>
+    <string name="responder_power_title">Автовідповідач увімкнено</string>
+    <string name="responder_power_help">Вимкніть, щоб припинити відповіді на всі повідомлення та коментарі. Канали й правила збережуться.</string>
+    <string name="responder_power_off">Автовідповідач вимкнено, він нікому не відповідає.</string>
+    <string name="responder_permanent">Підписка безстрокова, без дати завершення</string>
 </resources>

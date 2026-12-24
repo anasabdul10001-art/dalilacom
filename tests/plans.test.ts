@@ -1,9 +1,13 @@
-import { describe, it, expect, afterAll } from "vitest";
+import { ensureWorldCountries } from "../src/services/worldGeo.service";
+import { describe, it, expect, afterAll, beforeAll } from "vitest";
 import request from "supertest";
 import { app } from "../src/server";
 import { prisma } from "../src/prisma";
 import { creditsChargeFor, taxRateFor } from "../src/services/plan.service";
 import { uniqueEmail } from "./helpers";
+
+// real country rows first: a bare one made here would leave the other files a country without its names
+beforeAll(async () => { await ensureWorldCountries(); });
 
 afterAll(async () => {
   await prisma.$disconnect();
@@ -67,10 +71,10 @@ describe("The pricing catalogue (sections 24/60/64)", () => {
     expect(services).not.toContain("RESPONDER_MERCHANT");
 
     const responder = res.body.services.find((s: { service: string }) => s.service === "RESPONDER_BASIC").plans
-      .filter((p: any) => ["00000000-0000-4000-8000-000000000101", "00000000-0000-4000-8000-000000000102"].includes(p.id));
-    expect(responder).toHaveLength(2);
+      ;
+    expect(responder).toHaveLength(1); // one price only: the open plan, $2 a month
     expect(responder.every((p: any) => p.source === "catalog" && p.editable)).toBe(true);
-    expect(responder.map((p: any) => p.cashAmountCents).sort((a: number, b: number) => a - b)).toEqual([500, 4800]);
+    expect(responder.map((p: any) => p.cashAmountCents).sort((a: number, b: number) => a - b)).toEqual([200]);
     expect(responder.every((p: any) => p.priceCredits > 0 && p.features.length > 0)).toBe(true);
   });
 

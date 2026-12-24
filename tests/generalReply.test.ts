@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { PRICE_KEYWORDS, keywordMatches, deservesGeneralReply, isEmojiOnly, isThanksOnly } from "../src/lib/generalReply";
+import { DEFAULT_GENERAL_REPLY_PUBLIC, GENERAL_REPLY_PUBLIC_ONLY, claimsPrivateMessage, PRICE_KEYWORDS, keywordMatches, deservesGeneralReply, isEmojiOnly, isThanksOnly } from "../src/lib/generalReply";
 
 describe("price keywords (owner 2026-12-22)", () => {
   it("covers every wording a customer uses for the price, dot included", () => {
@@ -14,6 +14,13 @@ describe("price keywords (owner 2026-12-22)", () => {
     expect(keywordMatches("كمان بدي واحد", "كم")).toBe(false);
     expect(keywordMatches("حكم المحكمة", "كم")).toBe(false);
     expect(keywordMatches("في توصيل؟", "سعر")).toBe(false);
+  });
+});
+
+describe("a public answer that promises a private message", () => {
+  it("is told apart from one that does not", () => {
+    for (const text of [DEFAULT_GENERAL_REPLY_PUBLIC, "رديت عالخاص", "We sent you a private message", "Check your inbox"]) expect(claimsPrivateMessage(text), text).toBe(true);
+    for (const text of [GENERAL_REPLY_PUBLIC_ONLY, "عندنا عرض خاص اليوم", "Welcome"]) expect(claimsPrivateMessage(text), text).toBe(false);
   });
 });
 

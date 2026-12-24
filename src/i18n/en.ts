@@ -9,6 +9,24 @@ import type { LanguagePack } from "./index";
  */
 export const en: LanguagePack = {
   phrases: {
+    "المفتوحة": "Open",
+    "ردود قواعد وخاص بلا حد، قواعد ومنشورات بلا حد، و1000 رد ذكاء اصطناعي بالشهر": "Unlimited rule and private replies, unlimited rules and posts, and 1,000 AI replies a month",
+    "ردود قواعد وردود خاصة بلا حد": "Unlimited rule replies and private replies",
+    "قواعد كلمات مفتاحية بلا حد": "Unlimited keyword rules",
+    "منشورات بلا حد": "Unlimited posts",
+    "1000 رد ذكاء اصطناعي بالشهر": "1,000 AI replies a month",
+    "رد ترحيبي": "Welcome reply",
+    "سعر, السعر, بكم, كم, قديش, ثمن, تكلفة, .": "price, how much, cost, .",
+    "أهلاً بك 🌿 أرسلنا لك التفاصيل على الخاص": "Hello 🌿 We sent you the details in a private message",
+    "أهلاً {name}، شكراً لتعليقك. التفاصيل والسعر والطلب عند المحل. راسلنا هنا على الصفحة وسنرد عليك بكل التفاصيل.": "Hello {name}, thank you for your comment. The shop has the details, the price and ordering. Write to us here on the page and we will answer with all the details.",
+    "أهلاً بك، شكراً لتعليقك. راسلنا على الصفحة وسنرد عليك بكل التفاصيل.": "Hello, thank you for your comment. Write to us on the page and we will answer with all the details.",
+    "الخطة لا تنتمي لهذه الخدمة": "The plan does not belong to this service",
+    "تم تفعيل خدمة لك": "A service was activated for you",
+    "فعّلت الإدارة خدمة لحسابك بشكل دائم.": "The administration activated a service for your account permanently.",
+    "رصيد الحساب لا يكفي للسعر الخاص": "The account balance does not cover the special price",
+    "المنحة غير موجودة": "The grant was not found",
+    "انتهت ردودك الخاصة المجانية لهذا الشهر": "Your free private replies for this month are used up",
+    "لا توجد باقة فعّالة لهذه الخدمة. أضف باقة أولًا.": "This service has no active plan. Add a plan first.",
     "صفحة أو حساب واحد": "One Page or account",
     "ردود ثابتة بلا حد": "Unlimited fixed replies",
     "محادثتان متعددتا الخطوات": "Two multi-step conversations",
@@ -155,6 +173,7 @@ export const en: LanguagePack = {
     "أهلاً {name}، اكتب لنا تفاصيل طلبك وسيتابع معك أحد أعضاء الفريق.": "Hi {name}, tell us the details of your order and a member of our team will follow up with you.",
     "وصلت إلى حد باقتك من الحسابات المربوطة من هذا النوع. احذف حساباً أو اختر باقة أكبر": "You have reached your plan’s limit of connected accounts of this kind. Delete one or choose a bigger plan",
     "[مرفق بلا نص]": "[Attachment without text]",
+    "[رسالة محذوفة]": "[Deleted message]",
     // ---- generic / server ----
     "حدث خطأ غير متوقع": "An unexpected error occurred",
     "الملف كبير جدًا": "The file is too large",
@@ -893,6 +912,9 @@ export const en: LanguagePack = {
     "تعذّر فتح حساب البائع الآن": "Could not open the seller account now",
   },
   patterns: [
+    [/^تم منحك خطة «(.+)» بشكل دائم\.$/s, "You were given the plan “$1” permanently."],
+    [/^فعّلت الإدارة خدمة لحسابك لمدة (\d+) يومًا\.$/, "The administration activated a service for your account for $1 days."],
+    [/^استخدمت (\d+) رد خاص في الباقة المجانية، فتوقّف الرد الخاص\. رقِّ إلى الباقة المفتوحة \(2\$\/شهر\) لردود خاصة وقواعد ومنشورات بلا حد و1000 رد ذكاء اصطناعي بالشهر\.$/, "You used the $1 private replies of the free plan, so private replies stopped. Upgrade to the open plan (USD 2 a month) for unlimited private replies, rules and posts and 1,000 AI replies a month."],
     // ---- sentences with a name or a number inside: notifications and the lines the server writes in the accounts ----
     [/^السبب: (.+)\. تم إرجاع المبلغ إلى محفظتك\.$/s, "Reason: $1. The money was returned to your wallet."],
     [/^مرتجع فاتورة بيع #(\d+)(.*)$/s, "Return of sales invoice #$1$2"],

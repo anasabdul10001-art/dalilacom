@@ -1,3 +1,4 @@
+import { hasPaidAccounting } from "../services/freePlans.service";
 import { Router } from "express";
 import { z } from "zod";
 import { route } from "../lib/asyncRoute";
@@ -27,7 +28,7 @@ businessStaffRouter.post("/driver/:staffId/orders/:orderId/deliver", route(async
 
 // ---- the owner's side: needs the accounting plan (the staff work inside the accounting)
 businessStaffRouter.use(route(async (req, res, next) => {
-  const active = await prisma.platformSubscription.findFirst({ where: { userId: req.user!.id, status: "ACTIVE", OR: [{ currentPeriodEnd: null }, { currentPeriodEnd: { gt: new Date() } }], plan: { service: "ACCOUNTING" } }, select: { id: true } });
+  const active = await hasPaidAccounting(req.user!.id);
   // an owner who only uses the auto-responder may have staff too (answering its conversations)
   const responder = active ? null : await responderAccess(req.user!.id);
   if (!active && !(responder?.allowed && responder.limits.team !== 0)) return sendError(res, 402, "ACCOUNTING_PLAN_REQUIRED", "يعمل موظفو النشاط داخل المحاسبة، وهي تحتاج إلى باقة فعّالة أو فترة تجربة.");

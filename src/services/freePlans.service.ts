@@ -1,6 +1,7 @@
 import { prisma } from "../prisma";
 import { ApiError } from "../lib/apiError";
 import { getSettings } from "./settings.service";
+import { hasServiceGrant } from "./serviceGrant.service";
 
 /**
  * The free plans that never end (owner 2026-12-04): an account with no paid plan still uses accounting and HR, within the
@@ -11,7 +12,7 @@ const paidPlan = async (userId: string, service: "ACCOUNTING" | "HR") =>
   !!(await prisma.platformSubscription.findFirst({
     where: { userId, status: "ACTIVE", OR: [{ currentPeriodEnd: null }, { currentPeriodEnd: { gt: new Date() } }], plan: { service } },
     select: { id: true },
-  }));
+  })) || (await hasServiceGrant(userId, service)); // or the admin gave it to this account
 
 export const hasPaidAccounting = (userId: string) => paidPlan(userId, "ACCOUNTING");
 export const hasPaidHr = (userId: string) => paidPlan(userId, "HR");

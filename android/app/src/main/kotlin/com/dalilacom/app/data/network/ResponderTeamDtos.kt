@@ -19,3 +19,6 @@ data class AutoAssignRequest(val autoAssign: Boolean)
 
 @Serializable
 data class MediaUnderstandingRequest(val mediaUnderstanding: Boolean)
+
+@Serializable
+data class ResponderPowerRequest(val enabled: Boolean)

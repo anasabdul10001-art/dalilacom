@@ -204,6 +204,7 @@
     <string name="responder_auto_story" formatted="false">Antwort an jemanden, der Sie in seiner Instagram-Story erwähnt ({name} = Name des Kunden)</string>
     <string name="responder_auto_story_help" formatted="false">Sie wird einmal pro Erwähnung gesendet und braucht keine Antwort von Ihnen. Leer lassen zum Ausschalten. Was jemand als Antwort auf Ihre Story schreibt, erscheint im Gespräch mit dem Zeichen ↩.</string>
     <string name="responder_reason_story" formatted="false">Hat Sie in einer Story erwähnt</string>
+    <string name="responder_reason_deleted" formatted="false">Die Nachricht wurde vom Kunden gelöscht</string>
     <string name="responder_free_title" formatted="false">Sie nutzen den eingeschränkten kostenlosen Tarif</string>
     <string name="responder_free_replies">Automatische Antworten pro Monat: %1$d</string>
     <string name="responder_free_rules">Anzahl der Regeln: %1$d</string>
@@ -225,4 +226,25 @@
     <string name="responder_yt_done" formatted="false">YouTube-Kanal verbunden</string>
     <string name="responder_yt_failed" formatted="false">Der YouTube-Kanal konnte nicht verbunden werden</string>
     <string name="responder_reason_yt_limit" formatted="false">Der Kanal hat sein tägliches YouTube-Antwortlimit erreicht</string>
+    <string name="responder_free_welcome">Begrüßungsantwort</string>
+    <string name="responder_general_title">Allgemeine Antwort auf andere Kommentare</string>
+    <string name="responder_general_help">Funktioniert nur, wenn Sie Beiträge für diese Regel auswählen: Jeder andere Kommentar dort erhält die öffentliche Antwort und eine private Nachricht (einmal pro Person und Beitrag; keine Antwort auf Emojis oder Dank).</string>
+    <string name="responder_general_public">Allgemeine öffentliche Antwort</string>
+    <string name="responder_general_private">Allgemeine private Nachricht</string>
+    <string name="responder_general_public_default">Hallo 🌿 Wir haben Ihnen die Details privat geschickt</string>
+    <string name="responder_general_private_default">Hallo {name}, danke für Ihren Kommentar. Details, Preis und Bestellung gibt es beim Geschäft. Schreiben Sie uns hier auf der Seite, wir antworten mit allen Details.</string>
+    <string name="responder_general_on">Allgemeine Antwort auf andere Kommentare: an</string>
+    <string name="responder_general_off">Allgemeine Antwort auf andere Kommentare: aus</string>
+    <string name="responder_status_free">Kostenloser Tarif aktiv</string>
+    <string name="responder_free_posts">Anzahl der Beiträge: %1$d</string>
+    <string name="responder_free_private_used">Sie haben diesen Monat %1$d von %2$d privaten Antworten genutzt</string>
+    <string name="responder_reason_plan_replies">Die kostenlosen privaten Antworten dieses Monats sind aufgebraucht</string>
+    <string name="responder_reason_general">Allgemeine Antwort auf einen Kommentar</string>
+    <string name="responder_reason_general_public">Nur allgemeine öffentliche Antwort; keine private Nachricht gesendet</string>
+    <string name="responder_reason_general_once">Hat die allgemeine Antwort auf diesen Beitrag schon erhalten</string>
+    <string name="responder_reason_general_ignored">Emoji oder Dank, keine Antwort</string>
+    <string name="responder_power_title">Autoresponder eingeschaltet</string>
+    <string name="responder_power_help">Schalten Sie ihn aus, damit keine Nachrichten und Kommentare mehr beantwortet werden. Kanäle und Regeln bleiben erhalten.</string>
+    <string name="responder_power_off">Der Autoresponder ist aus und antwortet niemandem.</string>
+    <string name="responder_permanent">Das Abo ist dauerhaft, ohne Enddatum</string>
 </resources>

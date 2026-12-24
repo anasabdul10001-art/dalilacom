@@ -204,6 +204,7 @@
     <string name="responder_auto_story" formatted="false">Respuesta a quien te menciona en su historia de Instagram ({name} = el nombre del cliente)</string>
     <string name="responder_auto_story_help" formatted="false">Se envía una vez por mención y no necesita que respondas. Déjalo vacío para desactivarlo. Lo que alguien escribe en respuesta a tu historia aparece en la conversación con la marca ↩.</string>
     <string name="responder_reason_story" formatted="false">Te mencionó en una historia</string>
+    <string name="responder_reason_deleted" formatted="false">El cliente eliminó su mensaje</string>
     <string name="responder_free_title" formatted="false">Estás en el plan gratis limitado</string>
     <string name="responder_free_replies">Respuestas automáticas al mes: %1$d</string>
     <string name="responder_free_rules">Número de reglas: %1$d</string>
@@ -225,4 +226,25 @@
     <string name="responder_yt_done" formatted="false">Canal de YouTube conectado</string>
     <string name="responder_yt_failed" formatted="false">No se pudo conectar el canal de YouTube</string>
     <string name="responder_reason_yt_limit" formatted="false">El canal alcanzó su límite diario de respuestas en YouTube</string>
+    <string name="responder_free_welcome">Respuesta de bienvenida</string>
+    <string name="responder_general_title">Respuesta general a los demás comentarios</string>
+    <string name="responder_general_help">Solo funciona cuando eliges publicaciones para esta regla: cualquier otro comentario en ellas recibe la respuesta pública y un mensaje privado (una vez por persona y publicación; sin respuesta a emojis ni agradecimientos).</string>
+    <string name="responder_general_public">Respuesta pública general</string>
+    <string name="responder_general_private">Mensaje privado general</string>
+    <string name="responder_general_public_default">Hola 🌿 Te enviamos los detalles por mensaje privado</string>
+    <string name="responder_general_private_default">Hola {name}, gracias por tu comentario. Los detalles, el precio y el pedido están en la tienda. Escríbenos aquí en la página y te responderemos con todos los detalles.</string>
+    <string name="responder_general_on">Respuesta general a los demás comentarios: activada</string>
+    <string name="responder_general_off">Respuesta general a los demás comentarios: desactivada</string>
+    <string name="responder_status_free">Plan gratuito activo</string>
+    <string name="responder_free_posts">Número de publicaciones: %1$d</string>
+    <string name="responder_free_private_used">Has usado %1$d de %2$d respuestas privadas este mes</string>
+    <string name="responder_reason_plan_replies">Se agotaron las respuestas privadas gratis de este mes</string>
+    <string name="responder_reason_general">Respuesta general a un comentario</string>
+    <string name="responder_reason_general_public">Solo respuesta pública general; no se envió mensaje privado</string>
+    <string name="responder_reason_general_once">Ya recibió la respuesta general en esta publicación</string>
+    <string name="responder_reason_general_ignored">Emoji o agradecimiento, sin respuesta</string>
+    <string name="responder_power_title">Respondedor automático activado</string>
+    <string name="responder_power_help">Apágalo para dejar de responder a todos los mensajes y comentarios. Tus canales y reglas se conservan.</string>
+    <string name="responder_power_off">El respondedor automático está apagado y no responde a nadie.</string>
+    <string name="responder_permanent">La suscripción es permanente, sin fecha de fin</string>
 </resources>

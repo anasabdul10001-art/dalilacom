@@ -13,13 +13,13 @@
     <string name="responder_buttons_invalid">الأزرار ثلاثة على الأكثر، ولا يزيد نص الزر على 20 حرفًا</string>
     <string name="responder_private_value">رسالة خاصة: %1$s</string>
     <string name="responder_general_title">الرد العام على باقي التعليقات</string>
-    <string name="responder_general_help">أي تعليق آخر على منشورات هذه القاعدة يأخذ الرد العلني ورسالة خاصة واحدة (مرة واحدة لكل شخص على المنشور، ولا رد على الإيموجي أو الشكر).</string>
+    <string name="responder_general_help">يعمل فقط عندما تحدد منشورات لهذه القاعدة: أي تعليق آخر على هذه المنشورات يأخذ الرد العلني ورسالة خاصة واحدة (مرة واحدة لكل شخص على المنشور، ولا رد على الإيموجي أو الشكر).</string>
     <string name="responder_general_public">الرد العلني العام</string>
     <string name="responder_general_private">الرسالة الخاصة العامة</string>
-    <string name="responder_general_public_default">أهلاً فيك 🌿 بعتنا لك التفاصيل على الخاص</string>
-    <string name="responder_general_private_default">أهلاً {name}، شكراً لتعليقك. التفاصيل والسعر والطلب عند المحل — راسلنا هون على الصفحة ومنرد عليك بكل التفاصيل.</string>
+    <string name="responder_general_public_default">أهلاً بك 🌿 أرسلنا لك التفاصيل على الخاص</string>
+    <string name="responder_general_private_default">أهلاً {name}، شكراً لتعليقك. التفاصيل والسعر والطلب عند المحل. راسلنا هنا على الصفحة وسنرد عليك بكل التفاصيل.</string>
     <string name="responder_general_on">الرد العام على باقي التعليقات: مفعّل</string>
-    <string name="responder_general_off">الرد العام على باقي التعليقات: مطفأ</string>
+    <string name="responder_general_off">الرد العام على باقي التعليقات: متوقف</string>
     <string name="responder_buttons_value">الأزرار: %1$s</string>
     <string name="responder_hide_words">كلمات تُخفي التعليق (افصل بينها بفاصلة)</string>
     <string name="responder_hide_words_hint">مثال: شتيمة، رابط إعلاني</string>
@@ -212,11 +212,12 @@
     <string name="responder_auto_story" formatted="false">رد على من يذكرك في قصته على إنستغرام ({name} = اسم الزبون)</string>
     <string name="responder_auto_story_help" formatted="false">يُرسل مرة لكل إشارة، ولا يحتاج إلى ردك. اتركه فارغًا لإلغائه. ويظهر في المحادثة ما يكتبه من يرد على قصتك بعلامة ↩.</string>
     <string name="responder_reason_story" formatted="false">ذكرك في قصته</string>
-    <string name="responder_status_free" formatted="false">مجانية فعّالة</string>
+    <string name="responder_reason_deleted" formatted="false">حذف الزبون رسالته</string>
+    <string name="responder_status_free">الباقة المجانية فعّالة</string>
     <string name="responder_free_title" formatted="false">أنت على الباقة المجانية المحدودة</string>
     <string name="responder_free_replies">ردود خاصة بالشهر: %1$d</string>
     <string name="responder_free_posts">عدد المنشورات: %1$d</string>
-    <string name="responder_free_welcome" formatted="false">رد ترحيبي</string>
+    <string name="responder_free_welcome">رد ترحيبي</string>
     <string name="responder_free_private_used">استخدمت %1$d من %2$d رد خاص هذا الشهر</string>
     <string name="responder_free_rules">قواعد كلمات مفتاحية: %1$d</string>
     <string name="responder_free_ai" formatted="false">الذكاء الاصطناعي</string>
@@ -237,4 +238,13 @@
     <string name="responder_yt_done" formatted="false">تم ربط قناة يوتيوب</string>
     <string name="responder_yt_failed" formatted="false">تعذّر ربط قناة يوتيوب</string>
     <string name="responder_reason_yt_limit" formatted="false">بلغت القناة حد الردود اليومي على يوتيوب</string>
+    <string name="responder_reason_plan_replies">انتهت الردود الخاصة المجانية لهذا الشهر</string>
+    <string name="responder_reason_general">رد عام على تعليق</string>
+    <string name="responder_reason_general_public">رد عام علني فقط، ولم تُرسل رسالة خاصة</string>
+    <string name="responder_reason_general_once">أخذ الرد العام من قبل على هذا المنشور</string>
+    <string name="responder_reason_general_ignored">إيموجي أو شكر، بلا رد</string>
+    <string name="responder_power_title">تشغيل المجيب الآلي</string>
+    <string name="responder_power_help">أوقفه ليتوقف عن الرد على كل الرسائل والتعليقات. تبقى قنواتك وقواعدك محفوظة.</string>
+    <string name="responder_power_off">المجيب الآلي متوقف الآن ولا يرد على أحد.</string>
+    <string name="responder_permanent">الاشتراك دائم بلا تاريخ انتهاء</string>
 </resources>

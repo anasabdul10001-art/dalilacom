@@ -140,7 +140,7 @@ describe("Talking to each provider", () => {
       "https://generativelanguage.googleapis.com/v1beta/models/gemma-4-31b-it:generateContent",
       "https://generativelanguage.googleapis.com/v1beta/models/gemma-4-26b-a4b-it:generateContent",
     ]);
-    const byProvider = Object.fromEntries(calls.map((c) => [c.provider, c]));
+    const byProvider = Object.fromEntries(calls.filter((c) => !c.url.includes(":generateContent")).map((c) => [c.provider, c])); // Gemma shares Gemini's host
     expect(byProvider.gemini.url).toBe("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions");
     expect(byProvider.cloudflare.url).toBe("https://api.cloudflare.com/client/v4/accounts/test-account-id/ai/v1/chat/completions");
     expect(byProvider.groq.url).toBe("https://api.groq.com/openai/v1/chat/completions");

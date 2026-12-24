@@ -123,7 +123,7 @@ fun CityGate(container: AppContainer, signedInKey: Boolean, enabled: Boolean = t
         countries = list.sortedBy { if (AppStrings.language == "ar") (it.nameArabic ?: it.name) else (it.nameEnglish ?: it.name) }
         country = c
         detected = guess?.city?.takeIf { it.country == c.isoCode2 }
-        query = if (detected == null && c.isoCode2 == "SY") "حلب" else ""; results = emptyList(); searched = false; failed = false // Aleppo suggested, never forced
+        query = if (detected == null && c.isoCode2 == "SY") AppStrings.get(com.dalilacom.app.R.string.city_suggest) else ""; results = emptyList(); searched = false; failed = false // Aleppo suggested, never forced
         if (LocationAsk.asking) return@LaunchedEffect // the location question is open: this window would cover it; its answer runs this again
         open = true
     }

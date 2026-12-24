@@ -649,7 +649,7 @@
         <p class="muted">اختر الحساب والخدمة، وحدّد سعرًا خاصًا أو مجانًا، وميزات كاملة أو حدودًا مخصصة، ومدة أو دائمة بلا انتهاء. السعر الخاص يُخصم من محفظة الحساب مرة واحدة عند المنح، والمجاني لا يخصم شيئًا. اترك حدود المجيب فارغة للميزات الكاملة.</p>
         <div class="row">
           <div><label>بريد الحساب</label><input id="rg-email" type="email" placeholder="name@example.com" /></div>
-          <div><label>الخدمة</label><select id="rg-service">
+          <div><label>الخدمة</label><select id="rg-service" onchange="showGrantPlans()">
             <option value="RESPONDER_BASIC">المجيب الآلي</option>
             <option value="MERCHANT_ACCOUNT">المتجر / حساب النشاط</option>
             <option value="ACCOUNTING">المحاسبة</option>
@@ -663,14 +663,14 @@
           <div><label>عدد الأيام</label><input id="rg-days" type="number" min="1" max="3650" value="30" /></div>
           <div><label><input id="rg-permanent" type="checkbox" /> دائمة بلا انتهاء</label></div>
         </div>
-        <div class="row">
+        <div class="row rg-responder">
           <div><label>حد القواعد (فارغ = مفتوح)</label><input id="rg-rules" type="number" min="0" /></div>
           <div><label>حد المنشورات (فارغ = مفتوح)</label><input id="rg-posts" type="number" min="0" /></div>
           <div><label>حد الردود الخاصة شهريًا (فارغ = مفتوح)</label><input id="rg-replies" type="number" min="0" /></div>
         </div>
         <div class="row">
-          <div><label>ردود الذكاء شهريًا (فارغ = 1000)</label><input id="rg-ai" type="number" min="0" /></div>
-          <div><label>عدد القنوات/الحسابات (فارغ = مفتوح)</label><input id="rg-conn" type="number" min="0" /></div>
+          <div class="rg-responder"><label>ردود الذكاء شهريًا (فارغ = 1000)</label><input id="rg-ai" type="number" min="0" /></div>
+          <div class="rg-responder"><label>عدد القنوات/الحسابات (فارغ = مفتوح)</label><input id="rg-conn" type="number" min="0" /></div>
           <div><label>ملاحظة</label><input id="rg-note" type="text" placeholder="سبب المنحة" /></div>
         </div>
         <button style="margin-top:12px" onclick="grantService()">منح الخدمة</button>

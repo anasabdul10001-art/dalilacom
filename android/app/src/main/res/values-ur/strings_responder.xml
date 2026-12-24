@@ -204,6 +204,7 @@
     <string name="responder_auto_story" formatted="false">Instagram اسٹوری میں آپ کا ذکر کرنے والے کو جواب ({name} = گاہک کا نام)</string>
     <string name="responder_auto_story_help" formatted="false">ہر ذکر پر ایک بار بھیجا جاتا ہے اور آپ کے جواب کی ضرورت نہیں۔ بند کرنے کے لیے خالی چھوڑ دیں۔ آپ کی اسٹوری کے جواب میں لوگ جو لکھیں وہ گفتگو میں ↩ کے نشان کے ساتھ دکھتا ہے۔</string>
     <string name="responder_reason_story" formatted="false">اسٹوری میں آپ کا ذکر کیا</string>
+    <string name="responder_reason_deleted" formatted="false">گاہک نے اپنا پیغام حذف کر دیا</string>
     <string name="responder_free_title" formatted="false">آپ محدود مفت پلان پر ہیں</string>
     <string name="responder_free_replies">ہر ماہ خودکار جوابات: %1$d</string>
     <string name="responder_free_rules">قواعد کی تعداد: %1$d</string>
@@ -225,4 +226,25 @@
     <string name="responder_yt_done" formatted="false">یوٹیوب چینل جڑ گیا</string>
     <string name="responder_yt_failed" formatted="false">یوٹیوب چینل نہیں جڑ سکا</string>
     <string name="responder_reason_yt_limit" formatted="false">چینل یوٹیوب پر روزانہ جوابات کی حد تک پہنچ گیا</string>
+    <string name="responder_free_welcome">خیرمقدمی جواب</string>
+    <string name="responder_general_title">باقی تبصروں کا عمومی جواب</string>
+    <string name="responder_general_help">یہ صرف تب چلتا ہے جب آپ اس اصول کے لیے پوسٹس منتخب کریں: ان پوسٹس پر باقی ہر تبصرے کو عوامی جواب اور ایک نجی پیغام ملتا ہے (ہر پوسٹ پر فی شخص ایک بار؛ ایموجی یا شکریے پر جواب نہیں)۔</string>
+    <string name="responder_general_public">عمومی عوامی جواب</string>
+    <string name="responder_general_private">عمومی نجی پیغام</string>
+    <string name="responder_general_public_default">خوش آمدید 🌿 ہم نے آپ کو تفصیلات نجی پیغام میں بھیج دی ہیں</string>
+    <string name="responder_general_private_default">خوش آمدید {name}، آپ کے تبصرے کا شکریہ۔ تفصیلات، قیمت اور آرڈر دکان پر ہیں۔ ہمیں یہیں صفحے پر لکھیں، ہم مکمل تفصیلات دیں گے۔</string>
+    <string name="responder_general_on">باقی تبصروں کا عمومی جواب: آن</string>
+    <string name="responder_general_off">باقی تبصروں کا عمومی جواب: آف</string>
+    <string name="responder_status_free">مفت پلان فعال</string>
+    <string name="responder_free_posts">پوسٹس کی تعداد: %1$d</string>
+    <string name="responder_free_private_used">اس ماہ آپ نے %2$d میں سے %1$d نجی جوابات استعمال کیے</string>
+    <string name="responder_reason_plan_replies">اس ماہ کے مفت نجی جوابات ختم ہو گئے</string>
+    <string name="responder_reason_general">تبصرے کا عمومی جواب</string>
+    <string name="responder_reason_general_public">صرف عمومی عوامی جواب؛ نجی پیغام نہیں بھیجا گیا</string>
+    <string name="responder_reason_general_once">اس پوسٹ پر عمومی جواب پہلے ہی مل چکا ہے</string>
+    <string name="responder_reason_general_ignored">ایموجی یا شکریہ، جواب نہیں</string>
+    <string name="responder_power_title">آٹو رپلائی آن</string>
+    <string name="responder_power_help">تمام پیغامات اور تبصروں کے جواب روکنے کے لیے اسے بند کریں۔ آپ کے چینلز اور اصول محفوظ رہتے ہیں۔</string>
+    <string name="responder_power_off">آٹو رپلائی بند ہے اور کسی کو جواب نہیں دیتا۔</string>
+    <string name="responder_permanent">سبسکرپشن مستقل ہے، کوئی اختتامی تاریخ نہیں</string>
 </resources>

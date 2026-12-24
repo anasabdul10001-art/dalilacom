@@ -419,7 +419,7 @@ const FAB_TAG_SVG = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none"
 /** The Dalilacom mark (the letter D with its arrows) stays in the top corner of every page, so people always see whose site this is. */
 /** Light/dark toggle outside the account, before sign-in (owner, 2026-12-21); it lived on the hidden landing. */
 function themeToggleHtml() {
-  return `<button class="theme-toggle-fab" onclick="toggleTheme()" aria-label="الوضع المظلم / العادي">${currentTheme() === "dark" ? "☀️" : "🌙"}</button>`;
+  return `<button class="theme-toggle-fab" onclick="toggleTheme()" aria-label="${esc(t("theme.toggle"))}">${currentTheme() === "dark" ? "☀️" : "🌙"}</button>`;
 }
 
 function brandMarkHtml() {
@@ -1128,7 +1128,7 @@ function screenRegister() {
   const cityHint = g.regions.length && !draft.region ? "— اختر المحافظة أولًا —" : g.cities.length ? "— اختر المدينة —" : "— اختر الدولة أولًا —";
   return `
     <button class="back-btn" onclick="backToMap()">‹ رجوع للخريطة</button>
-    <h1 class="screen-title">إنشاء حساب جديد مجاناً</h1>
+    <h1 class="screen-title">${esc(t("reg.titleFree"))}</h1>
     <p class="screen-sub">${esc(t("reg.who"))}</p>
     <div class="intent-cards">
       <button class="intent-card ${intent === "MERCHANT" ? "on" : ""}" onclick="setRegisterIntent('MERCHANT')">
@@ -1331,13 +1331,13 @@ function landingReveal() {
 function screenLanding() {
   const sections = [
     { img: "img/landing_store.b64.txt", title: t("landing.c1t"), tint: "#2a1508",
-      body: "صفحتك تعرض اسم محلك وعنوانه وساعاته وروابطه، ومتجرك يعرض منتجاتك وعروضك. أول 10 منتجات مجاناً كل شهر، وتصوير المنتج يكفي: الذكاء الاصطناعي يقرأ الصورة ويكتب العنوان والوصف والتصنيف، وأنت تتحقق وتضع السعر وتنشر." },
+      body: t("landing.d1") },
     { img: "img/landing_accounting.b64.txt", title: t("landing.c2t"), tint: "#0c2018",
-      body: "برنامج محاسبة داخل نفس التطبيق: مبيعات ومصاريف وفواتير، وإدارة موظفين بحضور وإجازات ورواتب. كل أرقام مشروعك بمكان واحد، بلا دفاتر متفرقة وبلا برامج ثانية." },
+      body: t("landing.d2") },
     { img: "img/landing_chat.b64.txt", title: t("landing.c3t"), tint: "#1d1230",
-      body: "المجيب الآلي يرد على رسائل زبائنك على السوشيال ميديا تلقائياً: الأسعار والعنوان وساعات العمل، حتى وأنت مشغول أو نائم. وتقدر ترسل رسائل وإشعارات لزبائنك كل ما نزل عرض جديد." },
+      body: t("landing.d3") },
     { img: "img/landing_city.b64.txt", title: t("landing.c4t"), tint: "#0d1830",
-      body: "الناس في مدينتك تدوّر على المحلات والعروض القريبة منها على الخريطة. مشروعك يظهر قدامهم بعنوانه وعروضه، والزبون يوصلك باتصال أو اتجاهات بكبسة واحدة." },
+      body: t("landing.d4") },
   ];
   setTimeout(landingReveal, 30);
   return `
@@ -1347,7 +1347,7 @@ function screenLanding() {
       <div class="lp-hero-shade"></div>
       <div class="lp-hero-in">
         <div class="lp-top"><img class="lp-logo" src="${logoSrc("horizontal", "white")}" alt="DALILACOM" />
-        <button class="lp-theme" onclick="toggleTheme()" aria-label="الوضع المظلم / العادي">${currentTheme() === "dark" ? "☀️ العادي" : "🌙 المظلم"}</button></div>
+        <button class="lp-theme" onclick="toggleTheme()" aria-label="${esc(t("theme.toggle"))}">${currentTheme() === "dark" ? esc(t("theme.light")) : esc(t("theme.dark"))}</button></div>
         <div class="lp-spacer"></div>
         <div class="lp-kicker">${esc(t("landing.kicker"))}</div>
         <h1 class="lp-title">${esc(t("landing.title"))}</h1>
@@ -1362,7 +1362,7 @@ function screenLanding() {
       <p class="lp-body">${esc(x.body)}</p>
     </div>`).join("")}
     <div class="lp-end">
-      <p class="lp-body">دليلكم منصة واحدة لمشروعك كله: صفحة ومتجر على الإنترنت، عنوان ومعلومات تواصل، محاسبة وموظفون، مجيب آلي يرد على زبائنك، ورسائل توصلهم بعروضك. أنشئ حسابك مجاناً وابدأ من اليوم.</p>
+      <p class="lp-body">${esc(t("landing.d0"))}</p>
       <button class="landing-btn primary" onclick="landingRegister()">${esc(t("landing.register"))}</button>
       <button class="landing-btn ghost" onclick="landingBrowse()">${esc(t("landing.browse"))}</button>
       <div class="landing-free">${esc(t("landing.free"))}</div>
@@ -10248,7 +10248,7 @@ async function loadResponder() {
 function setRespTab(tab) { setSiteTab("responder", tab); }
 
 function respStatusBadge(st) {
-  const map = { TRIAL: ["info", "تجربة مجانية"], ACTIVE: ["success", "فعّالة"], FREE: ["success", "مجانية فعّالة"], EXPIRED: ["danger", "منتهية"], OFF: ["neutral", "غير مفعّلة"] };
+  const map = { TRIAL: ["info", "تجربة مجانية"], ACTIVE: ["success", "فعّالة"], FREE: ["success", t("resp.statusFree")], EXPIRED: ["danger", "منتهية"], OFF: ["neutral", "غير مفعّلة"] };
   const [cls, label] = map[st] || ["neutral", st];
   return `<span class="badge ${cls}">${label}</span>`;
 }
@@ -10257,7 +10257,7 @@ function respOverview() {
   const st = S._resp.status;
   if (!st) return `<div class="error-banner">تعذّر تحميل الحالة</div>`;
   const daysLeft = (d) => Math.max(0, Math.ceil((new Date(d) - Date.now()) / 86400000));
-  const endInfo = st.status === "TRIAL" ? `تنتهي التجربة بعد ${daysLeft(st.trialEndsAt)} يوم` : st.status === "ACTIVE" ? `الاشتراك ساري لحد ${String(st.periodEnd).slice(0, 10)}` : "";
+  const endInfo = st.status === "TRIAL" ? `تنتهي التجربة بعد ${daysLeft(st.trialEndsAt)} يوم` : st.status === "ACTIVE" && st.periodEnd ? `الاشتراك ساري لحد ${String(st.periodEnd).slice(0, 10)}` : st.status === "ACTIVE" && !st.onFreePlan ? t("resp.permanent") : "";
   const plans = S._resp.plans || [];
   const activePlanIds = new Set((st.activePlans || []).map((plan) => plan.id));
   const planCards = plans.length ? plans.map((plan) => {
@@ -10283,6 +10283,8 @@ function respOverview() {
       <div class="title-line"><strong>حالة الخدمة</strong>${respStatusBadge(st.onFreePlan ? "FREE" : st.status)}</div>
       ${stats}
       <p class="muted" style="margin-top:6px">${esc(endInfo)}</p>
+      ${st.running || st.enabled === false ? `<label class="resp-switch"><input type="checkbox" ${st.enabled === false ? "" : "checked"} onchange="respSetPower(this.checked)" /> <span>${esc(t("resp.power.title"))}</span></label>
+      <p class="muted">${esc(t(st.enabled === false ? "resp.power.off" : "resp.power.help"))}</p>` : ""}
       ${st.status === "EXPIRED" && !st.onFreePlan ? `<div class="error-banner">انتهت المدة — الردود الآلية متوقفة. ادفع لتستمر الخدمة.</div>` : ""}
       <p class="muted">رصيدك: <b>${esc(usd(st.balance))}</b> · ردود AI في هذه الفترة: ${st.aiRepliesUsed}/${st.aiReplyLimit}</p>
       ${errorBanner()}
@@ -10292,7 +10294,7 @@ function respOverview() {
       ${S._resp.needsTopUp ? `<button class="btn" onclick="go('wallet')">${esc(t("responder.topUp"))}</button>` : ""}
     </div>
     <div class="section-title">${esc(t("responder.plansTitle"))}</div>
-    ${st.running ? "" : `<div class="card intro-card"><h2>${esc(t("intro.responder.title"))}</h2><p>${esc(t("intro.responder.body"))}</p><p>${esc(t("responder.choosePlanHint"))}</p></div>`}
+    ${st.running || st.enabled === false ? "" : `<div class="card intro-card"><h2>${esc(t("intro.responder.title"))}</h2><p>${esc(t("intro.responder.body"))}</p><p>${esc(t("responder.choosePlanHint"))}</p></div>`}
     ${planCards}
     <div class="card">
       <div class="section-title" style="margin-top:0">عن نشاطك (يساعد الذكاء الاصطناعي على الرد بشكل صحيح)</div>
@@ -10329,6 +10331,16 @@ function respMediaCard(st) {
     </div>`;
 }
 
+/** The account's own on/off switch for all automatic answers (channels and rules stay as they are). */
+async function respSetPower(on) {
+  const { ok, data } = await api("PATCH", "/responder/profile", { enabled: on });
+  if (!ok) { S.error = errMsg(data, "تعذّر الحفظ"); toast(S.error); return render(); }
+  const fresh = await api("GET", "/responder/status");
+  if (fresh.ok) S._resp.status = fresh.data; else S._resp.status.enabled = data.enabled;
+  toast("تم الحفظ ✅");
+  render();
+}
+
 async function respSetMedia(on) {
   const { ok, data } = await api("PATCH", "/responder/profile", { mediaUnderstanding: on });
   if (!ok) { S.error = errMsg(data, "تعذّر الحفظ"); toast(S.error); return render(); }
@@ -10345,8 +10357,8 @@ function respPlanBanner(st) {
   return `
     <div class="card">
       <div class="title-line"><strong>أنت على الباقة المجانية المحدودة</strong><span class="badge neutral">مجانية</span></div>
-      <p class="muted">${[["ردود خاصة بالشهر", l.repliesPerMonth], ["قواعد كلمات مفتاحية", l.rules], ["منشورات", l.posts]].filter(([, v]) => v !== null && v !== undefined).map(([k, v]) => `<span>${k}</span>: <bdi>${v}</bdi>`).join(" · ")}${st.privateReplyLimit != null ? ` · استخدمت <bdi>${st.privateRepliesUsed || 0}/${st.privateReplyLimit}</bdi> رد خاص هذا الشهر` : ""}</p>
-      <div class="chips">${has("رد ترحيبي", l.welcome !== false)}${has("الذكاء الاصطناعي", false)}${has("رسائل جماعية", !no(l.broadcasts))}${has("نافذة محادثة للموقع", !no(l.widget))}${has("فريق الردود", !no(l.team))}${has("محادثات متعددة الخطوات", !no(l.flows))}${has("ربط البرامج الخارجية", !no(l.integrations))}${has("متابعة الزبائن", !no(l.followUps))}</div>
+      <p class="muted">${[[t("resp.free.replies"), l.repliesPerMonth], [t("resp.free.rules"), l.rules], [t("resp.free.posts"), l.posts]].filter(([, v]) => v !== null && v !== undefined).map(([k, v]) => `<span>${k}</span>: <bdi>${v}</bdi>`).join(" · ")}${st.privateReplyLimit != null ? ` · ${esc(t("resp.freeUsed", { n: st.privateRepliesUsed || 0, m: st.privateReplyLimit }))}` : ""}</p>
+      <div class="chips">${has(t("resp.welcomeReply"), l.welcome !== false)}${has("الذكاء الاصطناعي", false)}${has("رسائل جماعية", !no(l.broadcasts))}${has("نافذة محادثة للموقع", !no(l.widget))}${has("فريق الردود", !no(l.team))}${has("محادثات متعددة الخطوات", !no(l.flows))}${has("ربط البرامج الخارجية", !no(l.integrations))}${has("متابعة الزبائن", !no(l.followUps))}</div>
       <p class="muted">تظهر سطر «دليلكم» تحت الردود. اختر باقة مدفوعة لتفتح الذكاء الاصطناعي وباقي الميزات.</p>
     </div>`;
 }
@@ -11165,7 +11177,7 @@ function respRules() {
         ${(x.replyVariants || []).length ? `<p class="muted"><span>صيغ بديلة</span>: ${x.replyVariants.map(esc).join(" | ")}</p>` : ""}
         ${x.appliesTo === "COMMENT" ? `<p class="muted">للتعليقات فقط</p>` : x.appliesTo === "MESSAGE" ? `<p class="muted">للرسائل فقط</p>` : ""}
         ${x.privateReply ? `<p class="muted">رسالة خاصة لصاحب التعليق: ${esc(x.privateReply)}</p>` : ""}
-        <p class="muted">الرد العام على باقي التعليقات: ${x.generalReplyEnabled === false ? "مطفأ" : "مفعّل"}</p>
+        ${x.postIds && x.postIds.length ? `<p class="muted">${esc(t(x.generalReplyEnabled === false ? "resp.general.off" : "resp.general.on"))}</p>` : ""}
         ${(x.buttons || []).length ? `<p class="muted">الأزرار: ${x.buttons.map(esc).join(" · ")}</p>` : ""}
         <div class="row" style="margin-top:8px;gap:6px">
           <button class="btn small outline" style="width:auto" onclick="respRuleToggle('${x.id}', ${!x.isActive})">${x.isActive ? "إيقاف" : "تشغيل"}</button>
@@ -11187,10 +11199,10 @@ function respRules() {
         <select id="ru-applies"><option value="ALL" ${!d.applies || d.applies === "ALL" ? "selected" : ""}>التعليقات والرسائل</option><option value="COMMENT" ${d.applies === "COMMENT" ? "selected" : ""}>التعليقات فقط</option><option value="MESSAGE" ${d.applies === "MESSAGE" ? "selected" : ""}>الرسائل فقط</option></select></div>
       <div class="field"><label>رسالة خاصة لصاحب التعليق (فيسبوك وإنستغرام، اختياري)</label><textarea id="ru-private" rows="2" maxlength="1000" placeholder="مثال: أهلًا {name}، رأينا تعليقك">${esc(d.privateReply || "")}</textarea></div>
       <div class="field">
-        <label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="ru-general-on" style="width:auto" ${d.generalOn === false ? "" : "checked"} /> الرد العام على باقي التعليقات</label>
-        <p class="muted">أي تعليق آخر على منشورات هذه القاعدة يأخذ الرد العلني ورسالة خاصة واحدة (مرة واحدة لكل شخص على المنشور، ولا رد على الإيموجي أو الشكر).</p>
-        <label>الرد العلني العام</label><textarea id="ru-general-public" rows="2" maxlength="1000">${esc(d.generalPublic ?? "أهلاً فيك 🌿 بعتنا لك التفاصيل على الخاص")}</textarea>
-        <label>الرسالة الخاصة العامة</label><textarea id="ru-general-private" rows="2" maxlength="1000">${esc(d.generalPrivate ?? "أهلاً {name}، شكراً لتعليقك. التفاصيل والسعر والطلب عند المحل — راسلنا هون على الصفحة ومنرد عليك بكل التفاصيل.")}</textarea>
+        <label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="ru-general-on" style="width:auto" ${d.generalOn === false ? "" : "checked"} /> ${esc(t("resp.general.title"))}</label>
+        <p class="muted">${esc(t("resp.general.help"))}</p>
+        <label>${esc(t("resp.general.public"))}</label><textarea id="ru-general-public" rows="2" maxlength="1000">${esc(d.generalPublic ?? t("resp.general.publicDefault"))}</textarea>
+        <label>${esc(t("resp.general.private"))}</label><textarea id="ru-general-private" rows="2" maxlength="1000">${esc(d.generalPrivate ?? t("resp.general.privateDefault"))}</textarea>
       </div>
       <div class="field"><label>أزرار رد سريع تحت الرسالة (اختياري: 3 على الأكثر، افصل بينها بفاصلة)</label><input id="ru-buttons" placeholder="مثال: الأسعار، التوصيل" value="${esc(d.buttons || "")}" />
         <p class="muted">لا يزيد نص الزر على 20 حرفًا.</p></div>
@@ -11309,7 +11321,7 @@ function respUseTemplate(key, index) {
 function respInbox() {
   const r = S._resp;
   const label = { SENT: ["success", "تم الرد"], NEEDS_REVIEW: ["warning", "بانتظار ردك"], FAILED: ["danger", "فشل الإرسال"], SKIPPED: ["neutral", "تجاهلناها"] };
-  const reason = { complaint: "شكوى", youtube_daily_limit: "بلغت القناة حد الردود اليومي على يوتيوب", paused: "المجيب متوقف في هذه المحادثة", handled_by_owner: "رددت عليها بنفسك", ai_unavailable: "الذكاء الاصطناعي غير متاح", ai_requires_plan: "تحتاج إلى خطة فيها ذكاء اصطناعي", ai_quota_exhausted: "انتهت حصة الذكاء الاصطناعي", empty_template: "نص الرد فارغ", no_matching_rule: "لا توجد قاعدة مطابقة", subscription_inactive: "الاشتراك منتهي", basic_plan_required: "لا توجد خطة فعّالة", responder_disabled: "المجيب متوقف من الإعدادات", comment_hidden: "تعليق مخفي", hide_failed: "تعذّر إخفاء التعليق", unsupported_content: "صورة أو صوت أو مرفق", plan_connection_limit: "حساب خارج حد الباقة", plan_replies_limit: "انتهت الردود الخاصة المجانية لهذا الشهر", private_reply_failed: "تعذّر إرسال الرسالة الخاصة", general_reply: "رد عام على تعليق", general_reply_once: "أخذ الرد العام من قبل على هذا المنشور", general_reply_ignored: "إيموجي أو شكر، بلا رد", order_link: "أُرسل رابط الطلب", booking_link: "أُرسل رابط الحجز", story_mention: "ذكرك في قصته", flow: "محادثة متعددة الخطوات", flow_done: "اكتملت محادثة متعددة الخطوات", follow_up: "متابعة", broadcast: "رسالة جماعية", opted_out: "طلب إيقاف الرسائل الجماعية" };
+  const reason = { complaint: "شكوى", youtube_daily_limit: "بلغت القناة حد الردود اليومي على يوتيوب", paused: "المجيب متوقف في هذه المحادثة", handled_by_owner: "رددت عليها بنفسك", ai_unavailable: "الذكاء الاصطناعي غير متاح", ai_requires_plan: "تحتاج إلى خطة فيها ذكاء اصطناعي", ai_quota_exhausted: "انتهت حصة الذكاء الاصطناعي", empty_template: "نص الرد فارغ", no_matching_rule: "لا توجد قاعدة مطابقة", subscription_inactive: "الاشتراك منتهي", basic_plan_required: "لا توجد خطة فعّالة", responder_disabled: "المجيب متوقف من الإعدادات", comment_hidden: "تعليق مخفي", hide_failed: "تعذّر إخفاء التعليق", unsupported_content: "صورة أو صوت أو مرفق", plan_connection_limit: "حساب خارج حد الباقة", plan_replies_limit: t("resp.reason.quota"), private_reply_failed: "تعذّر إرسال الرسالة الخاصة", general_reply: t("resp.reason.general"), general_reply_public: t("resp.reason.generalPublic"), general_reply_once: t("resp.reason.generalOnce"), general_reply_ignored: t("resp.reason.generalIgnored"), order_link: "أُرسل رابط الطلب", booking_link: "أُرسل رابط الحجز", story_mention: "ذكرك في قصته", message_deleted: "حذف الزبون رسالته", flow: "محادثة متعددة الخطوات", flow_done: "اكتملت محادثة متعددة الخطوات", follow_up: "متابعة", broadcast: "رسالة جماعية", opted_out: "طلب إيقاف الرسائل الجماعية" };
   return `
     ${errorBanner()}
     ${r.inbox.length === 0 ? uiEmpty("💬", "لم تصل رسائل بعد") : r.inbox.map((i) => {
@@ -11425,9 +11437,9 @@ async function cityGateOpen() {
   const code = "SY"; // Syria is the default country; a detected guess only confirms a Syrian city
   const country = list.find((c) => c.isoCode2 === code) || list.find((c) => c.isoCode2 === "SY") || list[0]; // Syria first when nothing is detected: never a wrong-continent default
   const city = guess.city && guess.city.country === country.isoCode2 ? guess.city : null;
-  S._cityGate = { countries: list.slice().sort((a, b) => geoName(a).localeCompare(geoName(b), LANG)), country, detected: city, mode: city ? "confirm" : "search", query: city ? "" : "حلب", results: [], searched: false, searching: false, busy: false, error: null }; // Aleppo suggested, never forced
+  S._cityGate = { countries: list.slice().sort((a, b) => geoName(a).localeCompare(geoName(b), LANG)), country, detected: city, mode: city ? "confirm" : "search", query: city ? "" : t("city.suggest"), results: [], searched: false, searching: false, busy: false, error: null }; // Aleppo suggested, never forced
   render(); // no automatic GPS prompt: the person asks for it with the use-my-location button
-  if (!city) cityGateType("حلب");
+  if (!city) cityGateType(t("city.suggest"));
 }
 
 /** The device's own position is the default guess: asked automatically, and it replaces the connection's guess unless the person already started choosing. */

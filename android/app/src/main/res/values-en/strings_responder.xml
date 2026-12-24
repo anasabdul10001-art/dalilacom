@@ -13,11 +13,11 @@
     <string name="responder_buttons_invalid">Use up to three buttons, each up to 20 characters</string>
     <string name="responder_private_value">Private message: %1$s</string>
     <string name="responder_general_title">General reply to other comments</string>
-    <string name="responder_general_help">Any other comment on this rule\'s posts gets the public reply and one private message (once per person per post; no reply to emoji or thank-yous).</string>
+    <string name="responder_general_help">Works only when you choose posts for this rule: any other comment on those posts gets the public reply and one private message (once per person per post; no reply to emoji or thank-yous).</string>
     <string name="responder_general_public">General public reply</string>
     <string name="responder_general_private">General private message</string>
-    <string name="responder_general_public_default">أهلاً فيك 🌿 بعتنا لك التفاصيل على الخاص</string>
-    <string name="responder_general_private_default">أهلاً {name}، شكراً لتعليقك. التفاصيل والسعر والطلب عند المحل — راسلنا هون على الصفحة ومنرد عليك بكل التفاصيل.</string>
+    <string name="responder_general_public_default">Hello 🌿 We sent you the details in a private message</string>
+    <string name="responder_general_private_default">Hello {name}, thank you for your comment. The shop has the details, the price and ordering. Write to us here on the page and we will answer with all the details.</string>
     <string name="responder_general_on">General reply to other comments: on</string>
     <string name="responder_general_off">General reply to other comments: off</string>
     <string name="responder_buttons_value">Buttons: %1$s</string>
@@ -212,11 +212,12 @@
     <string name="responder_auto_story" formatted="false">Reply to someone who mentions you in their Instagram story ({name} = the customer\'s name)</string>
     <string name="responder_auto_story_help" formatted="false">It is sent once per mention and needs no answer from you. Leave it empty to turn it off. What someone writes in reply to your story appears in the conversation marked with ↩.</string>
     <string name="responder_reason_story" formatted="false">Mentioned you in a story</string>
-    <string name="responder_status_free" formatted="false">Free plan active</string>
+    <string name="responder_reason_deleted" formatted="false">The customer deleted their message</string>
+    <string name="responder_status_free">Free plan active</string>
     <string name="responder_free_title" formatted="false">You are on the limited free plan</string>
     <string name="responder_free_replies">Private replies per month: %1$d</string>
     <string name="responder_free_posts">Number of posts: %1$d</string>
-    <string name="responder_free_welcome" formatted="false">Welcome reply</string>
+    <string name="responder_free_welcome">Welcome reply</string>
     <string name="responder_free_private_used">You used %1$d of %2$d private replies this month</string>
     <string name="responder_free_rules">Keyword rules: %1$d</string>
     <string name="responder_free_ai" formatted="false">Artificial intelligence</string>
@@ -237,4 +238,13 @@
     <string name="responder_yt_done" formatted="false">YouTube channel connected</string>
     <string name="responder_yt_failed" formatted="false">Couldn\'t connect the YouTube channel</string>
     <string name="responder_reason_yt_limit" formatted="false">The channel reached its daily YouTube reply limit</string>
+    <string name="responder_reason_plan_replies">The free private replies for this month are used up</string>
+    <string name="responder_reason_general">General reply to a comment</string>
+    <string name="responder_reason_general_public">General public reply only; no private message was sent</string>
+    <string name="responder_reason_general_once">Already got the general reply on this post</string>
+    <string name="responder_reason_general_ignored">Emoji or a thank-you, no reply</string>
+    <string name="responder_power_title">Auto-responder on</string>
+    <string name="responder_power_help">Turn it off to stop answering all messages and comments. Your channels and rules are kept.</string>
+    <string name="responder_power_off">The auto-responder is off and answers nobody.</string>
+    <string name="responder_permanent">The subscription is permanent, with no end date</string>
 </resources>

@@ -6,6 +6,24 @@ import type { LanguagePack } from "./index";
  */
 export const pack: LanguagePack = {
   phrases: {
+    "المفتوحة": "Açık",
+    "ردود قواعد وخاص بلا حد، قواعد ومنشورات بلا حد، و1000 رد ذكاء اصطناعي بالشهر": "Sınırsız kural yanıtı ve özel yanıt, sınırsız kural ve gönderi, ayda 1000 yapay zekâ yanıtı",
+    "ردود قواعد وردود خاصة بلا حد": "Sınırsız kural yanıtı ve özel yanıt",
+    "قواعد كلمات مفتاحية بلا حد": "Sınırsız anahtar kelime kuralı",
+    "منشورات بلا حد": "Sınırsız gönderi",
+    "1000 رد ذكاء اصطناعي بالشهر": "Ayda 1000 yapay zekâ yanıtı",
+    "رد ترحيبي": "Karşılama yanıtı",
+    "سعر, السعر, بكم, كم, قديش, ثمن, تكلفة, .": "fiyat, ne kadar, ücret, kaç para, .",
+    "أهلاً بك 🌿 أرسلنا لك التفاصيل على الخاص": "Merhaba 🌿 Ayrıntıları size özel mesajla gönderdik",
+    "أهلاً {name}، شكراً لتعليقك. التفاصيل والسعر والطلب عند المحل. راسلنا هنا على الصفحة وسنرد عليك بكل التفاصيل.": "Merhaba {name}, yorumunuz için teşekkürler. Ayrıntılar, fiyat ve sipariş mağazadadır. Bize buradan, sayfadan yazın, tüm ayrıntılarla yanıtlayalım.",
+    "أهلاً بك، شكراً لتعليقك. راسلنا على الصفحة وسنرد عليك بكل التفاصيل.": "Merhaba, yorumunuz için teşekkürler. Bize sayfadan yazın, tüm ayrıntılarla yanıtlayalım.",
+    "الخطة لا تنتمي لهذه الخدمة": "Paket bu hizmete ait değil",
+    "تم تفعيل خدمة لك": "Sizin için bir hizmet etkinleştirildi",
+    "فعّلت الإدارة خدمة لحسابك بشكل دائم.": "Yönetim hesabınız için bir hizmeti süresiz etkinleştirdi.",
+    "رصيد الحساب لا يكفي للسعر الخاص": "Hesap bakiyesi özel fiyat için yetersiz",
+    "المنحة غير موجودة": "Tanımlanan hizmet bulunamadı",
+    "انتهت ردودك الخاصة المجانية لهذا الشهر": "Bu ayki ücretsiz özel yanıtlarınız bitti",
+    "لا توجد باقة فعّالة لهذه الخدمة. أضف باقة أولًا.": "Bu hizmetin etkin paketi yok. Önce bir paket ekleyin.",
     "صفحة أو حساب واحد": "Bir sayfa veya hesap",
     "ردود ثابتة بلا حد": "Sınırsız sabit yanıt",
     "محادثتان متعددتا الخطوات": "İki çok adımlı görüşme",
@@ -152,6 +170,7 @@ export const pack: LanguagePack = {
       "أهلاً {name}، اكتب لنا تفاصيل طلبك وسيتابع معك أحد أعضاء الفريق.": "Merhaba {name}, siparişinizin ayrıntılarını yazın, ekibimizden biri sizinle ilgilenecek.",
       "وصلت إلى حد باقتك من الحسابات المربوطة من هذا النوع. احذف حساباً أو اختر باقة أكبر": "Paketinizin bu türdeki bağlı hesap sınırına ulaştınız. Birini silin veya daha büyük bir paket seçin",
       "[مرفق بلا نص]": "[Metinsiz ek]",
+      "[رسالة محذوفة]": "[Silinen mesaj]",
       "حدث خطأ غير متوقع": "Beklenmeyen bir hata oluştu",
       "الملف كبير جدًا": "Dosya çok büyük",
       "طلب غير صالح": "Geçersiz istek",
@@ -857,6 +876,9 @@ export const pack: LanguagePack = {
       "تعذّر فتح حساب البائع الآن": "Satıcı hesabı şu anda açılamadı"
   },
   patterns: [
+    [/^تم منحك خطة «(.+)» بشكل دائم\.$/s, "Size “$1” paketi süresiz olarak verildi."],
+    [/^فعّلت الإدارة خدمة لحسابك لمدة (\d+) يومًا\.$/, "Yönetim hesabınız için bir hizmeti $1 günlüğüne etkinleştirdi."],
+    [/^استخدمت (\d+) رد خاص في الباقة المجانية، فتوقّف الرد الخاص\. رقِّ إلى الباقة المفتوحة \(2\$\/شهر\) لردود خاصة وقواعد ومنشورات بلا حد و1000 رد ذكاء اصطناعي بالشهر\.$/, "Ücretsiz paketin $1 özel yanıtını kullandınız, özel yanıtlar durdu. Sınırsız özel yanıt, kural ve gönderi ile ayda 1000 yapay zekâ yanıtı için açık pakete (ayda 2 USD) geçin."],
     // ---- sentences with a name or a number inside: notifications and the lines the server writes in the accounts ----
     [/^السبب: (.+)\. تم إرجاع المبلغ إلى محفظتك\.$/s, "Neden: $1. Para cüzdanınıza iade edildi."],
     [/^مرتجع فاتورة بيع #(\d+)(.*)$/s, "#$1 numaralı satış faturası iadesi$2"],
