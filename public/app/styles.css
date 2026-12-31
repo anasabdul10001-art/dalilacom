@@ -1005,7 +1005,8 @@ img.avatar { object-fit: cover; background: var(--surface-alt); }
   /* ordinary screens: a centred column next to the rail */
   .screen-body:not(.map-mode) { padding: 28px 24px 48px; display: flex; flex-direction: column; align-items: center; }
   .screen-body:not(.map-mode):has(> .tabbar) { padding-inline-start: 108px; }
-  .screen-body:not(.map-mode) > *:not(.tabbar):not(.scan-fab):not(.brand-mark):not(.theme-toggle-fab) { width: 100%; max-width: 1100px; flex: none; }
+  /* :where() keeps this rule weaker than the exceptions below and further down (.site, .store, .social-dock): a stronger one stretched the follow-us bar over the page, invisible, and it swallowed every click */
+  .screen-body:not(.map-mode) > *:not(.tabbar):not(.scan-fab):not(:where(.brand-mark, .theme-toggle-fab)) { width: 100%; max-width: 1100px; flex: none; }
   /* what covers the whole screen (the map for choosing a place, the dark layer behind a pop-up) is not a column: without this it stops at 1100px and leaves an empty strip */
   .screen-body:not(.map-mode) > :is(.location-search-page, .deals-intro, .pm-overlay, .mfab-shade):not(.tabbar):not(.scan-fab):not(.brand-mark):not(.theme-toggle-fab) { max-width: none; }
   /* Unlike account forms, the offers page is a full browsing page and should use the space beside the navigation rail. */
