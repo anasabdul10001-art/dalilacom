@@ -4,6 +4,7 @@ import { describe, it, expect, vi, beforeAll, afterAll } from "vitest";
 import { app } from "../src/server";
 import { prisma } from "../src/prisma";
 import { decryptJson } from "../src/services/crypto.service";
+import { saveSettings } from "../src/services/settings.service";
 import { uniqueEmail } from "./helpers";
 
 process.env.META_APP_ID = "1234567890123456";
@@ -324,6 +325,21 @@ describe("Facebook Login: the callback", () => {
     expect(complete.status).toBe(201);
     expect(complete.body.externalAccountId).toBe(PAGE_B);
     expect(await prisma.metaOAuthSession.findUniqueOrThrow({ where: { id: sessionId } })).toMatchObject({ consumedAt: expect.any(Date) });
+  });
+
+  it("offers the choice for a single Page too when its Instagram account can be linked", async () => {
+    const onlyPage = String(Date.now() + 21).slice(-10);
+    pagesForAccounts = [{ id: onlyPage, name: "صفحة واحدة", access_token: PAGE_TOKEN, instagram_business_account: { id: IG_ID + "1", username: "onlyone" } }];
+    await saveSettings({ metaReview: { instagramForAll: true, instagramEmails: [] } });
+    try {
+      const { state } = await startState(token);
+      const res = await request(app).get("/responder/meta/oauth/callback").query({ state, code: "one-page-with-instagram" });
+      expect(res.status).toBe(200);
+      expect(res.text).toContain("@onlyone");
+      expect(await prisma.channelConnection.count({ where: { userId, externalAccountId: onlyPage } })).toBe(0);
+    } finally {
+      await saveSettings({ metaReview: { instagramForAll: false, instagramEmails: [] } });
+    }
   });
 
   it("lets the app list the discovered Pages and connect a Page's Instagram account", async () => {

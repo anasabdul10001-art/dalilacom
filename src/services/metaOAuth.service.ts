@@ -87,14 +87,14 @@ const BUSINESS_SCOPE = "business_management";
  */
 const INSTAGRAM_SCOPES = ["instagram_basic", "instagram_manage_messages", "instagram_manage_comments"];
 
-export function metaScopes(role?: string): string[] {
+export function metaScopes(withInstagram = false): string[] {
   const override = process.env.META_OAUTH_SCOPES?.split(/[,\s]+/).filter(Boolean);
   // Facebook Login for Business only lets us read a granted Page (and its token) with pages_read_engagement, so every link
   // asks for it, even when META_OAUTH_SCOPES is set. (It is part of the App Review request anyway: comments need it.)
   // Replying to comments needs the other two comment permissions as well, so they are always asked for too.
   const base = override && override.length > 0 ? override : DEFAULT_SCOPES;
-  // Facebook goes through review first (owner, 2026-11-28): until the Instagram review, only an admin is asked for these.
-  return [...new Set([...base, ...COMMENT_SCOPES, BUSINESS_SCOPE, ...(role === "ADMIN" ? INSTAGRAM_SCOPES : [])])];
+  // Until Meta approves the Instagram permissions, only some accounts are asked for them (instagramOpenFor in metaAccess.ts).
+  return [...new Set([...base, ...COMMENT_SCOPES, BUSINESS_SCOPE, ...(withInstagram ? INSTAGRAM_SCOPES : [])])];
 }
 
 /** Where the browser sends the merchant back to at the end. The Android app registers this scheme. */
@@ -158,7 +158,7 @@ export function verifyPickerToken(sessionId: string, pageId: string, driver: Cha
 
 /* ---------------- Facebook itself ---------------- */
 
-export function metaDialogUrl(userId: string, state: string = signState(userId), role?: string): string {
+export function metaDialogUrl(userId: string, state: string = signState(userId), withInstagram = false): string {
   const params = new URLSearchParams({
     client_id: metaAppId() ?? "",
     redirect_uri: metaRedirectUri(),
@@ -169,7 +169,7 @@ export function metaDialogUrl(userId: string, state: string = signState(userId),
   // scope list: META_LOGIN_CONFIG_ID plus META_LOGIN_USE_CONFIG=true switches to it. Off by default: the configuration
   // dialog answered "App not active" for this app while the plain scope dialog worked.
   if (process.env.META_LOGIN_CONFIG_ID && process.env.META_LOGIN_USE_CONFIG === "true") params.set("config_id", process.env.META_LOGIN_CONFIG_ID);
-  else params.set("scope", metaScopes(role).join(","));
+  else params.set("scope", metaScopes(withInstagram).join(","));
   return `https://www.facebook.com/${GRAPH_VERSION}/dialog/oauth?${params.toString()}`;
 }
 

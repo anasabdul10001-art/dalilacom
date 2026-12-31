@@ -299,6 +299,10 @@ const settingsSchema = z.object({
     freeListingsPerMonth: z.number().int().nonnegative().max(100000),
     allowNewProducts: z.boolean(),
   }).partial().optional(),
+  metaReview: z.object({
+    instagramForAll: z.boolean(),
+    instagramEmails: z.array(z.string().trim().toLowerCase().email()).max(20),
+  }).partial().optional(),
   freePlans: z.object({
     accounting: z.object({ enabled: z.boolean(), operationsPerMonth: z.number().int().min(0).max(1_000_000).nullable(), invoiceScan: z.boolean(), export: z.boolean() }).partial(),
     hr: z.object({ enabled: z.boolean(), maxEmployees: z.number().int().min(0).max(100_000).nullable() }).partial(),
