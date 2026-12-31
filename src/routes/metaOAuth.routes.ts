@@ -6,7 +6,7 @@ import { sendError } from "../lib/apiError";
 import { requireAuth } from "../middleware/auth";
 import { resolveLanguage } from "../lib/languages";
 import { translateText } from "../i18n";
-import { META_NOT_OPEN_MESSAGE, metaOpenFor } from "../lib/metaAccess";
+import { instagramOpenFor, META_NOT_OPEN_MESSAGE, metaOpenFor } from "../lib/metaAccess";
 import {
   appDeepLink,
   connectFromSession,
@@ -61,7 +61,7 @@ metaOAuthRouter.get("/oauth/status", requireAuth, route(async (req, res) => {
     available: metaOAuthConfigured() && metaOpenFor(req.user!.role),
     // Connecting a channel only configures it; the account chooses and activates a plan separately.
     redirectUri: metaRedirectUri(),
-    scopes: metaScopes(req.user!.role),
+    scopes: metaScopes(await instagramOpenFor(req.user!.id)),
     deepLink: appDeepLink(),
   });
 }));
@@ -79,14 +79,15 @@ metaOAuthRouter.get("/oauth/start", requireAuth, route(async (req, res) => {
     );
   }
   const state = signState(req.user!.id, req.query.platform === "web");
+  const withInstagram = await instagramOpenFor(req.user!.id);
   res.json({
-    url: metaDialogUrl(req.user!.id, state, req.user!.role),
+    url: metaDialogUrl(req.user!.id, state, withInstagram),
     // Phones with the Facebook app installed hand a facebook.com link opened from another app to the Facebook app, whose
     // in-app page cannot show this dialog. This link stays on our own domain and then moves on by script (no tap), which
     // keeps the dialog in the browser.
     launchUrl: `${new URL(metaRedirectUri()).origin}/responder/meta/oauth/go?state=${encodeURIComponent(state)}`,
     redirectUri: metaRedirectUri(),
-    scopes: metaScopes(req.user!.role),
+    scopes: metaScopes(withInstagram),
     expiresInMinutes: 15,
   });
 }));
@@ -98,8 +99,7 @@ metaOAuthRouter.get("/oauth/go", route(async (req, res) => {
   if (!userId || !metaOAuthConfigured()) {
     return res.status(400).send(page("تعذّر إكمال الربط", "<p>رابط البدء غير صالح أو انتهت صلاحيته. عد إلى التطبيق وابدأ من جديد.</p>"));
   }
-  const user = await prisma.user.findUnique({ where: { id: userId }, select: { role: true } });
-  const target = metaDialogUrl(userId, state, user?.role);
+  const target = metaDialogUrl(userId, state, await instagramOpenFor(userId));
   res.redirect(302, target);
 }));
 
@@ -148,8 +148,9 @@ metaOAuthRouter.get("/oauth/callback", route(async (req, res) => {
 
   const sessionId = await createSession(userId, pages);
 
-  // One Page: there is nothing to choose, so finish straight away.
-  if (pages.length === 1) {
+  // One Page: there is nothing to choose, so finish straight away, unless it has an Instagram account to offer as well.
+  const offerInstagram = !!pages[0].instagramAccountId && (await instagramOpenFor(userId));
+  if (pages.length === 1 && !offerInstagram) {
     try {
       const connection = await connectFromSession({ userId, sessionId, pageId: pages[0].id, driver: "FACEBOOK" });
       return res.send(

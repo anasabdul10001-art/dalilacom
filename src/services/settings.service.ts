@@ -97,6 +97,11 @@ export interface PlatformSettings {
    * HR: how many employees the company may have.
    */
   freePlans: FreePlans;
+  /**
+   * Who is asked for the Instagram permissions when linking through Facebook. Admins always are. Before Meta approves them,
+   * only the accounts listed here are asked too (the App Review test account); `instagramForAll` opens it to everyone after approval.
+   */
+  metaReview: { instagramForAll: boolean; instagramEmails: string[] };
 /** Admin entered costs for a million input/output tokens; unknown rates are stored as unknown, never guessed. */
   aiModelPrices: AiModelPrice[];
 
@@ -153,6 +158,7 @@ export const DEFAULT_SETTINGS: PlatformSettings = {
   },
   marketplace: { freeListingsPerMonth: 10, allowNewProducts: true },
   freePlans: DEFAULT_FREE_PLANS,
+  metaReview: { instagramForAll: false, instagramEmails: [] },
 aiModelPrices: [],
 
 };
@@ -171,6 +177,7 @@ export async function getSettings(): Promise<PlatformSettings> {
     discountNotify: { ...DEFAULT_SETTINGS.discountNotify, ...(stored.discountNotify ?? {}) },
     ai: { ...DEFAULT_SETTINGS.ai, ...(stored.ai ?? {}) },
     marketplace: { ...DEFAULT_SETTINGS.marketplace, ...(stored.marketplace ?? {}) },
+    metaReview: { ...DEFAULT_SETTINGS.metaReview, ...(stored.metaReview ?? {}) },
     freePlans: { accounting: { ...DEFAULT_FREE_PLANS.accounting, ...(stored.freePlans?.accounting ?? {}) }, hr: { ...DEFAULT_FREE_PLANS.hr, ...(stored.freePlans?.hr ?? {}) } },
 aiModelPrices: stored.aiModelPrices ?? DEFAULT_SETTINGS.aiModelPrices,
 
@@ -191,6 +198,7 @@ export async function saveSettings(patch: Partial<PlatformSettings>) {
     discountNotify: { ...current.discountNotify, ...(patch.discountNotify ?? {}) },
     ai: { ...current.ai, ...(patch.ai ?? {}) },
     marketplace: { ...current.marketplace, ...(patch.marketplace ?? {}) },
+    metaReview: { ...current.metaReview, ...(patch.metaReview ?? {}) },
     freePlans: { accounting: { ...current.freePlans.accounting, ...(patch.freePlans?.accounting ?? {}) }, hr: { ...current.freePlans.hr, ...(patch.freePlans?.hr ?? {}) } },
 aiModelPrices: patch.aiModelPrices ?? current.aiModelPrices,
 

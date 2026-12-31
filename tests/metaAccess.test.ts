@@ -2,6 +2,7 @@ import request from "supertest";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { app } from "../src/server";
 import { prisma } from "../src/prisma";
+import { saveSettings } from "../src/services/settings.service";
 import { uniqueEmail } from "./helpers";
 
 const password = "correct-horse-battery-staple";
@@ -82,6 +83,30 @@ describe("Facebook/Instagram linking before Meta approves the app", () => {
     } finally {
       process.env.META_PUBLIC_ACCESS = "false";
     }
+  });
+
+  it("asks for the Instagram permissions only the accounts the admin listed, until they are open to everyone", async () => {
+    process.env.META_PUBLIC_ACCESS = "true";
+    const asked = async () => (await request(app).get("/responder/meta/oauth/status").set(merchant)).body.scopes as string[];
+    try {
+      expect(await asked()).not.toContain("instagram_basic");
+      const me = await prisma.user.findFirstOrThrow({ where: { email: { startsWith: "metaaccess-merchant" } }, orderBy: { createdAt: "desc" } });
+      const saved = await request(app).put("/admin/settings").set(admin).send({ metaReview: { instagramEmails: [me.email!.toUpperCase()] } });
+      expect(saved.status).toBe(200);
+      expect(await asked()).toEqual(expect.arrayContaining(["instagram_basic", "instagram_manage_messages", "instagram_manage_comments"]));
+      await saveSettings({ metaReview: { instagramForAll: false, instagramEmails: [] } });
+      expect(await asked()).not.toContain("instagram_basic");
+      await saveSettings({ metaReview: { instagramForAll: true, instagramEmails: [] } });
+      expect(await asked()).toContain("instagram_manage_comments");
+    } finally {
+      await saveSettings({ metaReview: { instagramForAll: false, instagramEmails: [] } });
+      process.env.META_PUBLIC_ACCESS = "false";
+    }
+  });
+
+  it("sends the short addresses to the real pages", async () => {
+    expect((await request(app).get("/data-deletion")).headers.location).toBe("/data-deletion.html");
+    expect((await request(app).get("/login")).headers.location).toBe("/app/");
   });
 
   it("opens to everyone once META_PUBLIC_ACCESS is on", async () => {

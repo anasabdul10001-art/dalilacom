@@ -159,6 +159,10 @@ app.get(["/", "/app/"], route(async (req, res, next) => {
   }
 }));
 
+// The addresses people (and Meta's reviewers) type by hand.
+app.get("/data-deletion", (_req, res) => res.redirect(301, "/data-deletion.html"));
+app.get("/login", (_req, res) => res.redirect(302, "/app/"));
+
 // Public overview page for the map, store, deals, responder and accounting products.
 app.get("/services", (_req, res) => res.sendFile(path.join(__dirname, "../public/services.html")));
 app.get("/services/", (_req, res) => res.sendFile(path.join(__dirname, "../public/services.html")));

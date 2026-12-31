@@ -1,3 +1,18 @@
+import { prisma } from "../prisma";
+import { getSettings } from "../services/settings.service";
+
+/**
+ * Whether this account is asked for the Instagram permissions: an admin always, the accounts the admin listed for Meta's
+ * App Review, and everyone once `instagramForAll` is switched on (after Meta approves them).
+ */
+export async function instagramOpenFor(userId: string): Promise<boolean> {
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { role: true, email: true } });
+  if (!user) return false;
+  if (user.role === "ADMIN") return true;
+  const { instagramForAll, instagramEmails } = (await getSettings()).metaReview;
+  return instagramForAll || (!!user.email && instagramEmails.includes(user.email.toLowerCase()));
+}
+
 /**
  * Facebook/Instagram linking is open to everyone only once Meta approves the app (App Review). Until then Meta delivers
  * nothing for pages of users who hold no role on the app, so a merchant would pay for a channel that stays silent.
