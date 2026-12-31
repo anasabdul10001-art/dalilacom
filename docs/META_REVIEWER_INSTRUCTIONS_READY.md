@@ -34,7 +34,7 @@ How to test:
 9. Optional: on the "Status" tab, list a word in "Hide comments that contain these words"; a comment with that word is hidden from the Page's comment list.
 10. To disconnect, open "Channels" and press "Delete" under the connection. The Page is unsubscribed from our webhook and its conversations are deleted.
 
-We reply only to people who wrote or commented first. We send no promotional or bulk messages.
+We write only to people who wrote or commented first. If the owner switches it on, one follow-up can be sent after an answer. The owner can also send one message to several customers who wrote to the account: only to those whose last message is less than 24 hours old and who did not opt out, and it always says how to stop such messages.
 Privacy policy: https://dalilacom.com/privacy.html. Data deletion: https://dalilacom.com/data-deletion.html
 ```
 
