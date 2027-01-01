@@ -3648,7 +3648,7 @@ async function accountingBuySave(btn) {
   const body = { items: st.items.map((i) => ({ productId: i.productId, quantity: i.qty, unitCostCents: i.cost })), payMethod: st.pay };
   if (st.partyId) body.partyId = st.partyId; if (st.note.trim()) body.note = st.note.trim();
   const raw = String(st.paid || "").replace(",", ".").trim();
-  if (raw !== "") { const pc = Math.round(Number(raw) * 100); if (!(pc >= 0)) return toast(t("accounting.invalidAmount")); body.paidCents = pc; }
+  if (raw !== "") { const pc = Math.round(Number(raw) * 100); if (!(pc >= 0)) { S._saleSaving = false; return toast(t("accounting.invalidAmount")); } body.paidCents = pc; }
   const res = await uiBusy(btn, () => api("POST", "/accounting/purchases", body));
   if (!res.ok) return toast(errMsg(res.data, t("accounting.deleteFailed")));
   S._buy = { items: [], partyId: "", paid: "", pay: "CASH", note: "", done: res.data };
@@ -3876,7 +3876,7 @@ function accountingSaleCard(a) {
     const d = st.done;
     return `<div class="card"><div class="badge success">${esc(t("accounting.sale.saved", { n: d.number }))}</div>
       ${accountingSaleLines(d)}
-      <div class="btn-row"><button class="btn" onclick="accountingSalePrint('${d.id}')">🖨 ${esc(t("accounting.sale.print"))}</button><button class="btn soft" onclick="accountingSaleNew()">${esc(t("accounting.sale.new"))}</button></div></div>${accountingSaleRecent(a)}`;
+      <div class="btn-row"><button class="btn" onclick="accountingSalePrint('${d.id}')">🖨 ${esc(t("accounting.sale.print"))}</button>${receiptWidthSelectHtml()}<button class="btn soft" onclick="accountingSaleNew()">${esc(t("accounting.sale.new"))}</button></div></div>${accountingSaleRecent(a)}`;
   }
   if (!products.length) return `<div class="card">${uiEmpty("📦", t("accounting.sale.noProducts"))}</div>${accountingSaleRecent(a)}`;
   const sub = saleSubtotal(st), disc = saleDiscount(st, sub);
@@ -3888,6 +3888,8 @@ function accountingSaleCard(a) {
       <div class="field"><label>${esc(t("accounting.sale.qty"))}</label><input id="sale-qty" inputmode="numeric" value="1" /></div></div>
     <button class="btn soft" onclick="accountingSaleAdd()">${esc(t("accounting.sale.add"))}</button>
     <div class="row" style="margin-top:10px"><div class="field"><label>${esc(t("accounting.buy.barcode"))}</label><input id="sale-barcode" autocomplete="off" inputmode="text" onkeydown="if(event.key==='Enter'){event.preventDefault();accountingSaleAddBarcode()}" /></div><div class="field"><label>&nbsp;</label><button class="btn small soft" onclick="accountingSaleAddBarcode()">${esc(t("accounting.sale.addBarcode"))}</button></div></div>
+    <button class="btn soft" style="margin-top:8px" onclick="accountingSaleScan()">${esc(t("accounting.sale.scanCamera"))}</button>
+    <div id="sale-scanner" ${saleScanStream ? "" : "hidden"} style="margin-top:8px"><video id="sale-scan-video" playsinline muted style="width:100%;max-height:260px;border-radius:12px;background:#000"></video><p class="muted" id="sale-scan-note">${esc(saleScanNote || t("accounting.sale.scanHint"))}</p><button class="btn outline" onclick="accountingSaleStopScan()">${esc(t("accounting.stopScan"))}</button></div>
     <div class="panel-title" style="margin-top:12px">${esc(t("accounting.sale.title"))}</div>${lines}
     <div class="field"><label>${esc(t("accounting.sale.party"))}</label><select onchange="saleState().partyId=this.value;accountingSaleTotals()"><option value="">${esc(t("accounting.sale.noParty"))}</option>${(a.customers || []).map((c) => `<option value="${esc(c.id)}" ${st.partyId === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div>
     <div class="field"><label>${esc(t("accounting.sale.customer"))}</label><input value="${esc(st.customer)}" oninput="saleState().customer=this.value" maxlength="120" /></div>
@@ -3897,7 +3899,7 @@ function accountingSaleCard(a) {
     <div class="field"><label>${esc(t("accounting.pay"))}</label><select onchange="saleState().pay=this.value">${["CASH", "BANK", "WALLET"].map((m) => `<option value="${m}" ${st.pay === m ? "selected" : ""}>${esc(t("accounting.pay." + m))}</option>`).join("")}</select></div>
     ${st.locationId ? "" : `<div class="field"><label>${esc(t("accounting.sale.channel"))}</label><select onchange="saleState().channel=this.value">${["SHOP", "STREET", "DISTRIBUTOR", "WHOLESALE"].map((m) => `<option value="${m}" ${(st.channel || "SHOP") === m ? "selected" : ""}>${esc(t("accounting.channel." + m))}</option>`).join("")}</select></div>`}
     <div class="tiles">${uiTile(t("accounting.sale.subtotal"), fmt(sub, cur), "net")}<div id="sale-total-tile">${uiTile(t("accounting.sale.total"), fmt(taxView.total || Math.max(sub - disc, 0), cur), "income")}${taxView.tax ? uiTile(t((a.taxSettings || {}).pricesIncludeTax !== false ? "accounting.tax.inInvoice" : "accounting.tax.onTop"), fmt(taxView.tax, cur), "payroll") : ""}</div></div>
-    <button class="btn" style="margin-top:10px" onclick="accountingSaleSave(this)" ${st.items.length ? "" : "disabled"}>${esc(t("accounting.sale.save"))}</button></div>${accountingSaleRecent(a)}`;
+    <div class="btn-row" style="margin-top:10px"><button class="btn" onclick="accountingSaleSave(this)" ${st.items.length ? "" : "disabled"}>${esc(t("accounting.sale.save"))}</button><button class="btn" onclick="accountingSaleSave(this,true)" ${st.items.length ? "" : "disabled"}>🖨 ${esc(t("accounting.sale.savePrint"))}</button>${receiptWidthSelectHtml()}</div></div>${accountingSaleRecent(a)}`;
 }
 function accountingSaleTotals() {
   const st = saleState(), sub = saleSubtotal(st), disc = saleDiscount(st, sub);
@@ -3927,17 +3929,29 @@ function accountingSalePush(p, qty) {
   const st = saleState();
   const have = st.items.find((i) => i.productId === p.id);
   const total = (have ? have.qty : 0) + qty;
-  if (total > p.quantity) return toast(t("accounting.sale.short", { name: p.name }));
+  if (total > p.quantity) { toast(t("accounting.sale.short", { name: p.name })); return false; }
   if (have) have.qty = total; else st.items.push({ productId: p.id, name: p.name, qty, price: p.salePriceCents, currency: p.currency });
   render();
+  return true;
 }
 /** A short beep (a reader scan the app does not know, or cannot sell): the cashier hears it without looking at the screen. */
-function accountingBeep() {
+function accountingBeep(freq) {
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)(), o = ctx.createOscillator(), g = ctx.createGain();
-    o.frequency.value = 330; g.gain.value = 0.12; o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.25);
+    o.frequency.value = freq || 330; g.gain.value = 0.12; o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.25);
     o.onended = () => ctx.close();
   } catch (e) { /* no sound is fine */ }
+}
+/** One scanned/typed code into the sale: returns the line to show and whether it was accepted. */
+async function accountingSaleAddCode(code) {
+  const found = await accountingFindByBarcode(code);
+  if (!found) return { text: t("accounting.sale.notFound"), ok: false };
+  const data = { ...found };
+  if (saleState().locationId) { const here = saleProducts(S._accounting).find((x) => x.id === data.id); data.quantity = here ? here.quantity : 0; }
+  if (!(data.salePriceCents > 0) || !(data.quantity > 0)) return { text: t("accounting.sale.short", { name: data.name }), ok: false };
+  if (!accountingSalePush(data, 1)) return { text: t("accounting.sale.short", { name: data.name }), ok: false };
+  const line = saleState().items.find((i) => i.productId === data.id);
+  return { text: t("accounting.sale.scanAdded", { name: data.name, n: line ? line.qty : 1 }), ok: true };
 }
 /** A USB or Bluetooth reader types the code and presses Enter: the item is added and the field is ready for the next scan. */
 async function accountingSaleAddBarcode() {
@@ -3945,13 +3959,53 @@ async function accountingSaleAddBarcode() {
   const code = barcodeClean((input || {}).value); if (!code) return;
   input.value = "";
   const refocus = () => setTimeout(() => { const el = document.getElementById("sale-barcode"); if (el) el.focus(); }, 60);
-  const found = await accountingFindByBarcode(code);
-  if (!found) { accountingBeep(); toast(t("accounting.sale.notFound")); return refocus(); }
-  const data = { ...found };
-  if (saleState().locationId) { const here = saleProducts(S._accounting).find((x) => x.id === data.id); data.quantity = here ? here.quantity : 0; }
-  if (!(data.salePriceCents > 0) || !(data.quantity > 0)) { accountingBeep(); toast(t("accounting.sale.short", { name: data.name })); return refocus(); }
-  accountingSalePush(data, 1);
+  const r = await accountingSaleAddCode(code);
+  if (!r.ok) { accountingBeep(); toast(r.text); } else { accountingBeep(880); if (navigator.vibrate) navigator.vibrate(50); }
   refocus();
+}
+/* Camera scanning inside the sale: the camera stays open and products pass in front of it one after
+   another. A code that stays in view counts once; it counts again after 1.5s out of sight. */
+let saleScanStream = null, saleScanNote = "";
+async function accountingSaleScan() {
+  if (saleScanStream) return;
+  if (!("BarcodeDetector" in window) || !navigator.mediaDevices?.getUserMedia) return toast(t("accounting.scannerUnavailable"));
+  try {
+    saleScanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+  } catch (_) { saleScanStream = null; return toast(t("accounting.sale.cameraDenied")); }
+  saleScanNote = "";
+  render();
+  const detector = new BarcodeDetector();
+  let lastCode = "", lastSeen = 0, busy = false;
+  const scan = async () => {
+    if (!saleScanStream) return;
+    const video = document.getElementById("sale-scan-video");
+    if (!video) { requestAnimationFrame(scan); return; } // the screen re-rendered; the next frame finds the new element
+    if (video.srcObject !== saleScanStream) { video.srcObject = saleScanStream; video.play().catch(() => {}); }
+    try {
+      const found = await detector.detect(video);
+      if (found.length && !busy) {
+        const code = barcodeClean(found[0].rawValue), now = Date.now();
+        const repeated = code === lastCode && now - lastSeen < 1500;
+        if (code === lastCode) lastSeen = now;
+        if (code && !repeated) {
+          lastCode = code; lastSeen = now; busy = true;
+          const r = await accountingSaleAddCode(code);
+          saleScanNote = r.text;
+          accountingBeep(r.ok ? 880 : 330);
+          if (r.ok && navigator.vibrate) navigator.vibrate(50);
+          const note = document.getElementById("sale-scan-note"); if (note) note.textContent = r.text;
+          busy = false; lastSeen = Date.now();
+        }
+      }
+    } catch (_) { /* a frame the detector cannot read yet */ }
+    requestAnimationFrame(scan);
+  };
+  scan();
+}
+function accountingSaleStopScan() {
+  if (saleScanStream) saleScanStream.getTracks().forEach((tr) => tr.stop());
+  saleScanStream = null; saleScanNote = "";
+  render();
 }
 function accountingSaleStep(idx, d) {
   const st = saleState(), line = st.items[idx]; if (!line || line.qty + d < 1) return;
@@ -3960,32 +4014,67 @@ function accountingSaleStep(idx, d) {
 }
 function accountingSaleRemove(idx) { saleState().items.splice(idx, 1); render(); }
 function accountingSaleNew() { S._sale = null; render(); }
-async function accountingSaleSave(btn) {
-  const st = saleState(); if (!st.items.length) return;
+async function accountingSaleSave(btn, printAfter) {
+  const st = saleState(); if (!st.items.length || S._saleSaving) return;
+  S._saleSaving = true;
   const sub = saleSubtotal(st);
   const body = { items: st.items.map((i) => ({ productId: i.productId, quantity: i.qty })), payMethod: st.pay, channel: st.channel || "SHOP", locationId: st.locationId || undefined, customerName: st.customer.trim() || undefined };
   if (st.partyId) body.partyId = st.partyId;
   const paidRaw = String(st.paid || "").replace(",", ".").trim();
-  if (paidRaw !== "") { const pc = Math.round(Number(paidRaw) * 100); if (!(pc >= 0)) return toast(t("accounting.invalidAmount")); body.paidCents = pc; }
+  if (paidRaw !== "") { const pc = Math.round(Number(paidRaw) * 100); if (!(pc >= 0)) { S._saleSaving = false; return toast(t("accounting.invalidAmount")); } body.paidCents = pc; }
   const v = Number(String(st.discount || "").replace(",", ".")) || 0;
   if (v > 0) { if (st.mode === "percent") body.discountPercent = Math.min(v, 100); else body.discountCents = Math.round(v * 100); }
-  if (sub <= 0) return;
+  if (sub <= 0) { S._saleSaving = false; return; }
   const res = await uiBusy(btn, () => api("POST", "/accounting/sales", body));
+  S._saleSaving = false;
   if (!res.ok) {
     const d = res.data && res.data.error && res.data.error.details;
     return toast(d && d.name ? t("accounting.sale.short", { name: d.name }) : errMsg(res.data, t("accounting.deleteFailed")));
   }
   S._sale = { items: [], customer: "", discount: "", mode: "amount", pay: "CASH", channel: st.channel || "SHOP", locationId: st.locationId || "", partyId: "", paid: "", done: res.data };
   toast(t("accounting.sale.saved", { n: res.data.number }));
+  if (printAfter) accountingSalePrint(res.data.id, res.data);
   S._accounting = { ...S._accounting, loading: true }; await loadAccounting();
 }
-async function accountingSalePrint(id) {
-  const { ok, data } = await api("GET", "/accounting/sales/" + id);
-  if (!ok) return toast(errMsg(data, t("accounting.exportFailed")));
-  const win = window.open("", "_blank", "noopener,noreferrer,width=800,height=900");
+/* Thermal receipt width (58/80 mm), remembered between sales. */
+function receiptWidthMm() { return localStorage.getItem("dlk_receipt_mm") === "58" ? 58 : 80; }
+function receiptWidthSelectHtml() {
+  const w = receiptWidthMm();
+  return `<label class="muted">${esc(t("accounting.sale.receiptWidth"))} <select onchange="localStorage.setItem('dlk_receipt_mm',this.value)"><option value="58" ${w === 58 ? "selected" : ""}>58mm</option><option value="80" ${w === 80 ? "selected" : ""}>80mm</option></select></label>`;
+}
+/** A QR of the invoice summary as a PNG data URI (the QR library already loaded for the membership card), or "". */
+function receiptQrDataUri(text) {
+  try {
+    if (!window.QRCode) return "";
+    const box = document.createElement("div");
+    box.style.cssText = "position:absolute;left:-9999px;top:0";
+    document.body.appendChild(box);
+    new QRCode(box, { text, width: 240, height: 240, colorDark: "#000000", colorLight: "#ffffff" });
+    const canvas = box.querySelector("canvas");
+    const uri = canvas ? canvas.toDataURL("image/png") : "";
+    box.remove();
+    return uri;
+  } catch (_) { return ""; }
+}
+/** Prints a sale as a thermal receipt (58/80 mm) through the system print dialog, where the shop
+    picks its printer. This is not a direct Bluetooth ESC/POS link. */
+async function accountingSalePrint(id, known) {
+  let data = known;
+  if (!data) {
+    const res = await api("GET", "/accounting/sales/" + id);
+    if (!res.ok) return toast(errMsg(res.data, t("accounting.exportFailed")));
+    data = res.data;
+  }
+  const win = window.open("", "_blank", "noopener,noreferrer,width=420,height=900");
   if (!win) return toast(t("accounting.allowPrint"));
-  const rows = data.lines.map((l) => `<tr><td>${esc(l.name)}</td><td>${l.quantity}</td><td>${esc(fmt(l.unitPriceCents, data.currency))}</td><td>${esc(fmt(l.lineTotalCents, data.currency))}</td></tr>`).join("");
-  win.document.write(`<!doctype html><html lang="${LANG}" dir="${LANGS[LANG].dir}"><meta charset="utf-8"><title>${esc(t("accounting.sale.number", { n: data.number }))}</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#222;max-width:720px;margin:auto}h1{color:#f48050;margin:0 0 4px}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{border-bottom:1px solid #ddd;padding:8px;text-align:start}th{background:#f7f3f3}.t{text-align:end;font-size:18px}@media print{button{display:none}}</style>${((S._accounting || {}).taxSettings || {}).businessName ? `<p><b>${esc(S._accounting.taxSettings.businessName)}</b>${S._accounting.taxSettings.taxNumber ? " · " + esc(S._accounting.taxSettings.taxNumber) : ""}</p>` : ""}<h1>${esc(t("accounting.sale.number", { n: data.number }))}</h1><p>${esc(new Date(data.occurredAt).toLocaleString())}${data.customerName ? " · " + esc(data.customerName) : ""} · ${esc(t("accounting.pay." + data.payMethod))}</p><table><thead><tr><th>${esc(t("accounting.sale.item"))}</th><th>${esc(t("accounting.sale.qty"))}</th><th>${esc(t("accounting.sale.price"))}</th><th>${esc(t("accounting.sale.lineTotal"))}</th></tr></thead><tbody>${rows}</tbody></table><p class="t">${esc(t("accounting.sale.subtotal"))}: ${esc(fmt(data.subtotalCents, data.currency))}</p>${data.discountCents ? `<p class="t">${esc(t("accounting.sale.discount"))}: −${esc(fmt(data.discountCents, data.currency))}</p>` : ""}${data.taxCents ? `<p class="t">${esc(t(data.pricesIncludeTax ? "accounting.tax.inInvoice" : "accounting.tax.onTop"))}: ${esc(fmt(data.taxCents, data.currency))}</p>` : ""}<p class="t"><b>${esc(t("accounting.sale.total"))}: ${esc(fmt(data.totalCents, data.currency))}</b></p><script>window.onload=()=>window.print()<\/script></html>`);
+  const w = receiptWidthMm();
+  const paid = data.paidCents > 0 ? data.paidCents : data.totalCents;
+  const remaining = Math.max(data.totalCents - paid, 0);
+  const biz = (S._accounting || {}).taxSettings || {};
+  const qr = receiptQrDataUri([biz.businessName, t("accounting.sale.number", { n: data.number }), new Date(data.occurredAt).toLocaleString(), fmt(data.totalCents, data.currency)].filter(Boolean).join("\n"));
+  const rows = data.lines.map((l) => `<tr><td>${esc(l.name)}</td><td class="n">${l.quantity}</td><td class="n">${esc(fmt(l.unitPriceCents, data.currency))}</td><td class="n">${esc(fmt(l.lineTotalCents, data.currency))}</td></tr>`).join("");
+  const line = (label, cents, bold) => `<div class="r${bold ? " b" : ""}"><span>${esc(label)}</span><span>${esc(fmt(cents, data.currency))}</span></div>`;
+  win.document.write(`<!doctype html><html lang="${LANG}" dir="${LANGS[LANG].dir}"><meta charset="utf-8"><title>${esc(t("accounting.sale.number", { n: data.number }))}</title><style>@page{size:${w}mm auto;margin:2mm}body{font-family:Arial,sans-serif;width:${w - 4}mm;margin:0 auto;color:#000;font-size:${w === 58 ? 11 : 13}px}h1{font-size:${w === 58 ? 15 : 18}px;text-align:center;margin:2px 0}.c{text-align:center}.muted{color:#333;font-size:90%}table{width:100%;border-collapse:collapse;margin:6px 0}th,td{border-bottom:1px dashed #999;padding:3px 1px;text-align:start}.n{text-align:end}.r{display:flex;justify-content:space-between;padding:2px 0}.b{font-weight:bold;font-size:115%}hr{border:none;border-top:1px dashed #999;margin:6px 0}img.qr{display:block;margin:6px auto;width:28mm;height:28mm}@media print{button{display:none}}</style>${biz.businessName ? `<h1>${esc(biz.businessName)}</h1>` : ""}${biz.taxNumber ? `<div class="c muted">${esc(biz.taxNumber)}</div>` : ""}<div class="c b">${esc(t("accounting.sale.number", { n: data.number }))}</div><div class="c muted">${esc(new Date(data.occurredAt).toLocaleString())}${data.customerName ? " · " + esc(data.customerName) : ""} · ${esc(t("accounting.pay." + data.payMethod))}</div><table><thead><tr><th>${esc(t("accounting.sale.item"))}</th><th class="n">${esc(t("accounting.sale.qty"))}</th><th class="n">${esc(t("accounting.sale.price"))}</th><th class="n">${esc(t("accounting.sale.lineTotal"))}</th></tr></thead><tbody>${rows}</tbody></table>${line(t("accounting.sale.subtotal"), data.subtotalCents)}${data.discountCents ? line(t("accounting.sale.discount"), -data.discountCents) : ""}${data.taxCents ? line(t(data.pricesIncludeTax ? "accounting.tax.inInvoice" : "accounting.tax.onTop"), data.taxCents) : ""}<hr>${line(t("accounting.sale.total"), data.totalCents, true)}${line(t("accounting.sale.paid"), paid)}${remaining > 0 ? line(t("accounting.sale.remaining"), remaining) : ""}${qr ? `<img class="qr" src="${qr}">` : ""}<div class="c muted">دليلكم · Dalilacom</div><script>window.onload=()=>window.print()<\/script></html>`);
   win.document.close();
 }
 

@@ -843,6 +843,12 @@
     <string name="accounting_sale_customer">Customer name (optional)</string>
     <string name="accounting_sale_total">Total after the discount</string>
     <string name="accounting_sale_save">Save the invoice</string>
+    <string name="accounting_sale_print">Print the receipt</string>
+    <string name="accounting_sale_save_print">Save and print</string>
+    <string name="accounting_sale_receipt_width">Receipt width</string>
+    <string name="accounting_sale_paid">Paid</string>
+    <string name="accounting_sale_remaining">Remaining</string>
+    <string name="accounting_sale_unit_price">Price</string>
     <string name="accounting_sale_saved">Invoice number %1$d saved</string>
     <string name="accounting_sale_share">Share the invoice</string>
     <string name="accounting_sale_recent">Recent invoices</string>
