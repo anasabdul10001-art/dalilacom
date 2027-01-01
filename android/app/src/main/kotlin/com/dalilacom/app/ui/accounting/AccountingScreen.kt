@@ -162,6 +162,7 @@ fun AccountingScreen(container: AppContainer, onOpenPlans: () -> Unit = {}) {
     var barcodeTarget by remember { mutableStateOf<AccountingProductDto?>(null) } // the product whose barcode is being changed
     var barcodeValue by remember { mutableStateOf("") }
     var savedSale by remember { mutableStateOf<com.dalilacom.app.data.network.AccountingSaleDto?>(null) }
+    var receiptMm by remember { mutableStateOf(receiptWidthMm(context)) }
     var entryPay by remember { mutableStateOf("CASH") }
     var cashDay by remember { mutableStateOf(java.time.LocalDate.now().toString()) }
     var cash by remember { mutableStateOf<com.dalilacom.app.data.network.AccountingCashDto?>(null) }
@@ -445,9 +446,7 @@ fun AccountingScreen(container: AppContainer, onOpenPlans: () -> Unit = {}) {
                         }
                     }
                     Text(stringResource(R.string.accounting_sale_subtotal) + ": " + money(saleSub.toInt()) + "   ·   " + stringResource(R.string.accounting_sale_total) + ": " + money(kotlin.math.max(saleSub - saleDisc, 0L).toInt()), fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
-                    AppButton(
-                        enabled = basket.isNotEmpty(),
-                        onClick = {
+                    val doSaveSale: (Boolean) -> Unit = { printAfter ->
                             scope.launch {
                                 val req = com.dalilacom.app.data.network.AccountingSaleRequest(
                                     items = basket.map { com.dalilacom.app.data.network.AccountingSaleItemRequest(it.first.id, it.second) },
@@ -456,19 +455,28 @@ fun AccountingScreen(container: AppContainer, onOpenPlans: () -> Unit = {}) {
                                     customerName = saleCustomer.trim().ifEmpty { null }, payMethod = salePayMethod, channel = saleChannel, locationId = saleLocation, partyId = salePartyId, paidCents = salePaid.trim().takeIf { it.isNotEmpty() }?.let { cents(it).toLong() },
                                 )
                                 container.accountingRepository.createSale(req).fold({ sale ->
-                                    if (sale.id.isEmpty()) message = context.getString(R.string.offline_saved) else savedSale = sale
+                                    if (sale.id.isEmpty()) message = context.getString(R.string.offline_saved) else if (printAfter) printSaleReceipt(context, sale, taxSettings.businessName, taxSettings.taxNumber, receiptMm) else savedSale = sale
                                     basket = emptyList(); saleCustomer = ""; saleDiscount = ""; salePaid = ""; salePartyId = null; salePick = null; saleScanNote = null; reload()
                                 }, { message = it.message ?: AppStrings.get(R.string.ship_failed) })
                             }
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text(stringResource(R.string.accounting_sale_save)) }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.accounting_sale_receipt_width), style = MaterialTheme.typography.labelMedium)
+                        listOf(58, 80).forEach { mm ->
+                            if (receiptMm == mm) AppButton(onClick = { }) { Text("$mm mm") } else AppOutlinedButton(onClick = { receiptMm = mm; setReceiptWidthMm(context, mm) }) { Text("$mm mm") }
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AppButton(enabled = basket.isNotEmpty(), onClick = { doSaveSale(false) }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.accounting_sale_save)) }
+                        AppButton(enabled = basket.isNotEmpty(), onClick = { doSaveSale(true) }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.accounting_sale_save_print)) }
+                    }
                     if (sales.isNotEmpty()) {
                         Text(stringResource(R.string.accounting_sale_recent), style = MaterialTheme.typography.titleSmall)
                         sales.take(5).forEach { sl ->
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) { Text("#" + sl.number + (sl.customerName?.let { " · $it" } ?: ""), style = MaterialTheme.typography.titleSmall); Text(sl.occurredAt.take(10) + (if (sl.channel != "SHOP") " · " + stringResource(when (sl.channel) { "STREET" -> R.string.accounting_channel_STREET; "DISTRIBUTOR" -> R.string.accounting_channel_DISTRIBUTOR; else -> R.string.accounting_channel_ONLINE }) else ""), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                                 Text(money(sl.totalCents.toInt()), fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
+                                AppTextButton(onClick = { printSaleReceipt(context, sl, taxSettings.businessName, taxSettings.taxNumber, receiptMm) }) { Text(stringResource(R.string.accounting_sale_print)) }
                                 AppTextButton(onClick = { savedSale = sl }) { Text(stringResource(R.string.accounting_sale_share)) }
                                 AppTextButton(onClick = { returnQty.clear(); returnMethod = sl.payMethod; returnSale = sl }) { Text(stringResource(R.string.accounting_ret_btn)) }
                             }
@@ -1124,12 +1132,23 @@ fun AccountingScreen(container: AppContainer, onOpenPlans: () -> Unit = {}) {
         AlertDialog(
             onDismissRequest = { savedSale = null },
             title = { Text(stringResource(R.string.accounting_sale_saved, sale.number)) },
-            text = { Text(text) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(text)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.accounting_sale_receipt_width), style = MaterialTheme.typography.labelMedium)
+                        listOf(58, 80).forEach { mm ->
+                            if (receiptMm == mm) AppButton(onClick = { }) { Text("$mm mm") } else AppOutlinedButton(onClick = { receiptMm = mm; setReceiptWidthMm(context, mm) }) { Text("$mm mm") }
+                        }
+                    }
+                    AppOutlinedButton(onClick = {
+                        val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(android.content.Intent.EXTRA_TEXT, text) }
+                        context.startActivity(android.content.Intent.createChooser(send, context.getString(R.string.accounting_sale_share)))
+                    }) { Text(stringResource(R.string.accounting_sale_share)) }
+                }
+            },
             confirmButton = {
-                AppButton(onClick = {
-                    val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(android.content.Intent.EXTRA_TEXT, text) }
-                    context.startActivity(android.content.Intent.createChooser(send, context.getString(R.string.accounting_sale_share)))
-                }) { Text(stringResource(R.string.accounting_sale_share)) }
+                AppButton(onClick = { printSaleReceipt(context, sale, taxSettings.businessName, taxSettings.taxNumber, receiptMm) }) { Text(stringResource(R.string.accounting_sale_print)) }
             },
             dismissButton = { AppOutlinedButton(onClick = { savedSale = null }) { Text(stringResource(R.string.accounting_sale_close)) } },
         )
