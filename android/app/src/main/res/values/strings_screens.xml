@@ -843,6 +843,12 @@
     <string name="accounting_sale_customer">اسم الزبون (اختياري)</string>
     <string name="accounting_sale_total">الإجمالي بعد الحسم</string>
     <string name="accounting_sale_save">حفظ الفاتورة</string>
+    <string name="accounting_sale_print">طباعة الإيصال</string>
+    <string name="accounting_sale_save_print">حفظ وطباعة</string>
+    <string name="accounting_sale_receipt_width">مقاس الإيصال</string>
+    <string name="accounting_sale_paid">المدفوع</string>
+    <string name="accounting_sale_remaining">الباقي</string>
+    <string name="accounting_sale_unit_price">السعر</string>
     <string name="accounting_sale_saved">تم حفظ الفاتورة رقم %1$d</string>
     <string name="accounting_sale_share">مشاركة الفاتورة</string>
     <string name="accounting_sale_recent">آخر الفواتير</string>
