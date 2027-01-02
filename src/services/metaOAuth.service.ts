@@ -87,6 +87,10 @@ const BUSINESS_SCOPE = "business_management";
  */
 const INSTAGRAM_SCOPES = ["instagram_basic", "instagram_manage_messages", "instagram_manage_comments"];
 
+/** Publishing scopes for post scheduling (owner, 2027-01-02). Not Meta-approved yet, so they are only
+ *  requested when META_PUBLISHING_SCOPES=1 (owner testing / after approval). */
+const PUBLISHING_SCOPES = ["pages_manage_posts", "instagram_content_publish"];
+
 export function metaScopes(withInstagram = false): string[] {
   const override = process.env.META_OAUTH_SCOPES?.split(/[,\s]+/).filter(Boolean);
   // Facebook Login for Business only lets us read a granted Page (and its token) with pages_read_engagement, so every link
@@ -94,7 +98,7 @@ export function metaScopes(withInstagram = false): string[] {
   // Replying to comments needs the other two comment permissions as well, so they are always asked for too.
   const base = override && override.length > 0 ? override : DEFAULT_SCOPES;
   // Until Meta approves the Instagram permissions, only some accounts are asked for them (instagramOpenFor in metaAccess.ts).
-  return [...new Set([...base, ...COMMENT_SCOPES, BUSINESS_SCOPE, ...(withInstagram ? INSTAGRAM_SCOPES : [])])];
+  return [...new Set([...base, ...COMMENT_SCOPES, BUSINESS_SCOPE, ...(withInstagram ? INSTAGRAM_SCOPES : []), ...(process.env.META_PUBLISHING_SCOPES === "1" ? PUBLISHING_SCOPES : [])])];
 }
 
 /** Where the browser sends the merchant back to at the end. The Android app registers this scheme. */

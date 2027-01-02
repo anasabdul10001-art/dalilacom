@@ -615,7 +615,7 @@ DICT.ru = {
   "site.responder.tab.channels": "Каналы",
   "site.responder.tab.rules": "Правила",
   "site.responder.tab.chats": "Диалоги",
-  "site.responder.tab.inbox": "Входящие",
+  "site.responder.tab.schedule": "جدولة منشور", "site.responder.tab.inbox": "Входящие",
   "site.accounting.tab.summary": "Сводка",
   "site.accounting.tab.entry": "Добавить запись",
   "site.accounting.tab.invoices": "Накладные",

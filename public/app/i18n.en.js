@@ -484,7 +484,7 @@ DICT.en = {
   "site.responder.tab.channels": "Channels",
   "site.responder.tab.rules": "Rules",
   "site.responder.tab.chats": "Conversations",
-  "site.responder.tab.inbox": "Inbox",
+  "site.responder.tab.schedule": "جدولة منشور", "site.responder.tab.inbox": "Inbox",
   "site.accounting.tab.summary": "Summary",
   "site.accounting.tab.entry": "Add entry",
   "site.accounting.tab.invoices": "Invoices",
