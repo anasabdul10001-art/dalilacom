@@ -655,7 +655,7 @@ DICT.fr = {
   "site.responder.tab.channels": "Canaux",
   "site.responder.tab.rules": "Règles",
   "site.responder.tab.chats": "Conversations",
-  "site.responder.tab.inbox": "Boîte de réception",
+  "site.responder.tab.schedule": "جدولة منشور", "site.responder.tab.inbox": "Boîte de réception",
   "site.accounting.tab.summary": "Résumé",
   "site.accounting.tab.entry": "Ajouter une opération",
   "site.accounting.tab.invoices": "Factures",

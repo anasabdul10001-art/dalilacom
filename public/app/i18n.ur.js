@@ -655,7 +655,7 @@ DICT.ur = {
   "site.responder.tab.channels": "چینلز",
   "site.responder.tab.rules": "اصول",
   "site.responder.tab.chats": "گفتگوئیں",
-  "site.responder.tab.inbox": "ان باکس",
+  "site.responder.tab.schedule": "جدولة منشور", "site.responder.tab.inbox": "ان باکس",
   "site.accounting.tab.summary": "خلاصہ",
   "site.accounting.tab.entry": "اندراج شامل کریں",
   "site.accounting.tab.invoices": "انوائسز",

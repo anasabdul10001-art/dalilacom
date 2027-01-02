@@ -656,7 +656,7 @@ DICT.tr = {
   "site.responder.tab.channels": "Kanallar",
   "site.responder.tab.rules": "Kurallar",
   "site.responder.tab.chats": "Sohbetler",
-  "site.responder.tab.inbox": "Gelen kutusu",
+  "site.responder.tab.schedule": "جدولة منشور", "site.responder.tab.inbox": "Gelen kutusu",
   "site.accounting.tab.summary": "Özet",
   "site.accounting.tab.entry": "Kayıt ekle",
   "site.accounting.tab.invoices": "Faturalar",

@@ -655,7 +655,7 @@ DICT.es = {
   "site.responder.tab.channels": "Canales",
   "site.responder.tab.rules": "Reglas",
   "site.responder.tab.chats": "Conversaciones",
-  "site.responder.tab.inbox": "Bandeja de entrada",
+  "site.responder.tab.schedule": "جدولة منشور", "site.responder.tab.inbox": "Bandeja de entrada",
   "site.accounting.tab.summary": "Resumen",
   "site.accounting.tab.entry": "Añadir registro",
   "site.accounting.tab.invoices": "Facturas",

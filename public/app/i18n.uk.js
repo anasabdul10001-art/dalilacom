@@ -615,7 +615,7 @@ DICT.uk = {
   "site.responder.tab.channels": "Канали",
   "site.responder.tab.rules": "Правила",
   "site.responder.tab.chats": "Діалоги",
-  "site.responder.tab.inbox": "Вхідні",
+  "site.responder.tab.schedule": "جدولة منشور", "site.responder.tab.inbox": "Вхідні",
   "site.accounting.tab.summary": "Зведення",
   "site.accounting.tab.entry": "Додати запис",
   "site.accounting.tab.invoices": "Накладні",

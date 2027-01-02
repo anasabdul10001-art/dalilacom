@@ -65,7 +65,7 @@ import com.dalilacom.app.data.network.CatalogPlanDto
 import com.dalilacom.app.ui.pricing.PlanCard
 import com.dalilacom.app.ui.ViewModelFactory
 
-private val TAB_TITLES get() = listOf(AppStrings.get(R.string.s_90a91c96), AppStrings.get(R.string.s_53655660), AppStrings.get(R.string.s_b642dd5a), AppStrings.get(R.string.responder_chat_tab), AppStrings.get(R.string.s_a3e7dfc4))
+private val TAB_TITLES get() = listOf(AppStrings.get(R.string.s_90a91c96), AppStrings.get(R.string.s_53655660), AppStrings.get(R.string.s_b642dd5a), AppStrings.get(R.string.responder_chat_tab), AppStrings.get(R.string.s_a3e7dfc4), "جدولة منشور")
 
 private fun statusLabel(status: String) = when (status) {
     "TRIAL" -> AppStrings.get(R.string.s_4e387930)
@@ -219,6 +219,7 @@ fun ResponderScreen(
                 1 -> ChannelsTab(state, viewModel)
                 2 -> RulesTab(state, viewModel)
                 CONVERSATIONS_TAB -> ConversationsTab(state, viewModel)
+                SCHEDULE_TAB -> ScheduleTab(state, viewModel)
                 else -> InboxTab(state.inbox, state.isBusy, onSend = viewModel::sendReply)
             }
         }
@@ -829,3 +830,44 @@ private fun PlanBanner(limits: com.dalilacom.app.data.network.PlanLimitsDto, pri
     }
 }
 
+
+
+@Composable
+private fun ScheduleTab(state: ResponderUiState, viewModel: ResponderViewModel) {
+    val conns = state.connections.filter { it.driver == "FACEBOOK" || it.driver == "INSTAGRAM" }
+    var connId by remember { mutableStateOf(conns.firstOrNull()?.id ?: "") }
+    var mediaUrl by remember { mutableStateOf("") }
+    var caption by remember { mutableStateOf("") }
+    var hoursAhead by remember { mutableStateOf("1") }
+    Text("جدولة منشور لفيسبوك أو إنستغرام", style = MaterialTheme.typography.titleMedium)
+    Spacer(Modifier.height(8.dp))
+    conns.forEach { c ->
+        FilterChip(selected = connId == c.id, onClick = { connId = c.id }, label = { Text(c.accountName ?: c.externalAccountId ?: c.driver) })
+        Spacer(Modifier.height(4.dp))
+    }
+    OutlinedTextField(mediaUrl, { mediaUrl = it }, label = { Text("رابط الفيديو/الصورة") }, modifier = Modifier.fillMaxWidth())
+    Spacer(Modifier.height(8.dp))
+    OutlinedTextField(caption, { caption = it }, label = { Text("الكابشن") }, modifier = Modifier.fillMaxWidth())
+    Spacer(Modifier.height(8.dp))
+    OutlinedTextField(hoursAhead, { hoursAhead = it.filter { ch -> ch.isDigit() } }, label = { Text("بعد كم ساعة؟") }, modifier = Modifier.fillMaxWidth())
+    Spacer(Modifier.height(8.dp))
+    AppButton(onClick = {
+        val at = java.time.Instant.now().plusSeconds((hoursAhead.toLongOrNull() ?: 1) * 3600).toString()
+        viewModel.createScheduledPost(connId, mediaUrl, if (mediaUrl.contains(".mp4")) "VIDEO" else "IMAGE", caption, at)
+    }) { Text("جدوِل") }
+    Spacer(Modifier.height(16.dp))
+    state.scheduledPosts.forEach { post ->
+        Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+            Column(Modifier.padding(12.dp)) {
+                Text("${post.status} · ${post.platform} · ${post.scheduledAt}")
+                post.caption?.let { Text(it) }
+                post.permalink?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
+                post.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                if (post.status == "SCHEDULED") Row {
+                    AppTextButton(onClick = { viewModel.publishScheduledPostNow(post.id) }) { Text("انشر الآن") }
+                    AppTextButton(onClick = { viewModel.cancelScheduledPost(post.id) }) { Text("إلغاء") }
+                }
+            }
+        }
+    }
+}

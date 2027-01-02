@@ -786,6 +786,18 @@ interface ApiService {
     @GET("responder/connections/{id}/posts")
     suspend fun getConnectionPosts(@Path("id") id: String): Response<List<PostDto>>
 
+    @GET("scheduled-posts")
+    suspend fun getScheduledPosts(): Response<ScheduledPostsDto>
+
+    @POST("scheduled-posts")
+    suspend fun createScheduledPost(@Body body: CreateScheduledPostRequest): Response<kotlinx.serialization.json.JsonElement>
+
+    @DELETE("scheduled-posts/{id}")
+    suspend fun cancelScheduledPost(@Path("id") id: String): Response<kotlinx.serialization.json.JsonElement>
+
+    @POST("scheduled-posts/{id}/publish-now")
+    suspend fun publishScheduledPostNow(@Path("id") id: String): Response<kotlinx.serialization.json.JsonElement>
+
     @GET("responder/templates")
     suspend fun getResponderTemplates(): Response<List<RuleTemplateGroupDto>>
 
