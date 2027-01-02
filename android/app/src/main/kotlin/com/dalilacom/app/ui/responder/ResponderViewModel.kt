@@ -72,6 +72,7 @@ data class ResponderUiState(
     val metaSessionId: String? = null,
     val metaPages: List<MetaPageDto> = emptyList(),
     val metaLoading: Boolean = false,
+    val scheduledPosts: List<com.dalilacom.app.data.network.ScheduledPostDto> = emptyList(),
 )
 
 /** The parts of the rule form that only some messages use; [buttons] is the text as typed. */
@@ -79,6 +80,7 @@ data class RuleExtras(val appliesTo: String = "ALL", val privateReply: String = 
 
 /** The place of the conversations among the screen's tabs. */
 const val CONVERSATIONS_TAB = 3
+const val SCHEDULE_TAB = 5
 
 class ResponderViewModel(private val repository: ResponderRepository, private val staffMode: Boolean = false) : ViewModel() {
     private val _uiState = MutableStateFlow(ResponderUiState())
@@ -139,6 +141,7 @@ class ResponderViewModel(private val repository: ResponderRepository, private va
     fun setTab(tab: Int) {
         _uiState.update { it.copy(tab = tab, error = null, info = null) }
         if (tab == CONVERSATIONS_TAB) loadConversations()
+        if (tab == SCHEDULE_TAB) loadScheduledPosts()
     }
 
     fun searchConversations(query: String) {
@@ -554,4 +557,16 @@ class ResponderViewModel(private val repository: ResponderRepository, private va
         if (reply.isBlank()) return
         act(AppStrings.get(R.string.s_e470027c)) { repository.sendReply(id, reply.trim()) }
     }
+
+    fun loadScheduledPosts() { viewModelScope.launch { repository.scheduledPosts().onSuccess { r -> _uiState.update { it.copy(scheduledPosts = r.posts) } } } }
+    fun createScheduledPost(connectionId: String, mediaUrl: String, mediaType: String, caption: String, scheduledAtIso: String) {
+        viewModelScope.launch {
+            val body = com.dalilacom.app.data.network.CreateScheduledPostRequest(connectionId, mediaUrl.ifBlank { null }, mediaType, caption.ifBlank { null }, scheduledAtIso)
+            repository.createScheduledPost(body)
+                .onSuccess { _uiState.update { it.copy(info = "تمت الجدولة") }; loadScheduledPosts() }
+                .onFailure { e -> _uiState.update { it.copy(error = e.message) } }
+        }
+    }
+    fun cancelScheduledPost(id: String) { viewModelScope.launch { repository.cancelScheduledPost(id); loadScheduledPosts() } }
+    fun publishScheduledPostNow(id: String) { viewModelScope.launch { repository.publishScheduledPostNow(id); loadScheduledPosts() } }
 }

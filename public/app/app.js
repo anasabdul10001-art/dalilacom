@@ -3002,7 +3002,7 @@ async function loadOrders() {
 
 const SITES = {
   accounting: { icon: "🧮", tabs: ["summary", "reports", "entry", "recurring", "sale", "purchases", "parties", "invoices", "stock", "locations", "tax", "statements"], art: ["bars", "receipt", "stock"], features: ["📒", "📦", "🧾", "📊"], details: 4 },
-  responder: { icon: "🤖", tabs: ["overview", "channels", "rules", "chats", "inbox"], art: ["chat", "orbit", "ai"], features: ["💬", "⚙️", "✨", "📥"], details: 4 },
+  responder: { icon: "🤖", tabs: ["overview", "channels", "rules", "chats", "inbox", "schedule"], art: ["chat", "orbit", "ai"], features: ["💬", "⚙️", "✨", "📥"], details: 4 },
   hr: { icon: "👥", tabs: [], art: ["team", "payslip", "calendar"], features: ["🕒", "🏖️", "💵", "🤝"] },
 };
 function siteTab(kind) { return (S._site && S._site[kind]) || "home"; }
@@ -10317,7 +10317,7 @@ function screenResponder() {
   const r = S._resp;
   r.tab = tab;
   if (r.loading) return backRow() + siteShell("responder", tab, skeleton("list", 4));
-  return backRow() + siteShell("responder", tab, { overview: respOverview, channels: respChannels, rules: respRules, chats: respChats, inbox: respInbox }[tab]());
+  return backRow() + siteShell("responder", tab, { overview: respOverview, channels: respChannels, rules: respRules, chats: respChats, inbox: respInbox, schedule: respSchedule }[tab]());
 }
 
 async function loadResponder() {
@@ -10335,6 +10335,47 @@ async function loadResponder() {
 }
 
 function setRespTab(tab) { setSiteTab("responder", tab); }
+
+/* ---- Post scheduling (Facebook + Instagram, owner 2027-01-02) ---- */
+async function loadScheduledPosts() {
+  const { ok, data } = await api("GET", "/scheduled-posts");
+  S._sched = { loading: false, list: ok ? (data.posts || []) : [] };
+  render();
+}
+function respSchedule() {
+  if (!S._sched) { S._sched = { loading: true, list: [] }; loadScheduledPosts(); }
+  const conns = (S._resp.connections || []).filter((c) => ["FACEBOOK", "INSTAGRAM"].includes(c.driver || c.channel?.driver));
+  const statusAr = { SCHEDULED: "مجدول", PUBLISHING: "يُنشر الآن", PUBLISHED: "منشور", FAILED: "فشل", CANCELLED: "ملغي" };
+  const rows = (S._sched.list || []).map((x) => `<div class="card">
+    <b>${esc(statusAr[x.status] || x.status)}</b> · ${esc(x.platform === "INSTAGRAM" ? "إنستغرام" : "فيسبوك")} · ${esc(new Date(x.scheduledAt).toLocaleString())}
+    <p>${esc(x.caption || "")}</p>
+    ${x.permalink ? `<a href="${esc(x.permalink)}" target="_blank" rel="noopener">رابط المنشور</a>` : ""}
+    ${x.error ? `<p class="muted">${esc(x.error)}</p>` : ""}
+    ${x.status === "SCHEDULED" ? `<button onclick="schedPublishNow('${x.id}')">انشر الآن</button> <button onclick="schedCancel('${x.id}')">إلغاء</button>` : ""}
+  </div>`).join("");
+  return `<div class="card"><h3>جدولة منشور</h3>
+    <label>الحساب<select id="sched-conn">${conns.map((c) => `<option value="${c.id}">${esc(c.accountName || c.externalAccountId || c.id)}</option>`).join("")}</select></label>
+    <label>النوع<select id="sched-type"><option value="VIDEO">فيديو</option><option value="IMAGE">صورة</option><option value="TEXT">نص (فيسبوك)</option></select></label>
+    <label>رابط الفيديو/الصورة<input id="sched-media" type="url" placeholder="https://..."></label>
+    <label>الكابشن<textarea id="sched-caption" rows="3"></textarea></label>
+    <label>الوقت<input id="sched-at" type="datetime-local"></label>
+    <button class="primary" onclick="schedCreate()">جدوِل</button>
+    <p class="muted">النشر التلقائي يعمل بعد اعتماد ميتا لصلاحيات النشر؛ قبلها تظهر رسالة ميتا هنا بصدق.</p></div>
+    ${S._sched.loading ? skeleton("list", 2) : rows || `<div class="empty-state">لا منشورات مجدولة بعد</div>`}`;
+}
+async function schedCreate() {
+  const at = document.getElementById("sched-at").value;
+  const body = { connectionId: document.getElementById("sched-conn").value,
+    mediaType: document.getElementById("sched-type").value,
+    mediaUrl: document.getElementById("sched-media").value || undefined,
+    caption: document.getElementById("sched-caption").value || undefined,
+    scheduledAt: at ? new Date(at).toISOString() : new Date().toISOString() };
+  const { ok, data } = await api("POST", "/scheduled-posts", body);
+  toast(ok ? "تمت الجدولة" : (data?.error?.message || "تعذّرت الجدولة"));
+  if (ok) { S._sched = null; render(); }
+}
+async function schedCancel(id) { await api("DELETE", "/scheduled-posts/" + id); S._sched = null; render(); }
+async function schedPublishNow(id) { const { data } = await api("POST", "/scheduled-posts/" + id + "/publish-now", {}); toast(data?.post?.status === "PUBLISHED" ? "تم النشر" : (data?.post?.error || "لم يُنشر")); S._sched = null; render(); }
 
 function respStatusBadge(st) {
   const map = { TRIAL: ["info", "تجربة مجانية"], ACTIVE: ["success", "فعّالة"], FREE: ["success", t("resp.statusFree")], EXPIRED: ["danger", "منتهية"], OFF: ["neutral", "غير مفعّلة"] };

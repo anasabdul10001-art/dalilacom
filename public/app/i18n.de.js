@@ -1943,7 +1943,7 @@ DICT.de = {
   "site.responder.tab.channels": "Kanäle",
   "site.responder.tab.rules": "Regeln",
   "site.responder.tab.chats": "Unterhaltungen",
-  "site.responder.tab.inbox": "Posteingang",
+  "site.responder.tab.schedule": "جدولة منشور", "site.responder.tab.inbox": "Posteingang",
   "site.accounting.tab.summary": "Übersicht",
   "site.accounting.tab.entry": "Eintrag hinzufügen",
   "site.accounting.tab.invoices": "Rechnungen",

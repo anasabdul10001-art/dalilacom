@@ -312,3 +312,10 @@ data class PlanLimitsDto(
     val storyMention: Boolean = true,
 )
 
+
+@kotlinx.serialization.Serializable
+data class ScheduledPostDto(val id: String, val platform: String = "", val mediaType: String = "", val caption: String? = null, val scheduledAt: String = "", val status: String = "", val permalink: String? = null, val error: String? = null)
+@kotlinx.serialization.Serializable
+data class ScheduledPostsDto(val posts: List<ScheduledPostDto> = emptyList())
+@kotlinx.serialization.Serializable
+data class CreateScheduledPostRequest(val connectionId: String, val mediaUrl: String? = null, val mediaType: String, val caption: String? = null, val scheduledAt: String)

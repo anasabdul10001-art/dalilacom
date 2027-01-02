@@ -10,6 +10,7 @@ import com.dalilacom.app.data.network.ProfileRequest
 import com.dalilacom.app.data.network.ResponderPlanPurchaseDto
 import com.dalilacom.app.data.network.SendReplyRequest
 import com.dalilacom.app.data.network.ToggleRequest
+import com.dalilacom.app.data.network.CreateScheduledPostRequest
 import com.dalilacom.app.data.network.TopUpRequestBody
 import com.dalilacom.app.data.network.errorText
 import com.dalilacom.app.data.network.safeApiCall
@@ -45,6 +46,11 @@ class ResponderRepository(private val api: ApiService) {
         call(AppStrings.get(R.string.s_f5f6d8c4)) { api.connectChannel(ConnectRequest(channelId, credentials)) }
     suspend fun toggleConnection(id: String, active: Boolean) =
         call(AppStrings.get(R.string.s_fd98f999)) { api.toggleConnection(id, ToggleRequest(active)) }
+
+    suspend fun scheduledPosts() = call("تعذّر تحميل المنشورات المجدولة") { api.getScheduledPosts() }
+    suspend fun createScheduledPost(body: CreateScheduledPostRequest) = call("تعذّرت الجدولة") { api.createScheduledPost(body) }
+    suspend fun cancelScheduledPost(id: String) = call("تعذّر الإلغاء") { api.cancelScheduledPost(id) }
+    suspend fun publishScheduledPostNow(id: String) = call("تعذّر النشر") { api.publishScheduledPostNow(id) }
 
     suspend fun posts(connectionId: String) = call(AppStrings.get(R.string.s_a5f6da27)) { api.getConnectionPosts(connectionId) }
 

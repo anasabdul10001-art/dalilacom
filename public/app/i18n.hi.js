@@ -655,7 +655,7 @@ DICT.hi = {
   "site.responder.tab.channels": "चैनल",
   "site.responder.tab.rules": "नियम",
   "site.responder.tab.chats": "बातचीत",
-  "site.responder.tab.inbox": "इनबॉक्स",
+  "site.responder.tab.schedule": "جدولة منشور", "site.responder.tab.inbox": "इनबॉक्स",
   "site.accounting.tab.summary": "सारांश",
   "site.accounting.tab.entry": "प्रविष्टि जोड़ें",
   "site.accounting.tab.invoices": "बिल",
